@@ -1,0 +1,27 @@
+import { RecordForm } from "@/components/record-form";
+import { getDb } from "@/lib/db";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Building2, Globe2, LockKeyhole, ShieldCheck, UsersRound } from "lucide-react";
+import { requireSession } from "@/lib/auth/session";
+import { getDashboardData } from "@/services/dashboard";
+import { formatDate } from "@/lib/format";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+
+export const metadata: Metadata = { title: "Configuración" };
+
+export default async function SettingsPage() {
+  const session = await requireSession();
+  if (session.user.role !== "ADMIN") redirect("/dashboard");
+  const data = await getDashboardData(session);
+
+  const contacts=await getDb().gym.findUniqueOrThrow({where:{id:session.gym.id},select:{whatsapp:true,adminWhatsapp:true,contactVersion:true}});
+  return <>
+    <section className="card record-card"><h2>Contactos WhatsApp</h2><p>Números locales de 8 dígitos usan +502. Para otros países incluye código internacional. No conecta ni envía mensajes automáticamente.</p><RecordForm operation="contacts" hidden={{version:String(contacts.contactVersion)}} fields={[{name:"whatsapp",label:"WhatsApp del gimnasio",value:contacts.whatsapp,maxLength:20},{name:"adminWhatsapp",label:"WhatsApp del administrador",value:contacts.adminWhatsapp,maxLength:20}]}/></section>
+    <div className="page-heading"><div><p className="eyebrow muted-eyebrow">ADMINISTRACIÓN</p><h1>Configuración<span className="heading-dot">.</span></h1><p>La información de tu gimnasio y las cuentas de tu equipo.</p></div><Badge tone="accent"><ShieldCheck size={14} /> Solo administradores</Badge></div>
+    <div className="settings-grid"><Card><CardHeader><div><CardTitle>Tu gimnasio</CardTitle><CardDescription>Datos del espacio actual</CardDescription></div><Building2 size={22} className="muted-icon" /></CardHeader><dl className="settings-details"><div><dt>Nombre</dt><dd>{session.gym.name}</dd></div><div><dt>Identificador de acceso</dt><dd className="mono">{session.gym.slug}</dd></div><div><dt>Moneda</dt><dd>Quetzal guatemalteco <Badge>GTQ</Badge></dd></div><div><dt>Zona horaria</dt><dd>America/Guatemala</dd></div></dl></Card><Card><CardHeader><div><CardTitle>Acceso protegido</CardTitle><CardDescription>Seguridad del equipo</CardDescription></div><LockKeyhole size={22} className="muted-icon" /></CardHeader><div className="security-features"><div><ShieldCheck size={20} /><span><strong>Permisos por rol</strong><small>Administración y recepción con accesos separados.</small></span></div><div><LockKeyhole size={20} /><span><strong>Sesiones individuales</strong><small>Accesos con vencimiento y cierre de sesión.</small></span></div><div><Globe2 size={20} /><span><strong>Un espacio para cada gimnasio</strong><small>Los datos pertenecen únicamente a este gimnasio.</small></span></div></div></Card></div>
+    <Card className="team-card"><CardHeader><div><CardTitle>Equipo del gimnasio</CardTitle><CardDescription>Cuentas registradas y sus permisos actuales</CardDescription></div><Badge><UsersRound size={14} /> {data.users.length} {data.users.length === 1 ? "usuario" : "usuarios"}</Badge></CardHeader><div className="table-scroll"><table className="data-table"><thead><tr><th>USUARIO</th><th>ROL</th><th>ESTADO</th><th>REGISTRO</th></tr></thead><tbody>{data.users.map((user) => <tr key={user.id}><td><span className="table-user"><span className="team-avatar">{user.name.slice(0, 1).toUpperCase()}</span><span><strong>{user.name}{user.id === session.user.id && <small className="you-label">Tú</small>}</strong><small>{user.email}</small></span></span></td><td><Badge tone={user.role === "ADMIN" ? "accent" : "neutral"}>{user.role === "ADMIN" ? "Administrador" : "Recepción"}</Badge></td><td><Badge tone={user.isActive ? "success" : "neutral"}>{user.isActive ? "Habilitado" : "Deshabilitado"}</Badge></td><td>{formatDate(user.createdAt)}</td></tr>)}</tbody></table></div><div className="table-footer"><LockKeyhole size={14} /><Link className="record-link" href="/empleados">Gestionar empleados y accesos</Link></div></Card>
+  </>;
+}

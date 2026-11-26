@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { requireRole } from "@/lib/auth/session";
+import { getDb } from "@/lib/db";
+export default async function Notifications(){const ctx=await requireRole(["ADMIN"]);const rows=await getDb().payment.findMany({where:{gymId:ctx.gym.id,status:"PENDING",method:"TRANSFER"},include:{recordedBy:{select:{name:true}}},orderBy:{createdAt:"asc"},take:100});return <><div className="page-heading"><div><h1>Notificaciones</h1><p>Transferencias que requieren revisión bancaria</p></div></div><section className="card record-card">{rows.map(p=><p className="record-help" key={p.id}><Link className="record-link" href={`/pagos/${p.id}`}>Revisar transferencia {p.reference} · Q {p.amount.toFixed(2)}</Link> · Registró {p.recordedBy.name}</p>)}{!rows.length&&<p>No hay transferencias pendientes.</p>}<p className="record-help">Esta bandeja refleja pagos pendientes guardados. No se envían mensajes externos.</p></section></>;}

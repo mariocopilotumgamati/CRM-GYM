@@ -1,0 +1,81 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { getDb } from "@/lib/db";
+import type { AuthContext } from "@/lib/auth/types";
+import { AppError } from "@/lib/errors";
+import { customerSchema, planSchema, civilDate, membershipEnd } from "@/lib/membership-rules";
+import { z } from "zod";
+
+const denied = () => new AppError("FORBIDDEN", "No tienes permiso para esta operación.",403);
+const conflict = () => new AppError("CONFLICT", "El registro cambió o no está disponible. Recarga la página.",409);
+export async function saveCustomer(ctx:AuthContext, input:unknown) {
+  const data=customerSchema.parse(input);
+  return getDb().$transaction(async tx=>{
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    const duplicate=await tx.customer.findFirst({where:{gymId:ctx.gym.id, id:{not:data.id??""}, OR:[{phone:data.phone},{firstName:{equals:data.firstName,mode:"insensitive"},lastName:{equals:data.lastName,mode:"insensitive"}}]}});
+    if(duplicate && !data.allowDuplicate) throw new AppError("DUPLICATE",`Posible duplicado: ${duplicate.code}. Revisa la lista antes de confirmar.`,409);
+    const {id,version,allowDuplicate,...fields}=data;
+    const values={...fields,birthDate:fields.birthDate?new Date(`${fields.birthDate}T00:00:00Z`):null};
+    let customerId=id;
+    if(id){
+      const result=await tx.customer.updateMany({where:{id,gymId:ctx.gym.id,version,isActive:true},data:{...values,version:{increment:1}}});
+      if(!result.count) throw conflict();
+    }else{
+      const customer=await tx.customer.create({data:{...values,gymId:ctx.gym.id,code:`MG-${randomBytes(6).toString("hex").toUpperCase()}`,qrToken:randomBytes(32).toString("base64url"),qrVersion:1}});
+      customerId=customer.id;
+    }
+    await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:id?"CUSTOMER_UPDATED":"CUSTOMER_CREATED",entity:"Customer",entityId:customerId,metadata:{duplicateAcknowledged:!!duplicate && allowDuplicate}}});
+    return customerId!;
+  });
+}
+export async function archiveCustomer(ctx:AuthContext,id:string,version:number){
+  if(ctx.user.role!=="ADMIN")throw denied();
+  await getDb().$transaction(async tx=>{
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    const result=await tx.customer.updateMany({where:{id,gymId:ctx.gym.id,version,isActive:true},data:{isActive:false,version:{increment:1}}});
+    if(!result.count)throw conflict();
+    await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"CUSTOMER_ARCHIVED",entity:"Customer",entityId:id}});
+  });
+}
+export async function savePlan(ctx:AuthContext,input:unknown){
+  if(ctx.user.role!=="ADMIN")throw denied();
+  const {id,version,...data}=planSchema.parse(input);
+  return getDb().$transaction(async tx=>{
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    let planId=id;
+    if(id){const r=await tx.membershipPlan.updateMany({where:{id,gymId:ctx.gym.id,version},data:{...data,version:{increment:1}}});if(!r.count)throw conflict();}
+    else {planId=(await tx.membershipPlan.create({data:{...data,gymId:ctx.gym.id}})).id;}
+    await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"PLAN_SAVED",entity:"MembershipPlan",entityId:planId}});
+    return planId!;
+  });
+}
+const requestSchema=z.object({customerId:z.string().min(1),planId:z.string().min(1),startDate:civilDate,requestKey:z.string().uuid()});
+export async function requestMembership(ctx:AuthContext,input:unknown){
+  const data=requestSchema.parse(input);
+  return getDb().$transaction(async tx=>{
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${data.requestKey}, 0))`;
+    const existing=await tx.membership.findUnique({where:{requestKey:data.requestKey}});
+    if(existing){if(existing.gymId!==ctx.gym.id || existing.customerId!==data.customerId || existing.planId!==data.planId || existing.startDate.toISOString().slice(0,10)!==data.startDate)throw conflict();return existing.id;}
+    const customer=await tx.customer.findFirst({where:{id:data.customerId,gymId:ctx.gym.id,isActive:true}});
+    const plan=await tx.membershipPlan.findFirst({where:{id:data.planId,gymId:ctx.gym.id,isActive:true}});
+    if(!customer||!plan)throw conflict();
+    const end=membershipEnd(data.startDate,plan.durationDays);
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${customer.id}, 0))`;
+    const overlap=await tx.membership.findFirst({where:{gymId:ctx.gym.id,customerId:customer.id,status:{in:["PENDING","ACTIVE","FROZEN"]},startDate:{lte:end},endDate:{gte:new Date(`${data.startDate}T00:00:00Z`)}}});
+    if(overlap)throw new AppError("OVERLAP","Ya existe una membresía o solicitud para esas fechas. Elige una fecha posterior o cancela la solicitud anterior.",409);
+    const membership=await tx.membership.create({data:{...data,gymId:ctx.gym.id,startDate:new Date(`${data.startDate}T00:00:00Z`),endDate:end,planName:plan.name,appliedPrice:plan.price}});
+    await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"MEMBERSHIP_REQUESTED",entity:"Membership",entityId:membership.id}});
+    return membership.id;
+  });
+}
+export async function cancelMembership(ctx:AuthContext,id:string){
+  if(ctx.user.role!=="ADMIN")throw denied();
+  await getDb().$transaction(async tx=>{
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    if(await tx.payment.findFirst({where:{gymId:ctx.gym.id,membershipId:id,status:{in:["PENDING","CONFIRMED"]}}}))throw new AppError("PAYMENT_EXISTS","Resuelve el pago asociado antes de cancelar la solicitud.",409);
+    const r=await tx.membership.updateMany({where:{id,gymId:ctx.gym.id,status:"PENDING"},data:{status:"CANCELLED"}});
+    if(!r.count)throw conflict();
+    await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"MEMBERSHIP_CANCELLED",entity:"Membership",entityId:id}});
+  });
+}
