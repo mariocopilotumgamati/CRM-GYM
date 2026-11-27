@@ -19,7 +19,13 @@
  body,.workspace,.workspace-body,.main-content { background:white!important; color:black; margin:0!important; padding:0!important; }
  .qr-print { break-inside:avoid; border:1px solid #ccc; }
  .receipt,.receipt * { color:#111!important; background:white!important; border-color:#ddd!important; }
+ .reports,.reports * { color:#111!important; background:white!important; border-color:#ddd!important; }
+ .reports .table-scroll { overflow:visible; }
+ .reports .data-table { min-width:0; width:100%; table-layout:fixed; font-size:9pt; }
+ .reports td,.reports th { overflow-wrap:anywhere; white-space:normal; }
+ .reports tr { break-inside:avoid; }
 }
+.reports p { overflow-wrap:anywhere; }
 
 .record-card { padding:1.5rem; margin-bottom:1.5rem; }
 .record-card h2 { font-size:1.25rem; margin-bottom:1rem; }

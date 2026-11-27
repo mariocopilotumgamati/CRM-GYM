@@ -12,6 +12,9 @@ export function getDb(): PrismaClient {
   if (!globalDb.masterGymDb) {
     const adapter = new PrismaPg({
       connectionString: process.env.DATABASE_URL,
+      // Prisma serializes timestamp parameters without an offset. Keep the
+      // connection in UTC; business dates are converted explicitly to Guatemala.
+      options: "-c timezone=UTC",
       max: 5,
       connectionTimeoutMillis: 5_000,
       idleTimeoutMillis: 30_000,

@@ -38,9 +38,11 @@ No mostrar datos inventados como métricas reales. Los módulos pendientes deben
 - Historial financiero con anulaciones auditables, no borrados ordinarios. Evidencias de pago privadas con límites de tipo/tamaño. Recibos internos no equivalen a facturas FEL.
 - Las pruebas de integración deben usar un gimnasio/base de pruebas y retirar únicamente los datos creados por ellas. Nunca registrar datos financieros de demostración como actividad real.
 
-SalePayment contiene cobros de productos; Payment contiene cobros de membresías. Caja/reportes suman únicamente los confirmados de ambas fuentes, sin duplicar Sale.total. El POS actual admite efectivo; transferencias de productos y anulaciones siguen pendientes.
+SalePayment contiene cobros de productos; Payment contiene cobros de membresías. Caja/reportes suman únicamente los confirmados de ambas fuentes, sin duplicar Sale.total, y restan Compensation por fecha de reintegro. El POS admite efectivo y transferencias con comprobante privado y revisión ADMIN. Las pendientes reservan stock sin descuento físico; aprobar descuenta y libera reserva una sola vez, rechazar libera sin descuento. No vencen automáticamente ni permiten entrega anticipada. Anulaciones/devoluciones: solo ADMIN, ledger inmutable, motivo y confirmación del reintegro por método original; idempotencia y revisión contra duplicados, importes/unidades acumulados limitados al cobro. Anulación total sin compensaciones previas; devolución parcial de membresía conserva acceso, total lo cancela. Productos: precio histórico y reposición solo de unidades vendibles recuperadas. Efectivo sale del turno ADMIN abierto con saldo suficiente; no reescribir el cierre original ni duplicar la salida como CashMovement.
 
 Mensajería asistida: PREPARED no significa enviado; MANUAL_REPORTED solo declara un envío manual. No abrir enlaces externos ni enviar mensajes durante pruebas. Restauraciones locales solo en bases nuevas mastergym_restore_*, nunca sobrescribir mastergym. Respaldos incluyen evidencias pero excluyen sesiones; no son cifrados y quedan fuera de Git.
+
+Cierres: corregir solo el contado mediante CashClosingCorrection (ADMIN, motivo, revisión e idempotencia). Conservar CashShift y todas las correcciones anteriores; el turno permanece cerrado, esperado y movimientos no cambian. Reportes de cierres filtran por fecha del cierre original y muestran original y corrección vigente, incluso posterior al período; no sumar correcciones como ingresos/egresos. Reapertura física no implementada.
 
 ## Comandos
 

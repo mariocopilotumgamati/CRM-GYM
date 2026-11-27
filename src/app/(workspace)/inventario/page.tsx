@@ -22,7 +22,7 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
     <details className="card record-card"><summary>Nuevo producto</summary><RecordForm operation="product" fields={fields()} /></details>
     <form className="record-form"><label>Buscar por nombre o SKU<input className="input" name="q" defaultValue={q} maxLength={120} /></label><button className="record-link">Buscar</button></form>
     <p className="record-help">Hasta 100 productos por búsqueda.</p>
-    {products.map(p => <details className="card record-card" key={p.id}><summary>{p.sku} · {p.name} · Stock: {p.stock} {p.stock <= p.minimumStock ? "· Stock bajo" : ""} {!p.isActive && "· Inactivo"}</summary>
+    {products.map(p => <details className="card record-card" key={p.id}><summary>{p.sku} · {p.name} · Stock físico: {p.stock} · Reservado: {p.reservedStock} · Disponible: {p.stock - p.reservedStock} {p.stock - p.reservedStock <= p.minimumStock ? "· Stock bajo" : ""} {!p.isActive && "· Inactivo"}</summary>
       <RecordForm operation="product" hidden={{ id: p.id, version: String(p.version) }} fields={fields(p)} />
       <h2>Ajustar existencias</h2><RecordForm operation="stock" hidden={{ productId: p.id, requestKey: randomUUID() }} fields={[{ name: "delta", label: "Cantidad (+ entrada / − salida)", type: "number", required: true, min: "-1000000", max: "1000000" }, { name: "reason", label: "Motivo (mínimo 10 caracteres)", required: true, maxLength: 500 }]} submit="Registrar movimiento" />
     </details>)}{!products.length && <p>No hay productos para esta búsqueda.</p>}

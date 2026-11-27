@@ -29,7 +29,7 @@ La matriz se ampliará junto con las rutas reales. Toda operación nueva deberá
 
 ## Inventario y ventas
 
-ADMIN crea/edita/desactiva productos y registra entradas/salidas con motivo; ambos roles venden en efectivo. STAFF consulta únicamente sus ventas y no recibe costos de compra en el navegador. ADMIN consulta las del gimnasio. El servidor comprueba tenant, versión, stock y cobro; no acepta totales del cliente.
+ADMIN crea/edita/desactiva productos y registra entradas/salidas con motivo; ambos roles venden en efectivo o presentan transferencias con comprobante. Solo ADMIN aprueba/rechaza transferencias de su gimnasio. STAFF consulta únicamente sus ventas y comprobantes privados y no recibe costos de compra en el navegador. ADMIN consulta las del gimnasio. El endpoint `/api/sales/[id]/evidence` requiere sesión, tenant y autor autorizado; descarga sin caché. El servidor comprueba tenant, versión, stock disponible y cobro; no acepta totales del cliente. Aprobar requiere comprobar el dinero en el banco; rechazar exige motivo de al menos 10 caracteres.
 
 ## Caja y reportes
 
@@ -38,6 +38,14 @@ ADMIN y STAFF abren/cierran solo sus turnos. ADMIN consulta historial del gimnas
 ## WhatsApp asistido
 
 ADMIN configura contactos y consulta mensajes del gimnasio; STAFF prepara y consulta los propios. Preparación requiere cliente activo, consentimiento vigente y número válido; el enlace vuelve a comprobarlos y rechaza números modificados. Cambiar estado exige confirmación explícita y queda auditado. No se realiza ningún envío automático. Los respaldos se ejecutan localmente con permisos PostgreSQL del operador, fuera del navegador.
+
+## Corrección controlada de cierres
+
+Solo ADMIN del gimnasio corrige contado de un turno cerrado propio o de otro empleado, con motivo de 10–500 caracteres y versión vigente. STAFF consulta su propio historial, incluido original y correcciones, pero no puede corregir ni exportar reportes. Un turno abierto no admite correcciones. No hay reapertura física, modificación del esperado ni movimientos tardíos. La UI de Caja expone responsable, fecha, motivo y antes/después de cada corrección; Reportes y `/api/reports?view=cash` son exclusivos de ADMIN y exportan original/vigente, sin mezclarlo con ingresos.
+
+## Anulaciones y devoluciones
+
+Solo ADMIN registra compensaciones confirmadas de su gimnasio desde el detalle de Pagos/Ventas, con motivo de 10–500 caracteres y confirmación del reintegro realizado. Se usa el método del cobro original; transferencia exige referencia del reintegro, sin realizar operaciones bancarias automáticas. Efectivo exige turno ADMIN propio abierto y saldo suficiente. STAFF puede consultar compensaciones de sus propios cobros y sus recibos históricos; no puede crearlas. La devolución parcial de membresía conserva acceso y fechas; anulación o devolución acumulada total cancela la membresía, conservando asistencia e historial. Anular productos exige recuperación vendible de todas las unidades; devolución permite no reponer artículos dañados.
 
 ## Administración de empleados
 

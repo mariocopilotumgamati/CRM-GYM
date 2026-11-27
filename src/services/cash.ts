@@ -8,22 +8,25 @@ const money = z.string().regex(/^\d{1,8}(\.\d{1,2})?$/);
 const conflict = () => new AppError("CASH_CONFLICT", "El turno cambió o no pertenece a tu usuario. Recarga Caja.", 409);
 
 export async function cashTotals(tx: Prisma.TransactionClient, gymId: string, id: string) {
-  const [memberships, sales, incomes, expenses] = await Promise.all([
+  const [memberships, sales, incomes, expenses, refunds] = await Promise.all([
     tx.payment.aggregate({ where: { gymId, cashShiftId: id, method: "CASH", status: "CONFIRMED" }, _sum: { amount: true }, _count: true }),
     tx.salePayment.aggregate({ where: { gymId, cashShiftId: id, method: "CASH", status: "CONFIRMED" }, _sum: { amount: true }, _count: true }),
     tx.cashMovement.aggregate({ where: { gymId, cashShiftId: id, type: "INCOME" }, _sum: { amount: true }, _count: true }),
     tx.cashMovement.aggregate({ where: { gymId, cashShiftId: id, type: "EXPENSE" }, _sum: { amount: true }, _count: true }),
+    tx.compensation.aggregate({ where: { gymId, cashShiftId: id, method: "CASH" }, _sum: { amount: true }, _count: true }),
   ]);
   return {
     memberships: memberships._sum.amount ?? new Prisma.Decimal(0),
     sales: sales._sum.amount ?? new Prisma.Decimal(0),
     incomes: incomes._sum.amount ?? new Prisma.Decimal(0),
     expenses: expenses._sum.amount ?? new Prisma.Decimal(0),
+    refunds: refunds._sum.amount ?? new Prisma.Decimal(0),
+    refundCount: refunds._count,
     count: memberships._count + sales._count,
   };
 }
 export function expectedCash(opening: Prisma.Decimal, totals: Awaited<ReturnType<typeof cashTotals>>) {
-  return opening.plus(totals.memberships).plus(totals.sales).plus(totals.incomes).minus(totals.expenses);
+  return opening.plus(totals.memberships).plus(totals.sales).plus(totals.incomes).minus(totals.expenses).minus(totals.refunds);
 }
 export async function openCash(ctx: AuthContext, input: unknown) {
   const d = z.object({ opening: money, requestKey: z.string().uuid() }).parse(input);

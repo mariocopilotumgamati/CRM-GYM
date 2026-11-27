@@ -38,11 +38,23 @@ Relacionados: [[arquitectura]], [[flujos-negocio]].
 
 ## Inventario y ventas
 
-Product pertenece al gimnasio y conserva SKU único por gimnasio, categoría, costo/precio Decimal, existencias, mínimo, disponibilidad y versión. InventoryMovement registra cambios firmados, motivo, empleado, solicitud única y venta opcional con FK compuesta. Sale y SaleItem conservan empleado, fecha y precios/costos históricos. SalePayment guarda el cobro CASH/CONFIRMED asociado, único por venta. Todos se crean junto al descuento de existencias en una transacción. No hay borrados ordinarios.
+Product pertenece al gimnasio y conserva SKU único por gimnasio, categoría, costo/precio Decimal, existencias físicas, reservedStock, mínimo, disponibilidad y versión. SQL exige 0 ≤ reservedStock ≤ stock. InventoryMovement registra cambios físicos firmados, motivo, empleado, solicitud única y venta opcional con FK compuesta. Sale y SaleItem conservan empleado, fecha y precios/costos históricos. SalePayment guarda el cobro único por venta: CASH/CONFIRMED o TRANSFER con estados PENDING/CONFIRMED/REJECTED, referencia, evidencia privada binaria PNG/JPEG ≤ 2 MB, fecha/autor de decisión (FK compuesta al gimnasio) y motivo de rechazo.
+
+La solicitud TRANSFER incrementa reservedStock sin movimiento físico. La aprobación reduce stock y reservedStock y crea InventoryMovement; el rechazo solo reduce reservedStock. El mismo bloqueo transaccional por gimnasio serializa ventas, reservas, ajustes y decisiones. La clave de solicitud verifica autor, gimnasio, artículos, método, referencia y evidencia al reintentar. Una decisión repetida no modifica inventario ni auditoría; una decisión opuesta posterior se rechaza. No hay borrados ordinarios ni liberación automática. Los respaldos incluyen los bytes de SalePayment.
 
 ## Caja
 
 CashShift pertenece a Gym y User mediante claves compuestas. Conserva apertura, fondo, cierre, esperado, contado, diferencia y observación. Índice parcial: un turno abierto por empleado/gimnasio. Payment y SalePayment incluyen cashShiftId nullable. Los cobros anteriores quedan sin turno; no se reescribe historial. Los cierres y cobros usan el mismo bloqueo transaccional de gimnasio.
+
+## Correcciones de cierres
+
+`CashClosingCorrection` pertenece al gimnasio, turno cerrado y ADMIN mediante FK compuestas; conserva requestKey, revisión secuencial, esperado original, contado/diferencia anteriores y nuevos, motivo y fecha con zona horaria. Restricciones SQL: importes no negativos, diferencias exactas, revisión positiva, cambio real, motivo mínimo y clave única por turno/revisión. Trigger impide editar/borrar correcciones. El servicio comparte el bloqueo transaccional por gimnasio; reintentos idénticos son idempotentes y revisiones obsoletas se rechazan. `CashShift` no se modifica ni se reabre. El reporte de cierres filtra closedAt original y proyecta la última corrección; siempre conserva ambos pares de valores y el responsable. La corrección no entra en cashTotals ni en ingresos comerciales. Respaldo incluye la nueva tabla.
+
+## Compensaciones de cobros
+
+`Compensation` enlaza exactamente un Payment o SalePayment con claves compuestas de gimnasio, autor ADMIN, método original, importe Decimal, motivo, referencia bancaria, fecha, requestKey, huella de solicitud y revisión. `CompensationItem` enlaza unidades devueltas con SaleItem y declara si se reponen; InventoryMovement enlaza la compensación que repuso stock. Las dos tablas son inmutables mediante triggers SQL. Los cobros originales mantienen sus importes, confirmaciones y comprobantes.
+
+El bloqueo por gimnasio serializa límites acumulados, revisión, inventario, caja y auditoría. Una anulación es total y exige ausencia de compensaciones anteriores; una devolución admite parcialidades hasta el importe/unidades cobrados. La revisión evita duplicar un formulario obsoleto aunque cambie requestKey; un reintento idéntico conserva el mismo resultado. Efectivo se resta una vez desde Compensation en el turno ADMIN abierto; nunca genera CashMovement adicional ni altera un cierre previo. El reporte incorpora importes negativos por fecha del reintegro, enlaza cobro original en CSV y descuenta unidades devueltas de las ventas netas. Los respaldos incluyen ambas tablas.
 
 ## Mensajería asistida
 

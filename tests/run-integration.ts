@@ -66,7 +66,7 @@ async function verifyCashBackup(databaseUrl: string, env: NodeJS.ProcessEnv) {
   await assert.rejects(restoreNewDatabase(databaseUrl, backup, target), { message: "El destino ya existe; no se sobrescribe." });
   const original = new Client({ connectionString: databaseUrl });
   const restored = new Client({ connectionString: databaseUrl.replace(/mastergym_test$/, target) });
-  const tables = ["Gym", "User", "Customer", "Membership", "Attendance", "Payment", "PaymentEvidence", "Product", "Sale", "SaleItem", "SalePayment", "InventoryMovement", "CashShift", "CashMovement", "AssistedMessage", "AuditLog"];
+  const tables = ["Gym", "User", "Customer", "Membership", "Attendance", "Payment", "PaymentEvidence", "Product", "Sale", "SaleItem", "SalePayment", "InventoryMovement", "CashShift", "CashMovement", "AssistedMessage", "AuditLog", "Compensation", "CompensationItem", "CashClosingCorrection"];
   try {
     await original.connect();
     await restored.connect();
@@ -85,9 +85,13 @@ async function verifyCashBackup(databaseUrl: string, env: NodeJS.ProcessEnv) {
 }
 
 async function verify() {
+  const reportsOnly = process.argv.includes("--reports-only");
+  const closingsOnly = process.argv.includes("--closings-only");
+  const refundsOnly = process.argv.includes("--refunds-only");
+  const salesOnly = process.argv.includes("--sales-only");
   const cashOnly = process.argv.includes("--cash-only");
   if (!existsSync(executable("initdb"))) throw new Error("Configura PG_BIN con la carpeta bin de PostgreSQL para ejecutar la prueba aislada.");
-  if (!cashOnly && !existsSync(path.join(root, ".next", "BUILD_ID"))) throw new Error("Ejecuta npm run build antes de test:integration.");
+  if (!reportsOnly && !cashOnly && !salesOnly && !refundsOnly && !closingsOnly && !existsSync(path.join(root, ".next", "BUILD_ID"))) throw new Error("Ejecuta npm run build antes de test:integration.");
   const pgPort = await freePort();
   const appPort = await freePort();
   const databaseUrl = `postgresql://mastergym_test:${secret}@127.0.0.1:${pgPort}/mastergym_test`;
@@ -116,6 +120,14 @@ async function verify() {
   try { await maintenance.query('CREATE DATABASE "mastergym_test"'); } finally { await maintenance.end(); }
   console.log("Aplicando migraciones en la base temporal...");
   await run(process.execPath, ["node_modules/prisma/build/index.js", "migrate", "deploy"], env);
+  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/reports.integration.ts"], env);
+  if (reportsOnly) return;
+  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/sale-transfers.integration.ts"], env);
+  if (salesOnly) return;
+  if (!cashOnly) await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/compensations.integration.ts"], env);
+  if (refundsOnly) return;
+  if (!cashOnly) await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/cash-corrections.integration.ts"], env);
+  if (closingsOnly) return;
   if (cashOnly) {
     const tableCount = await verifyCashBackup(databaseUrl, env);
     writeFileSync(path.join(resultsDir, "cash-integration-summary.txt"), `PASS: migraciones, caja y contenido de ${tableCount} tablas tras respaldo/restauración en base nueva. Sin seed ni navegador.\n`, "utf8");

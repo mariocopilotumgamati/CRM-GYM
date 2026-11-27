@@ -145,6 +145,7 @@ test("ADMIN creates a plan; STAFF registers, edits and requests a pending member
  await expect(page.getByRole("heading",{name:"Cliente prueba Recepcion"})).toBeVisible();
  await page.getByLabel("Observaciones").fill("Datos actualizados");
  await page.getByRole("button",{name:"Guardar",exact:true}).click();
+ await expect.poll(async () => (await db.query('SELECT notes FROM "Customer" WHERE id=$1',[page.url().split("/").pop()!])).rows[0]?.notes).toBe("Datos actualizados");
  await page.reload();await expect(page.getByLabel("Observaciones")).toHaveValue("Datos actualizados");
  await page.getByRole("button",{name:"Crear solicitud"}).click();
  await expect(page.getByRole("cell",{name:"Pendiente de pago",exact:true})).toBeVisible();
@@ -277,7 +278,7 @@ test("inventory product entry and cash sale persist through the browser", async 
  await product.getByLabel("Cantidad (+ entrada / − salida)").fill("10");
  await product.getByLabel("Motivo (mínimo 10 caracteres)").fill("Compra inicial verificada");
  await product.getByRole("button",{name:"Registrar movimiento"}).click();
- await expect(product.locator("summary")).toContainText("Stock: 10");
+ await expect(product.locator("summary")).toContainText("Stock físico: 10");
  await page.getByRole("button",{name:"Cerrar sesión",exact:true}).click();await expect(page).toHaveURL(/\/login/);
  await login(page,"STAFF");await page.goto("/ventas");
  await page.getByLabel(`Cantidad ${name}`,{exact:true}).fill("2");
@@ -289,6 +290,117 @@ test("inventory product entry and cash sale persist through the browser", async 
  await page.reload();expect((await db.query('SELECT stock FROM "Product" WHERE name=$1',[name])).rows[0].stock).toBe(8);
  await page.screenshot({path:path.resolve("test-results/sale-receipt.png"),fullPage:true});
  await page.goto("/inventario");await expect(page).not.toHaveURL(/\/inventario$/);
+});
+
+test("product transfer evidence approval and rejection", async ({page, request}) => {
+ test.setTimeout(90000);
+ const id = `transfer-${randomBytes(6).toString("hex")}`;
+ await db.query('INSERT INTO "Product" (id,"gymId",sku,name,category,cost,price,stock) SELECT $1::text,id,$1::text,$1::text,\'Test\',0.10,0.30,10 FROM "Gym" WHERE slug=\'master-gym\'', [id]);
+ await login(page,"STAFF");
+ const submit = async () => {
+   await page.goto("/ventas");
+   await page.getByLabel(`Cantidad ${id}`,{exact:true}).fill("3");
+   await page.getByLabel("Método",{exact:true}).selectOption("TRANSFER");
+   await page.getByLabel("Referencia",{exact:true}).fill(id);
+   await page.getByLabel("Comprobante PNG/JPEG (máximo 2 MB)").setInputFiles({name:"proof.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=","base64")});
+   await page.getByRole("button",{name:"Registrar transferencia pendiente"}).click();
+   await expect(page.getByRole("heading",{name:"Solicitud de venta"})).toBeVisible();
+   return page.url().split("/").pop()!;
+ };
+ const sale = await submit();
+ await expect(page.getByRole("button",{name:"Aprobar transferencia"})).toHaveCount(0);
+ expect((await db.query('SELECT stock,"reservedStock" FROM "Product" WHERE id=$1',[id])).rows[0]).toEqual({stock:10,reservedStock:3});
+ expect((await request.get(`/api/sales/${sale}/evidence`)).status()).toBe(401);
+ const proof = await page.request.get(`/api/sales/${sale}/evidence`);
+ expect(proof.status()).toBe(200);expect(proof.headers()["cache-control"]).toBe("private, no-store");
+ await page.getByRole("button",{name:"Cerrar sesión",exact:true}).click();await expect(page).toHaveURL(/\/login/);
+ await login(page,"ADMIN");await page.goto("/notificaciones");
+ await page.getByRole("link",{name:new RegExp(`Revisar venta por transferencia ${id}`)}).click();
+ await page.getByRole("button",{name:"Aprobar transferencia",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Recibo de venta"})).toBeVisible();
+ expect((await db.query('SELECT stock,"reservedStock" FROM "Product" WHERE id=$1',[id])).rows[0]).toEqual({stock:7,reservedStock:0});
+ await submit();
+ await page.getByLabel("Motivo de rechazo (mínimo 10 caracteres)").fill("No se recibió la transferencia");
+ await page.getByRole("button",{name:"Rechazar transferencia"}).click();
+ await expect(page.getByText("Transferencia · Rechazada: reserva liberada",{exact:true})).toBeVisible();
+ expect((await db.query('SELECT stock,"reservedStock" FROM "Product" WHERE id=$1',[id])).rows[0]).toEqual({stock:7,reservedStock:0});
+});
+
+test("audited compensation forms preserve receipts and update membership stock cash and reports", async ({page}) => {
+ test.setTimeout(90000);
+ const id=`refund-${randomBytes(6).toString("hex")}`;
+ const gym=(await db.query('SELECT id FROM "Gym" WHERE slug=$1',["master-gym"])).rows[0].id;
+ await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"updatedAt") VALUES ($1::text,$2,$1::text,\'Refund\',\'Fixture\',\'55550077\',now())',[id,gym]);
+ await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1::text,$2,$1::text,1,10,now())',[id,gym]);
+ await db.query('INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1::text,$2,$1::text,$1::text,\'Refund test\',(now() AT TIME ZONE \'America/Guatemala\')::date,(now() AT TIME ZONE \'America/Guatemala\')::date,10,\'PENDING\',$3)',[id,gym,crypto.randomUUID()]);
+ await db.query('INSERT INTO "Product" (id,"gymId",sku,name,category,cost,price,stock) VALUES ($1::text,$2,$1::text,$1::text,\'Test\',0.10,2.50,10)',[id,gym]);
+ await login(page,"STAFF");await page.goto(`/pagos/nuevo?membership=${id}`);
+ await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Registrar pago"}).click();
+ await expect(page.getByRole("heading",{name:"Recibo interno"})).toBeVisible();
+ const paymentId=page.url().split("/").pop()!;
+ await expect(page.getByText("Registrar anulación o devolución",{exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Cerrar sesión",exact:true}).click();await expect(page).toHaveURL(/\/login/);
+ await login(page,"ADMIN");await page.goto("/caja");
+ await page.getByLabel("Fondo inicial Q",{exact:true}).fill("20");await page.getByRole("button",{name:"Abrir turno",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Mi turno abierto"})).toBeVisible();
+ await page.goto(`/pagos/${paymentId}`);await page.getByText("Registrar anulación o devolución",{exact:true}).click();
+ await page.getByLabel("Importe a devolver Q").fill("10.01");await page.getByLabel("Motivo de compensación").fill("Devolución acordada con el cliente");
+ await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Registrar compensación",exact:true}).click();
+ await expect(page.getByRole("alert").filter({hasText:"supera el importe"})).toBeVisible();
+ await page.getByLabel("Importe a devolver Q").fill("4.00");await page.getByLabel("Motivo de compensación").fill("Devolución acordada con el cliente");await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Registrar compensación",exact:true}).click();
+ await expect(page.getByText(/Reintegrado: Q 4.00/)).toBeVisible();
+ expect((await db.query('SELECT status FROM "Membership" WHERE id=$1',[id])).rows[0].status).toBe("ACTIVE");
+ const receipt=await page.request.get(`/api/payments/${paymentId}/receipt`);expect(await receipt.text()).toContain("Neto actual: GTQ 6.00");
+ // Reload gives a fresh revision/key for an intentional second partial refund.
+ await page.reload();await page.getByText("Registrar anulación o devolución",{exact:true}).click();
+ await page.getByLabel("Importe a devolver Q").fill("6.00");await page.getByLabel("Motivo de compensación").fill("Devolución final acordada con cliente");
+ await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Registrar compensación",exact:true}).click();
+ await expect(page.getByText(/Reintegrado: Q 10.00/)).toBeVisible();
+ expect((await db.query('SELECT status FROM "Membership" WHERE id=$1',[id])).rows[0].status).toBe("CANCELLED");
+ expect((await db.query('SELECT status FROM "Payment" WHERE id=$1',[paymentId])).rows[0].status).toBe("CONFIRMED");
+ await page.goto("/ventas");await page.getByLabel(`Cantidad ${id}`,{exact:true}).fill("4");await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Confirmar venta",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Recibo de venta"})).toBeVisible();
+ const saleId=page.url().split("/").pop()!;
+ await page.getByText("Registrar anulación o devolución",{exact:true}).click();
+ await page.getByLabel("Operación compensatoria",{exact:true}).selectOption("VOID");
+ await page.getByLabel("Motivo de compensación").fill("Anulación con productos recuperados");
+ await page.getByRole("checkbox").nth(0).check();await page.getByRole("checkbox").nth(1).check();
+ await page.getByRole("button",{name:"Registrar compensación",exact:true}).click();
+ await expect(page.getByText(/Cobro anulado/)).toBeVisible();await page.reload();
+ expect((await db.query('SELECT stock FROM "Product" WHERE id=$1',[id])).rows[0].stock).toBe(10);
+ expect((await db.query('SELECT count(*)::int AS count FROM "Compensation" c JOIN "SalePayment" p ON c."salePaymentId"=p.id WHERE p."saleId"=$1',[saleId])).rows[0].count).toBe(1);
+ const report=await page.request.get("/api/reports");expect(report.status()).toBe(200);expect(await report.text()).toContain("-10.00");
+ await page.goto("/caja");await expect(page.getByRole("heading",{name:"Efectivo esperado: Q 10.00",exact:true})).toBeVisible();
+ await page.getByLabel("Efectivo contado Q",{exact:true}).fill("10");await page.getByRole("button",{name:"Cerrar turno",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Abrir mi turno",exact:true})).toBeVisible();
+});
+
+test("ADMIN corrects a closed cash count with original audit and separate report preserved", async ({page}) => {
+ test.setTimeout(60000);
+ await login(page,"STAFF");await page.goto("/caja");
+ await page.getByLabel("Fondo inicial Q",{exact:true}).fill("37.25");await page.getByRole("button",{name:"Abrir turno",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Mi turno abierto"})).toBeVisible();
+ await page.getByLabel("Efectivo contado Q",{exact:true}).fill("36.25");await page.getByLabel("Observación (obligatoria si hay diferencia)").fill("Faltante observado al cerrar turno");
+ await page.getByRole("button",{name:"Cerrar turno",exact:true}).click();await expect(page.getByRole("heading",{name:"Abrir mi turno",exact:true})).toBeVisible();
+ const result=await db.query('SELECT s.* FROM "CashShift" s JOIN "User" u ON u.id=s."actorId" JOIN "Gym" g ON g.id=s."gymId" WHERE u.email=$1 AND g.slug=\'master-gym\' AND s.opening=37.25 ORDER BY s."openedAt" DESC LIMIT 1',[process.env.SEED_STAFF_EMAIL]);
+ const original=result.rows[0], id=original.id;
+ const detail=page.locator("details").filter({has:page.locator("summary",{hasText:id})});
+ await detail.locator("summary").click();await expect(page.getByRole("button",{name:"Registrar corrección de cierre"})).toHaveCount(0);
+ expect((await page.request.get("/api/reports?view=cash")).status()).toBe(403);
+ await page.getByRole("button",{name:"Cerrar sesión",exact:true}).click();await expect(page).toHaveURL(/\/login/);
+ await login(page,"ADMIN");await page.goto("/caja");await detail.locator("summary").click();
+ await detail.getByLabel("Contado corregido Q",{exact:true}).fill("38.25");await detail.getByLabel("Motivo de corrección (mínimo 10 caracteres)").fill("Reconteo documentado de efectivo");
+ await detail.getByRole("button",{name:"Registrar corrección de cierre"}).click();
+ await expect(detail.getByText(/Contado vigente: Q 38.25/)).toBeVisible();
+ expect((await db.query('SELECT * FROM "CashShift" WHERE id=$1',[id])).rows[0]).toEqual(original);
+ const corrections=await db.query('SELECT id FROM "CashClosingCorrection" WHERE "cashShiftId"=$1',[id]);expect(corrections.rows).toHaveLength(1);
+ expect((await db.query('SELECT count(*)::int AS count FROM "AuditLog" WHERE "entityId"=$1 AND action=\'CASH_CLOSING_CORRECTED\'',[corrections.rows[0].id])).rows[0].count).toBe(1);
+ await page.reload();await detail.locator("summary").click();await expect(detail.getByText(/Contado Q 36.25/).first()).toBeVisible();
+ const csv=await page.request.get("/api/reports?view=cash");expect(csv.status()).toBe(200);
+ const text=await csv.text();expect(text).toContain(id);expect(text).toContain("36.25");expect(text).toContain("38.25");expect(text).toContain("Reconteo documentado de efectivo");
+ const income=await page.request.get("/api/reports");expect(await income.text()).not.toContain(corrections.rows[0].id);
+ await page.goto("/reportes");await expect(page.getByRole("heading",{name:"Cierres del periodo: original y vigente"})).toBeVisible();
+ const row=page.getByRole("row").filter({hasText:id});await expect(row).toContainText("Q 36.25 / Q 38.25");await expect(row).toContainText("Q -1.00 / Q 1.00");
 });
 
 test("cash opening closing and protected commercial export",async({page})=>{
@@ -310,6 +422,43 @@ test("cash opening closing and protected commercial export",async({page})=>{
  const exportFile=await page.request.get("/api/reports");expect(exportFile.status()).toBe(200);expect(await exportFile.text()).toContain("Importe GTQ");
  expect((await page.request.get("/api/reports?from=invalid")).status()).toBe(400);
  await page.screenshot({path:path.resolve("test-results/reports.png"),fullPage:true});
+});
+
+test("reports filters pagination mobile and print",async({page})=>{
+ await login(page,"ADMIN");
+ const marker=`reports-${randomBytes(5).toString("hex")}`;
+ const actor=(await db.query('SELECT id,"gymId" FROM "User" WHERE email=$1',[process.env.SEED_ADMIN_EMAIL])).rows[0];
+ for(let i=0;i<26;i++){
+  const id=`${marker}-${String(i).padStart(2,"0")}`;
+  await db.query('INSERT INTO "Sale" (id,"gymId","actorId","requestKey",total,"createdAt") VALUES ($1,$2,$3,gen_random_uuid(),0.10,now())',[id,actor.gymId,actor.id]);
+  await db.query('INSERT INTO "SalePayment" (id,"gymId","saleId",amount,method,status,"createdAt") VALUES ($1,$2,$1,0.10,\'CASH\',\'CONFIRMED\',now())',[id,actor.gymId]);
+ }
+ await page.goto("/reportes");
+ await page.getByLabel("Buscar cobro, turno o empleado").fill(marker);
+ await page.getByLabel("Método de pago",{exact:true}).selectOption("CASH");
+ await page.getByLabel("Empleado",{exact:true}).selectOption(actor.id);
+ await page.getByRole("button",{name:"Aplicar filtros"}).click();
+ await expect(page.getByRole("heading",{name:"Ingresos netos: Q 2.60",exact:true})).toBeVisible();
+ const section=page.locator("section").filter({has:page.getByRole("heading",{name:"Detalle de movimientos",exact:true})});
+ await expect(section.locator("tbody tr")).toHaveCount(25);
+ await page.getByRole("link",{name:"Siguiente",exact:true}).click();
+ await expect(section.locator("tbody tr")).toHaveCount(1);
+ const response=await page.request.get((await page.getByRole("link",{name:"Descargar detalle CSV"}).getAttribute("href"))!);
+ expect(response.status()).toBe(200);expect((await response.text()).trim().split("\r\n")).toHaveLength(27);
+ expect((await page.request.get("/api/reports?method=CARD")).status()).toBe(400);
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.locator(".sidebar")).toBeHidden();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.screenshot({path:path.resolve("test-results/reports-step6-mobile.png"),fullPage:true});
+ await page.setViewportSize({width:1123,height:794});
+ await page.emulateMedia({media:"print"});
+ await expect(page.getByRole("button",{name:"Aplicar filtros"})).toBeHidden();
+ await expect(section.getByRole("heading",{name:"Detalle de movimientos"})).toBeVisible();
+ await page.screenshot({path:path.resolve("test-results/reports-step6-print.png"),fullPage:true});
+ await page.emulateMedia({media:"screen"});
+ await page.goto("/reportes?from=2026-02-30");await expect(page.getByRole("alert").filter({hasText:"fechas válidas"})).toBeVisible();
+ await page.getByRole("link",{name:"Restablecer filtros"}).click();
+ await expect(page.getByRole("heading",{name:"Reportes comerciales"})).toBeVisible();
 });
 
 test("ADMIN manages employees and STAFF cannot access the page",async({page})=>{

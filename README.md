@@ -2,7 +2,7 @@
 
 Sistema local de administración de gimnasios. Implementación progresiva hasta **FASE 4**: arquitectura, autenticación, clientes, planes, membresías, QR, asistencia y pagos.
 
-Clientes y planes pueden crearse y editarse. Las membresías se activan al confirmar su pago: efectivo al registrarlo y transferencia tras aprobación ADMIN. Incluye comprobantes privados y recibos internos. Inventario, ventas y caja siguen pendientes; las opciones futuras se identifican en la navegación. No se muestran ingresos ficticios.
+Clientes y planes pueden crearse y editarse. Las membresías se activan al confirmar su pago: efectivo al registrarlo y transferencia tras aprobación ADMIN. Incluye comprobantes privados y recibos internos, inventario, ventas en efectivo o transferencia y caja. Los pendientes se detallan en `docs/roadmap.md`. No se muestran ingresos ficticios.
 
 ## Requisitos
 
@@ -118,13 +118,31 @@ Las notas originales de Obsidian se conservan. No hay publicación web, integrac
 
 ## Inventario y punto de venta
 
-ADMIN: abre Inventario, crea producto con SKU/costo/precio/mínimo y registra una entrada positiva con motivo. STAFF: abre Ventas, selecciona cantidades y confirma únicamente el efectivo recibido. El recibo se puede imprimir. Las salidas manuales usan cantidades negativas; nunca se admite stock negativo. Si cambia precio o stock mientras cobras, recarga y revisa el importe. Ventas de productos por transferencia y devoluciones todavía no están disponibles.
+ADMIN: abre Inventario, crea producto con SKU/costo/precio/mínimo y registra una entrada positiva con motivo. STAFF: abre Ventas, selecciona cantidades y confirma únicamente el efectivo recibido, o selecciona Transferencia y adjunta referencia y comprobante privado PNG/JPEG de hasta 2 MB. ADMIN revisa en Notificaciones o en el detalle de venta y aprueba tras verificar el banco, o rechaza con motivo de al menos 10 caracteres. STAFF solo consulta sus ventas y comprobantes; ADMIN consulta los de su gimnasio.
+
+Las transferencias pendientes reservan unidades: disponible = stock físico − reservado. No descontar ni entregar físicamente antes de aprobar. Aprobar libera la reserva y descuenta stock en una sola transacción; rechazar solo libera la reserva. No hay vencimiento automático. Ventas y ajustes no pueden consumir unidades reservadas. Precios/costos quedan fijados al registrar la solicitud; desactivar el producto no cancela reservas previas. Reintentos y doble aprobación no duplican descuentos. Solo las confirmadas muestran recibo imprimible (no FEL) e ingresos; la fecha del ingreso por transferencia es su aprobación. Las transferencias no se asocian a turnos de efectivo. Devoluciones/anulaciones disponibles mediante compensaciones auditadas (ver apartado siguiente).
+
+Despliegue de este bloque: respaldar antes de aplicar `20261126000100_sale_transfers` mediante `npm.cmd run db:migrate` y regenerar Prisma/reiniciar la aplicación. La migración agrega reservas, evidencia privada y decisión ADMIN; conserva ventas en efectivo previas. Las evidencias de productos se guardan en `SalePayment` y quedan incluidas en los respaldos existentes. Verificación aislada dirigida: `npm.cmd run test:integration -- --sales-only`.
+
+## Anulaciones y devoluciones de cobros
+
+ADMIN abre el detalle de un pago confirmado o venta y despliega **Registrar anulación o devolución**. Anulación: importe total, sin devoluciones previas; en productos exige recuperar todas las unidades vendibles. Devolución: indicar importe para membresía, o unidades de producto (importe calculado al precio original), y si se reponen al inventario. Nunca devolver más que el saldo/unidades originales. Motivo obligatorio; confirmar el reintegro realmente realizado por el mismo método. Transferencias requieren referencia bancaria. Efectivo exige turno ADMIN abierto y suficiente saldo; registra una salida compensatoria, sin alterar cierres anteriores ni duplicar movimientos extra.
+
+La devolución total cancela la membresía y su acceso; una parcial conserva fechas/acceso. Recibos e importes originales se conservan junto al historial compensatorio y neto actualizado. Reportes muestra cobros brutos, reintegros y neto por fecha real de cada operación. Las correcciones aparecen en el CSV con ID del cobro original. Reintentar no duplica y un formulario obsoleto exige recargar.
+
+Migración `20261126000200_compensations`: pendiente operativa hasta respaldar, ejecutar `npm.cmd run db:migrate`, regenerar Prisma y reiniciar. Pruebas aisladas: `npm.cmd run test:integration -- --refunds-only`.
 
 ## Caja y reportes
 
 Cada empleado abre Caja con su fondo inicial antes de cobrar. Los nuevos pagos y ventas en efectivo se asocian automáticamente a su turno abierto. Para cerrar, introduce el efectivo contado y explica cualquier diferencia (mínimo 10 caracteres). El cierre guarda un saldo definitivo; las transferencias no forman parte del efectivo. Cobrar sin turno sigue permitido, pero se muestra como efectivo sin turno y no se asigna retroactivamente. ADMIN consulta los turnos del gimnasio; cada empleado solo cierra los propios.
 
-Reportes (ADMIN) filtra 1–366 días de Guatemala, muestra ingresos confirmados, evolución diaria, cobros por empleado y productos más vendidos; permite descargar CSV. La fecha de ingreso de membresía es la confirmación, no la presentación de la transferencia. El dashboard muestra ingresos de hoy/mes y vencimientos próximos; STAFF ve únicamente sus cobros/actividad y el estado compartido de membresías.
+Reportes (ADMIN) filtra 1–366 días de Guatemala, empleado y método; busca por ID de cobro/turno o nombre del empleado. Muestra clientes únicos atendidos, visitas diarias, ingresos por turno/empleado y productos netos. Movimientos y cierres tienen páginas de 25 filas; los CSV exportan todo el filtro en lotes de 500. «Imprimir» imprime resumen y páginas visibles, con colores legibles y tablas ajustadas. Asistencia aplica fecha/empleado; cierres ignoran método y buscan turno/empleado. La fecha de ingreso de membresía es la confirmación, no la presentación de la transferencia. El dashboard muestra ingresos de hoy/mes y vencimientos próximos; STAFF ve únicamente sus cobros/actividad y el estado compartido de membresías. La conexión de base usa UTC; las fechas de negocio siguen en Guatemala. No se modifica historial previo.
+
+## Corregir un cierre de caja
+
+ADMIN abre Caja → historial de turnos → turno cerrado → **Corregir contado del cierre**. Introduce contado corregido y motivo (mínimo 10 caracteres). Se agrega una versión auditable; se conservan fecha, contado, diferencia y observación originales. El esperado no se edita. No se reabre el turno ni se aceptan movimientos tardíos; el ajuste del contado tampoco mueve dinero. STAFF puede ver las correcciones de sus propios turnos.
+
+Reportes muestra **Cierres del periodo: original y vigente** y ofrece **Descargar cierres CSV**. El período selecciona fecha de cierre original; la versión vigente puede haberse registrado después. Los ingresos comerciales se mantienen independientes. Para probar sin datos operativos: `npm.cmd run test:integration -- --closings-only`. Antes del uso operativo: respaldo, migraciones (incluida `20261127000100_cash_closing_corrections`), regenerar Prisma y reiniciar la aplicación.
 
 ## WhatsApp asistido y respaldo local
 
