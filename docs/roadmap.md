@@ -6,9 +6,9 @@ La solicitud actual prioriza únicamente el paso 6; congelación y foto siguen p
 
 - [ ] 1. Congelar membresías.
 - [ ] 2. Foto privada del cliente.
-- [x] 3. Transferencias de ventas de productos (`SalePayment`): comprobante privado, revisión ADMIN, reservas y concurrencia verificadas; migración operativa pendiente (ver [[pruebas]]).
-- [x] 4. Anulaciones/devoluciones mediante operaciones compensatorias auditadas; verificadas, migración operativa pendiente (ver [[pruebas]]).
-- [x] 5. Corrección controlada de cierres (alternativa solicitada a la reapertura): ADMIN, motivo, original intacto, auditoría y reportes verificados; turno permanece cerrado. Migración operativa pendiente.
+- [x] 3. Transferencias de ventas de productos (`SalePayment`): comprobante privado, revisión ADMIN, reservas y concurrencia verificadas; migración operativa aplicada con respaldo previo (ver [[pruebas]]).
+- [x] 4. Anulaciones/devoluciones mediante operaciones compensatorias auditadas; verificadas, migración operativa aplicada con respaldo previo (ver [[pruebas]]).
+- [x] 5. Corrección controlada de cierres (alternativa solicitada a la reapertura): ADMIN, motivo, original intacto, auditoría y reportes verificados; turno permanece cerrado. Migración operativa aplicada con respaldo previo.
 - [x] 6 Reportes: clientes atendidos, visitas diarias, cobros/ventas por turno y empleado; filtros empleado/método de pago; paginación y búsqueda; exportaciones eficientes; formularios, móvil, impresión.
 - [ ] 7 Contraseña propia (verifica actual, revoca sesiones) y recuperación sin admin.
 - [ ] 8 Passkeys: registro, login, revocación; desafío de un solo uso, origen/RP ID, aislamiento por gimnasio, acceso alternativo.

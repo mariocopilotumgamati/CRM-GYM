@@ -1,5 +1,9 @@
 # Pruebas
 
+## Corrección operativa de esquema — 27 de noviembre de 2026
+
+El error de columna ausente en `SalePayment.findMany` se debía a las tres migraciones pendientes: mastergym tenía 9 migraciones y ninguna de las 6 columnas de transferencias. Se creó respaldo previo `backups/mastergym-2026-11-27T17-07-10-543Z-e9e7a552.dump` con manifiesto y se aplicaron las migraciones 20261126000100_sale_transfers, 20261126000200_compensations y 20261127000100_cash_closing_corrections mediante migrate deploy. Verificado: 12 migraciones aplicadas, 6/6 columnas presentes, Prisma regenerado y lecturas reales de reportes comerciales/cierres correctas. No se registraron pagos ni datos de prueba, no se ejecutó seed ni reset. Reiniciar el servidor de desarrollo del usuario para renovar su cliente Prisma. Esta actualización sustituye las menciones históricas de migración operativa pendiente; no avanza al paso 7.
+
 ## Paso 6: reportes y usabilidad — 27 de noviembre de 2026
 
 Completados clientes únicos atendidos, visitas diarias, cobros/ventas por turno y empleado, filtros empleado/método, búsqueda por ID/empleado, detalle y cierres de 25 filas, CSV completo por lotes de 500, formulario validado, móvil e impresión. Se reutilizan reportes y cierres existentes. El CSV no carga evidencias privadas y protege fórmulas; conserva permisos ADMIN/tenant. Totales del período no dependen de la página; el resumen comercial todavía agrega registros del intervalo en memoria (máximo 366 días); las exportaciones usan memoria acotada por lote.
