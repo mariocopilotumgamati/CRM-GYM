@@ -191,6 +191,8 @@ model Customer {
   whatsapp             String            @default("") @db.VarChar(20)
   birthDate            DateTime?         @db.Date
   notes                String            @default("") @db.VarChar(2000)
+  emergencyContactName  String           @default("") @db.VarChar(120)
+  emergencyContactPhone String           @default("") @db.VarChar(20)
   communicationConsent Boolean           @default(false)
   qrToken              String?           @unique @db.VarChar(43)
   qrVersion            Int               @default(0)

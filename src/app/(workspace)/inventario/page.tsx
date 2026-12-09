@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { ExportButton } from "@/components/export-button";
 import { PackageOpen, History } from "lucide-react";
 import { InlineEdit } from "@/components/inline-edit";
 import { EmptyState } from "@/components/empty-state";
@@ -29,7 +30,7 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
   const products = await getDb().product.findMany({ where: { gymId: ctx.gym.id, OR: [{ name: { contains: q.slice(0,120), mode: "insensitive" } }, { sku: { contains: q.slice(0,120), mode: "insensitive" } }, { barcode: q.slice(0,60) }] }, orderBy: { name: "asc" }, take: 100, include: { image: { select: { updatedAt: true } } } });
   const movements = await getDb().inventoryMovement.findMany({ where: { gymId: ctx.gym.id }, include: { product: { select: { name: true } }, actor: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 50 });
   const categories = (await getDb().product.findMany({ where: { gymId: ctx.gym.id }, distinct: ["category"], select: { category: true }, orderBy: { category: "asc" }, take: 12 })).map(c => c.category);
-  return <><div className="page-heading"><div><p className="eyebrow muted-eyebrow">TIENDA Y INVENTARIO</p><h1>Productos<span className="heading-dot">.</span></h1><p>Agrega foto, código de barras, precio y existencias.</p></div></div>
+  return <><div className="page-heading"><div><p className="eyebrow muted-eyebrow">TIENDA Y INVENTARIO</p><h1>Productos<span className="heading-dot">.</span></h1><p>Agrega foto, código de barras, precio y existencias.</p></div><ExportButton kind="products" /></div>
     <QuickProductForm categories={categories} />
     <InventoryScanner key={randomUUID()} />
     <form className="record-form"><label>Buscar por nombre, SKU o código de barras<input className="input" name="q" defaultValue={q} maxLength={120} /></label><button className="record-link">Buscar</button></form>

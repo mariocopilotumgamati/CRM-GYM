@@ -8,6 +8,8 @@ export function customerFields(values:Record<string,string|boolean>={}):Field[]{
   {name:"secondLastName",label:"Segundo apellido",maxLength:80},
   {name:"phone",label:"Teléfono",type:"tel",required:true,maxLength:20},
   {name:"whatsapp",label:"WhatsApp",type:"tel",maxLength:20},
+  {name:"emergencyContactName",label:"Contacto de emergencia (nombre)",maxLength:120},
+  {name:"emergencyContactPhone",label:"Contacto de emergencia (teléfono)",type:"tel",maxLength:20},
   {name:"birthDate",label:"Fecha de nacimiento",type:"date",min:"1900-01-01",max:todayGuatemala()},
   {name:"notes",label:"Observaciones",type:"textarea",maxLength:2000,markdown:true},
   {name:"communicationConsent",label:"Autoriza recibir comunicaciones",type:"checkbox"},

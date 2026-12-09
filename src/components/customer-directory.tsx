@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
-import { LayoutGrid, Users, MessageCircle, Phone, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
+import { HeartPulse, LayoutGrid, Users, MessageCircle, Phone, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
 
 export type DirectoryRow = {
-  id: string; code: string; name: string; initials: string; phone: string; whatsapp: string; consent: boolean; active: boolean;
+  id: string; code: string; name: string; initials: string; phone: string; whatsapp: string; emergencyName: string; emergencyPhone: string; consent: boolean; active: boolean;
   stateKey: "active" | "expiring" | "pending" | "frozen" | "none" | "expired"; stateLabel: string; tone: "ok" | "warn" | "off";
   endDate: string | null; daysLeft: number | null; plan: string | null; createdAt: string;
   history: { plan: string; start: string; end: string; status: string }[]; visits: string[];
@@ -92,6 +92,9 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
             <p><Phone size={14} aria-hidden="true" /> <a className="record-link" href={`tel:${selected.phone.replace(/[^\d+]/g, "")}`}>{selected.phone}</a><CopyButton value={selected.phone} label="teléfono" /></p>
             {selected.whatsapp && <p><MessageCircle size={14} aria-hidden="true" /> {selected.whatsapp}<CopyButton value={selected.whatsapp} label="WhatsApp" /> · {selected.consent ? "autoriza WhatsApp" : "sin autorización de WhatsApp"}</p>}
           </section>
+          {(selected.emergencyName || selected.emergencyPhone) && <section><h3>Contacto de emergencia</h3>
+            <p><HeartPulse size={14} aria-hidden="true" /> {selected.emergencyName || "Sin nombre"}{selected.emergencyPhone && <> · <a className="record-link" href={`tel:${selected.emergencyPhone.replace(/[^\d+]/g, "")}`}>{selected.emergencyPhone}</a><CopyButton value={selected.emergencyPhone} label="teléfono de emergencia" /></>}</p>
+          </section>}
           <section><h3>Historial de membresías</h3>
             {selected.history.length ? <ul className="detail-list">{selected.history.map((h, index) => <li key={index}><strong>{h.plan}</strong><span>{day(h.start)} – {day(h.end)} · {statusLabel[h.status] ?? h.status}</span></li>)}</ul> : <p className="home-empty">Sin membresías registradas.</p>}
           </section>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExportButton } from "@/components/export-button";
 import { FileSpreadsheet } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -38,7 +39,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     const current = live ?? pending ?? frozen ?? c.memberships[0];
     return {
       id: c.id, code: c.code, name: `${c.firstName} ${c.lastName}`, initials: `${c.firstName[0] ?? ""}${c.lastName[0] ?? ""}`.toUpperCase(),
-      phone: c.phone, whatsapp: c.whatsapp, consent: c.communicationConsent, active: c.isActive, ...state,
+      phone: c.phone, whatsapp: c.whatsapp, emergencyName: c.emergencyContactName, emergencyPhone: c.emergencyContactPhone, consent: c.communicationConsent, active: c.isActive, ...state,
       endDate: current ? iso(current.endDate) : null, daysLeft: live ? left : null, plan: current?.planName ?? null, createdAt: c.createdAt.toISOString(),
       history: c.memberships.slice(0, 3).map(m => ({ plan: m.planName, start: iso(m.startDate), end: iso(m.endDate), status: m.status })),
       visits: c.attendance.map(a => a.createdAt.toISOString()),
@@ -47,7 +48,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
   return <>
     <div className="page-heading"><div><h1>Clientes</h1><p>Directorio de tu gimnasio</p></div>
-      <div className="page-actions">{ctx.user.role === "ADMIN" && <Link className="button button-outline button-default" href="/clientes/importar"><FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> Importar</Link>}<CustomerDrawer {...options} startDate={today} /></div>
+      <div className="page-actions">{ctx.user.role === "ADMIN" && <ExportButton kind="customers" />}{ctx.user.role === "ADMIN" && <Link className="button button-outline button-default" href="/clientes/importar"><FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> Importar</Link>}<CustomerDrawer {...options} startDate={today} /></div>
     </div>
     <CustomerDirectory rows={rows} query={q} archived={params.status === "archived"} />
   </>;

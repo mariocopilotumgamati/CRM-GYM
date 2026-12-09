@@ -1,5 +1,13 @@
 # Pruebas
 
+## Contacto de emergencia y exportar listas — 9 de diciembre de 2026
+
+- Migración nueva `20261209000100_customer_emergency_contact` (dos columnas con valor vacío por defecto; no altera datos). **Pendiente en la base operativa:** respaldar y ejecutar `npm.cmd run db:migrate`; hasta entonces las pantallas de clientes de la base operativa fallarán. Se aplicó y verificó solo en el clúster temporal de integración.
+- Contacto de emergencia (nombre y teléfono, opcionales) en el formulario del cliente, el resumen lateral y la exportación. Los campos son opcionales en `customerSchema`: las ediciones que no los envían (notas en línea, importación) no los borran.
+- `GET /api/export/{customers|products|expenses|payments}` (solo ADMIN; Gastos y Pagos aceptan `from`/`to`): CSV con BOM UTF-8 por lotes, celdas protegidas contra fórmulas, sin evidencias ni tokens; registra `LIST_EXPORTED` con tipo y conteo. Botón «Exportar CSV» en Clientes, Productos, Gastos y Pagos.
+- Pruebas: E2E nuevo (contacto se guarda y sobrevive a editar notas; exportaciones 200/400/sin sesión) en `customers-ui.spec.ts`; `--simple-ui` (8), suite completa (24 E2E, con migraciones en clúster temporal) y `npm test` (40) aprobados.
+- No hecho: buscador y filtros nuevos en Pagos, Gastos y Productos (ya tienen búsqueda o filtros propios) ni exportar con los filtros activos de Clientes.
+
 ## Importación de socios (CSV) — 9 de diciembre de 2026
 
 - `/clientes/importar` (solo ADMIN, botón «Importar» en Clientes): plantilla descargable, vista previa y confirmación. El archivo se lee en el navegador; el servidor valida cada fila con `customerSchema`, omite duplicados por teléfono o nombre (base y archivo) y reporta errores por fila. Máximo 1,000 filas y 1 MB.

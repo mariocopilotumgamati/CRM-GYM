@@ -148,3 +148,31 @@ test("importar socios: vista previa, omite duplicados y errores, importa sin con
   await expect(page.getByText("0 listos para importar")).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole("button", { name: /^Importar 0 socios/ })).toBeDisabled();
 });
+
+test("contacto de emergencia se guarda sin borrarse al editar notas, y las listas se exportan en CSV", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  const id = `emg-${suffix}`;
+  await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,1,now())', [id, gym, `MG-EMG${suffix}`.toUpperCase(), "Emerge", `Cia${suffix}`, `5577${String(Date.now()).slice(-4)}`, randomUUID().replaceAll("-", "")]);
+  await login(page);
+  await page.goto(`/clientes/${id}`);
+  await page.getByLabel("Contacto de emergencia (nombre)").fill("Rosa Madre");
+  await page.getByLabel("Contacto de emergencia (teléfono)").fill("5566-7788");
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect.poll(async () => (await db.query('SELECT "emergencyContactName" AS n, "emergencyContactPhone" AS p FROM "Customer" WHERE id=$1', [id])).rows[0], { timeout: 15000 }).toEqual({ n: "Rosa Madre", p: "55667788" });
+  await page.getByRole("button", { name: "Editar notas del cliente" }).click();
+  await page.getByLabel("notas del cliente", { exact: true }).fill("Solo una nota");
+  await page.getByRole("button", { name: "Guardar notas del cliente" }).click();
+  await expect.poll(async () => (await db.query('SELECT notes, "emergencyContactName" AS n FROM "Customer" WHERE id=$1', [id])).rows[0], { timeout: 15000 }).toEqual({ notes: "Solo una nota", n: "Rosa Madre" });
+
+  const customers = await page.request.get("/api/export/customers");
+  expect(customers.status()).toBe(200);
+  expect(customers.headers()["content-type"]).toContain("text/csv");
+  const text = await customers.text();
+  expect(text).toContain('"Código","Nombre","Teléfono"');
+  expect(text).toContain(`MG-EMG${suffix}`.toUpperCase());
+  expect(text).toContain("Rosa Madre");
+  for (const kind of ["products", "expenses", "payments"]) expect((await page.request.get(`/api/export/${kind}`)).status()).toBe(200);
+  expect((await page.request.get("/api/export/desconocido")).status()).toBe(400);
+  await page.context().clearCookies();
+  expect((await page.request.get("/api/export/customers")).status()).toBeGreaterThanOrEqual(401);
+});

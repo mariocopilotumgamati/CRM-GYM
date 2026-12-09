@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { ExportButton } from "@/components/export-button";
 import { Ban, Banknote, Calendar, Landmark, Receipt, Tag, User } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { requireRole } from "@/lib/auth/session";
@@ -16,7 +17,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
   catch (error) { return <><p role="alert">{publicError(error).error}</p><a href="/gastos">Restablecer filtros</a></>; }
   const link = (page: number) => `/gastos?${new URLSearchParams({ from, to, ...data.filters, page: String(page) })}`;
   return <>
-    <div className="page-heading"><div><h1>Gastos</h1><p>Pagos realizados · Administración</p></div></div>
+    <div className="page-heading"><div><h1>Gastos</h1><p>Pagos realizados · Administración</p></div><ExportButton kind="expenses" query={`?from=${from}&to=${to}`} /></div>
     <p>Este registro clasifica gastos; no retira ni reintegra efectivo. Si el pago salió de caja, registra su salida en Caja una sola vez. La utilidad resta únicamente gastos vigentes, nunca CashMovement.</p>
     <section className="card"><h2>Registrar gasto pagado</h2><RecordForm operation="expense" hidden={{ requestKey: randomUUID() }} fields={[
       { name: "category", label: "Categoría", required: true, maxLength: 80 },

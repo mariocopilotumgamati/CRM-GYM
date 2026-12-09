@@ -24,7 +24,11 @@ export const customerSchema = z.object({
   phone:z.string().trim().transform(v=>v.replace(/[\s()-]/g,"")).pipe(z.string().regex(/^\+?\d{8,15}$/)),
   whatsapp:z.string().trim().transform(v=>v.replace(/[\s()-]/g,"")).pipe(z.string().regex(/^(\+?\d{8,15})?$/)),
   birthDate:z.union([civilDate.refine(v=>v<=todayGuatemala() && v>="1900-01-01"),z.literal("")]),
-  notes:z.string().trim().max(2000), communicationConsent:z.boolean(), allowDuplicate:z.boolean(),
+  notes:z.string().trim().max(2000),
+  // Opcionales: si el formulario no los envía (undefined) la actualización no los toca.
+  emergencyContactName:z.string().trim().max(120).optional(),
+  emergencyContactPhone:z.string().trim().transform(v=>v.replace(/[\s()-]/g,"")).pipe(z.string().regex(/^(\+?\d{8,15})?$/)).optional(),
+  communicationConsent:z.boolean(), allowDuplicate:z.boolean(),
 });
 export const planSchema = z.object({
   id:z.string().optional(), version:z.coerce.number().int().min(1).default(1),
