@@ -1352,3 +1352,17 @@ body { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; co
 .meta-line { display:flex; align-items:center; gap:.375rem; color:var(--muted); font-size:.8125rem; }
 .meta-line svg { color:var(--text-soft); flex-shrink:0; }
 .money { color:var(--text-strong); font-weight:600; display:block; }
+
+/* Edición en línea. */
+.inline-edit { display:inline-flex; align-items:flex-start; gap:.5rem; max-width:100%; }
+.inline-edit-open { display:inline-grid; place-items:center; width:1.75rem; height:1.75rem; border:0; border-radius:.5rem; background:transparent; color:var(--text-soft); cursor:pointer; opacity:0; transition:opacity .15s, background-color .15s; }
+.inline-edit:hover .inline-edit-open, .inline-edit-open:focus-visible { opacity:1; }
+@media(hover:none) { .inline-edit-open { opacity:1; } }
+.inline-edit-open:hover { background:var(--soft); color:var(--accent); }
+.inline-edit-form { display:flex; align-items:flex-start; flex-wrap:wrap; gap:.5rem; }
+.inline-edit-form .input { width:auto; min-width:12rem; flex:1 1 14rem; height:2.5rem; }
+.inline-edit-form textarea.input { height:auto; width:100%; }
+.inline-edit-ok, .inline-edit-cancel { display:grid; place-items:center; width:2.5rem; height:2.5rem; border:1px solid var(--line); border-radius:.75rem; background:var(--panel); cursor:pointer; }
+.inline-edit-ok { color:light-dark(#047857,#6ee7b7); } .inline-edit-ok:hover { background:light-dark(#ecfdf5,#0c2a21); }
+.inline-edit-cancel { color:var(--muted); } .inline-edit-cancel:hover { background:var(--soft); }
+.inline-row { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem 1rem; padding:.75rem 0; }

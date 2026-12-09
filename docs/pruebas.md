@@ -1,5 +1,12 @@
 # Pruebas
 
+## Edición en línea — 9 de diciembre de 2026
+
+- `InlineEdit`: lápiz al pasar el mouse, Check/X, Escape cancela, aviso «Guardado». Reutiliza `operationAction` con el registro completo (campos ocultos + el campo editado), sin acciones nuevas: conserva `version`, validaciones y la revisión de duplicados (si el teléfono coincide con otro cliente, la edición de notas muestra el aviso y no guarda).
+- Aplicado a nombre y precio del producto (dentro de cada producto, solo ADMIN) y a las observaciones del cliente. Se agregó a `customers-ui.spec.ts`: la edición cambia solo el campo (nombre, stock, código de barras y datos del cliente intactos, versión +1).
+- Aprobados: suite completa (24 E2E), `--simple-ui`, `--barcode-browser`, `npm test`.
+- No hecho: edición en línea de estados (los cambios de estado de membresía, pagos y mensajes llevan motivo/confirmación auditados) ni de precios fuera de Productos.
+
 ## Gastos, Productos y Mensajes pulidos — 9 de diciembre de 2026
 
 - Gastos: fechas/responsable/método con iconos, categorías y anulaciones como píldoras, importe destacado y estado vacío. Productos: SKU en chip mono, «Stock bajo»/«Inactivo» como píldoras, movimientos en tabla con entradas/salidas en color y vacíos con icono. Mensajes: estados como píldoras y estado vacío. Sin cambios de lógica; los textos que usan las pruebas se conservaron.

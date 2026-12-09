@@ -21,7 +21,7 @@ test("clientes: búsqueda y filtros al instante, tarjetas, resumen lateral y alt
   const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
   const seed = async (key: string, first: string, membership?: number) => {
     const id = `dir-${key}-${suffix}`;
-    await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,1,now())', [id, gym, `MG-${key}${suffix}`.toUpperCase(), first, `Dir${suffix}`, "55551234", randomUUID().replaceAll("-", "")]);
+    await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,1,now())', [id, gym, `MG-${key}${suffix}`.toUpperCase(), first, `Dir${suffix}`, key === "a" ? "55551234" : key === "b" ? "55551235" : "55551236", randomUUID().replaceAll("-", "")]);
     if (membership !== undefined) {
       await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1,$2,$3,30,100,now()) ON CONFLICT DO NOTHING', [`plan-${suffix}`, gym, `Plan ${suffix}`]);
       await db.query('INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1,$2,$1,$3,$4,$5::date,$6::date,100,\'ACTIVE\',$7)', [id, gym, `plan-${suffix}`, `Plan ${suffix}`, day(-20), day(membership), randomUUID()]);
@@ -52,14 +52,32 @@ test("clientes: búsqueda y filtros al instante, tarjetas, resumen lateral y alt
   // Copiar teléfono, Markdown en observaciones del perfil.
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Vista de tabla" }).click();
-  await page.getByRole("button", { name: `Copiar teléfono` }).first().click();
+  await rows.filter({ hasText: "Soon" }).getByRole("button", { name: "Copiar teléfono" }).click();
   await expect(page.getByText("Copiado").first()).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("55551234");
   await page.goto(`/clientes/dir-a-${suffix}`);
-  await page.getByLabel("Observaciones").fill("**Importante** y lista\n- [ ] llamar");
+  await page.getByRole("button", { name: "Editar notas del cliente" }).click();
+  await page.getByLabel("notas del cliente", { exact: true }).fill("Nota en línea **clave**");
+  await page.getByRole("button", { name: "Guardar notas del cliente" }).click();
+  await expect(page.locator(".rich-text strong").first()).toHaveText("clave");
+  expect((await db.query('SELECT notes, "firstName", phone, version FROM "Customer" WHERE id=$1', [`dir-a-${suffix}`])).rows[0]).toMatchObject({ notes: "Nota en línea **clave**", firstName: "Soon", phone: "55551234", version: 2 });
+  await page.locator(".md-field textarea").fill("**Importante** y lista\n- [ ] llamar");
   await page.getByRole("button", { name: "Vista previa" }).click();
   await expect(page.locator(".md-preview strong")).toHaveText("Importante");
   await expect(page.locator(".md-preview input[type=checkbox]")).toBeDisabled();
+  await page.goto("/clientes");
+  await page.getByLabel("Buscar clientes").fill(`Dir${suffix}`);
+
+  // Edición en línea del precio de un producto sin tocar el resto de sus datos.
+  const productId = `inl-${suffix}`;
+  await db.query(`INSERT INTO "Product" (id,"gymId",sku,name,category,cost,price,stock,barcode) VALUES ($1::text,$2,$1::text,$1::text,'Test',1.00,2.50,10,$3)`, [productId, gym, `BC${suffix}`]);
+  await page.goto(`/inventario?q=${productId}`);
+  await page.locator("details summary").first().click();
+  await page.getByRole("button", { name: `Editar precio de ${productId}` }).click();
+  await page.getByLabel(`precio de ${productId}`, { exact: true }).fill("3.75");
+  await page.getByRole("button", { name: `Guardar precio de ${productId}` }).click();
+  await expect.poll(async () => (await db.query('SELECT price::text, name, barcode, stock, "isActive" FROM "Product" WHERE id=$1', [productId])).rows[0], { timeout: 15000 }).toMatchObject({ price: "3.75", name: productId, barcode: `BC${suffix}`, stock: 10, isActive: true });
+  await db.query('DELETE FROM "Product" WHERE id=$1', [productId]);
   await page.goto("/clientes");
   await page.getByLabel("Buscar clientes").fill(`Dir${suffix}`);
 
