@@ -1,5 +1,12 @@
 # Pruebas
 
+## Menú por secciones y Cobranza — 9 de diciembre de 2026
+
+- Menú agrupado: ADMIN (Operación: Inicio, Clientes, Cobranza, Productos · Dinero: Pagos, Caja, Gastos, Reportes · Gestión: Empleados, Ajustes); STAFF (Operación + Cobranza y Mi caja). Rutas y permisos sin cambios.
+- `/cobranza` (ADMIN y STAFF, solo lectura): usa la membresía más reciente de cada socio activo; clasifica Vencida (últimos 90 días), Vence en 7 días y Por cobrar (solicitud sin pago, con monto real). «Renovar»/«Cobrar» llevan a los flujos existentes; «Avisar» reutiliza la acción `message` y solo PREPARA el mensaje (no se envía). Sin consentimiento o número se muestra «Sin WhatsApp».
+- `customers-ui.spec.ts` suma la prueba de Cobranza (clasificación, filtros, enlace de cobro y mensaje PREPARED); `simple-ui.spec.ts` actualiza el menú; la auditoría claro/oscuro incluye `/cobranza`. Aprobados: `--simple-ui` (6), suite completa (24), WhatsApp QR, `npm test` (37).
+- No verificado: uso con cientos de socios y en celular físico.
+
 ## Iconos y vacíos en Pagos, Membresías y Gastos — 9 de diciembre de 2026
 
 - Acciones «Registrar cobro», «Ver pago» y «Anular gasto» con icono (texto conservado); estados vacíos con icono en Pagos y Membresías. `build`, `npm test`, suite completa (24 E2E), `--simple-ui` y `--expenses-browser` aprobados.

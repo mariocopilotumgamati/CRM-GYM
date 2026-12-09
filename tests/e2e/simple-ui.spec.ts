@@ -14,8 +14,8 @@ async function login(page: Page, role: "ADMIN" | "STAFF") {
 const shot = (page: Page, name: string) => page.screenshot({ path: path.resolve(`test-results/simple-${name}.png`), animations: "disabled" });
 
 for (const [role, labels, pages] of [
-  ["ADMIN", ["Inicio", "Clientes", "Productos", "Gastos", "Empleados", "Ajustes"], ["dashboard", "clientes", "inventario", "configuracion"]],
-  ["STAFF", ["Inicio", "Entrada", "Vender", "Socios", "Mi caja"], ["dashboard", "ventas", "acceso"]],
+  ["ADMIN", ["Inicio", "Clientes", "Cobranza", "Productos", "Pagos", "Caja", "Gastos", "Reportes", "Empleados", "Ajustes"], ["dashboard", "clientes", "inventario", "configuracion"]],
+  ["STAFF", ["Inicio", "Entrada", "Vender", "Socios", "Cobranza", "Mi caja"], ["dashboard", "ventas", "acceso"]],
 ] as const) {
   test(`${role}: menú reducido y módulos bloqueados`, async ({ page }) => {
     await login(page, role);

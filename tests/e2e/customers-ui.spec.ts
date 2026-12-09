@@ -91,3 +91,33 @@ test("clientes: búsqueda y filtros al instante, tarjetas, resumen lateral y alt
   await drawer.getByRole("button", { name: "Agregar cliente", exact: true }).click();
   await expect.poll(async () => (await db.query('SELECT count(*)::int AS n FROM "Customer" WHERE "gymId"=$1 AND "lastName"=$2', [gym, `Alta${suffix}`])).rows[0].n, { timeout: 20000 }).toBe(1);
 });
+
+test("cobranza: clasifica vencidas, por vencer y por cobrar, y prepara el aviso sin enviarlo", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1,$2,$3,30,100,now()) ON CONFLICT DO NOTHING', [`plan-${suffix}`, gym, `Plan ${suffix}`]);
+  const seed = async (key: string, first: string, status: string, end: number, whatsapp: string) => {
+    const id = `col-${key}-${suffix}`;
+    await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,whatsapp,"communicationConsent","qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,1,now())', [id, gym, `MG-C${key}${suffix}`.toUpperCase(), first, `Cob${suffix}`, `5556${key === "o" ? "1111" : key === "s" ? "2222" : "3333"}`, whatsapp, !!whatsapp, randomUUID().replaceAll("-", "")]);
+    await db.query('INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1,$2,$1,$3,$4,$5::date,$6::date,100,$7,$8)', [id, gym, `plan-${suffix}`, `Plan ${suffix}`, day(end - 30), day(end), status, randomUUID()]);
+    return id;
+  };
+  const overdue = await seed("o", "Vencida", "ACTIVE", -5, "55557777");
+  await seed("s", "Pronto", "ACTIVE", 3, "");
+  await seed("p", "Pendiente", "PENDING", 10, "");
+  await login(page);
+  await page.goto("/cobranza");
+  await page.getByLabel("Buscar en cobranza").fill(`Cob${suffix}`);
+  const rows = page.locator("tbody tr");
+  await expect(rows).toHaveCount(3);
+  await page.getByRole("button", { name: /^Vencidas/ }).click();
+  await expect(rows).toHaveCount(1); await expect(rows.first()).toContainText("Venció hace 5 días");
+  await page.getByRole("button", { name: /^Por cobrar/ }).click();
+  await expect(rows.first().getByRole("link", { name: "Cobrar" })).toHaveAttribute("href", `/pagos/nuevo?membership=col-p-${suffix}`);
+  await expect(rows.first()).toContainText("Sin WhatsApp");
+  await page.getByRole("button", { name: /^Todos/ }).click();
+  await rows.filter({ hasText: "Vencida" }).getByRole("button", { name: /Avisar/ }).click();
+  await expect(page).toHaveURL(/\/mensajes\/[^/]+$/, { timeout: 15000 });
+  const message = (await db.query('SELECT status, body, "customerId" FROM "AssistedMessage" WHERE "customerId"=$1', [overdue])).rows[0];
+  expect(message).toMatchObject({ status: "PREPARED", customerId: overdue });
+  expect(message.body).toContain("venció el");
+});

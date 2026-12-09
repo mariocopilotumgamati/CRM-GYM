@@ -6,28 +6,44 @@ import type { CSSProperties } from "react";
 import { brandForeground, type GymBrand } from "@/lib/gym-brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, UsersRound, ScanLine, ShoppingBag, Banknote, UserRoundCog, Settings2, LogOut, Menu, X, ShieldCheck, ChevronRight, PanelLeftClose, Package, Receipt, Search, Bell } from "lucide-react";
+import { LayoutDashboard, UsersRound, ScanLine, ShoppingBag, Banknote, UserRoundCog, Settings2, LogOut, Menu, X, ShieldCheck, ChevronRight, PanelLeftClose, Package, Receipt, Search, Bell, HandCoins, Wallet, BarChart3 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/app/login/actions";
 
 type ShellUser = { name: string; email: string; role: "ADMIN" | "STAFF" };
-const navigation = {
+type NavItem = { label: string; icon: typeof LayoutDashboard; href: string };
+const navigation: Record<"ADMIN" | "STAFF", { caption: string; items: NavItem[] }[]> = {
   ADMIN: [
-    { label: "Inicio", icon: LayoutDashboard, href: "/dashboard" },
-    { label: "Clientes", icon: UsersRound, href: "/clientes" },
-    { label: "Productos", icon: Package, href: "/inventario" },
-    { label: "Gastos", icon: Receipt, href: "/gastos" },
-    { label: "Empleados", icon: UserRoundCog, href: "/empleados" },
-    { label: "Ajustes", icon: Settings2, href: "/configuracion" },
+    { caption: "OPERACIÓN", items: [
+      { label: "Inicio", icon: LayoutDashboard, href: "/dashboard" },
+      { label: "Clientes", icon: UsersRound, href: "/clientes" },
+      { label: "Cobranza", icon: HandCoins, href: "/cobranza" },
+      { label: "Productos", icon: Package, href: "/inventario" },
+    ] },
+    { caption: "DINERO", items: [
+      { label: "Pagos", icon: Wallet, href: "/pagos" },
+      { label: "Caja", icon: Banknote, href: "/caja" },
+      { label: "Gastos", icon: Receipt, href: "/gastos" },
+      { label: "Reportes", icon: BarChart3, href: "/reportes" },
+    ] },
+    { caption: "GESTIÓN", items: [
+      { label: "Empleados", icon: UserRoundCog, href: "/empleados" },
+      { label: "Ajustes", icon: Settings2, href: "/configuracion" },
+    ] },
   ],
   STAFF: [
-    { label: "Inicio", icon: LayoutDashboard, href: "/dashboard" },
-    { label: "Entrada", icon: ScanLine, href: "/acceso" },
-    { label: "Vender", icon: ShoppingBag, href: "/ventas" },
-    { label: "Socios", icon: UsersRound, href: "/clientes" },
-    { label: "Mi caja", icon: Banknote, href: "/caja" },
+    { caption: "OPERACIÓN", items: [
+      { label: "Inicio", icon: LayoutDashboard, href: "/dashboard" },
+      { label: "Entrada", icon: ScanLine, href: "/acceso" },
+      { label: "Vender", icon: ShoppingBag, href: "/ventas" },
+      { label: "Socios", icon: UsersRound, href: "/clientes" },
+    ] },
+    { caption: "DINERO", items: [
+      { label: "Cobranza", icon: HandCoins, href: "/cobranza" },
+      { label: "Mi caja", icon: Banknote, href: "/caja" },
+    ] },
   ],
 };
 
@@ -84,15 +100,17 @@ export function WorkspaceShell({ children, user, gymName, branding }: { children
     <aside ref={sidebarRef} className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`} aria-label="Navegación principal" id="main-navigation" role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen ? true : undefined}>
       <div className="sidebar-brand"><Brand branding={branding} /><button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Cerrar menú"><X size={20} /></button></div>
       <div className="gym-selector"><span className="gym-avatar">MG</span><span><strong>{gymName}</strong><small>Espacio del gimnasio</small></span><ShieldCheck size={17} aria-hidden="true" /></div>
-      <div className="navigation-caption">PRINCIPAL</div>
-      <nav className="navigation">
-        {navigation[user.role].map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return <Link key={item.href} href={item.href} className={`nav-item ${active ? "nav-item-active" : ""}`} aria-current={active ? "page" : undefined} onClick={() => setMobileOpen(false)}>
-            <Icon size={19} aria-hidden="true" /><span>{item.label}</span>{active && <ChevronRight size={14} className="nav-indicator" aria-hidden="true" />}
-          </Link>;
-        })}
+      <nav className="navigation" aria-label="Secciones">
+        {navigation[user.role].map((group) => <div key={group.caption} className="navigation-group">
+          <div className="navigation-caption">{group.caption}</div>
+          {group.items.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return <Link key={item.href} href={item.href} className={`nav-item ${active ? "nav-item-active" : ""}`} aria-current={active ? "page" : undefined} onClick={() => setMobileOpen(false)}>
+              <Icon size={19} aria-hidden="true" /><span>{item.label}</span>{active && <ChevronRight size={14} className="nav-indicator" aria-hidden="true" />}
+            </Link>;
+          })}
+        </div>)}
       </nav>
       <div className="sidebar-bottom">
         <div className="workspace-label"><PanelLeftClose size={16} aria-hidden="true" /><span>{PRODUCT_NAME} CRM</span><span className="version-label">v0.1</span></div>
@@ -101,7 +119,7 @@ export function WorkspaceShell({ children, user, gymName, branding }: { children
     </aside>
     <div className="workspace-body">
       <header className="topbar">
-        <div className="topbar-left"><Button variant="ghost" size="icon" className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Abrir menú" aria-expanded={mobileOpen} aria-controls="main-navigation"><Menu size={21} /></Button><span className="breadcrumb-root">Mi gimnasio</span><ChevronRight size={14} aria-hidden="true" /><span className="topbar-crumb">{pathname.startsWith("/clases") ? "Clases grupales" : pathname === "/rutinas" ? "Rutinas" : pathname === "/empleados" ? "Empleados" : pathname.startsWith("/mensajes") ? "WhatsApp asistido" : pathname === "/caja" ? "Caja" : pathname === "/gastos" ? "Gastos" : pathname === "/reportes" ? "Reportes" : pathname === "/promociones" ? "Promociones" : pathname.startsWith("/ventas") ? "Ventas" : pathname === "/inventario" ? "Inventario" : pathname.startsWith("/pagos") ? "Pagos" : pathname === "/notificaciones" ? "Notificaciones" : pathname === "/acceso" ? "Control de acceso" : pathname.startsWith("/clientes") ? "Clientes" : pathname === "/planes" ? "Planes" : pathname === "/membresias" ? "Membresías" : pathname === "/configuracion" ? "Configuración" : "Dashboard"}</span></div>
+        <div className="topbar-left"><Button variant="ghost" size="icon" className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Abrir menú" aria-expanded={mobileOpen} aria-controls="main-navigation"><Menu size={21} /></Button><span className="breadcrumb-root">Mi gimnasio</span><ChevronRight size={14} aria-hidden="true" /><span className="topbar-crumb">{pathname.startsWith("/clases") ? "Clases grupales" : pathname === "/rutinas" ? "Rutinas" : pathname === "/empleados" ? "Empleados" : pathname.startsWith("/mensajes") ? "WhatsApp asistido" : pathname === "/cobranza" ? "Cobranza" : pathname === "/caja" ? "Caja" : pathname === "/gastos" ? "Gastos" : pathname === "/reportes" ? "Reportes" : pathname === "/promociones" ? "Promociones" : pathname.startsWith("/ventas") ? "Ventas" : pathname === "/inventario" ? "Inventario" : pathname.startsWith("/pagos") ? "Pagos" : pathname === "/notificaciones" ? "Notificaciones" : pathname === "/acceso" ? "Control de acceso" : pathname.startsWith("/clientes") ? "Clientes" : pathname === "/planes" ? "Planes" : pathname === "/membresias" ? "Membresías" : pathname === "/configuracion" ? "Configuración" : "Dashboard"}</span></div>
         <form className="topbar-search" action="/clientes" role="search"><Search size={16} aria-hidden="true" /><input name="q" type="search" maxLength={100} placeholder="Buscar socio…" aria-label="Buscar socio" /></form>
         <div className="topbar-right"><ThemeToggle /><span className="environment-label">Entorno local</span><span className="topbar-divider" /><span className="topbar-role"><ShieldCheck size={16} aria-hidden="true" />{user.role === "ADMIN" ? "Administrador" : "Recepción"}</span>{user.role === "ADMIN" && <Link href="/notificaciones" className="topbar-icon" aria-label="Notificaciones" title="Notificaciones"><Bell size={18} strokeWidth={1.75} aria-hidden="true" /></Link>}<Link href="/cuenta" className="topbar-avatar" aria-label="Mi cuenta" title="Mi cuenta">{initials}</Link></div>
       </header>

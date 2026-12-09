@@ -37,8 +37,8 @@ const unreadable = (page: Page) => page.evaluate(() => {
 });
 
 const routes = {
-  ADMIN: ["/dashboard", "/clientes", `/clientes/${customerId}`, "/clientes/nuevo", "/inventario", "/gastos", "/empleados", "/configuracion", "/planes", "/membresias", "/pagos", "/reportes", "/caja", "/ventas", "/acceso", "/notificaciones", "/mensajes", "/mensajes/oficial", "/cuenta"],
-  STAFF: ["/dashboard", "/acceso", "/ventas", "/clientes", `/clientes/nuevo?customer=${customerId}`, "/caja"],
+  ADMIN: ["/dashboard", "/clientes", "/cobranza", `/clientes/${customerId}`, "/clientes/nuevo", "/inventario", "/gastos", "/empleados", "/configuracion", "/planes", "/membresias", "/pagos", "/reportes", "/caja", "/ventas", "/acceso", "/notificaciones", "/mensajes", "/mensajes/oficial", "/cuenta"],
+  STAFF: ["/dashboard", "/acceso", "/ventas", "/clientes", "/cobranza", `/clientes/nuevo?customer=${customerId}`, "/caja"],
 };
 
 for (const role of ["ADMIN", "STAFF"] as const) {
