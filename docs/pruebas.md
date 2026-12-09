@@ -1,5 +1,10 @@
 # Pruebas
 
+## Iconos y vacíos en Pagos, Membresías y Gastos — 9 de diciembre de 2026
+
+- Acciones «Registrar cobro», «Ver pago» y «Anular gasto» con icono (texto conservado); estados vacíos con icono en Pagos y Membresías. `build`, `npm test`, suite completa (24 E2E), `--simple-ui` y `--expenses-browser` aprobados.
+- Siguen abiertos solo los pendientes externos del roadmap: nombre comercial, nube/HTTPS, respaldos programados y envío real por Zernio/Meta (requieren decisión o autorización del propietario) y el hardware físico de la fase 3.
+
 ## Edición en línea — 9 de diciembre de 2026
 
 - `InlineEdit`: lápiz al pasar el mouse, Check/X, Escape cancela, aviso «Guardado». Reutiliza `operationAction` con el registro completo (campos ocultos + el campo editado), sin acciones nuevas: conserva `version`, validaciones y la revisión de duplicados (si el teléfono coincide con otro cliente, la edición de notas muestra el aviso y no guarda).

@@ -1366,3 +1366,6 @@ body { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; co
 .inline-edit-ok { color:light-dark(#047857,#6ee7b7); } .inline-edit-ok:hover { background:light-dark(#ecfdf5,#0c2a21); }
 .inline-edit-cancel { color:var(--muted); } .inline-edit-cancel:hover { background:var(--soft); }
 .inline-row { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem 1rem; padding:.75rem 0; }
+
+.record-link:has(> svg) { display:inline-flex; align-items:center; gap:.375rem; }
+.workspace details > summary:has(> svg) { display:inline-flex; align-items:center; gap:.375rem; }
