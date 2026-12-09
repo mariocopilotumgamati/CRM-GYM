@@ -1,6 +1,7 @@
 import { PRODUCT_NAME } from "@/lib/product";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 // Se descargan al compilar y se sirven desde el propio sistema.
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Aplica el tema guardado antes de pintar para evitar el destello.
   const theme = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
-  return <html lang="es-GT" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: theme }} /></head><body>{children}</body></html>;
+  return <html lang="es-GT" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: theme }} /></head><body>{children}<Toaster position="bottom-right" richColors /></body></html>;
 }

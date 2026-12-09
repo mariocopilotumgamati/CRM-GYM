@@ -38,7 +38,7 @@ test("clientes: búsqueda y filtros al instante, tarjetas, resumen lateral y alt
   await page.getByRole("button", { name: /^Vigentes/ }).click(); await expect(rows).toHaveCount(2);
   await page.getByRole("button", { name: /^Todos/ }).click();
   await page.getByLabel("Buscar clientes").fill("zzz-sin-resultados");
-  await expect(page.getByText("No se encontraron clientes.")).toBeVisible();
+  await expect(page.getByText("No se encontraron clientes", { exact: true })).toBeVisible();
   await page.getByLabel("Buscar clientes").fill(`Dir${suffix}`);
   await page.getByRole("button", { name: "Vista de tarjetas" }).click();
   await expect(page.locator(".customer-card")).toHaveCount(3);
@@ -48,6 +48,20 @@ test("clientes: búsqueda y filtros al instante, tarjetas, resumen lateral y alt
   await expect(panel.getByRole("link", { name: "Renovar y cobrar" })).toHaveAttribute("href", `/clientes/nuevo?customer=dir-a-${suffix}`);
   await page.keyboard.press("Escape"); await expect(panel).toBeHidden();
   await expect(page.getByRole("link", { name: `Llamar a Soon Dir${suffix}` })).toHaveAttribute("href", "tel:55551234");
+
+  // Copiar teléfono, Markdown en observaciones del perfil.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Vista de tabla" }).click();
+  await page.getByRole("button", { name: `Copiar teléfono` }).first().click();
+  await expect(page.getByText("Copiado").first()).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("55551234");
+  await page.goto(`/clientes/dir-a-${suffix}`);
+  await page.getByLabel("Observaciones").fill("**Importante** y lista\n- [ ] llamar");
+  await page.getByRole("button", { name: "Vista previa" }).click();
+  await expect(page.locator(".md-preview strong")).toHaveText("Importante");
+  await expect(page.locator(".md-preview input[type=checkbox]")).toBeDisabled();
+  await page.goto("/clientes");
+  await page.getByLabel("Buscar clientes").fill(`Dir${suffix}`);
 
   // Alta en el panel lateral: mismo formulario y misma acción que la pantalla de inscripción.
   await page.getByRole("button", { name: "Inscribir socio", exact: true }).click();

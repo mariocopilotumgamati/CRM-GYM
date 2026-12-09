@@ -1,5 +1,18 @@
 # Pruebas
 
+## Gastos, Productos y Mensajes pulidos — 9 de diciembre de 2026
+
+- Gastos: fechas/responsable/método con iconos, categorías y anulaciones como píldoras, importe destacado y estado vacío. Productos: SKU en chip mono, «Stock bajo»/«Inactivo» como píldoras, movimientos en tabla con entradas/salidas en color y vacíos con icono. Mensajes: estados como píldoras y estado vacío. Sin cambios de lógica; los textos que usan las pruebas se conservaron.
+- `build`, `npm test`, `test:integration` completo (24 E2E), `--simple-ui`, `--expenses-browser` y `--barcode-browser` aprobados.
+- Sin cambios: Ventas (la pantalla es el punto de venta), Markdown en descripciones (los campos son de una línea) y edición en línea.
+
+## Copiar, Markdown y estados vacíos — 9 de diciembre de 2026
+
+- Dependencias nuevas: `sonner` (avisos), `react-markdown` y `remark-gfm` (Markdown sin HTML crudo). `lucide-react` ya estaba. `<Toaster position="bottom-right" richColors />` en el layout raíz.
+- Componentes: `CopyButton` (Copy→Check + aviso «Copiado» solo si el portapapeles lo aceptó), `RichText`, `MarkdownField` (barra Negrita/Cursiva/Lista/Tareas/Enlace y Editar/Vista previa; envía el mismo campo `notes`) y `EmptyState`. Aplicados en Clientes (teléfono/WhatsApp, códigos en chip mono, observaciones del perfil con Markdown, estado vacío).
+- `customers-ui.spec.ts` cubre copiar y la vista previa Markdown. Suite completa y `--simple-ui` aprobadas; `npm test` 37.
+- No hecho: edición en línea, botones Eliminar/MoreHorizontal (no existe borrado ordinario; el historial financiero no se borra), correos (el cliente no tiene correo), y copiar/Markdown en Productos, Gastos y Ventas.
+
 ## Jerarquía tipográfica Modern SaaS — 9 de diciembre de 2026
 
 - Capa final en `globals.css`: escala slate (títulos `#0F172A`, cuerpo `#334155`, secundario `#64748B`, placeholders `#94A3B8`), `antialiased`, `tabular-nums`, encabezados de tabla en 11 px mayúsculas, filas con más aire y hover suave. No existía negro puro en el proyecto. Nuevo `StatusPill` (píldora con punto) en Membresías, Pagos y perfil del cliente.

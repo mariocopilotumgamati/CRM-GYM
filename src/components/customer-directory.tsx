@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { LayoutGrid, MessageCircle, Phone, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
+import { CopyButton } from "@/components/copy-button";
+import { EmptyState } from "@/components/empty-state";
+import { LayoutGrid, Users, MessageCircle, Phone, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
 
 export type DirectoryRow = {
   id: string; code: string; name: string; initials: string; phone: string; whatsapp: string; consent: boolean; active: boolean;
@@ -61,16 +63,16 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
       {filters.map(([key, label]) => <button type="button" key={key} className="chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} <span className="chip-count">{rows.filter(r => matches(r, key)).length}</span></button>)}
     </div>
 
-    {!visible.length && <p className="card record-empty">No se encontraron clientes. Registra uno o cambia la búsqueda y los filtros.</p>}
+    {!visible.length && <EmptyState icon={Users} title="No se encontraron clientes" hint="Cambia la búsqueda o los filtros, o registra un socio nuevo con «Inscribir socio»." />}
     {!!visible.length && view === "table" && <div className="card table-scroll"><table className="data-table"><thead><tr><th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
       <tbody>{visible.map(row => <tr key={row.id} className="is-clickable" onClick={() => open(row)}>
         <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button></span></span></td>
-        <td>{row.code}</td><td>{row.phone}</td>
+        <td><span className="code-chip">{row.code}</span></td><td><span className="contact-cell"><Phone size={14} strokeWidth={1.75} aria-hidden="true" /><a className="record-link" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} onClick={event => event.stopPropagation()}>{row.phone}</a><CopyButton value={row.phone} label="teléfono" /></span></td>
         <td><span className={`pill pill-${row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}`}>{row.stateLabel}</span></td>
         <td className="actions-cell"><Actions row={row} open={() => open(row)} /></td>
       </tr>)}</tbody></table></div>}
     {!!visible.length && view === "cards" && <div className="customer-cards">{visible.map(row => <article key={row.id} className="card customer-card is-clickable" onClick={() => open(row)}>
-      <div className="customer-card-head"><Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small>{row.code}</small></div></div>
+      <div className="customer-card-head"><Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small><span className="code-chip">{row.code}</span></small></div></div>
       <span className={`pill pill-${row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}`}>{row.stateLabel}</span>
       <p className="customer-card-meta"><Phone size={14} aria-hidden="true" />{row.phone}</p>
       <Actions row={row} open={() => open(row)} />
@@ -87,8 +89,8 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
             {selected.plan && <p>{selected.plan}{selected.endDate && <> · vence {day(selected.endDate)}{selected.daysLeft !== null && selected.daysLeft >= 0 && <> ({selected.daysLeft} {selected.daysLeft === 1 ? "día" : "días"})</>}</>}</p>}
           </section>
           <section><h3>Contacto</h3>
-            <p><Phone size={14} aria-hidden="true" /> <a className="record-link" href={`tel:${selected.phone.replace(/[^\d+]/g, "")}`}>{selected.phone}</a></p>
-            {selected.whatsapp && <p><MessageCircle size={14} aria-hidden="true" /> {selected.whatsapp} · {selected.consent ? "autoriza WhatsApp" : "sin autorización de WhatsApp"}</p>}
+            <p><Phone size={14} aria-hidden="true" /> <a className="record-link" href={`tel:${selected.phone.replace(/[^\d+]/g, "")}`}>{selected.phone}</a><CopyButton value={selected.phone} label="teléfono" /></p>
+            {selected.whatsapp && <p><MessageCircle size={14} aria-hidden="true" /> {selected.whatsapp}<CopyButton value={selected.whatsapp} label="WhatsApp" /> · {selected.consent ? "autoriza WhatsApp" : "sin autorización de WhatsApp"}</p>}
           </section>
           <section><h3>Historial de membresías</h3>
             {selected.history.length ? <ul className="detail-list">{selected.history.map((h, index) => <li key={index}><strong>{h.plan}</strong><span>{day(h.start)} – {day(h.end)} · {statusLabel[h.status] ?? h.status}</span></li>)}</ul> : <p className="home-empty">Sin membresías registradas.</p>}

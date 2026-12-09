@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { PackageOpen, History } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { requireRole } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { RecordForm, type Field } from "@/components/record-form";
@@ -30,11 +32,11 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
     <InventoryScanner key={randomUUID()} />
     <form className="record-form"><label>Buscar por nombre, SKU o código de barras<input className="input" name="q" defaultValue={q} maxLength={120} /></label><button className="record-link">Buscar</button></form>
     <p className="record-help">Hasta 100 productos por búsqueda.</p>
-    {products.map(p => <details className="card record-card" key={p.id}><summary>{p.image && <Image unoptimized className="product-thumb" src={productImageUrl(p.id, p.image.updatedAt)} width={40} height={40} alt="" />}{p.sku} · {p.name} · Stock físico: {p.stock} · Reservado: {p.reservedStock} · Disponible: {p.stock - p.reservedStock} {p.stock - p.reservedStock <= p.minimumStock ? "· Stock bajo" : ""} {!p.isActive && "· Inactivo"}</summary>
+    {products.map(p => <details className="card record-card" key={p.id}><summary>{p.image && <Image unoptimized className="product-thumb" src={productImageUrl(p.id, p.image.updatedAt)} width={40} height={40} alt="" />}<span className="code-chip">{p.sku}</span> {p.name} · Stock físico: {p.stock} · Reservado: {p.reservedStock} · Disponible: {p.stock - p.reservedStock} {p.stock - p.reservedStock <= p.minimumStock && <span className="pill pill-warn">Stock bajo</span>} {!p.isActive && <span className="pill pill-neutral">Inactivo</span>}</summary>
       <RecordForm key={p.version} operation="product" hidden={{ id: p.id, version: String(p.version) }} fields={fields(p)}><BarcodeField value={p.barcode}/><label className="form-field"><span>Cambiar foto (PNG, máximo 1 MB)</span><input className="input" name="image" type="file" accept="image/png" /></label>{p.image && <label className="record-checkbox"><input type="checkbox" name="removeImage" />Quitar foto actual</label>}</RecordForm>
       {p.barcode&&<Link className="record-link" href={`/inventario/${p.id}/etiqueta`}>Imprimir etiqueta</Link>}
       <h2>Ajustar existencias</h2><RecordForm operation="stock" hidden={{ productId: p.id, requestKey: randomUUID() }} fields={[{ name: "delta", label: "Cantidad (+ entrada / − salida)", type: "number", required: true, min: "-1000000", max: "1000000" }, { name: "reason", label: "Motivo (mínimo 10 caracteres)", required: true, maxLength: 500 }]} submit="Registrar movimiento" />
-    </details>)}{!products.length && <p>No hay productos para esta búsqueda.</p>}
-    <section className="card record-card"><h2>Últimos 50 movimientos</h2>{movements.map(m => <p key={m.id}>{m.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} · {m.product.name}: {m.delta > 0 ? "+" : ""}{m.delta} · {m.reason} · {m.actor.name}</p>)}{!movements.length && <p>Aún no hay movimientos.</p>}</section>
+    </details>)}{!products.length && <EmptyState icon={PackageOpen} title="No hay productos para esta búsqueda" hint="Prueba con otro nombre, SKU o código de barras, o agrega uno con «Agregar producto»." />}
+    <section className="card record-card"><h2>Últimos 50 movimientos</h2>{!!movements.length && <div className="table-scroll"><table className="data-table"><thead><tr><th>Fecha</th><th>Producto</th><th>Cambio</th><th>Motivo</th><th>Responsable</th></tr></thead><tbody>{movements.map(m => <tr key={m.id}><td>{m.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td><td>{m.product.name}</td><td><span className={`pill ${m.delta > 0 ? "pill-ok" : "pill-bad"}`}>{m.delta > 0 ? "+" : ""}{m.delta}</span></td><td>{m.reason}</td><td>{m.actor.name}</td></tr>)}</tbody></table></div>}{!movements.length && <EmptyState icon={History} title="Aún no hay movimientos" hint="Cada entrada, salida o venta de producto aparecerá aquí." />}</section>
   </>;
 }
