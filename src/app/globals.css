@@ -1465,3 +1465,10 @@ button.record-link:disabled { opacity:.55; cursor:default; }
 .pos-methods button { display:inline-flex; align-items:center; justify-content:center; gap:.375rem; }
 .pos-methods button[aria-pressed="true"] { background:var(--accent-strong); border-color:var(--accent-strong); color:#fff; }
 .pos-change { padding:.5rem .75rem; border-radius:.75rem; background:light-dark(#ecfdf5,#0c2a21); color:light-dark(#047857,#6ee7b7); font-weight:600; font-variant-numeric:tabular-nums; }
+
+/* Detalles de pago y venta, acceso. */
+.back-link { display:inline-flex; align-items:center; gap:.375rem; margin-top:1rem; }
+.receipt-total { font-variant-numeric:tabular-nums; padding:.75rem 1rem; border-radius:.875rem; background:var(--accent-soft); color:var(--accent); }
+.receipt h1 { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+.receipt .settings-details dd { font-variant-numeric:tabular-nums; }
+@media print { .receipt-total { background:none; color:inherit; } }

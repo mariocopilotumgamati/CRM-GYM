@@ -1,5 +1,10 @@
 # Pruebas
 
+## Detalle de pago/venta y acceso pulidos — 9 de diciembre de 2026
+
+- Detalle de pago y de venta: estado en píldora, importes destacados, iconos en descargas y «Volver»; textos de recibo sin cambios (impresión intacta). Acceso: búsqueda con icono, tipo de visita en píldoras y estado vacío.
+- `build`, suite completa (24 E2E) y `--simple-ui` (8) aprobados. No se revisó impresión física ni lector/cámara reales.
+
 ## Punto de venta pulido — 9 de diciembre de 2026
 
 - Vender: búsqueda con icono, filtro por categoría, aviso de stock bajo, carrito con subtotal por línea, contador y «Vaciar», total destacado, métodos con icono, montos rápidos para el vuelto e historial en tabla con píldoras. Sin cambios en el servidor ni en las reglas de venta/transferencia.
