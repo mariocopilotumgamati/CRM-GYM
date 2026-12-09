@@ -1428,3 +1428,22 @@ a.chip { display:inline-flex; align-items:center; gap:.375rem; text-decoration:n
 .fin-profit.is-gain strong, .fin-profit.is-gain .kpi-mini-icon { color:light-dark(#047857,#6ee7b7); }
 .fin-profit.is-loss { border-color:light-dark(#fecdd3,#7f1d3a); background:light-dark(#fff1f2,#3a1520); }
 .fin-profit.is-loss strong, .fin-profit.is-loss .kpi-mini-icon { color:light-dark(#be123c,#fda4af); }
+
+/* Ajustes ordenado, Empleados, Planes y Caja. */
+.control-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr)); gap:.75rem; }
+.control-tile { display:flex; align-items:center; gap:.75rem; padding:.875rem 1rem; border:1px solid var(--line); border-radius:.875rem; background:var(--panel); text-decoration:none; transition:border-color .15s, background-color .15s; }
+.control-tile:hover { border-color:var(--accent); background:var(--accent-soft); }
+.control-tile strong { display:block; color:var(--text-strong); font-size:.875rem; font-weight:600; }
+.control-tile small { display:block; color:var(--muted); font-size:.75rem; }
+.control-icon { display:grid; place-items:center; flex-shrink:0; width:2.25rem; height:2.25rem; border-radius:.625rem; background:var(--accent-soft); color:var(--accent); }
+.plan-summary { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; cursor:pointer; }
+.plan-summary > strong { color:var(--text-strong); }
+.plan-summary .person-cell { flex:1 1 14rem; }
+details > .plan-summary::marker { color:var(--muted); }
+.expected-callout { display:flex; align-items:center; gap:.5rem; margin:1rem 0; padding:.875rem 1rem; border-radius:.875rem; background:var(--accent-soft); color:var(--accent); font-variant-numeric:tabular-nums; }
+.notice-row { display:flex; align-items:center; gap:.5rem; padding:.625rem 0; border-bottom:1px solid var(--line); }
+.notice-row svg { color:var(--text-soft); flex-shrink:0; }
+button.record-link { display:inline-flex; align-items:center; gap:.375rem; min-height:2.5rem; padding:0 1rem; border:1px solid var(--line); border-radius:.75rem; background:var(--panel); color:var(--text); font-weight:500; text-decoration:none; cursor:pointer; transition:background-color .15s,border-color .15s; }
+button.record-link:hover:not(:disabled) { background:var(--soft); border-color:var(--accent); color:var(--accent); }
+button.record-link:disabled { opacity:.55; cursor:default; }
+.workspace :is(h2,h3) > svg { display:inline-block; vertical-align:-.2em; margin-right:.5rem; }

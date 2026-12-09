@@ -1,5 +1,11 @@
 # Pruebas
 
+## Resto de pantallas pulidas — 9 de diciembre de 2026
+
+- Ajustes reordenado (título primero, «Control del negocio» con iconos y descripciones, luego gimnasio y equipo, marca, contactos, respaldos y licencia). Caja con tarjetas de fondo, cobros, reintegros y «Efectivo esperado» destacado (el encabezado exacto se conserva). Empleados y Planes con resúmenes en píldoras y avatar; Notificaciones y Pagos con estados vacíos reales; «Mi cuenta» con encabezado y migas; botones de texto (`button.record-link`) con aspecto de botón en todo el sistema.
+- Sin cambios de servicios ni permisos. `build`, `npm test` (40), suite completa (24 E2E) y `--simple-ui` (8, contraste claro/oscuro) aprobados.
+- No pulido: punto de venta (`/ventas`), detalle de pago/venta, control de acceso y portal del socio (módulos ocultos); no verificado en celular físico.
+
 ## Gastos y Reportes más claros — 9 de diciembre de 2026
 
 - Gastos: «Nuevo gasto» abre un panel (categorías sugeridas más las ya usadas como chips, método en chips, validación al instante y aviso «Gasto registrado») con los mismos campos y la misma acción `expense`. Resumen (total vigente, registros, categoría mayor), períodos rápidos (Hoy, Este mes, Mes pasado, 30 días), filtros de método y estado en chips, barras por categoría con datos reales, tabla con iconos y píldoras. Sin cambios de servicio.
