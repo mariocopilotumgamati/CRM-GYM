@@ -1,5 +1,10 @@
 # Pruebas
 
+## Punto de venta pulido — 9 de diciembre de 2026
+
+- Vender: búsqueda con icono, filtro por categoría, aviso de stock bajo, carrito con subtotal por línea, contador y «Vaciar», total destacado, métodos con icono, montos rápidos para el vuelto e historial en tabla con píldoras. Sin cambios en el servidor ni en las reglas de venta/transferencia.
+- `build`, suite completa (24 E2E) y `--simple-ui` (8) aprobados; capturas claro/oscuro revisadas sin productos (los fixtures no crean inventario, por lo que tiles y categorías no se vieron renderizados). No probado con lector físico ni celular.
+
 ## Resto de pantallas pulidas — 9 de diciembre de 2026
 
 - Ajustes reordenado (título primero, «Control del negocio» con iconos y descripciones, luego gimnasio y equipo, marca, contactos, respaldos y licencia). Caja con tarjetas de fondo, cobros, reintegros y «Efectivo esperado» destacado (el encabezado exacto se conserva). Empleados y Planes con resúmenes en píldoras y avatar; Notificaciones y Pagos con estados vacíos reales; «Mi cuenta» con encabezado y migas; botones de texto (`button.record-link`) con aspecto de botón en todo el sistema.

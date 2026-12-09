@@ -1447,3 +1447,21 @@ button.record-link { display:inline-flex; align-items:center; gap:.375rem; min-h
 button.record-link:hover:not(:disabled) { background:var(--soft); border-color:var(--accent); color:var(--accent); }
 button.record-link:disabled { opacity:.55; cursor:default; }
 .workspace :is(h2,h3) > svg { display:inline-block; vertical-align:-.2em; margin-right:.5rem; }
+
+/* Punto de venta. */
+.pos-cart-head { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.pos-cart-head h2 { margin-right:auto; }
+.pos-clear { display:inline-flex; align-items:center; gap:.25rem; padding:.25rem .5rem; border:0; border-radius:.5rem; background:transparent; color:var(--muted); font-size:.8125rem; cursor:pointer; }
+.pos-clear:hover:not(:disabled) { background:var(--soft); color:light-dark(#be123c,#fda4af); }
+.pos-empty { padding:1.5rem 0; text-align:center; }
+.pos-line small b { color:var(--text-strong); font-variant-numeric:tabular-nums; }
+.pos-tile { transition:border-color .15s, transform .1s, box-shadow .15s; }
+.pos-tile:hover:not(:disabled) { box-shadow:0 4px 12px -6px color-mix(in srgb, var(--accent) 40%, transparent); }
+.pos-tile:active:not(:disabled) { transform:scale(.98); }
+.pos-tile .stock-low { color:light-dark(#b45309,#fcd34d); font-weight:600; }
+.pos-tile .stock-out { color:light-dark(#be123c,#fda4af); font-weight:600; }
+.pos-tile > span { font-variant-numeric:tabular-nums; color:var(--text-strong); font-weight:600; }
+.pos-total { padding:.875rem 1rem; border-radius:.875rem; background:var(--accent-soft); color:var(--accent); text-align:center; font-variant-numeric:tabular-nums; }
+.pos-methods button { display:inline-flex; align-items:center; justify-content:center; gap:.375rem; }
+.pos-methods button[aria-pressed="true"] { background:var(--accent-strong); border-color:var(--accent-strong); color:#fff; }
+.pos-change { padding:.5rem .75rem; border-radius:.75rem; background:light-dark(#ecfdf5,#0c2a21); color:light-dark(#047857,#6ee7b7); font-weight:600; font-variant-numeric:tabular-nums; }
