@@ -22,7 +22,7 @@ export async function prepareMessage(ctx:AuthContext,input:unknown){
   const c=await tx.customer.findFirst({where:{id:d.customerId,gymId:ctx.gym.id,isActive:true,communicationConsent:true}});
   if(!c||!c.whatsapp)throw conflict();
   let recipient;try{recipient=whatsappNumber(c.whatsapp);}catch{throw conflict();}
-  const old=await tx.assistedMessage.findUnique({where:{requestKey:d.requestKey}});
+  const old=await tx.assistedMessage.findUnique({where:{requestKey:d.requestKey,gymId:ctx.gym.id}});
   if(old){if(old.gymId!==ctx.gym.id||old.actorId!==ctx.user.id||old.customerId!==c.id||old.body!==d.body||old.phone!==recipient)throw conflict();return old.id;}
   const m=await tx.assistedMessage.create({data:{...d,gymId:ctx.gym.id,actorId:ctx.user.id,phone:recipient}});
   await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"MESSAGE_PREPARED",entity:"AssistedMessage",entityId:m.id}});
@@ -40,7 +40,7 @@ export async function updateMessage(ctx:AuthContext,input:unknown){
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
   const m=await tx.assistedMessage.findFirst({where:{id:d.id,gymId:ctx.gym.id,...(ctx.user.role==="STAFF"?{actorId:ctx.user.id}:{})}});
   if(!m)throw conflict();if(m.status===d.status)return;if(m.status!=="PREPARED")throw conflict();
-  await tx.assistedMessage.update({where:{id:m.id},data:{status:d.status,reportedAt:new Date()}});
+  await tx.assistedMessage.update({where:{id:m.id,gymId:ctx.gym.id},data:{status:d.status,reportedAt:new Date()}});
   await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:`MESSAGE_${d.status}`,entity:"AssistedMessage",entityId:m.id}});
  });
  return d.id;

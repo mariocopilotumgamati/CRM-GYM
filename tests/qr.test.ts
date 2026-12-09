@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import QRCode from "qrcode";
 import jsQR from "jsqr";
-import { accessInput, QR_PREFIX, qrPayload } from "../src/lib/access";
+import { accessInput, CARD_PREFIX, cardPayload, QR_PREFIX, qrPayload } from "../src/lib/access";
 
 test("generated QR is optically decodable and contains only an opaque random identifier", () => {
   const payload = QR_PREFIX + randomBytes(32).toString("base64url");
@@ -24,6 +24,15 @@ test("generated QR is optically decodable and contains only an opaque random ide
 test("access validation requires a request id and a meaningful exception reason", () => {
   const input = { source: "MANUAL", value: "MG-123", requestKey: "00000000-0000-4000-8000-000000000001" };
   assert.equal(accessInput.safeParse(input).success, true);
+  assert.equal(accessInput.safeParse({ ...input, source: "CARD", value: `${CARD_PREFIX}${randomBytes(32).toString("base64url")}` }).success, true);
   assert.equal(accessInput.safeParse({ ...input, override: true, reason: "ok" }).success, false);
   assert.equal(accessInput.safeParse({ ...input, requestKey: "invalid" }).success, false);
+});
+
+test("card credentials accept only opaque random credential payloads", () => {
+  const credential = `${CARD_PREFIX}${randomBytes(32).toString("base64url")}`;
+  assert.equal(cardPayload.safeParse(credential).success, true);
+  for (const value of ["", "12345678", `${CARD_PREFIX}${"x".repeat(42)}`, `${CARD_PREFIX}${"x".repeat(44)}`]) {
+    assert.equal(cardPayload.safeParse(value).success, false);
+  }
 });

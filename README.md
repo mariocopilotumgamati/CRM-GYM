@@ -73,6 +73,14 @@ Abre `scripts/start-dev.cmd` o ejecuta:
 
 El script comprueba dependencias, configuración y migraciones antes de iniciar. Mantén su terminal abierta; `Ctrl+C` detiene el servidor. También puedes usar directamente `npm.cmd run dev`.
 
+Para un inicio rápido desde la carpeta:
+
+```powershell
+npm.cmd run start:app
+```
+
+También puedes hacer doble clic en `INICIAR-MASTER-GYM.cmd`. Comprueba la configuración, inicia el servidor y abre `http://localhost:3000` automáticamente cuando esté listo.
+
 Para probar una compilación de producción local:
 
 ```powershell

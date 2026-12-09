@@ -1,5 +1,207 @@
 # Pruebas
 
+## Jerarquía tipográfica Modern SaaS — 9 de diciembre de 2026
+
+- Capa final en `globals.css`: escala slate (títulos `#0F172A`, cuerpo `#334155`, secundario `#64748B`, placeholders `#94A3B8`), `antialiased`, `tabular-nums`, encabezados de tabla en 11 px mayúsculas, filas con más aire y hover suave. No existía negro puro en el proyecto. Nuevo `StatusPill` (píldora con punto) en Membresías, Pagos y perfil del cliente.
+- `typecheck`, `lint`, `build`, `npm test` y `test:integration` completo aprobados; la auditoría claro/oscuro (contraste, desbordes) sigue en verde.
+- No migrado: enlaces de texto «Editar/Anular» a botones con iconos y estados en texto de Gastos, Ventas y Mensajes.
+
+## Clientes interactivos — 9 de diciembre de 2026
+
+- Nueva `tests/e2e/customers-ui.spec.ts` (dentro de `--simple-ui`, 5 E2E aprobados): búsqueda y filtros al instante, vista de tarjetas, resumen lateral, acción de llamar y alta desde el panel. La auditoría de temas ahora abre también tarjetas, resumen y alta, y reporta qué elemento desborda en celular (se corrigió un texto oculto de la tabla que ensanchaba la página).
+- `typecheck`, `lint`, `build`, `npm test` (37, 1 omitida), `test:integration` completo (24 E2E, 6 omitidos, respaldo y restauración), WhatsApp QR y código de barras aprobados.
+- No verificado: cobro completo desde el panel (solo «Solo registrar»; el cobro usa el mismo formulario probado en la pantalla de inscripción), llamadas reales y uso en celular físico.
+
+## Tipografía y panel de producto — 9 de diciembre de 2026
+
+- `typecheck`, `lint`, `build`, `npm test` (37, 1 omitida), `test:integration` completo (24 E2E, 5 omitidos, respaldo y restauración), `--simple-ui` (4, incluye el panel en ambos temas con validación), `--barcode-browser` y QR por WhatsApp aprobados.
+- Los E2E de producto ahora abren «Nuevo producto» y comprueban el aviso «Producto guardado». No verificado: arrastrar y soltar un archivo real con el mouse ni pantallas en celular reales (solo emulación).
+
+## Rediseño completo con tema claro/oscuro — 9 de diciembre de 2026
+
+- Nueva `tests/e2e/theme.spec.ts` (dentro de `--simple-ui`): ADMIN y STAFF recorren todas sus pantallas en ambos temas y fallan con texto de contraste menor a 3:1, errores de consola o JS, o desborde horizontal en celular. Aprobada: `--simple-ui` 4 E2E.
+- `typecheck`, `lint`, `npm test` (37, 1 omitida), `test:integration` completo (24 E2E, 5 omitidos, respaldo y restauración aprobados) y QR por WhatsApp (11 casos, 1 E2E) aprobados.
+- Fallo intermitente de `product-barcode` (producto rápido tardaba más de 5 s en guardarse): no se reprodujo en 3 ejecuciones; se amplió la espera a 20 s.
+- No revisado: portal del socio y rutinas (módulos ocultos), impresión de etiquetas en oscuro.
+
+## Rediseño claro, primera parte — 8 de diciembre de 2026
+
+- `typecheck`, `lint` y `build` aprobados; `--simple-ui`: 2 E2E aprobados; capturas de escritorio y móvil revisadas.
+- `test:integration` completo: la primera ejecución falló 1 caso (`product-barcode`, el producto rápido no apareció a tiempo); al repetir, 24 aprobados y 3 omitidos. Posible intermitencia sin diagnosticar.
+
+## WhatsApp mediante Zernio (fase 6, parcial) — 8 de diciembre de 2026
+
+- `typecheck`, `lint` y `build` aprobados. `npm test`: 37 aprobadas, 1 omitida.
+- `test:integration -- --qr-whatsapp-browser`: 11 casos y 1 E2E aprobados con transporte simulado (incluye firma, vencimiento y consentimiento del enlace).
+- `test:integration` completo: 24 E2E aprobados, 3 omitidos; respaldo/restauración aprobado.
+- No verificado: cuenta y API real de Zernio, plantillas, descarga del enlace desde internet. Sin migración; `.env` sin cambios.
+
+## Fase 6, parte local (nombre y licencias) — 8 de diciembre de 2026
+
+- `typecheck`, `lint` y `build` aprobados. `npm test`: 37 aprobadas, 1 omitida.
+- `test:integration` completo: licencias incluida, 24 E2E aprobados, 3 omitidos; respaldo/restauración aprobado.
+- No verificado: aviso de licencia en navegador, nombre alternativo compilado, publicación y respaldo programado (no instalado).
+
+## Interfaz v2, fase 5 (bienvenida y reingreso por WhatsApp) — 8 de diciembre de 2026
+
+- `typecheck`, `lint` y `build` aprobados. `npm test`: 36 aprobadas, 1 omitida (sin `TEST_DATABASE_URL`).
+- `test:integration -- --qr-whatsapp-browser`: 10 casos y 1 E2E aprobados con transporte simulado.
+- `test:integration` completo: 24 E2E aprobados, 3 omitidos; respaldo/restauración aprobado.
+- No verificado: envío real, plantillas en Meta ni webhook público. Sin migración nueva; `.env` sin cambios.
+
+## Interfaz v2, fase 4 (recepción en un flujo) — 8 de diciembre de 2026
+
+- `typecheck`, `lint` y `build` aprobados. `npm test`: 36 aprobadas, 1 omitida (sin `TEST_DATABASE_URL`).
+- `test:integration` completo en clúster temporal: 24 E2E aprobados, 3 omitidos; respaldo/restauración aprobado. La prueba QR por WhatsApp se omite aquí y se ejecuta aparte.
+- `test:integration -- --qr-whatsapp-browser`: 1 E2E aprobado, sin envíos externos. `--simple-ui`: aprobado.
+- Capturas revisadas: inscripción con plan y cobro, y entrada autorizada.
+- No verificado: cámara y lector físicos, uso en celular. Sin migración nueva.
+
+## Interfaz v2, fase 3 (productos y venta) — 8 de diciembre de 2026
+
+- `typecheck`, `lint`, `build`, `db:validate`: aprobados. `npm.cmd test`: 36 aprobadas, 1 omitida por falta de `TEST_DATABASE_URL`.
+- `test:integration -- --barcode-browser`: 20 casos PostgreSQL y 1 E2E aprobados. `--simple-ui`: 2 E2E aprobados. `--cash-only`: respaldo/restauración de 26 tablas aprobado (`ProductImage` sin filas en ese modo).
+- `test:integration` completa: **no aprobada**; 22 E2E aprobados, 2 omitidos y 2 fallidos conocidos (formulario rápido de cliente, pendiente de fase 4; QR, que requiere su ejecución dedicada).
+- Después se aplicó `20261208000100_product_image` a `mastergym`, tras el respaldo `backups/mastergym-2026-12-08T18-33-27-751Z-bddd36fa.dump` (SHA-256 coincide, catálogo `pg_restore` legible; local y sin cifrar; este archivo no se restauró como ensayo). `db:status` al día y mismos conteos por tabla (excluidas sesiones, intentos de acceso y retos passkey). Falta verificar las pantallas en la sesión del usuario.
+
+## Interfaz v2, fase 2 (inicio interactivo) — 8 de diciembre de 2026
+
+- `typecheck`, `lint`, `build`: aprobados. `npm.cmd test`: 35 aprobadas, 1 omitida por falta de `TEST_DATABASE_URL`.
+- `test:integration -- --simple-ui`: servicio del resumen (permisos, aislamiento, importes, socios únicos) y 2 E2E aprobados (tarjetas, cambio de mes, ancho móvil). `--expenses-browser`: 23 casos y 1 E2E aprobados.
+- `test:integration` completa: **no aprobada**, mismos 3 fallos de la fase 1 (21 aprobados, 2 omitidos).
+- Capturas revisadas con base temporal sin movimientos: gráfica y puntos del calendario con datos no se verificaron visualmente. Después se corrigieron solo estilos (título del mes y color de enlaces), con `build` posterior. Base operativa sin cambios.
+
+## Interfaz v2, fase 1 — 8 de diciembre de 2026
+
+- `typecheck`, `lint`, `build`: aprobados. `npm.cmd test`: 34 aprobadas, 1 omitida por falta de `TEST_DATABASE_URL`.
+- `test:integration -- --simple-ui`: 2 E2E aprobados (menús por rol, 404 de módulos ocultos y de passkeys). Las acciones de servidor bloqueadas no se probaron una por una.
+- `test:integration -- --qr-whatsapp-browser`: 9 casos PostgreSQL y 1 E2E aprobados.
+- `test:integration` completa (módulos ocultos activados): **no aprobada**; 21 E2E aprobados, 3 fallidos, 2 omitidos. Dos fallos buscan botones anteriores a los formularios rápidos ("Agregar cliente"/"Agregar producto"); el de QR requiere su ejecución dedicada, aprobada arriba. Al detenerse ahí no se ejecutó la verificación final de respaldo/restauración.
+- Capturas revisadas en base temporal. No se modificó la base operativa ni se enviaron mensajes.
+
+## Despliegue de la migración QR WhatsApp — 8 de diciembre de 2026
+
+- Previo: `db:status` mostraba pendiente solo `20261204000300_whatsapp_qr`; `OfficialMessage` vacía; envíos deshabilitados y sin configuración de WhatsApp en `.env`.
+- Respaldo `backups/mastergym-2026-12-08T17-00-30-847Z-431d566e.dump` (local, sin cifrar): SHA-256 coincide, catálogo `pg_restore` legible y restauración completada en la base nueva `mastergym_restore_qr_20261208`. La migración se ensayó primero en esa copia, eliminada después con autorización del usuario; el archivo de respaldo se conserva.
+- Aplicada a `mastergym` con `db:migrate`: 25 migraciones al día, columnas y restricciones nuevas presentes, mismos conteos por tabla antes y después (excluidas sesiones, intentos de acceso, retos passkey e historial de migraciones). Sin seed, reset ni datos de prueba.
+- `db:validate`, `typecheck` (regenera Prisma) y `lint` aprobados; `npm.cmd test`: 34 aprobadas y 1 omitida por falta de `TEST_DATABASE_URL`. `test:integration -- --qr-whatsapp-browser`: 9 casos PostgreSQL y 1 E2E aprobados en clúster temporal, proveedor simulado. `build` no ejecutado (sin cambios de código).
+- Pendiente: plantilla aprobada por Meta, credenciales y `qrWelcome`, revisión de la cola, autorización de envíos y programación del worker. No se enviaron mensajes ni se cambió `.env`. No se verificó la ficha en la sesión de navegador operativa.
+
+## QR automático por WhatsApp — 4 de diciembre de 2026
+
+- `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`: aprobados. `npm.cmd test`: 34 aprobadas, una integración genérica omitida por ausencia de TEST_DATABASE_URL en ese comando. Cuatro pruebas dirigidas de QR/WhatsApp aprobadas.
+- `npm.cmd run test:integration -- --qr-whatsapp-browser`: nueve casos PostgreSQL aprobados (siete subcasos nuevos, su grupo y la prueba existente de WhatsApp oficial/recordatorios), más un E2E Edge aprobado. `--qr-whatsapp-only` ejecuta solo los servicios. Las 25 migraciones se aplicaron en clúster temporal, detenido y retirado; no se migró `mastergym`.
+- Proveedor totalmente simulado: se bloqueó fetch global y se verificaron cero llamadas a red real/cero errores enviados a consola. PNG decodificado con jsQR coincide con el QR del cliente; payload usa encabezado `image.id`, no link ni token. Se verificaron alta automática, consentimiento/configuración faltantes, interruptor desactivado, idempotencia, dos workers concurrentes, media reutilizada tras 429, espera y límite de tres intentos, timeout/5xx como UNKNOWN sin reintento, webhook firmado anticipado, aislamiento y auditoría sin secretos.
+- Se probaron bajas de consentimiento, cambio de número, archivo y revocación/rotación del QR; también revocación durante la subida para impedir el envío posterior. E2E crea cliente STAFF, comprueba cola/estado, conserva descarga privada del PNG y preparación manual, rechaza reenvío con Origin ajeno y encola una sola solicitud válida sin contactar al proveedor.
+- Reglas: bienvenida con encabezado IMAGE y un parámetro de cuerpo (primer nombre); sin configuración válida se conserva alta y se audita `QR_MESSAGE_MANUAL_REQUIRED`. Con configuración válida y envío deshabilitado se conserva QUEUED, sin subir ni enviar. Alta/cola/auditoría comparten transacción; ningún envío ocurre dentro de ella. Los fallos de subida transitorios y 429 se reintentan con espera de 1 y 2 minutos, hasta tres intentos por trabajo; 4xx permanentes terminan FAILED. Timeout/5xx/respuesta no interpretable después de enviar y SENDING abandonado terminan UNKNOWN; no permiten otro reenvío desde la ficha. SUBMITTED tampoco autoriza duplicar mientras falta confirmación.
+- Pendiente operativo: respaldo verificado, migración nueva, plantilla aprobada/configuración privada y ejecución programada del worker existente. No se cambiaron `.env`, interruptores, tareas programadas ni credenciales; no se enviaron mensajes reales. Ver instrucciones en [[operacion-final]].
+
+## Gastos ADMIN — 4 de diciembre de 2026
+
+- `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`: aprobados. `npm.cmd test`: 34 aprobadas, una integración genérica omitida por ausencia de TEST_DATABASE_URL en ese comando; no equivale a suite global de integración aprobada.
+- `npm.cmd run test:integration -- --expenses-browser`: 23 pruebas PostgreSQL aprobadas (20 subcasos y tres grupos de gastos/reportes/caja), más un E2E aprobado en Edge. Nueva migración aplicada en base aislada; clúster detenido y retirado. Sin cambios en la base operativa. Primeras ejecuciones fallaron por fixtures de transferencia sin referencia, membresía con dos pagos vivos y parámetros SQL reutilizados con tipos incompatibles; fixtures corregidos, sin relajar restricciones.
+- Cobertura: ADMIN/STAFF, aislamiento, Zod, importes Decimal, altas y anulaciones concurrentes/idempotentes, cambios de payload rechazados, historial/auditoría, filtros/paginación/totales, límites de fecha Guatemala, ingresos de ambas fuentes y reintegros, exclusión de pendientes, ausencia de doble conteo con CashMovement, CSV y flujo real de formularios. E2E verifica dashboard/reportes y denegación de CSV a STAFF.
+- Reglas: registro de gastos pagados, sin pagos futuros; categoría libre de hasta 80 caracteres; métodos CASH/TRANSFER. No genera retiros ni reintegros: la salida física se registra en Caja una sola vez. Utilidad por cobros excluye CashMovement y costo de inventario no registrado como gasto; la anulación conserva original/autor/motivo y excluye el gasto de su fecha de pago original. Resumen/CSV financieros aplican solo fechas a todo el gimnasio, independientemente de los filtros comerciales por empleado/método/búsqueda.
+- Verificación operativa posterior (04/12/2026): el dashboard fallaba con `P2021` por falta de la tabla `Expense`, aunque PostgreSQL estaba conectado. Se creó y verificó `backups/mastergym-2026-12-04T18-55-30-691Z-99b066e7.dump` (SHA-256 coincide; catálogo `pg_restore` legible, 342 entradas); se aplicó solo `20261204000200_expenses` en una transacción y se registró con `prisma migrate resolve`. La migración independiente `20261204000300_whatsapp_qr` quedó sin aplicar. Health endpoint, lecturas de marca/dashboard/resumen financiero y `npm.cmd run typecheck` aprobaron; no se añadieron transacciones de demostración. La sesión de navegador del usuario no estuvo compartida para verificar visualmente el recargo.
+- `npm.cmd run test:integration -- --expenses-only`: 23 casos PostgreSQL aprobados en clúster temporal, incluyendo gastos, reportes y caja; el clúster fue detenido y retirado. `db:status` deja como pendiente únicamente `20261204000300_whatsapp_qr`, que no se desplegó porque no es necesaria para corregir el dashboard.
+
+## Ofertas y combos — 4 de diciembre de 2026
+
+- `npm.cmd run db:validate`, `npm.cmd run typecheck`, `npm.cmd run lint` y `npm.cmd run build`: aprobados. `npm.cmd test`: 34 aprobadas, una omitida por falta de `TEST_DATABASE_URL`.
+- Pruebas unitarias de promociones: cinco aprobadas; cubren vigencia inclusiva, selección del mejor descuento sin acumulación, importe exacto, combo a precio fijo, cantidades objetivo y distribución de centavos.
+- `npm.cmd run test:integration -- --promotions-only`: aprobado en PostgreSQL temporal; permisos/aislamiento, recálculo servidor frente a cotizaciones alteradas u obsoletas, persistencia de precio/promoción, pago confirmado y descuento de reportes. Luego, `20261204000100_promotions` se aplicó a `mastergym` tras crear y verificar `backups/mastergym-2026-12-04T16-33-18-246Z-afae1109.dump` (SHA-256 del manifiesto coincidente; catálogo `pg_restore` legible, 320 entradas). `npm.cmd run db:status` confirmó 23 migraciones al día; `db:generate` y `db:validate` aprobaron. No se generaron ventas ni pagos de prueba en la base operativa.
+- Reglas: ADMIN crea promociones y recepción puede aplicarlas; precios cliente no son fuente de persistencia. Vigencia incluye `startsAt` y `endsAt`; se aplica únicamente el mayor descuento. Porcentaje redondeado a centavos, monto fijo limitado al subtotal elegible; combo cobra un precio fijo por las cantidades requeridas, unidades extra a precio normal. Descuentos de membresías se reportan tras pago confirmado; importes cero no activan membresías.
+- Para verificar: ADMIN administra `/promociones`; crear una venta o solicitud de membresía con oferta vigente y confirmar el total recalculado; revisar `/reportes` después de confirmar el pago. No se ejecutó E2E de navegador ni se añadieron transacciones de demostración en producción.
+
+## Productos con código de barras — 4 de diciembre de 2026
+
+- `npm.cmd run db:validate`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run build`: aprobados. `node --conditions=react-server --import tsx --test tests/product-barcode.test.ts`: dos pruebas aprobadas (validación, generación y SVG Code128).
+- `npm.cmd run test:integration -- --barcode-only`: cinco casos nuevos y cinco de transferencias aprobados (12 contando contenedores), cero omitidos. Base temporal con TEST_DATABASE_URL: unicidad por gimnasio, múltiples NULL, SKU conservado, barcode omitido preservado/vacío eliminado, ceros iniciales, búsquedas exactas y sensibles a mayúsculas, aislamiento/permisos, ambigüedad, productos fuera de 500, stock reservado/inactivo, importes exactos y retries sin duplicar descuentos/ajustes.
+- `npm.cmd run test:integration -- --barcode-browser`: mismos diez casos y un E2E Edge aprobados. Lector USB simulado como texto + Enter: tres lecturas consecutivas suman tres unidades, SKU exacto suma otra, errores claros, foco conservado, sin venta automática. Alta con generación, edición sin cambiar SKU, impresión ADMIN, 401/403/404 y aislamiento, ajuste por dos lecturas que solo persiste al confirmar. El primer intento del E2E falló por selector ambiguo entre el error y el anunciador de Next; selector acotado y repetición aprobada.
+- Etiqueta revisada visualmente en medio print: `test-results/browser/product-barcode-label.png`, barras negras/fondo blanco, márgenes libres, texto legible y SKU; controles de navegación ocultos. Biblioteca nueva `bwip-js` 4.11.4 para codificación Code128, sin servicios externos. Pruebas físicas con lector USB e impresora no ejecutadas; no se declara hardware certificado.
+- Migración aditiva `20261203000200_product_barcode` probada en clústeres desechables y aplicada a mastergym después del respaldo `backups/mastergym-2026-12-04T15-23-11-084Z-775d0e9a.dump`; SHA-256 cotejado con manifiesto y catálogo pg_restore legible. `db:status` confirmó 22 migraciones al día; no se reescribieron migraciones ni se alteraron SKU existentes. Respaldo fuera de Git.
+- Contrato: barcode de 1–60 caracteres ASCII imprimibles, vacío = NULL, único por (gymId, barcode). Generar prepara un código interno MG + aleatorio; se persiste al guardar y se audita por el flujo PRODUCT_SAVED existente. Etiqueta solo de barcode guardado y del gimnasio de sesión. Lookup GET autenticado, no-store, por coincidencia exacta barcode OR sku, sin costos ni límite de catálogo; rechaza ambigüedades. Ajustes requieren ADMIN y preparan un producto a la vez; terminar/descartar antes de cambiar de producto, motivo y confirmación obligatorios. Se conservan assertSameOrigin de actions, Decimal, requestKey y auditoría de ventas/ajustes.
+- Para verificar: reiniciar Next.js si estaba abierto; en Inventario generar/guardar barcode y abrir Imprimir etiqueta (escala 100 %); en Ventas enfocar el lector e introducir código + Enter. En Ajustar existencias con lector, escanear, elegir entrada/salida, explicar motivo y confirmar. Suite global completa y hardware no repetidos; toda actividad financiera de prueba quedó en bases aisladas retiradas, sin mensajes reales.
+
+## Marca configurable por gimnasio — 3 de diciembre de 2026
+
+- `npm.cmd run db:validate`, `npm.cmd run typecheck`, `npm.cmd run lint` y `npm.cmd run build`: aprobados.
+- `node --conditions=react-server --import tsx --test tests/gym-brand.test.ts`: dos pruebas aprobadas; nombres/colores/versiones/claves inválidas, PNG/JPG/WebP reales, MIME falso, corrupción, SVG, archivo vacío/sobredimensionado y límite de píxeles.
+- `npm.cmd run test:integration -- --brand-only`: cinco casos PostgreSQL aprobados (seis contando contenedor) en base nueva con TEST_DATABASE_URL; concurrencia, idempotencia, permisos, dos gimnasios, gymId inyectado ignorado, rollback, eliminación y restricciones SQL. Ninguna prueba omitida.
+- `npm.cmd run test:integration -- --brand-browser`: mismos casos de servicio y un E2E Edge aprobado; edición/carga, color aplicado, logo por sesión con no-store/nosniff, 401 sin sesión, aislamiento incluso con gymId en query, STAFF sin editor, origen externo rechazado, eliminación y móvil a 390 px. Se corrigieron dos errores del test inicial (parámetros SQL compartidos entre text/varchar y sustitución del Origin que Chromium no enviaba); la repetición aprobó usando solicitud HTTP de Playwright para el origen externo. Sin relajar controles de aplicación.
+- Migración aditiva `20261203000100_gym_brand`: probada en clúster nuevo y aplicada a mastergym solo tras respaldo `backups/mastergym-2026-12-03T16-53-03-727Z-92de6105.dump`; SHA-256 comparado con manifiesto y catálogo pg_restore legible. `db:status` confirmó 21 migraciones al día. Sin resets ni datos de demostración operativos; los clústeres temporales se detienen y retiran.
+- Contrato: logo privado en GymLogo (bytes + MIME), nombre/color/version en Gym; colores #RRGGBB, logo estático hasta 512 KB y 16 megapíxeles, validación por decodificación con sharp 0.35.5 (ya transitivo de Next, ahora dependencia directa). Auditoría no guarda imagen; requestKey se consulta con gymId y fingerprint, repetición idéntica no duplica escritura/auditoría. No cambia el identificador de acceso. Respaldos completos incluyen GymLogo automáticamente.
+- Para verificar: entrar como ADMIN en Configuración, editar la marca, comprobarla en navegación y volver para quitar el logo; STAFF puede ver su marca pero no editarla. Reiniciar el proceso Next.js que estuviera abierto para cargar el cliente Prisma regenerado. No se repitió toda la suite global/E2E ni se enviaron mensajes reales.
+- Captura móvil revisada: `test-results/browser/gym-brand-mobile.png`, formulario y logo visibles sin desbordamiento horizontal; la captura espera el fin de la transición del menú lateral.
+
+## Refuerzo acotado de aislamiento — 3 de diciembre de 2026
+
+- `npm.cmd run typecheck` y `npm.cmd run lint`: aprobados.
+- `node --conditions=react-server --import tsx --test tests/membership.test.ts tests/whatsapp.test.ts`: tres pruebas unitarias del área aprobadas.
+- `npm.cmd run test:integration -- --tenant-only`: aprobado en clúster PostgreSQL nuevo y desechable con `TEST_DATABASE_URL`; 20 migraciones existentes aplicadas solo allí. Seis casos nuevos + 12 generales + cinco de transferencias aprobados (26 pruebas contando tres contenedores), cero omitidas.
+- La suite nueva crea dos gimnasios y rechaza edición/ajuste/venta de productos ajenos, decisiones de ventas ajenas, preparación/lectura/cambio de mensajes ajenos, archivo/cancelación ajenos, ids vacíos y versiones inválidas. Compara registros, stock, pagos y auditoría antes/después; verifica idempotencia local, colisiones globales con rollback y mutaciones válidas auditadas una sola vez. Limpieza limitada a sus fixtures.
+- Regla conservada: requestKey es globalmente único; consultar siempre con gymId impide recuperar la fila ajena y la restricción existente rechaza su reutilización entre gimnasios. Sin esquema nuevo, base operativa, seed operativo ni mensajes enviados/enlaces abiertos. Clúster temporal detenido y retirado; esto no certifica configuración de producción. Build/E2E y suite global no ejecutados en este bloque acotado.
+
+## Dashboard visual de Reportes ADMIN — 2 de diciembre de 2026
+
+- Dashboard responsive con métricas comerciales existentes, filtros de período rápido, gráfico interactivo de ingresos o asistencia y ventanas de 7/30/90 días o todo el intervalo. El rango del gráfico no modifica el período ni los totales del reporte.
+- Se conserva la separación de filtros: fecha y empleado aplican a asistencia; método y búsqueda filtran cobros. Ingresos usan cobros confirmados menos reintegros; pendientes quedan excluidos. Se preservan detalle, paginación, CSV completo, cierres y correcciones originales/vigentes.
+- Verificado: `npm.cmd run typecheck`, ESLint dirigido a los archivos del dashboard, 6 pruebas dirigidas de gráficos/filtros, `npm.cmd test` (25 aprobadas; 1 prueba PostgreSQL omitida por falta de `TEST_DATABASE_URL`) y `npm.cmd run build`.
+- Runner integrado aislado: `E2E_GREP='reports filters pagination mobile and print'; npm.cmd run test:integration`. Migraciones y suites PostgreSQL temporales aprobadas; la prueba de navegador pasó con filtros combinados, paginación, CSV, móvil a 390 px sin desbordamiento y vista de impresión. Se revisaron las capturas móvil e impresión. El clúster/servidor temporal se retiró; no se modificó la base operativa ni se enviaron mensajes.
+- Verificación manual: Reportes → cambiar rango/empleado/método/búsqueda → alternar Ingresos y Asistencia → ajustar ventana → revisar detalles diarios → CSV o Imprimir. El gráfico de asistencia solo responde a fecha/empleado; el de ingresos usa los filtros comerciales.
+
+## Fase 17: recordatorios programados por WhatsApp — 2 de diciembre de 2026
+
+- Agregado un generador de cola idempotente y aislado por gimnasio, activación independiente, auditoría de sistema, validación en generación y despacho, y tarea Windows con previsualización sin instalar.
+- Elegibilidad: pago confirmado, membresía activa vigente más próxima, cliente activo con consentimiento y teléfono válido; una plantilla aprobada con tres parámetros (nombre, fecha DD/MM/AAAA, plan). Renovación posterior, baja de consentimiento, cambio de teléfono o fecha vencida bloquean el despacho.
+- PostgreSQL temporal: migraciones 1–20 aplicadas y prueba de integración dirigida aprobada; dos workers concurrentes generan una sola fila por socio/membresía, se excluyen bajas, pendientes, vencimientos lejanos y membresías renovadas; el consentimiento revocado antes del despacho cancela sin llamar al transporte. El transporte usado fue local simulado; no se contactó Meta.
+- `npm.cmd run db:validate`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` y `npm.cmd run build`: aprobados; pruebas unitarias 22 aprobadas y una integración omitida por falta de `TEST_DATABASE_URL`. Vista previa del Programador de tareas aprobada; no se instaló tarea.
+- Operativa: respaldo manual `backups/mastergym-2026-12-02T18-28-41-409Z-b6ee1dcc.dump` creado antes de migrar; manifiesto SHA-256 coincide y `pg_restore --list` reconoce el archivo. Es local y sin cifrar; clave/segunda copia de `backup:secure` no configuradas. Aplicadas a `mastergym` las migraciones 20261202000100, 20261202000200 y 20261202000300; `db:status` confirma esquema al día y Prisma fue regenerado. Sin seed ni reset.
+- No se habilitaron `WHATSAPP_SEND_ENABLED` ni `WHATSAPP_AUTOMATIC_REMINDERS_ENABLED`; no hubo mensajes reales. Reiniciar Next.js para cargar el cliente Prisma regenerado.
+
+## Portal del socio, rutinas y clases — 2 de diciembre de 2026
+
+- Implementados login separado por gimnasio/código de socio, limitación persistente de intentos, cuenta gestionada desde el perfil, contraseña temporal de un solo despliegue, cambio obligatorio y sesión revocable; el socio ve su rutina, registra avances y consulta/reserva clases desde móvil.
+- Rutinas y progreso están vinculados por claves compuestas al gimnasio y al cliente. La nueva asignación conserva el historial y desactiva la rutina anterior; la base garantiza una sola rutina activa por socio. El personal puede buscar entre socios y la lista de clases/asistencias está paginada. Reservas exigen membresía vigente, bloquean por clase al comprobar cupo y conservan cancelaciones/asistencias; el personal registra asistencia durante la clase y ausencia después.
+- `npm.cmd run db:validate`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` y `npm.cmd run build` aprobados. Unitarias: 22 aprobadas; una prueba PostgreSQL se omitió en `npm test` porque no usa `TEST_DATABASE_URL`.
+- `npm.cmd run test:integration -- --portal-only`: migraciones 1–19 aplicadas a clúster temporal; prueba PostgreSQL aprobó credenciales, cambio y revocación de sesión, aislamiento de rutinas, idempotencia, carrera de cupo, cancelación y asistencia.
+- `$env:E2E_GREP='member portal creates an account'; npm.cmd run test:integration`: suites de integración PostgreSQL del runner aprobadas y 1 E2E dirigida aprobada, cubriendo alta de cuenta desde el perfil, cambio de contraseña, registro de avance, reserva y cancelación. No se afirma que toda la suite de navegador se haya ejecutado en esta pasada.
+- La migración `20261202000200_member_portal_routines_classes` se probó en clústeres temporales y luego se aplicó a `mastergym` tras crear y verificar el respaldo local registrado en la fase 17. No se enviaron mensajes ni se cambiaron pagos reales.
+- Verificación manual tras respaldo y despliegue: desde el perfil del cliente generar la contraseña temporal y entregarla en privado; entrar a `/socio/login`, cambiarla, revisar rutina, registrar avance, reservar y cancelar una clase. La hora se ingresa en America/Guatemala.
+
+## Bloque de alerta de abandono — 2 de diciembre de 2026
+
+- Implementada tarjeta en dashboard para clientes activos con membresía ACTIVE vigente y última visita de hace al menos 14 días; omite quienes no tienen asistencias previas. Muestra hasta ocho ordenados por fecha de última visita y enlaza al perfil.
+- Añadidas pruebas de servicio para umbral, visita reciente, membresía pendiente, cliente sin visitas, consentimiento y aislamiento de gimnasio; añadida prueba de navegador para seguimiento desde dashboard al perfil.
+- `npm.cmd run typecheck`, `npm.cmd run db:validate`, `npm.cmd run build`, `npm.cmd run lint` y `npm.cmd test` aprobados; pruebas unitarias: 22 aprobadas y una integración omitida por falta de `TEST_DATABASE_URL`.
+- Runner aislado: las migraciones y pruebas PostgreSQL de servicios aprobaron, incluida la elegibilidad/umbral del dashboard. E2E dirigida del dashboard aprobada tras corregir el selector de la prueba.
+- En la primera suite E2E completa, 5 de 19 escenarios fallaron: el selector nuevo (corregido y repetido con éxito), dos expectativas antiguas de textos del dashboard y dos timeouts en los flujos de cliente e inventario. No se declara aprobada la suite completa.
+- Sin cambios de esquema ni envíos a WhatsApp. Regla: 14 días exactos, membresía vigente, cliente activo, asistencia registrada, hasta ocho resultados; perfil para motivación manual y consentimiento requerido para WhatsApp asistido.
+
+## Bloque de acceso por tarjeta — 2 de diciembre de 2026
+
+- Implementados código opaco aleatorio, persistencia solo de SHA-256, emisión/rotación/revocación auditada, lectura por teclado/lector USB, aislamiento por gimnasio y validación de membresía existente. No se almacena DPI.
+- La migración `20261202000100_access_card` se aplicó al clúster PostgreSQL desechable y las pruebas de integración de acceso aprobaron: emisión, hash, membresía vigente, aislamiento, rotación, revocación y auditoría sin token.
+- E2E de QR/tarjeta aprobado dentro de la suite del navegador; permite emitir con STAFF, usar la tarjeta, revocar con ADMIN y rechazar la credencial revocada.
+- La migración `20261202000100_access_card` se aplicó a `mastergym` tras crear y verificar el respaldo local registrado en la fase 17. Lector físico no probado; debe emitir el código completo como teclado seguido de Enter.
+- Reglas: solo tarjeta con credencial aleatoria de 256 bits; guardar SHA-256, mostrar una vez, auditar sin incluir el token, no recopilar DPI; membresía vigente sigue siendo requisito.
+
+## Cierre funcional completo — 1 de diciembre de 2026
+
+- Inicio rápido: `npm.cmd run start:app` y `INICIAR-MASTER-GYM.cmd` añadidos; verificados con respuesta HTTP 200 y base conectada, y servidor detenido al finalizar la comprobación.
+- Diseño verde: dashboard con acciones rápidas reales, tarjetas operativas, navegación verde y login renovado; typecheck, ESLint y build Turbopack aprobados.
+- Dashboard exacto: estructura principal del diseño verde con acciones rápidas, caja y turno, vencimientos, últimos accesos y tienda; datos obtenidos de PostgreSQL, sin métricas simuladas.
+- Altas rápidas: formulario simple de cliente y formulario simple de producto con SKU automático y stock inicial; typecheck, ESLint, build y integración de ventas aprobados.
+
+Se completaron los bloques 1, 2, 7, 8, 9, 10, 11 y 12. Congelación/foto, seguridad propia y recuperación, passkeys, WhatsApp oficial preparatorio, respaldos cifrados, licencias multi-gimnasio y Turbopack tienen implementación integrada y verificaciones dirigidas.
+
+- Validaciones: `npm.cmd run db:validate`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` y build Turbopack aprobados.
+- Integración PostgreSQL completa aprobada en clúster temporal aislado: migraciones 1–17 aplicadas; congelación/foto, recuperación, passkeys, WhatsApp, licencias, reportes, transferencias, compensaciones, cierres, caja y restauración aprobados. Las pruebas no enviaron mensajes ni activaron pagos reales.
+- Navegador: 17 escenarios aprobados en ejecución completa y, posteriormente, el escenario de passkey virtual aprobó tras corregir el entorno integrado de `127.0.0.1` a `localhost`. Revocación, login alternativo y fallback quedaron cubiertos por la prueba.
+- Build: Next.js 16.4.6/Turbopack completó compilación y TypeScript.
+- Operativa: respaldo previo `backups/mastergym-2026-12-01T17-47-10-902Z-f80a6213.dump`; las cinco migraciones de customer care, recuperación, passkeys, WhatsApp oficial y licencias aplicadas a `mastergym`. `npm.cmd run db:status` confirma “Database schema is up to date”. Reiniciar Next.js para cargar el cliente regenerado.
+
+Pendientes externos reales: configurar credenciales/plantillas/HTTPS de WhatsApp y autorizar envíos; instalar la programación Windows y segunda copia operativa; ejecutar pruebas físicas de cámara, lector, impresora, passkey real, disco/red y restauración; configurar dominio, certificado y publicar. Estos elementos no se marcan como probados por no disponer de dispositivos, credenciales ni autorización externa.
 ## Corrección operativa de esquema — 27 de noviembre de 2026
 
 El error de columna ausente en `SalePayment.findMany` se debía a las tres migraciones pendientes: mastergym tenía 9 migraciones y ninguna de las 6 columnas de transferencias. Se creó respaldo previo `backups/mastergym-2026-11-27T17-07-10-543Z-e9e7a552.dump` con manifiesto y se aplicaron las migraciones 20261126000100_sale_transfers, 20261126000200_compensations y 20261127000100_cash_closing_corrections mediante migrate deploy. Verificado: 12 migraciones aplicadas, 6/6 columnas presentes, Prisma regenerado y lecturas reales de reportes comerciales/cierres correctas. No se registraron pagos ni datos de prueba, no se ejecutó seed ni reset. Reiniciar el servidor de desarrollo del usuario para renovar su cliente Prisma. Esta actualización sustituye las menciones históricas de migración operativa pendiente; no avanza al paso 7.

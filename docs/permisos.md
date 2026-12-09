@@ -1,5 +1,7 @@
 # Permisos
 
+Interfaz v2, fase 1 (08/12/2026): menú ADMIN = Inicio, Clientes, Productos, Gastos, Empleados, Ajustes (que enlaza el resto del control). Menú STAFF = Inicio, Entrada, Vender, Socios, Mi caja. Los permisos por rol no cambian. Rutinas, clases, portal del socio, promociones y passkeys responden 404 o rechazan la acción salvo `ENABLE_LEGACY_MODULES="true"`; sus datos se conservan.
+
 Fase 4: ambos roles registran efectivo y transferencias de solicitudes del gimnasio. STAFF ve solo pagos/comprobantes propios; ADMIN ve todos y decide transferencias. Las comprobaciones se repiten en servidor y endpoints de evidencia/recibo. Notificaciones muestra a ADMIN transferencias pendientes reales. No hay integración bancaria ni mensajería automática.
 
 Fase 3: ADMIN y STAFF descargan/imprimen QR y registran accesos validados. STAFF puede emitir el primer QR de clientes anteriores; solo ADMIN rota, revoca o reemite un QR revocado. Solo ADMIN puede autorizar visitas excepcionales con motivo de al menos 10 caracteres. La pantalla de acceso muestra al STAFF sus propias últimas visitas; ADMIN ve las del gimnasio. El perfil conserva el historial del cliente para ambos roles.

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useActionState, useState } from "react";
 import { Eye, EyeOff, LoaderCircle, LockKeyhole, LogIn } from "lucide-react";
@@ -34,5 +35,6 @@ export function LoginForm() {
       {pending ? "Verificando acceso…" : "Iniciar sesión"}
     </Button>
     <p className="login-security"><LockKeyhole size={14} aria-hidden="true" /> Acceso privado para el equipo del gimnasio</p>
+    <Link href="/recuperar" className="record-link">Recuperar acceso con código</Link>
   </form>;
 }

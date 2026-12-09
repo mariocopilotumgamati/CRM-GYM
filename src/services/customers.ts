@@ -5,6 +5,7 @@ import type { AuthContext } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
 import { customerSchema, planSchema, civilDate, membershipEnd } from "@/lib/membership-rules";
 import { z } from "zod";
+import { bestPromotionQuote } from "@/lib/promotion-rules";
 
 const denied = () => new AppError("FORBIDDEN", "No tienes permiso para esta operación.",403);
 const conflict = () => new AppError("CONFLICT", "El registro cambió o no está disponible. Recarga la página.",409);
@@ -30,6 +31,7 @@ export async function saveCustomer(ctx:AuthContext, input:unknown) {
 }
 export async function archiveCustomer(ctx:AuthContext,id:string,version:number){
   if(ctx.user.role!=="ADMIN")throw denied();
+  ({id,version}=z.object({id:z.string().min(1),version:z.coerce.number().int().positive()}).parse({id,version}));
   await getDb().$transaction(async tx=>{
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
     const result=await tx.customer.updateMany({where:{id,gymId:ctx.gym.id,version,isActive:true},data:{isActive:false,version:{increment:1}}});
@@ -49,7 +51,7 @@ export async function savePlan(ctx:AuthContext,input:unknown){
     return planId!;
   });
 }
-const requestSchema=z.object({customerId:z.string().min(1),planId:z.string().min(1),startDate:civilDate,requestKey:z.string().uuid()});
+const requestSchema=z.object({customerId:z.string().min(1),planId:z.string().min(1),startDate:civilDate,requestKey:z.string().uuid(),expectedTotal:z.string().regex(/^\d{1,10}(\.\d{1,2})?$/).optional(),expectedPromotionId:z.string().max(128).optional()});
 export async function requestMembership(ctx:AuthContext,input:unknown){
   const data=requestSchema.parse(input);
   return getDb().$transaction(async tx=>{
@@ -60,17 +62,27 @@ export async function requestMembership(ctx:AuthContext,input:unknown){
     const customer=await tx.customer.findFirst({where:{id:data.customerId,gymId:ctx.gym.id,isActive:true}});
     const plan=await tx.membershipPlan.findFirst({where:{id:data.planId,gymId:ctx.gym.id,isActive:true}});
     if(!customer||!plan)throw conflict();
+    const now=new Date();
+    const promotions=await tx.promotion.findMany({
+      where:{gymId:ctx.gym.id,isActive:true,startsAt:{lte:now},endsAt:{gte:now},items:{some:{planId:plan.id}}},
+      include:{items:{select:{productId:true,planId:true,quantity:true}}},
+    });
+    const quote=bestPromotionQuote([{planId:plan.id,quantity:1,unitPrice:plan.price.toFixed(2)}],promotions.map(promotion=>({...promotion,value:promotion.value.toFixed(2)})),now);
+    if(quote.appliedTotal==="0.00")throw new AppError("FREE_MEMBERSHIP","La promoción no puede dejar una membresía sin un cobro confirmado.",409);
+    if(data.expectedTotal!==undefined&&(data.expectedTotal!==quote.appliedTotal||(data.expectedPromotionId??"")!==(quote.promotionId??"")))throw new AppError("QUOTE_CHANGED","El precio o la promoción cambió. No se creó la solicitud; revisa el importe y confirma de nuevo.",409);
     const end=membershipEnd(data.startDate,plan.durationDays);
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${customer.id}, 0))`;
     const overlap=await tx.membership.findFirst({where:{gymId:ctx.gym.id,customerId:customer.id,status:{in:["PENDING","ACTIVE","FROZEN"]},startDate:{lte:end},endDate:{gte:new Date(`${data.startDate}T00:00:00Z`)}}});
     if(overlap)throw new AppError("OVERLAP","Ya existe una membresía o solicitud para esas fechas. Elige una fecha posterior o cancela la solicitud anterior.",409);
-    const membership=await tx.membership.create({data:{...data,gymId:ctx.gym.id,startDate:new Date(`${data.startDate}T00:00:00Z`),endDate:end,planName:plan.name,appliedPrice:plan.price}});
-    await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"MEMBERSHIP_REQUESTED",entity:"Membership",entityId:membership.id}});
+    const membershipData={customerId:data.customerId,planId:data.planId,startDate:data.startDate,requestKey:data.requestKey};
+    const membership=await tx.membership.create({data:{...membershipData,gymId:ctx.gym.id,startDate:new Date(`${data.startDate}T00:00:00Z`),endDate:end,planName:plan.name,basePrice:plan.price,appliedPrice:quote.appliedTotal,promotionId:quote.promotionId??null}});
+    await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"MEMBERSHIP_REQUESTED",entity:"Membership",entityId:membership.id,metadata:{basePrice:quote.baseTotal,appliedPrice:quote.appliedTotal,discountAmount:quote.discountAmount,promotionId:quote.promotionId??null}}});
     return membership.id;
   });
 }
 export async function cancelMembership(ctx:AuthContext,id:string){
   if(ctx.user.role!=="ADMIN")throw denied();
+  id=z.string().min(1).parse(id);
   await getDb().$transaction(async tx=>{
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
     if(await tx.payment.findFirst({where:{gymId:ctx.gym.id,membershipId:id,status:{in:["PENDING","CONFIRMED"]}}}))throw new AppError("PAYMENT_EXISTS","Resuelve el pago asociado antes de cancelar la solicitud.",409);

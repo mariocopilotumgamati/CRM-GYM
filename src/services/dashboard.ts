@@ -2,6 +2,10 @@ import "server-only";
 import { getDb } from "@/lib/db";
 import type { AuthContext } from "@/lib/auth/session";
 import { recentLocalDays } from "@/lib/time";
+import { todayGuatemala } from "@/lib/membership-rules";
+import { cashTotals, expectedCash } from "./cash";
+
+const ATTENDANCE_RISK_DAYS = 14;
 
 /** Context comes exclusively from the validated server session; never from form/query data. */
 export async function getDashboardData(context: AuthContext) {
@@ -16,6 +20,7 @@ export async function getDashboardData(context: AuthContext) {
   };
   const activityWhere = { gymId: context.gym.id, ...(admin ? {} : { actorId: context.user.id }) };
   const days = recentLocalDays();
+  const attendanceRiskCutoff = new Date(Date.now() - ATTENDANCE_RISK_DAYS * 86_400_000);
   const [usersCount, activeUsersCount, activeSessionsCount, activity, users, ...dailyCounts] = await db.$transaction([
     db.user.count({ where: userWhere }),
     db.user.count({ where: { ...userWhere, isActive: true } }),
@@ -36,6 +41,78 @@ export async function getDashboardData(context: AuthContext) {
       where: { ...activityWhere, createdAt: { gte: day.start, lt: day.end } },
     })),
   ]);
+  const today = new Date(`${todayGuatemala()}T00:00:00Z`);
+  const inSevenDays = new Date(today.getTime() + 7 * 86400000);
+  const operational = await db.$transaction(async (tx) => {
+    const openShift = await tx.cashShift.findFirst({
+      where: { gymId: context.gym.id, actorId: context.user.id, closedAt: null },
+      include: { actor: { select: { name: true } } },
+      orderBy: { openedAt: "desc" },
+    });
+    const [pendingMembershipPayments, pendingSalePayments, expiring, attendance, products, attendanceRisk] = await Promise.all([
+      tx.payment.count({ where: { gymId: context.gym.id, status: "PENDING", ...(admin ? {} : { recordedById: context.user.id }) } }),
+      tx.salePayment.count({ where: { gymId: context.gym.id, status: "PENDING", ...(admin ? {} : { sale: { actorId: context.user.id } }) } }),
+      tx.membership.findMany({
+        where: {
+          gymId: context.gym.id,
+          OR: [
+            { status: "EXPIRED", endDate: { lte: inSevenDays } },
+            { status: "ACTIVE", endDate: { gte: today, lte: inSevenDays } },
+            { status: "FROZEN", endDate: { gte: today, lte: inSevenDays } },
+          ],
+        },
+        include: { customer: { select: { id: true, firstName: true, lastName: true, whatsapp: true, phone: true } } },
+        orderBy: [{ endDate: "asc" }, { createdAt: "desc" }],
+        take: 8,
+      }),
+      tx.attendance.findMany({
+        where: { gymId: context.gym.id, ...(admin ? {} : { actorId: context.user.id }) },
+        include: { customer: { select: { id: true, firstName: true, lastName: true } }, actor: { select: { name: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+      }),
+      tx.product.findMany({
+        where: { gymId: context.gym.id, isActive: true, stock: { gt: 0 } },
+        select: { id: true, name: true, category: true, price: true, stock: true, reservedStock: true },
+        orderBy: [{ stock: "desc" }, { name: "asc" }],
+        take: 8,
+      }),
+      tx.$queryRaw<Array<{ id: string; code: string; firstName: string; lastName: string; whatsapp: string; communicationConsent: boolean; lastVisitedAt: Date }>>`
+        SELECT c."id", c."code", c."firstName", c."lastName", c."whatsapp", c."communicationConsent", last_visit."createdAt" AS "lastVisitedAt"
+        FROM "Customer" c
+        JOIN LATERAL (
+          SELECT a."createdAt"
+          FROM "Attendance" a
+          WHERE a."gymId" = c."gymId" AND a."customerId" = c."id"
+          ORDER BY a."createdAt" DESC
+          LIMIT 1
+        ) last_visit ON last_visit."createdAt" < ${attendanceRiskCutoff}
+        WHERE c."gymId" = ${context.gym.id} AND c."isActive" = true
+          AND EXISTS (
+            SELECT 1 FROM "Membership" m
+            WHERE m."gymId" = c."gymId" AND m."customerId" = c."id"
+              AND m."status" = 'ACTIVE' AND m."startDate" <= ${today} AND m."endDate" >= ${today}
+          )
+        ORDER BY last_visit."createdAt" ASC
+        LIMIT 8
+      `,
+    ]);
+    let shift = null;
+    if (openShift) {
+      const totals = await cashTotals(tx, context.gym.id, openShift.id);
+      shift = {
+        id: openShift.id,
+        owner: openShift.actor.name,
+        opening: openShift.opening.toFixed(2),
+        income: totals.memberships.plus(totals.sales).plus(totals.incomes).toFixed(2),
+        cash: totals.memberships.plus(totals.sales).toFixed(2),
+        transfer: "0.00",
+        expenses: totals.expenses.toFixed(2),
+        expected: expectedCash(openShift.opening, totals).toFixed(2),
+      };
+    }
+    return { openShift: shift, pending: pendingMembershipPayments + pendingSalePayments, expiring, attendance, products, attendanceRisk };
+  });
   return {
     usersCount,
     activeUsersCount,
@@ -48,5 +125,7 @@ export async function getDashboardData(context: AuthContext) {
     })),
     weeklyActivity: days.map((day, index) => ({ label: day.label, count: dailyCounts[index] })),
     users,
+    attendanceRiskDays: ATTENDANCE_RISK_DAYS,
+    ...operational,
   };
 }

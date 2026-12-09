@@ -1,4 +1,5 @@
 import "server-only";
+import {gymAvailable} from "@/lib/license";
 import { createHash } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
@@ -9,7 +10,7 @@ import { loginSchema, type LoginInput } from "@/lib/auth/validation";
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
 
-async function reserveLoginAttempt(key: string): Promise<boolean> {
+export async function reserveLoginAttempt(key: string): Promise<boolean> {
   const db = getDb();
   return db.$transaction(async (tx) => {
     // A transaction-scoped lock keeps the counter correct across concurrent processes.
@@ -38,7 +39,7 @@ export async function authenticate(input: LoginInput): Promise<{ token: string; 
   const db = getDb();
   const user = await db.user.findFirst({ where: { email, gym: { slug: gymSlug } }, include: { gym: true } });
   const valid = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
-  if (!valid || !user || !user.isActive || !user.gym.isActive) {
+  if (!valid || !user || !user.isActive || !gymAvailable(user.gym)) {
     throw new AppError("INVALID_CREDENTIALS", "Revisa el gimnasio, correo y contraseña.", 400);
   }
   const { token, tokenHash } = createSessionToken();
@@ -47,7 +48,7 @@ export async function authenticate(input: LoginInput): Promise<{ token: string; 
     // Re-check state and hash under a row lock to avoid issuing a session during revocation.
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} AND "gymId" = ${user.gymId} FOR UPDATE`;
     const current = await tx.user.findUnique({ where: { id_gymId: { id: user.id, gymId: user.gymId } }, include: { gym: true } });
-    if (!current?.isActive || !current.gym.isActive || current.passwordHash !== user.passwordHash || current.email !== email) {
+    if (!current?.isActive || !gymAvailable(current.gym) || current.passwordHash !== user.passwordHash || current.email !== email) {
       throw new AppError("INVALID_CREDENTIALS", "Revisa el gimnasio, correo y contraseña.", 400);
     }
     await tx.session.deleteMany({ where: { gymId: user.gymId, userId: user.id, expiresAt: { lte: new Date() } } });

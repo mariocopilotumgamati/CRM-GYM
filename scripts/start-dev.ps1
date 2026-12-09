@@ -21,6 +21,21 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host 'La base requiere configuración o migraciones. Consulta README.md antes de continuar.'
     exit $LASTEXITCODE
 }
-Write-Host 'MASTER GYM: http://localhost:3000. Para detenerlo presiona Ctrl+C.'
+Start-Job -ScriptBlock {
+    param([string] $Url)
+    for ($attempt = 0; $attempt -lt 60; $attempt++) {
+        try {
+            $response = Invoke-WebRequest -Uri "$Url/api/health" -UseBasicParsing -TimeoutSec 2
+            if ($response.StatusCode -ge 200 -and $response.StatusCode -lt 300) {
+                Start-Process $Url
+                return
+            }
+        } catch {
+            Start-Sleep -Seconds 1
+        }
+    }
+} -ArgumentList 'http://localhost:3000' | Out-Null
+Write-Host 'MASTER GYM iniciará y abrirá http://localhost:3000 automáticamente.'
+Write-Host 'Mantén esta terminal abierta. Para detenerlo presiona Ctrl+C.'
 & npm.cmd run dev
 exit $LASTEXITCODE

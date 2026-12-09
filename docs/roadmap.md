@@ -2,24 +2,60 @@
 
 ## Checklist de pendientes (orden de ejecución)
 
-La solicitud actual prioriza únicamente el paso 6; congelación y foto siguen pendientes. Este orden sustituye la prioridad anterior de iniciar por passkeys; las fases se conservan como historial. Marcar cada pendiente solo al completarlo y verificarlo; registrar los resultados reales en [[pruebas]] y cerrar cada bloque con un resumen breve.
+### Propuesta v2 ([[propuesta-v2]])
 
-- [ ] 1. Congelar membresías.
-- [ ] 2. Foto privada del cliente.
+- [x] Fase 1 (08/12/2026): tema claro, menús reducidos por rol y módulos ocultos bloqueados en servidor. Regla elegida: ocultar con `ENABLE_LEGACY_MODULES`, sin borrar código ni datos.
+- [x] Fase 2 (08/12/2026): inicio ADMIN con tarjetas, gráfica diaria y calendario. Regla elegida: socio activo = una vez por cliente con membresía vigente; por vencer = su última membresía pagada termina en 7 días; ingresos = cobros confirmados menos reintegros.
+- [x] Fase 3 (08/12/2026): foto PNG por producto y venta táctil con carrito y vuelto. Regla elegida: solo PNG de hasta 1 MB, reducido a 600 px; el vuelto es ayuda visual y el total lo confirma el servidor.
+- [x] Aplicar `20261208000100_product_image` a `mastergym` (08/12/2026) tras respaldo verificado; ver [[pruebas]].
+- [x] Fase 4 (08/12/2026): recepción en un flujo (entrada, inscripción y cobro). Regla elegida: un envío inscribe y cobra; solo efectivo confirmado activa; transferencia queda pendiente de ADMIN; si el cobro falla, el cliente se conserva y se retoma desde su renovación.
+- [x] Fase 5 (08/12/2026): WhatsApp de bienvenida y reingreso con QR, probado sin envíos reales. Regla elegida: se encola al confirmar el pago; primera vez = bienvenida, volver tras vencer = reingreso, renovar antes de vencer = nada.
+- [x] Rediseño SaaS (09/12/2026): estilos globales, menú, cabecera, indicadores, tablas, formularios, venta, recepción e inicio de sesión, con tema claro u oscuro. Pantallas ocultas del portal del socio no revisadas. Regla elegida: porcentajes solo calculados con datos del mes; sin tendencias inventadas.
+- [ ] Pulido visual (09/12/2026): hecho tipografía (Plus Jakarta Sans y Inter, cifras tabulares), micro-interacciones y panel lateral de producto con vista previa, arrastrar foto, margen y aviso al guardar. Clientes (09/12/2026): panel lateral de alta con el mismo formulario y acción, búsqueda y filtros al instante, vista de tabla o tarjetas, acciones al pasar el mouse y panel de resumen. Sin correo, empresa ni etiquetas porque no existen en los datos; el resumen no muestra importes. Regla elegida: sin estados inventados (Borrador); solo Disponible/No disponible y Agotado derivado del stock.
+- [ ] Fase 6: nombre, publicación en la nube, respaldos y licencias. Hecho (08/12/2026): WhatsApp por Zernio probado con transporte simulado; alta/licencias (`gym:manage`), respaldos cifrados y `deploy:check` ya existían. Falta: nombre, servidor y dominio HTTPS, programar respaldos (requiere autorización) y envío real. Regla elegida: QR por enlace propio firmado de una hora, no en el almacenamiento público del proveedor.
+  - [x] (08/12/2026) Nombre configurable, aviso de licencia y listado de gimnasios. Regla elegida: avisar solo a ADMIN cuando queden 15 días o menos; el vencimiento sigue bloqueando el acceso.
+  - [ ] Elegir nombre comercial, proveedor de nube y precio (decisión del propietario).
+  - [ ] Publicar con dominio HTTPS y activar respaldos programados (requiere autorización).
+- [x] Actualizar dos E2E antiguos a los formularios rápidos de cliente y producto.
+
+- [x] QR automático por WhatsApp (04/12/2026): alta encola bienvenida en OfficialMessage, PNG privado enviado por media ID, estado y reenvío idempotente en ficha; typecheck/lint/build, integración simulada y E2E aprobados. Regla elegida: consentimiento/número/QR vigentes antes de subir y antes de enviar; máximo tres intentos seguros con espera; timeout/5xx del envío queda UNKNOWN sin repetición; conservar siempre el flujo manual y no incluir qrToken en URLs, cola ni auditoría.
+- [x] Migración `20261204000300_whatsapp_qr` aplicada a `mastergym` (08/12/2026) tras respaldo verificado y ensayo en copia restaurada; ver [[pruebas]]. Regla elegida: ensayar la migración en una base `mastergym_restore_*` antes de la operativa.
+- [ ] Activación de QR WhatsApp: plantilla aprobada con encabezado IMAGE/un parámetro y configuración privada `qrWelcome` y `qrReentry`; revisar cola antes de activar worker/envíos. Requiere autorización explícita.
+
+- [x] Gastos ADMIN (04/12/2026): modelo/migración, alta/anulación auditada e idempotente, filtros y totales por categoría; dashboard/reportes con resultado por fechas y CSV; typecheck, lint, build, integración y navegador dirigidos aprobados. Regla elegida: utilidad por cobros = membresías + ventas confirmadas − reintegros − Expense vigente por paidAt Guatemala; CashMovement no se suma y registrar/anular gastos no mueve caja; anulación corrige el período original sin borrar datos.
+- [x] Aplicar `20261204000200_expenses` a `mastergym` (04/12/2026), tras respaldo verificado `backups/mastergym-2026-12-04T18-55-30-691Z-99b066e7.dump`; ver diagnóstico y validación en [[pruebas]].
+
+- [x] Ofertas y combos (04/12/2026): modelos/servicio y pantalla ADMIN; POS y alta de membresías recalculan en servidor, guardan precio aplicado y promoción; reporte suma descuentos de cobros confirmados. Migración aplicada a `mastergym` tras respaldo verificado. Regla elegida: promociones vigentes en ambos extremos, no acumulables (mayor descuento); porcentaje redondeado a centavos, importe limitado al subtotal elegible y combo como precio fijo para cantidades requeridas, extras a precio normal.
+
+- [x] Productos con barcode (04/12/2026): campo opcional único por gimnasio, generación/etiqueta Code128 ADMIN, búsqueda exacta en servidor y lector Enter en POS/ajustes; migración con respaldo, unitarias/integración/E2E dirigidos aprobados. Regla elegida: vacío = NULL; conservar SKU, ceros iniciales y mayúsculas; coincidencias entre barcode/SKU de productos distintos se rechazan; cada escaneo suma una unidad preparada, nunca confirma cobros ni movimientos automáticamente. Hardware físico pendiente.
+
+- [x] Marca por gimnasio (03/12/2026): editor ADMIN de nombre/color/logo privado, sesión y tenant, auditoría/idempotencia, migración aplicada con respaldo; unitarias, PostgreSQL y navegador dirigidos aprobados. Regla elegida: PNG/JPG/WebP ≤512 KB, imagen estática decodificable ≤16 megapíxeles; sin logo/color configurado se conserva la presentación anterior, el nombre proviene del gimnasio; cambios de marca no alteran slug ni acceso.
+
+- [x] Refuerzo acotado de aislamiento (03/12/2026): inventario/mensajes con gymId explícito en updates e idempotencia; Zod en archiveCustomer/cancelMembership; seis casos nuevos y 17 existentes PostgreSQL aprobados, typecheck y lint aprobados. Regla elegida: requestKey conserva unicidad global; colisiones entre gimnasios fallan con rollback, sin retornar registros ajenos. Sin cambio de esquema ni avance de fase.
+
+El proyecto completo quedó implementado y la entrega mantiene fuera de producción los envíos reales, credenciales externas, publicación DNS/TLS y pruebas físicas. Este orden sustituye la prioridad anterior de iniciar por passkeys; las fases se conservan como historial. Marcar cada pendiente solo al completarlo y verificarlo; registrar los resultados reales en [[pruebas]].
+
+- [x] 1. Congelar membresías: migración, auditoría, permisos y concurrencia verificadas; reanudar preserva vencimiento.
+- [x] 2. Foto privada del cliente: carga/eliminación PNG/JPEG ≤2 MB por sesión autenticada y aislamiento por gimnasio.
 - [x] 3. Transferencias de ventas de productos (`SalePayment`): comprobante privado, revisión ADMIN, reservas y concurrencia verificadas; migración operativa aplicada con respaldo previo (ver [[pruebas]]).
 - [x] 4. Anulaciones/devoluciones mediante operaciones compensatorias auditadas; verificadas, migración operativa aplicada con respaldo previo (ver [[pruebas]]).
 - [x] 5. Corrección controlada de cierres (alternativa solicitada a la reapertura): ADMIN, motivo, original intacto, auditoría y reportes verificados; turno permanece cerrado. Migración operativa aplicada con respaldo previo.
-- [x] 6 Reportes: clientes atendidos, visitas diarias, cobros/ventas por turno y empleado; filtros empleado/método de pago; paginación y búsqueda; exportaciones eficientes; formularios, móvil, impresión.
-- [ ] 7 Contraseña propia (verifica actual, revoca sesiones) y recuperación sin admin.
-- [ ] 8 Passkeys: registro, login, revocación; desafío de un solo uso, origen/RP ID, aislamiento por gimnasio, acceso alternativo.
-- [ ] 9 WhatsApp Business oficial: credenciales seguras, consentimiento, plantillas, cola persistente, idempotencia, webhooks autenticados, estados reales. Sin envíos reales. Al final lista qué debo aportar.
-- [ ] 10 Respaldos programados, retención, cifrado, segunda copia, alertas, restauración verificada, archivos externos; manual breve; lista de pruebas físicas (cámara, lector, impresora).
-- [ ] 11 Multi-gimnasio y licencias (vigencia, renovación, suspensión sin borrar datos), aislamiento; luego preparar despliegue (dominio, HTTPS, cookies, logs sin secretos) sin publicar.
-- [ ] 12 Fallo de Turbopack: investigar sin cambiar dependencias a ciegas.
+- [x] 6 Reportes: clientes atendidos, visitas diarias, cobros/ventas por turno y empleado; filtros empleado/método de pago; paginación, búsqueda, exportaciones e impresión; dashboard ADMIN responsive e interactivo con ingresos y asistencia separados (ver [[pruebas]]).
+- [x] 7 Contraseña propia (verifica actual, revoca sesiones) y recuperación sin admin.
+- [x] 8 Passkeys: registro, login, revocación; desafío de un solo uso, origen/RP ID, aislamiento por gimnasio, acceso alternativo.
+- [x] 9 WhatsApp Business oficial: credenciales seguras, consentimiento, plantillas, cola persistente, idempotencia, webhooks autenticados, estados reales. Sin envíos reales.
+- [x] 10 Respaldos cifrados, retención, segunda copia, alertas y restauración en base nueva verificadas; la programación Windows y las pruebas físicas requieren activación operativa.
+- [x] 11 Multi-gimnasio y licencias (vigencia, renovación, suspensión sin borrar datos), aislamiento y preparación de despliegue sin publicar.
+- [x] 12 Fallo de Turbopack: build normal verificó que la compilación actual completa; no se cambiaron dependencias ni se ocultó el error histórico.
+- [x] 13 Identificación adicional por tarjeta opaca: emisión inicial, hash en base, permisos, rotación/revocación y validación de membresía; migración operativa aplicada tras respaldo verificado (ver [[pruebas]]).
+- [x] 14 Alerta temprana de abandono: 14 días sin visita, membresía vigente, aislamiento por gimnasio y seguimiento desde el perfil; pruebas de servicio y navegador dirigidas aprobadas.
+- [x] 15 Portal seguro del socio para rutinas y registro de avances; migración operativa aplicada tras respaldo verificado; aislamiento, cambio de contraseña y pruebas PostgreSQL/navegador aprobados.
+- [x] 16 Clases grupales y reservas con cupo, cancelación y asistencia; migración operativa aplicada tras respaldo verificado; capacidad, membresía, tenant y asistencia verificados.
+- [x] 17 Recordatorios programados por WhatsApp: cola idempotente, consentimiento y pago confirmados, renovación/fecha revalidadas, worker y tarea Windows con previsualización; activación real externa requiere cuenta/plantilla y autorización.
 
 ## Checklist del alcance ya registrado
 
-Paso 6 verificado el 27 de noviembre de 2026; evidencia en [[pruebas]]. Pasos 7–12 detallados, sin iniciar.
+Paso 6 verificado el 27 de noviembre de 2026; cierre funcional 1–12 actualizado el 1 de diciembre de 2026; evidencia en [[pruebas]]. WhatsApp real, despliegue público y hardware quedan fuera por requerir credenciales, autorización o dispositivos externos.
 Reglas elegidas: atendidos = clientes únicos con asistencia; cobros confirmados menos reintegros por empleado original y turno real del reintegro; filtros y totales independientes de páginas de 25, CSV completo en lotes de 500. Conexión UTC y negocio Guatemala; historial previo intacto.
 
 Estas casillas conservan el estado documentado previamente; no representan pruebas ejecutadas en esta actualización documental ni el cierre de todos los pendientes de cada fase. Consultar [[pruebas]] para la evidencia histórica.
@@ -41,6 +77,26 @@ Estas casillas conservan el estado documentado previamente; no representan prueb
 
 Reglas de negocio elegidas: dinero Decimal/GTQ; fechas America/Guatemala; rol y gymId verificados en servidor; transacciones e idempotencia; Payment=membresías y SalePayment=productos, ingresos confirmados contados una vez; correcciones compensatorias auditadas; recibos ≠ FEL; WhatsApp real solo con autorización.
 
+Reglas de seguimiento elegidas: alertar solo con membresía ACTIVE vigente y al menos una asistencia previa, después de 14 días exactos sin visita; máximo ocho por antigüedad; no enviar mensajes automáticamente.
+
+Pendiente externo antes de usar tarjetas en la base operativa: respaldo verificado y aplicación de la migración `20261202000100_access_card`; lector físico no probado. El DPI no se recopila; QR y tarjeta cubren identificación digital/serial.
+
+## Bloque solicitado: acceso por tarjeta — 2 de diciembre de 2026
+
+Implementación de credencial de tarjeta añadida sin reemplazar QR ni código de cliente: secreto aleatorio de 256 bits, hash SHA-256 persistido, entrega una sola vez, rotación/revocación ADMIN, emisión inicial STAFF/ADMIN, aislamiento por gimnasio y asistencia ligada a la membresía vigente. No se recopila DPI; un lector debe emitir el código de tarjeta como teclado y finalizar con Enter. Migración operativa aplicada tras respaldo verificado; lector físico aún sin probar.
+
+Reglas de negocio elegidas: tarjeta lleva código opaco, nunca DPI ni datos personales; credenciales revocadas dejan de autorizar acceso; las excepciones mantienen las reglas ADMIN existentes. La tarjeta no activa ni extiende membresías.
+
+## Bloque solicitado: portal del socio, rutinas y clases — 2 de diciembre de 2026
+
+Portal separado del acceso ADMIN/STAFF, con cuenta asociada al cliente, contraseña temporal aleatoria de entrega única y cambio obligatorio, scrypt, sesión propia HttpOnly/SameSite Strict de 30 días y revocación al cambiar/restablecer contraseña. El gimnasio y cliente se obtienen de la sesión verificada; el socio solo consulta y registra sus propios avances.
+
+El personal puede asignar rutinas por día y ejercicios, y programar clases con horario de Guatemala. La reserva requiere membresía vigente, un cupo único y una sola reserva activa por socio; la fila de clase serializa las reservas concurrentes. El socio puede cancelar antes del inicio; el personal registra asistencia durante la clase o ausencia después de finalizarla. Se conserva el historial de rutinas, avances, reservas y asistencias.
+
+Reglas de negocio elegidas: asignar otra rutina desactiva la anterior sin borrar ejercicios ni avances; reservar exige socio activo, sesión vigente y membresía ACTIVE en fecha; el cupo incluye reservas y asistencias, no-show sigue ocupando el cupo; cancelar libera el cupo y conserva el registro; horarios se capturan explícitamente en America/Guatemala. Sin lista de espera ni mensajes automáticos.
+
+Migración `20261202000200_member_portal_routines_classes`, pruebas de PostgreSQL aisladas y recorrido E2E dirigido aprobados. Aplicada a `mastergym` después del respaldo verificado registrado en [[pruebas]].
+
 ## Bloque solicitado: transferencias de productos — 26 de noviembre de 2026
 
 Implementado el pendiente 3 por solicitud explícita, sin avanzar congelación/foto ni otra fase y sin modificar entradas/salidas de caja. Evidencia de pruebas en [[pruebas]].
@@ -58,3 +114,11 @@ Reglas de negocio elegidas: ADMIN, motivo y reintegro confirmado por método ori
 Implementada la alternativa de corrección solicitada en el pendiente 5: historial de versiones, auditoría y reporte/CSV de original frente a vigente. Verificado con 6 casos nuevos de servicios y un escenario nuevo de navegador; la suite final completa pasó (ver [[pruebas]]). No se implementó reapertura física ni se avanzó al pendiente 6. Despliegue operativo pendiente de respaldo/migración.
 
 Reglas de negocio elegidas: solo ADMIN del gimnasio corrige contado de un turno cerrado con motivo; esperado y CashShift original intactos; nueva versión inmutable con antes/después, actor y fecha; idempotencia y revisión contra carreras; el turno sigue cerrado; reportes por fecha del cierre original muestran la versión vigente, sin alterar ingresos ni movimientos.
+
+## Bloque solicitado: recordatorios programados por WhatsApp — 2 de diciembre de 2026
+
+Fase 17 implementada con nueva migración, selección de vencimientos próximos, cola única por membresía/fecha, auditoría de sistema, worker existente y programación Windows cada 15 minutos con vista previa. El interruptor de automatización es independiente del envío real; ambos permanecen desactivados y la tarea no se instaló.
+
+Reglas de negocio elegidas: aviso único en la ventana configurable (3 días por defecto), solo por la membresía activa más reciente con cobro confirmado, socio activo, consentimiento y WhatsApp válido. Validar de nuevo al enviar; una renovación, fecha pasada, revocación del consentimiento o cambio de número cancela. Plantilla aprobada de tres parámetros: nombre, fecha DD/MM/AAAA y plan. El despacho desconocido no se reintenta automáticamente.
+
+Prueba PostgreSQL temporal dirigida, `db:validate`, TypeScript, ESLint, pruebas unitarias, build y previsualización programada aprobados. La migración se aplicó a `mastergym` después del respaldo verificado (ver [[pruebas]]); `db:status` confirmó que no quedan migraciones pendientes. No se enviaron mensajes reales. No iniciar otra fase.

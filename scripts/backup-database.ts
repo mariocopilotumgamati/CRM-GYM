@@ -27,9 +27,9 @@ export async function backupDatabase(url:string,directory=path.resolve("backups"
  const file=path.resolve(directory,`mastergym-${new Date().toISOString().replace(/[:.]/g,"-")}-${randomUUID().slice(0,8)}.dump`);
  const partial=file+".partial";
  try{
-  await pgTool("pg_dump",["--format=custom","--no-owner","--no-privileges",'--exclude-table-data=public."Session"','--exclude-table-data=public."LoginAttempt"',`--file=${partial}`],url);
+  await pgTool("pg_dump",["--format=custom","--no-owner","--no-privileges",'--exclude-table-data=public."Session"','--exclude-table-data=public."LoginAttempt"','--exclude-table-data=public."PasskeyChallenge"',`--file=${partial}`],url);
   const sha256=await digest(partial);await rename(partial,file);
-  await writeFile(file+".json",JSON.stringify({format:1,createdAt:new Date().toISOString(),sha256,excludedData:["Session","LoginAttempt"]},null,2),{flag:"wx",mode:0o600});
+  await writeFile(file+".json",JSON.stringify({format:1,createdAt:new Date().toISOString(),sha256,excludedData:["Session","LoginAttempt","PasskeyChallenge"]},null,2),{flag:"wx",mode:0o600});
   return file;
  }catch(e){await rm(partial,{force:true});throw e;}
 }

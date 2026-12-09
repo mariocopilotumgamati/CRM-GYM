@@ -20,8 +20,8 @@ export async function getCommercialReport(ctx: AuthContext, from = todayGuatemal
   const scope = reportScope(ctx, range, input);
   return getDb().$transaction(async tx => {
     const [payments, sales, pending, attendance, customers, active, expired, upcoming, pendingSales, compensations] = await Promise.all([
-      tx.payment.findMany({ where: scope.confirmedPayment, select: { id: true, amount: true, method: true, decidedAt: true, cashShiftId: true, recordedBy: { select: { id: true, name: true } } } }),
-      tx.salePayment.findMany({ where: scope.confirmedSale, select: { id: true, amount: true, method: true, createdAt: true, decidedAt: true, cashShiftId: true, sale: { select: { actor: { select: { id: true, name: true } }, items: { select: { productId: true, name: true, quantity: true } } } } } }),
+      tx.payment.findMany({ where: scope.confirmedPayment, select: { id: true, membershipId: true, amount: true, method: true, decidedAt: true, cashShiftId: true, membership: { select: { id: true, basePrice: true, appliedPrice: true } }, recordedBy: { select: { id: true, name: true } } } }),
+      tx.salePayment.findMany({ where: scope.confirmedSale, select: { id: true, amount: true, method: true, createdAt: true, decidedAt: true, cashShiftId: true, sale: { select: { actor: { select: { id: true, name: true } }, discountAmount: true, items: { select: { productId: true, name: true, quantity: true } } } } } }),
       tx.payment.count({ where: { ...scope.payment, status: "PENDING" } }),
       tx.$queryRaw<{ day: string; visits: number; customers: number }[]>(Prisma.sql`SELECT to_char("createdAt" AT TIME ZONE 'America/Guatemala', 'YYYY-MM-DD') AS day, count(*)::int AS visits, count(DISTINCT "customerId")::int AS customers FROM "Attendance" WHERE "gymId" = ${ctx.gym.id} AND "createdAt" >= ${range.gte.toISOString()}::timestamptz AND "createdAt" < ${range.lt.toISOString()}::timestamptz ${scope.employee ? Prisma.sql`AND "actorId" = ${scope.employee}` : Prisma.empty} GROUP BY day ORDER BY day`),
       own ? Promise.resolve(null) : tx.customer.count({ where: { gymId: ctx.gym.id, createdAt: range } }),
@@ -57,6 +57,17 @@ export async function getCommercialReport(ctx: AuthContext, from = todayGuatemal
       p.quantity -= item.quantity; products.set(item.saleItem.productId, p);
     }
     const refunds = compensations.reduce((sum, c) => sum.plus(c.amount), new Prisma.Decimal(0));
-    return { attendance, attended: attended.count, shifts: [...shifts.values()].map(s => ({ ...s, amount: s.amount.toFixed(2) })), rowCount: rows.length, page: scope.filters.page, gross: new Prisma.Decimal(sum()).plus(refunds).toFixed(2), refunds: refunds.toFixed(2), total:sum(),cash:sum("CASH"),transfer:sum("TRANSFER"),pending:pending+pendingSales,visits:attendance.reduce((n,d)=>n+d.visits,0),customers,active,expired,upcoming,unassigned:rows.filter(r=>r.method==="CASH"&&!r.shift).reduce((s,r)=>s.plus(r.amount),new Prisma.Decimal(0)).toFixed(2), daily:[...daily].sort(([a],[b])=>a.localeCompare(b)).map(([day,amount])=>({day,amount:amount.toFixed(2)})), employees:[...employees.values()].map(e=>({...e,amount:e.amount.toFixed(2)})), products:[...products.values()].sort((a,b)=>b.quantity-a.quantity).slice(0,10), rows:rows.sort((a,b)=>b.at.getTime()-a.at.getTime() || a.id.localeCompare(b.id)).slice((scope.filters.page-1)*REPORT_PAGE_SIZE,scope.filters.page*REPORT_PAGE_SIZE).map(r=>({...r,amount:r.amount.toFixed(2)})) };
+    const membershipDiscounts = new Map<string, Prisma.Decimal>();
+    for (const payment of payments) {
+      if (!membershipDiscounts.has(payment.membership.id)) {
+        const basePrice = payment.membership.basePrice ?? payment.membership.appliedPrice;
+        membershipDiscounts.set(payment.membership.id, basePrice.minus(payment.membership.appliedPrice));
+      }
+    }
+    const discounts = [
+      ...membershipDiscounts.values(),
+      ...sales.map(payment => payment.sale.discountAmount),
+    ].reduce((total, discount) => total.plus(discount), new Prisma.Decimal(0));
+    return { attendance, attended: attended.count, shifts: [...shifts.values()].map(s => ({ ...s, amount: s.amount.toFixed(2) })), rowCount: rows.length, page: scope.filters.page, gross: new Prisma.Decimal(sum()).plus(refunds).toFixed(2), refunds: refunds.toFixed(2), discounts: discounts.toFixed(2), total:sum(),cash:sum("CASH"),transfer:sum("TRANSFER"),pending:pending+pendingSales,visits:attendance.reduce((n,d)=>n+d.visits,0),customers,active,expired,upcoming,unassigned:rows.filter(r=>r.method==="CASH"&&!r.shift).reduce((s,r)=>s.plus(r.amount),new Prisma.Decimal(0)).toFixed(2), daily:[...daily].sort(([a],[b])=>a.localeCompare(b)).map(([day,amount])=>({day,amount:amount.toFixed(2)})), employees:[...employees.values()].map(e=>({...e,amount:e.amount.toFixed(2)})), products:[...products.values()].sort((a,b)=>b.quantity-a.quantity).slice(0,10), rows:rows.sort((a,b)=>b.at.getTime()-a.at.getTime() || a.id.localeCompare(b.id)).slice((scope.filters.page-1)*REPORT_PAGE_SIZE,scope.filters.page*REPORT_PAGE_SIZE).map(r=>({...r,amount:r.amount.toFixed(2)})) };
   }, { isolationLevel: "RepeatableRead" });
 }

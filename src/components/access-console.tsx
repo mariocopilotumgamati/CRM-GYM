@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Camera, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { accessAction } from "@/app/(workspace)/acceso/actions";
@@ -10,7 +11,7 @@ import { membershipLabels } from "@/lib/membership-rules";
 type Candidate = { code: string; name: string };
 export function AccessConsole({ admin, candidates }: { admin: boolean; candidates: Candidate[] }) {
   const [value, setValue] = useState("");
-  const [source, setSource] = useState<"QR" | "MANUAL">("QR");
+  const [source, setSource] = useState<"QR" | "CARD" | "MANUAL">("QR");
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<AccessResult>();
@@ -34,6 +35,7 @@ export function AccessConsole({ admin, candidates }: { admin: boolean; candidate
     setCamera(false);
     setStartingCamera(false);
   }
+  useEffect(() => { input.current?.focus(); }, []);
   useEffect(() => () => {
     generation.current++;
     cancelAnimationFrame(frame.current);
@@ -54,7 +56,9 @@ export function AccessConsole({ admin, candidates }: { admin: boolean; candidate
     } catch {
       setError("No se pudo confirmar la operación. Reintenta para comprobar si se guardó.");
     } finally {
-      busy.current = false; setPending(false); input.current?.focus();
+      busy.current = false; setPending(false);
+      if (scanSource === "CARD") setValue("");
+      input.current?.focus();
     }
   }
 
@@ -106,8 +110,8 @@ export function AccessConsole({ admin, candidates }: { admin: boolean; candidate
   return <div className="access-grid"><section className="card record-card"><h2>Registrar ingreso</h2>
     <p className="record-help">Con lector USB, enfoca el campo y escanea. El lector debe enviar Enter al terminar.</p>
     <form className="record-form" onSubmit={event => { event.preventDefault(); void scan(); }}>
-      <label className="form-field">Modo de lectura<select className="input" value={source} disabled={pending} onChange={event => { stopCamera(); setSource(event.target.value as "QR" | "MANUAL"); setValue(""); setResult(undefined); }}><option value="QR">QR / lector USB</option><option value="MANUAL">Código de cliente</option></select></label>
-      <label className="form-field">{source === "QR" ? "Contenido del QR" : "Código de cliente"}<input ref={input} className="input" value={value} onChange={event => { setValue(event.target.value); setResult(undefined); }} maxLength={80} required disabled={pending} autoComplete="off" spellCheck={false} /></label>
+      <label className="form-field">Modo de lectura<select className="input" value={source} disabled={pending} onChange={event => { stopCamera(); setSource(event.target.value as "QR" | "CARD" | "MANUAL"); setValue(""); setResult(undefined); }}><option value="QR">QR / lector USB</option><option value="CARD">Tarjeta / lector USB</option><option value="MANUAL">Código de cliente</option></select></label>
+      <label className="form-field">{source === "QR" ? "Contenido del QR" : source === "CARD" ? "Código de tarjeta" : "Código de cliente"}<input ref={input} className="input" value={value} onChange={event => { setValue(event.target.value); setResult(undefined); }} maxLength={80} required disabled={pending} autoComplete="off" spellCheck={false} /></label>
       <Button disabled={pending || camera || startingCamera} type="submit"><ScanLine size={18} />{pending ? "Verificando…" : "Verificar y registrar"}</Button>
     </form>
     <div className="qr-actions"><Button variant="outline" type="button" disabled={pending || startingCamera || camera} onClick={() => void startCamera()}><Camera size={18} />Abrir cámara</Button>{(camera || startingCamera) && <Button variant="outline" onClick={stopCamera}>Detener cámara</Button>}</div>
@@ -117,7 +121,8 @@ export function AccessConsole({ admin, candidates }: { admin: boolean; candidate
   </section>
   <section className={`card record-card access-result ${result ? result.allowed ? "access-ok" : "access-denied" : ""}`} aria-live="polite">
     <h2>{result ? result.allowed ? result.duplicate ? "Visita ya registrada" : "Ingreso registrado" : "Acceso no autorizado" : "Listo para recibir clientes"}</h2>
-    {result ? <><p className="record-help">{result.message}</p><h3>{result.customer.name}</h3><p>{result.customer.code}</p>
+    {result ? <><div className="access-hero">{result.customer.hasPhoto ? <Image unoptimized src={`/api/customers/${result.customer.id}/photo`} width={96} height={96} alt="" /> : <span className="access-avatar" aria-hidden="true">{result.customer.name.slice(0, 1).toUpperCase()}</span>}<div><h3>{result.customer.name}</h3><p>{result.customer.code}</p></div>{result.membership?.status === "ACTIVE" && <p className="access-days"><b>{result.membership.daysRemaining}</b><span>{result.membership.daysRemaining === 1 ? "día" : "días"}</span></p>}</div><p className="record-help">{result.message}</p>
+      {!result.allowed && <Button asChild className="access-renew"><Link href={`/clientes/nuevo?customer=${result.customer.id}`}>Renovar y cobrar</Link></Button>}
       <dl className="settings-details"><div><dt>Membresía</dt><dd>{result.membership ? membershipLabels[result.membership.status] : "Sin membresía"}</dd></div>{result.membership && <><div><dt>Inicio</dt><dd>{result.membership.startDate}</dd></div><div><dt>Vencimiento (inclusive)</dt><dd>{result.membership.endDate}</dd></div><div><dt>Días restantes</dt><dd>{result.membership.daysRemaining}</dd></div></>}{result.recordedAt && <div><dt>Visita registrada</dt><dd>{new Date(result.recordedAt).toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</dd></div>}</dl>
       <Link className="record-link" href={`/clientes/${result.customer.id}`}>Abrir perfil</Link>
       {admin && !result.allowed && <form className="record-form" onSubmit={event => { event.preventDefault(); void scan(value, source, true); }}><p className="record-help">Excepción administrativa: autoriza una visita sin activar ni modificar la membresía.</p><label className="form-field">Motivo de excepción<textarea className="input" required minLength={10} maxLength={500} value={reason} onChange={event => setReason(event.target.value)} /></label><Button disabled={pending}>Autorizar excepción y registrar</Button></form>}

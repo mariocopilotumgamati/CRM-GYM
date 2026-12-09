@@ -7,6 +7,7 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { Client } from "pg";
 import { backupDatabase,restoreNewDatabase } from "../scripts/backup-database";
+import { secureBackup,restoreSecure } from "../scripts/secure-backup";
 
 const root = process.cwd();
 const resultsDir = path.resolve(root, "test-results");
@@ -66,7 +67,7 @@ async function verifyCashBackup(databaseUrl: string, env: NodeJS.ProcessEnv) {
   await assert.rejects(restoreNewDatabase(databaseUrl, backup, target), { message: "El destino ya existe; no se sobrescribe." });
   const original = new Client({ connectionString: databaseUrl });
   const restored = new Client({ connectionString: databaseUrl.replace(/mastergym_test$/, target) });
-  const tables = ["Gym", "User", "Customer", "Membership", "Attendance", "Payment", "PaymentEvidence", "Product", "Sale", "SaleItem", "SalePayment", "InventoryMovement", "CashShift", "CashMovement", "AssistedMessage", "AuditLog", "Compensation", "CompensationItem", "CashClosingCorrection"];
+  const tables = ["Gym", "User", "Customer", "Membership", "Attendance", "Payment", "PaymentEvidence", "Product", "Sale", "SaleItem", "SalePayment", "InventoryMovement", "CashShift", "CashMovement", "AssistedMessage", "AuditLog", "Compensation", "CompensationItem", "CashClosingCorrection", "MembershipStateEvent", "CustomerPhoto", "RecoveryCode", "Passkey", "OfficialMessage", "WhatsAppReceipt", "ProductImage"];
   try {
     await original.connect();
     await restored.connect();
@@ -81,17 +82,41 @@ async function verifyCashBackup(databaseUrl: string, env: NodeJS.ProcessEnv) {
     await Promise.all([original.end(), restored.end()]);
   }
   console.log(`PASS: respaldo/restauración compara ${tables.length} tablas, incluido CashMovement no vacío; destino nuevo sin sesiones y sobrescritura rechazada.`);
+  const uploads=path.join(temporaryDir,"uploads-fixture");mkdirSync(uploads);writeFileSync(path.join(uploads,"fixture.txt"),"isolated external attachment");
+  const encryptionKey=randomBytes(32);const bundle=await secureBackup(databaseUrl,path.join(temporaryDir,"encrypted"),path.join(temporaryDir,"second-copy"),encryptionKey,uploads);
+  await restoreSecure(databaseUrl,bundle,"mastergym_restore_secure",encryptionKey,path.join(temporaryDir,"restored-files"));
+  assert.equal(readFileSync(path.join(temporaryDir,"restored-files/mastergym_restore_secure/uploads/fixture.txt"),"utf8"),"isolated external attachment");
+  const secureCheck=new Client({connectionString:databaseUrl.replace(/mastergym_test$/,"mastergym_restore_secure")});await secureCheck.connect();
+  const secureSource=new Client({connectionString:databaseUrl});await secureSource.connect();
+  try{assert.equal((await secureCheck.query('SELECT count(*)::int AS count FROM "Session"')).rows[0].count,0);assert.equal((await secureCheck.query('SELECT count(*)::int AS count FROM "PasskeyChallenge"')).rows[0].count,0);
+   for(const table of tables){const sql=`SELECT count(*)::text AS count,md5(COALESCE(string_agg(row_to_json(t)::text,'|' ORDER BY id),'')) AS content FROM "${table}" t`;assert.deepEqual((await secureCheck.query(sql)).rows,(await secureSource.query(sql)).rows,`Restauración cifrada difiere en ${table}`);}
+  }finally{await secureCheck.end();await secureSource.end();}
+  await assert.rejects(restoreSecure(databaseUrl,bundle,"mastergym_restore_secure",encryptionKey,path.join(temporaryDir,"restored-files")));
+  console.log("PASS: respaldo AES-256-GCM, segunda copia, restauración nueva y archivo externo; sin sesiones/desafíos y sobrescritura rechazada.");
   return tables.length;
 }
 
 async function verify() {
+  const barcodeOnly = process.argv.includes("--barcode-only");
+  const barcodeBrowser = process.argv.includes("--barcode-browser");
+  const brandOnly = process.argv.includes("--brand-only");
+  const tenantOnly = process.argv.includes("--tenant-only");
+  const careOnly = process.argv.includes("--care-only");
+  const portalOnly = process.argv.includes("--portal-only");
+  const qrWhatsappBrowser = process.argv.includes("--qr-whatsapp-browser");
+  const qrWhatsappOnly = process.argv.includes("--qr-whatsapp-only") || qrWhatsappBrowser;
+  const whatsappOnly = process.argv.includes("--whatsapp-only");
+  const securityOnly = process.argv.includes("--security-only");
   const reportsOnly = process.argv.includes("--reports-only");
+  const expensesBrowser = process.argv.includes("--expenses-browser");
+  const expensesOnly = process.argv.includes("--expenses-only") || expensesBrowser;
+  const promotionsOnly = process.argv.includes("--promotions-only");
   const closingsOnly = process.argv.includes("--closings-only");
   const refundsOnly = process.argv.includes("--refunds-only");
   const salesOnly = process.argv.includes("--sales-only");
   const cashOnly = process.argv.includes("--cash-only");
   if (!existsSync(executable("initdb"))) throw new Error("Configura PG_BIN con la carpeta bin de PostgreSQL para ejecutar la prueba aislada.");
-  if (!reportsOnly && !cashOnly && !salesOnly && !refundsOnly && !closingsOnly && !existsSync(path.join(root, ".next", "BUILD_ID"))) throw new Error("Ejecuta npm run build antes de test:integration.");
+  if (!barcodeOnly && !brandOnly && !tenantOnly && !careOnly && !portalOnly && !whatsappOnly && !qrWhatsappOnly && !reportsOnly && !promotionsOnly && !expensesOnly && !cashOnly && !salesOnly && !refundsOnly && !closingsOnly && !existsSync(path.join(root, ".next", "BUILD_ID"))) throw new Error("Ejecuta npm run build antes de test:integration.");
   const pgPort = await freePort();
   const appPort = await freePort();
   const databaseUrl = `postgresql://mastergym_test:${secret}@127.0.0.1:${pgPort}/mastergym_test`;
@@ -99,8 +124,8 @@ async function verify() {
     ...process.env,
     DATABASE_URL: databaseUrl,
     TEST_DATABASE_URL: databaseUrl,
-    APP_URL: `http://127.0.0.1:${appPort}`,
-    E2E_BASE_URL: `http://127.0.0.1:${appPort}`,
+    APP_URL: `http://localhost:${appPort}`,
+    E2E_BASE_URL: `http://localhost:${appPort}`,
     GYM_SLUG: "master-gym",
     GYM_NAME: "MASTER GYM",
     SEED_ADMIN_EMAIL: "admin@mastergym.local",
@@ -108,6 +133,8 @@ async function verify() {
     SEED_STAFF_EMAIL: "recepcion@mastergym.local",
     SEED_STAFF_PASSWORD: userPassword,
     NEXT_TELEMETRY_DISABLED: "1",
+    // Las suites históricas cubren módulos ocultos; --simple-ui verifica el valor por defecto.
+    ENABLE_LEGACY_MODULES: process.argv.includes("--simple-ui") ? "false" : "true",
   };
   writeFileSync(passwordFile, secret, { mode: 0o600 });
   await run(executable("initdb"), ["-D", clusterDir, "-U", "mastergym_test", "--pwfile", passwordFile, "-A", "scram-sha-256", "--encoding=UTF8", "--locale=C"], env);
@@ -120,6 +147,95 @@ async function verify() {
   try { await maintenance.query('CREATE DATABASE "mastergym_test"'); } finally { await maintenance.end(); }
   console.log("Aplicando migraciones en la base temporal...");
   await run(process.execPath, ["node_modules/prisma/build/index.js", "migrate", "deploy"], env);
+  if (process.argv.includes("--simple-ui")) {
+    await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/home-overview.integration.ts"], env);
+    await run(process.execPath, ["--import", "tsx", "prisma/seed.ts"], env);
+    server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(appPort)], { cwd: root, env, windowsHide: true, stdio: "ignore" });
+    let ready = false;
+    for (let i = 0; i < 60; i++) {
+      try { ready = (await fetch(`${env.APP_URL}/api/health`)).ok; } catch { /* Wait for isolated server. */ }
+      if (ready || server.exitCode !== null) break;
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    if (!ready) throw new Error("No inició el servidor aislado de la interfaz simple.");
+    await run(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "tests/e2e/simple-ui.spec.ts", "tests/e2e/theme.spec.ts", "tests/e2e/customers-ui.spec.ts"], env);
+    return;
+  }
+  if (qrWhatsappOnly) {
+    await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/official-messages.integration.ts", "tests/whatsapp-qr.integration.ts"], env);
+    if (qrWhatsappBrowser) {
+      env.WHATSAPP_SEND_ENABLED = "false";
+      env.WHATSAPP_AUTOMATIC_REMINDERS_ENABLED = "false";
+      env.WHATSAPP_CONFIG_JSON = JSON.stringify({ "qr-browser-test": { phoneId: "123", token: randomBytes(32).toString("hex"), version: "v26.0", templates: [{ name: "welcome_qr", language: "es", parameters: 1, header: "IMAGE" }], qrWelcome: { template: "welcome_qr", language: "es" } } });
+      server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(appPort)], { cwd: root, env, windowsHide: true, stdio: "ignore" });
+      let ready = false;
+      for (let i = 0; i < 60; i++) {
+        try { ready = (await fetch(`${env.APP_URL}/api/health`)).ok; } catch { /* Wait for isolated server. */ }
+        if (ready || server.exitCode !== null) break;
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+      if (!ready) throw new Error("No inició el servidor aislado de QR WhatsApp.");
+      await run(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "tests/e2e/whatsapp-qr.spec.ts"], env);
+    }
+    return;
+  }
+  if (expensesOnly) {
+    await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/expenses.integration.ts", "tests/reports.integration.ts", "tests/cash-movements.integration.ts"], env);
+    if (expensesBrowser) {
+      server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(appPort)], { cwd: root, env, windowsHide: true, stdio: "ignore" });
+      let ready = false;
+      for (let i = 0; i < 60; i++) {
+        try { ready = (await fetch(`${env.APP_URL}/api/health`)).ok; } catch { /* Wait for isolated app. */ }
+        if (ready || server.exitCode !== null) break;
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+      if (!ready) throw new Error("No inició el servidor aislado de gastos.");
+      await run(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "tests/e2e/expenses.spec.ts"], env);
+    }
+    return;
+  }
+  if (promotionsOnly) {
+    await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/promotions.integration.ts"], env);
+    return;
+  }
+  if (!barcodeOnly && !brandOnly && !tenantOnly && !careOnly && !portalOnly && !whatsappOnly && !reportsOnly && !cashOnly && !salesOnly && !refundsOnly && !closingsOnly) {
+    await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/expenses.integration.ts"], env);
+  }
+  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/product-barcode.integration.ts"], env);
+  if (barcodeOnly || barcodeBrowser) await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/sale-transfers.integration.ts"], env);
+  if (barcodeOnly) return;
+  if (!barcodeBrowser) await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/gym-brand.integration.ts"], env);
+  if (brandOnly) return;
+  if (process.argv.includes("--brand-browser") || barcodeBrowser) {
+    server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(appPort)], { cwd: root, env, windowsHide: true, stdio: "ignore" });
+    let ready = false;
+    for (let i=0;i<60;i++) {
+      try { ready = (await fetch(`${env.APP_URL}/api/health`)).ok; } catch { /* Wait for the isolated server. */ }
+      if (ready || server.exitCode !== null) break;
+      await new Promise(resolve => setTimeout(resolve,500));
+    }
+    if (!ready) throw new Error("No inició el servidor aislado de marca.");
+    await run(process.execPath,["node_modules/@playwright/test/cli.js","test",barcodeBrowser ? "tests/e2e/product-barcode.spec.ts" : "tests/e2e/gym-brand.spec.ts"],env);
+    return;
+  }
+  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/tenant-isolation.integration.ts"], env);
+  if (tenantOnly) {
+    await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/integration.test.ts", "tests/sale-transfers.integration.ts"], env);
+    return;
+  }
+  if (portalOnly) {
+    await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/member-portal.integration.ts"], env);
+    return;
+  }
+  if (whatsappOnly) {
+    await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/official-messages.integration.ts", "tests/whatsapp-qr.integration.ts"], env);
+    return;
+  }
+  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/customer-care.integration.ts"], env);
+  if(careOnly)return;
+  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/account-security.integration.ts"], env);
+  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/passkeys.integration.ts", "tests/official-messages.integration.ts", "tests/licensing.integration.ts"], env);
+  if(securityOnly)return;
   await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/reports.integration.ts"], env);
   if (reportsOnly) return;
   await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/sale-transfers.integration.ts"], env);

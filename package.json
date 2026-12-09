@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev --hostname localhost",
+    "start:app": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-dev.ps1",
     "build": "prisma generate && next build",
     "start": "next start --hostname localhost",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
@@ -24,12 +25,21 @@
     "db:status": "prisma migrate status",
     "setup:local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/configure-local.ps1",
     "db:backup": "tsx scripts/backup-database.ts backup",
-    "db:restore": "tsx scripts/backup-database.ts restore"
+    "db:restore": "tsx scripts/backup-database.ts restore",
+    "backup:secure": "tsx scripts/secure-backup.ts",
+    "backup:restore": "tsx scripts/secure-backup.ts restore",
+    "whatsapp:worker": "node --conditions=react-server --import tsx scripts/whatsapp-worker.ts",
+    "gym:manage": "node --conditions=react-server --import tsx scripts/manage-gym.ts",
+    "deploy:check": "tsx scripts/check-deployment.ts",
+    "backup:key": "tsx scripts/create-backup-key.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@radix-ui/react-slot": "^1.2.3",
+    "@simplewebauthn/browser": "14.0.0",
+    "@simplewebauthn/server": "14.1.0",
+    "bwip-js": "4.11.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^17.2.3",
@@ -43,6 +53,7 @@
     "react-is": "19.3.1",
     "recharts": "3.11.0",
     "server-only": "^0.0.1",
+    "sharp": "0.35.5",
     "tailwind-merge": "^3.3.1",
     "zod": "4.6.7"
   },

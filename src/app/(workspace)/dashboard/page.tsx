@@ -1,44 +1,115 @@
-import { CommercialSummary } from "@/components/commercial-summary";
 import type { Metadata } from "next";
+import { FinancialSummary } from "@/components/financial-summary";
 import Link from "next/link";
-import { Activity, CalendarDays, Check, CircleCheck, Clock3, CreditCard, Dumbbell, Fingerprint, Monitor, Settings2, ShieldCheck, UsersRound } from "lucide-react";
+import { HomeOverview } from "@/components/home-overview";
+import { getHomeOverview } from "@/services/home-overview";
+import { CalendarDays, ScanLine, UserPlus, ShoppingCart, Clock3, WalletCards, MessageCircle, UsersRound, Package, HeartPulse } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
 import { getDashboardData } from "@/services/dashboard";
-import { activityLabel, formatDate, formatTime } from "@/lib/format";
+import { formatDate, formatTime } from "@/lib/format";
+import { todayGuatemala } from "@/lib/membership-rules";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ActivityChart } from "@/components/activity-chart";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ error?: string; from?: string; to?: string; month?: string }> }) {
   const session = await requireSession();
   const params = await searchParams;
   const data = await getDashboardData(session);
-  const isAdmin = session.user.role === "ADMIN";
-  const eventCount = data.weeklyActivity.reduce((total, day) => total + day.count, 0);
+  const today = todayGuatemala();
+  const admin = session.user.role === "ADMIN";
+  const overview = admin ? await getHomeOverview(session, params.month) : null;
 
   return <>
     {params.error === "logout" && <p className="form-error" role="alert">No pudimos cerrar tu sesión en la base de datos. Tu sesión sigue abierta; comprueba la conexión e inténtalo de nuevo.</p>}
-    <div className="page-heading"><div><p className="eyebrow muted-eyebrow">TU ESPACIO DE TRABAJO</p><h1>Vista general<span className="heading-dot">.</span></h1><p>Hola, {session.user.name.split(" ")[0]}. Qué bueno tenerte de vuelta.</p></div><div className="date-label"><CalendarDays size={17} /><span>{formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" })}</span></div></div>
-    <CommercialSummary ctx={session}/>
-    <div className={`stats-grid ${!isAdmin ? "stats-grid-staff" : ""}`}>
-      {isAdmin && <Card className="stat-card"><div className="stat-top"><span>Usuarios del equipo</span><span className="stat-icon"><UsersRound size={20} /></span></div><div className="stat-value">{data.usersCount.toLocaleString("es-GT")}</div><p><span className="subtle-dot" /> Cuentas de este gimnasio</p></Card>}
-      {isAdmin && <Card className="stat-card"><div className="stat-top"><span>Usuarios habilitados</span><span className="stat-icon stat-icon-green"><ShieldCheck size={20} /></span></div><div className="stat-value">{data.activeUsersCount.toLocaleString("es-GT")}</div><p><Check size={14} /> Con permiso para ingresar</p></Card>}
-      <Card className="stat-card"><div className="stat-top"><span>{isAdmin ? "Sesiones vigentes" : "Mis sesiones vigentes"}</span><span className="stat-icon stat-icon-blue"><Monitor size={20} /></span></div><div className="stat-value">{data.activeSessionsCount.toLocaleString("es-GT")}</div><p><Clock3 size={14} /> Accesos sin vencer ni revocar</p></Card>
-      <Card className="stat-card"><div className="stat-top"><span>{isAdmin ? "Actividad del equipo" : "Mi actividad"}</span><span className="stat-icon stat-icon-red"><Activity size={20} /></span></div><div className="stat-value">{eventCount.toLocaleString("es-GT")}</div><p><span className="subtle-dot" /> Eventos en los últimos 7 días</p></Card>
+    <div className="page-heading dashboard-heading">
+      <div>
+        <p className="eyebrow muted-eyebrow">TU ESPACIO DE TRABAJO</p>
+        <h1>Vista general<span className="heading-dot">.</span></h1>
+        <p>Hola, {session.user.name.split(" ")[0]}. ¿Qué bueno tenerte de vuelta!</p>
+      </div>
+      <div className="date-label"><CalendarDays size={17} /><span>{formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" })}</span></div>
     </div>
-    <div className="dashboard-middle">
-      <Card className="activity-card"><CardHeader><div><CardTitle>{isAdmin ? "Actividad del equipo" : "Mi actividad de acceso"}</CardTitle><CardDescription>Accesos al sistema y actividad del equipo</CardDescription></div><Badge>Últimos 7 días</Badge></CardHeader><ActivityChart data={data.weeklyActivity} /><div className="chart-legend"><span /><span>Eventos registrados</span><small>Hora de Guatemala</small></div></Card>
-      <Card className="welcome-card"><div className="welcome-icon"><Dumbbell size={27} /></div><Badge tone="accent">TU GIMNASIO, CONECTADO</Badge><h2>Una buena base.<br />Un gran comienzo.</h2><p>Tu equipo ya tiene un espacio seguro. Ya puedes registrar clientes y solicitar membresías. Registra cobros y revisa transferencias desde Pagos.</p><div className="welcome-checks"><span><CircleCheck size={16} /> Acceso individual para tu equipo</span><span><CircleCheck size={16} /> Permisos según cada rol</span><span><CircleCheck size={16} /> Historial de actividad</span></div>{isAdmin ? <Button asChild variant="outline" className="welcome-button"><Link href="/configuracion"><Settings2 size={16} /> Consultar configuración</Link></Button> : <div className="staff-note"><ShieldCheck size={17} /><span>Acceso de recepción habilitado</span></div>}</Card>
-    </div>
-    <div className="dashboard-bottom">
-      <Card className="recent-card"><CardHeader><div><CardTitle>Actividad reciente</CardTitle><CardDescription>{isAdmin ? "Los últimos movimientos de tu equipo" : "El historial reciente de tu cuenta"}</CardDescription></div><span className="section-icon"><Clock3 size={19} /></span></CardHeader>
-        {data.recentActivity.length ? <div className="table-scroll"><table className="data-table activity-table"><thead><tr><th>ACTIVIDAD</th><th>USUARIO</th><th>FECHA Y HORA</th></tr></thead><tbody>{data.recentActivity.map((entry) => <tr key={entry.id}><td><span className="activity-name"><span className="event-icon"><Fingerprint size={16} /></span>{activityLabel(entry.action)}</span></td><td>{entry.actorName}</td><td><span className="table-date">{formatDate(entry.createdAt)}<small>{formatTime(entry.createdAt)}</small></span></td></tr>)}</tbody></table></div> : <div className="empty-activity"><Clock3 size={26} /><strong>El historial empieza contigo</strong><p>Los eventos de acceso aparecerán aquí cuando se registren.</p></div>}
-        <div className="table-footer"><ShieldCheck size={14} /><span>{isAdmin ? "Solo se muestran registros de este gimnasio." : "Solo se muestra la actividad de tu cuenta."}</span></div>
+
+    {overview && <HomeOverview key={overview.month} data={overview} />}
+
+    {!admin && <div className="quick-actions reference-actions" aria-label="Acciones rápidas">
+      <Button asChild className="quick-action quick-action-primary"><Link href="/acceso"><ScanLine size={18} /><span><strong>Entrada</strong><small>Escanear QR</small></span></Link></Button>
+      <Button asChild variant="outline" className="quick-action"><Link href="/clientes/nuevo"><UserPlus size={18} /><span><strong>Inscribir o renovar</strong><small>Registrar y cobrar</small></span></Link></Button>
+      <Button asChild variant="outline" className="quick-action"><Link href="/ventas"><ShoppingCart size={18} /><span><strong>Vender</strong><small>Productos</small></span></Link></Button>
+    </div>}
+
+    <div className="reference-top-grid">
+      <Card className="cash-today-card">
+        <CardHeader>
+          <div><CardTitle>Caja y turno de hoy</CardTitle><CardDescription>{data.openShift ? `Caja abierta por ${data.openShift.owner}` : "No tienes un turno abierto"}</CardDescription></div>
+          <Button asChild variant={data.openShift ? "outline" : "default"} size="sm">
+            <Link href="/caja">{data.openShift ? "Cerrar caja / turno" : "Abrir caja"}</Link>
+          </Button>
+        </CardHeader>
+        {data.openShift ? <div className="cash-today-body">
+          <div className="cash-income"><span>Ingresos del turno</span><strong>Q {data.openShift.income}</strong></div>
+          <div className="cash-breakdown"><p><span>Efectivo</span><strong>Q {data.openShift.cash}</strong></p><p><span>Gastos / retiros</span><strong>Q {data.openShift.expenses}</strong></p></div>
+          <p className="cash-pending"><WalletCards size={15} /> Transferencias pendientes: Q 0.00 <small>({data.pending})</small></p>
+        </div> : <div className="cash-empty"><WalletCards size={26} /><p>Abre tu turno para registrar cobros y movimientos de efectivo.</p></div>}
       </Card>
-      <Card className="operations-card"><CardHeader><div><CardTitle>Resumen de operación</CardTitle><CardDescription>El siguiente paso de tu gimnasio</CardDescription></div></CardHeader><div className="operations-empty-icon"><CreditCard size={28} /></div><h3>Aquí verás tu crecimiento</h3><p>Clientes, solicitudes y visitas ya están disponibles. Consulta los pagos confirmados en el módulo Pagos.</p><div className="future-row"><span>Pagos y aprobaciones</span><Badge>Disponible</Badge></div><div className="future-row"><span>Clientes y membresías</span><Badge>Disponible</Badge></div><div className="future-row"><span>Control de acceso</span><Badge>Disponible</Badge></div></Card>
+
+      <Card className="expiring-card">
+        <CardHeader><div><CardTitle>Vencen hoy o vencidos</CardTitle><CardDescription>Clientes que requieren seguimiento</CardDescription></div><Badge tone="accent">{data.expiring.length}</Badge></CardHeader>
+        {data.expiring.length ? <div className="expiring-list">
+          {data.expiring.slice(0, 5).map((membership) => {
+            const fullName = `${membership.customer.firstName} ${membership.customer.lastName}`;
+            const expired = membership.status === "EXPIRED" || membership.endDate.toISOString().slice(0, 10) < today;
+            return <div className="expiring-row" key={membership.id}>
+              <span className={`expiring-marker ${expired ? "expired" : ""}`} />
+              <span className="expiring-person"><strong>{fullName}</strong><small>{expired ? "Vencido" : "Vence hoy"} · {membership.customer.phone || "Sin teléfono"}</small></span>
+              {membership.customer.whatsapp ? <Link className="whatsapp-mini" href="/mensajes" aria-label={`WhatsApp para ${fullName}`}><MessageCircle size={16} /> WhatsApp</Link> : <Link className="collect-mini" href="/membresias">Cobrar</Link>}
+            </div>;
+          })}
+        </div> : <div className="empty-activity"><Clock3 size={24} /><strong>Sin vencimientos cercanos</strong></div>}
+      </Card>
     </div>
+
+    <Card className="attendance-risk-card">
+      <CardHeader><div><CardTitle><HeartPulse size={18} /> Seguimiento de asistencia</CardTitle><CardDescription>Socios activos sin visitas en los últimos {data.attendanceRiskDays} días</CardDescription></div><Badge tone={data.attendanceRisk.length ? "accent" : "success"}>{data.attendanceRisk.length}</Badge></CardHeader>
+      {data.attendanceRisk.length ? <div className="attendance-risk-list">
+        {data.attendanceRisk.map((customer) => {
+          const name = `${customer.firstName} ${customer.lastName}`;
+          return <div className="attendance-risk-row" key={customer.id}>
+            <span className="expiring-marker expired" />
+            <span className="expiring-person"><strong>{name}</strong><small>Última visita {formatDate(customer.lastVisitedAt)} · {customer.code}</small></span>
+            <Link className="collect-mini" href={`/clientes/${customer.id}`}>{customer.communicationConsent && customer.whatsapp ? "Motivar" : "Ver perfil"}</Link>
+          </div>;
+        })}
+      </div> : <div className="empty-activity"><HeartPulse size={24} /><strong>Sin socios que requieran seguimiento</strong></div>}
+    </Card>
+
+    <div className="reference-bottom-grid">
+      <Card className="live-access-card">
+        <CardHeader><div><CardTitle><Clock3 size={18} /> Últimos accesos / Check-in en vivo</CardTitle><CardDescription>Accesos registrados recientemente</CardDescription></div><Badge>Últimos 7 días</Badge></CardHeader>
+        {data.attendance.length ? <div className="live-access-list">
+          {data.attendance.slice(0, 5).map((attendance) => <div className="live-access-row" key={attendance.id}>
+            <span className="live-avatar">{attendance.customer.firstName.slice(0, 1)}{attendance.customer.lastName.slice(0, 1)}</span>
+            <span className="live-person"><strong>{attendance.customer.firstName} {attendance.customer.lastName}</strong><small>Registró {attendance.actor.name} · {formatTime(attendance.createdAt)}</small></span>
+            <Badge tone={attendance.isException ? "accent" : "success"}>{attendance.isException ? "Excepción" : "Activo"}</Badge>
+          </div>)}
+        </div> : <div className="empty-activity"><UsersRound size={24} /><strong>No hay accesos registrados</strong></div>}
+      </Card>
+
+      <Card className="store-card">
+        <CardHeader><div><CardTitle><Package size={18} /> Tienda y cafetería</CardTitle><CardDescription>Productos disponibles</CardDescription></div><Link className="store-link" href="/ventas">Abrir tienda</Link></CardHeader>
+        {data.products.length ? <div className="store-list">
+          {data.products.slice(0, 5).map((product) => <div className="store-row" key={product.id}>
+            <span className="store-product-icon"><Package size={17} /></span>
+            <span className="store-person"><strong>{product.name}</strong><small>{product.category} · Stock {product.stock - product.reservedStock}</small></span>
+            <span className="store-sale"><strong>Q {product.price.toFixed(2)}</strong><Link href="/ventas">Venta en 1 clic</Link></span>
+          </div>)}
+        </div> : <div className="empty-activity"><Package size={24} /><strong>No hay productos disponibles</strong><Link className="record-link" href="/inventario">Abrir inventario</Link></div>}
+      </Card>
+    </div>
+
+    {admin && <FinancialSummary ctx={session} from={params.from ?? `${today.slice(0, 7)}-01`} to={params.to ?? today} action="/dashboard" />}
   </>;
 }

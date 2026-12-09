@@ -48,6 +48,16 @@ Cerrar sesión revoca la sesión en PostgreSQL y elimina la cookie. Reiniciar Ne
 
 ADMIN consulta actividad y cuentas del gimnasio; STAFF consulta su propia actividad. Los datos se obtienen de PostgreSQL. Un fallo de conexión no se transforma en un dashboard de ceros. Los datos financieros permanecen pendientes hasta implementar sus operaciones.
 
+Seguimiento de asistencia: mostrar hasta ocho clientes activos del gimnasio con membresía ACTIVE vigente y última visita registrada hace al menos 14 días. Se excluyen clientes archivados, membresías no vigentes y personas sin visitas previas. STAFF y ADMIN pueden ver la lista del gimnasio y abrir el perfil para seguimiento. El enlace solo lleva al perfil; cualquier preparación de WhatsApp sigue exigiendo consentimiento y revisión manual, sin envío automático.
+
+## Portal del socio, rutinas y clases
+
+ADMIN/STAFF activa o restablece una cuenta desde el perfil del cliente activo. El sistema genera una contraseña temporal aleatoria, la muestra una sola vez y conserva únicamente su hash scrypt. La primera sesión exige cambio de contraseña; cambiarla o restablecerla revoca las demás sesiones. El portal usa cookie HttpOnly/SameSite Strict propia, con vencimiento de 30 días, sin añadir roles al personal. La autenticación requiere slug del gimnasio y código de socio, y mantiene respuestas genéricas y límite persistente de intentos.
+
+El personal asigna una rutina con ejercicios por día. Una rutina nueva desactiva la anterior del socio, sin borrar ejercicios ni progreso. El socio consulta solo sus propias rutinas y registra series, repeticiones, peso decimal opcional y nota; las relaciones compuestas impiden acceder al ejercicio de otro cliente o gimnasio. No se requiere membresía vigente para consultar el historial del portal.
+
+ADMIN/STAFF programa clases futuras usando hora explícita de America/Guatemala. Una reserva requiere sesión válida, cliente activo y membresía ACTIVE vigente en el día local. El bloqueo transaccional de la clase serializa la comprobación de cupo; un índice parcial impide dos reservas no canceladas del mismo socio y clase. La reserva, asistencia y ausencia conservan su historial. El socio puede cancelar mientras la clase no haya comenzado, liberando el cupo; el personal marca asistencia durante la clase o ausencia después de su fin. No hay lista de espera ni vencimiento automático de reservas.
+
 ## Flujos previstos, aún no implementados
 
 - Efectivo: registrar, confirmar, generar recibo interno y aplicar la operación en transacción.
@@ -74,6 +84,12 @@ La conexión Prisma fija UTC para interpretar parámetros de timestamp sin depen
 ## Mensajes manuales
 
 Preparar → revisar destinatario/texto → abrir WhatsApp → enviar manualmente (opcional) → declarar resultado o cancelar. Abrir el enlace no cambia PREPARED y no demuestra envío. Revocar consentimiento, archivar cliente o cambiar teléfono bloquea el enlace preparado. La declaración manual no equivale a entrega ni lectura verificadas. Contacto ADMIN es configuración para integración posterior, sin avisos automáticos.
+
+## Recordatorios automáticos de vencimiento
+
+En cada ejecución, el worker revisa la ventana vigente (por defecto, tres días antes del último día) y encola como máximo una plantilla aprobada por membresía y fecha. Solo procesa la membresía ACTIVE más reciente, vigente, con cobro CONFIRMED, cliente activo, consentimiento explícito y teléfono WhatsApp válido. La idempotencia se guarda con una clave única no identificable; un bloqueo por gimnasio evita doble encolado concurrente. La cola registra actor nulo y auditoría del sistema. Antes de despachar se vuelve a validar membresía, pago, cliente, teléfono, consentimiento, renovación posterior y configuración.
+
+`WHATSAPP_AUTOMATIC_REMINDERS_ENABLED` permite generar esos trabajos; `WHATSAPP_SEND_ENABLED` es un interruptor separado requerido para contactar al proveedor. Los dos deben autorizarlo. La plantilla de vencimiento usa tres parámetros: nombre del socio, vencimiento en DD/MM/AAAA y plan. Los timeouts no se reintentan; los trabajos desconocidos requieren revisión manual. Pruebas y vista previa del Programador de tareas nunca contactan WhatsApp.
 
 ## Gestión de acceso del equipo
 

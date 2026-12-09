@@ -1,0 +1,74 @@
+import "server-only";
+import { Prisma } from "@/generated/prisma/client";
+import type { AuthContext } from "@/lib/auth/types";
+import { getDb } from "@/lib/db";
+import { AppError } from "@/lib/errors";
+import { todayGuatemala } from "@/lib/membership-rules";
+import { monthDays, resolveMonth, type HomeOverview, type Person } from "@/lib/home-month";
+import { reportRange } from "./reports";
+import { reportScope } from "./report-scope";
+
+const localDay = (instant: Date) => new Date(instant.getTime() - 6 * 3600000).toISOString().slice(0, 10);
+const civilDay = (date: Date) => date.toISOString().slice(0, 10);
+const customerSelect = { select: { id: true, firstName: true, lastName: true } } as const;
+const person = (c: { id: string; firstName: string; lastName: string }, note: string): Person => ({ id: c.id, name: `${c.firstName} ${c.lastName}`, note });
+
+/** Resumen del mes para ADMIN. Mismas reglas de cobro que reportes: confirmados menos reintegros. */
+export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string): Promise<HomeOverview> {
+  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede consultar el resumen del negocio.", 403);
+  const today = todayGuatemala();
+  const month = resolveMonth(requestedMonth, today);
+  const dates = monthDays(month);
+  const range = reportRange(dates[0], dates[dates.length - 1]);
+  const scope = reportScope(ctx, range);
+  const gymId = ctx.gym.id;
+  const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
+  const [payments, sales, refunds, expenses, customers, endings, visits, current] = await getDb().$transaction(async tx => Promise.all([
+    tx.payment.findMany({ where: scope.confirmedPayment, select: { amount: true, decidedAt: true } }),
+    tx.salePayment.findMany({ where: scope.confirmedSale, select: { amount: true, method: true, createdAt: true, decidedAt: true } }),
+    tx.compensation.findMany({ where: scope.compensation, select: { amount: true, createdAt: true } }),
+    tx.expense.findMany({ where: { gymId, paidAt: range, voidedAt: null }, select: { amount: true, paidAt: true, category: true } }),
+    tx.customer.findMany({ where: { gymId, createdAt: range }, select: { id: true, firstName: true, lastName: true, createdAt: true }, orderBy: { createdAt: "desc" } }),
+    tx.membership.findMany({ where: { gymId, status: { in: ["ACTIVE", "EXPIRED"] }, endDate: { gte: asDate(dates[0]), lte: asDate(dates[dates.length - 1]) } }, select: { endDate: true, planName: true, customer: customerSelect }, orderBy: { endDate: "asc" } }),
+    tx.attendance.findMany({ where: { gymId, createdAt: range }, select: { createdAt: true } }),
+    tx.membership.findMany({ where: { gymId, status: "ACTIVE", endDate: { gte: asDate(today) }, customer: { isActive: true } }, select: { startDate: true, endDate: true, planName: true, customer: customerSelect }, orderBy: { endDate: "asc" } }),
+  ]), { isolationLevel: "RepeatableRead" });
+
+  const zero = () => new Prisma.Decimal(0);
+  const days = new Map(dates.map(date => [date, { date, income: zero(), expenses: zero(), visits: 0, newCustomers: [] as Person[], expirations: [] as Person[] }]));
+  const categories = new Map<string, Prisma.Decimal>();
+  const addIncome = (instant: Date, amount: Prisma.Decimal) => { const day = days.get(localDay(instant)); if (day) day.income = day.income.plus(amount); };
+  for (const p of payments) addIncome(p.decidedAt!, p.amount);
+  for (const s of sales) addIncome(s.method === "CASH" ? s.createdAt : s.decidedAt!, s.amount);
+  for (const r of refunds) addIncome(r.createdAt, r.amount.negated());
+  for (const e of expenses) {
+    const day = days.get(localDay(e.paidAt));
+    if (day) day.expenses = day.expenses.plus(e.amount);
+    categories.set(e.category, (categories.get(e.category) ?? zero()).plus(e.amount));
+  }
+  for (const c of customers) days.get(localDay(c.createdAt))?.newCustomers.push(person(c, "Nuevo cliente"));
+  for (const m of endings) days.get(civilDay(m.endDate))?.expirations.push(person(m.customer, `Vence ${m.planName}`));
+  for (const v of visits) { const day = days.get(localDay(v.createdAt)); if (day) day.visits += 1; }
+
+  // Un socio cuenta una vez; una renovación ya pagada evita que figure por vencer.
+  const members = new Map<string, { active: boolean; last: (typeof current)[number] }>();
+  for (const m of current) {
+    const previous = members.get(m.customer.id);
+    members.set(m.customer.id, { active: (previous?.active ?? false) || civilDay(m.startDate) <= today, last: m });
+  }
+  const soon = civilDay(new Date(asDate(today).getTime() + 7 * 86400000));
+  const active = [...members.values()].filter(m => m.active);
+  const total = (key: "income" | "expenses") => [...days.values()].reduce((sum, d) => sum.plus(d[key]), zero());
+  const income = total("income"), spent = total("expenses");
+
+  return {
+    month, today,
+    income: income.toFixed(2), expenses: spent.toFixed(2), profit: income.minus(spent).toFixed(2),
+    visits: visits.length,
+    active: active.map(m => person(m.last.customer, `Hasta ${civilDay(m.last.endDate)}`)),
+    expiring: active.filter(m => civilDay(m.last.endDate) <= soon).map(m => person(m.last.customer, `Vence ${civilDay(m.last.endDate)}`)),
+    newCustomers: customers.map(c => person(c, localDay(c.createdAt))),
+    categories: [...categories].map(([category, amount]) => ({ category, amount: amount.toFixed(2) })).sort((a, b) => Number(b.amount) - Number(a.amount)),
+    days: [...days.values()].map(d => ({ ...d, income: d.income.toFixed(2), expenses: d.expenses.toFixed(2) })),
+  };
+}

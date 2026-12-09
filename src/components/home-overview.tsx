@@ -1,0 +1,103 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { AlarmClock, Receipt, TrendingUp, UserPlus, UsersRound, Wallet } from "lucide-react";
+import { shiftMonth, type HomeOverview as Overview, type Person } from "@/lib/home-month";
+
+type CardKey = "active" | "expiring" | "new" | "income" | "expenses" | "profit";
+
+const icons = { active: UsersRound, expiring: AlarmClock, new: UserPlus, income: Wallet, expenses: Receipt, profit: TrendingUp };
+const monthName = (month: string) => new Date(`${month}-01T12:00:00Z`).toLocaleDateString("es-GT", { month: "long", year: "numeric", timeZone: "UTC" });
+const dayName = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("es-GT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+function People({ list, empty }: { list: Person[]; empty: string }) {
+  if (!list.length) return <p className="home-empty">{empty}</p>;
+  return <ul className="home-people">{list.slice(0, 20).map((p, index) => <li key={`${p.id}-${index}`}><Link href={`/clientes/${p.id}`}>{p.name}</Link><span>{p.note}</span></li>)}{list.length > 20 && <li><span>Y {list.length - 20} más en Clientes.</span></li>}</ul>;
+}
+
+export function HomeOverview({ data }: { data: Overview }) {
+  const [card, setCard] = useState<CardKey>("expiring");
+  const [selected, setSelected] = useState(data.today.startsWith(data.month) ? data.today : data.days[0].date);
+  const day = data.days.find(d => d.date === selected) ?? data.days[0];
+  const peak = Math.max(1, ...data.days.flatMap(d => [Number(d.income), Number(d.expenses)]));
+  const topCategory = Math.max(1, ...data.categories.map(c => Number(c.amount)));
+  const offset = (new Date(`${data.month}-01T12:00:00Z`).getUTCDay() + 6) % 7;
+  // Proporciones calculadas con los mismos totales del mes; sin ingresos no se muestra porcentaje.
+  const share = (amount: string) => Number(data.income) > 0 ? Math.round(Number(amount) / Number(data.income) * 100) : null;
+  const spentShare = share(data.expenses), margin = share(data.profit);
+  const cards: { key: CardKey; label: string; value: string | number; badge?: string }[] = [
+    { key: "active", label: "Socios activos", value: data.active.length },
+    { key: "expiring", label: "Vencen en 7 días", value: data.expiring.length },
+    { key: "new", label: "Clientes nuevos del mes", value: data.newCustomers.length },
+    { key: "income", label: "Ingresos netos del mes", value: `Q ${data.income}` },
+    { key: "expenses", label: "Gastos del mes", value: `Q ${data.expenses}`, badge: spentShare === null ? undefined : `${spentShare}% de los ingresos` },
+    { key: "profit", label: "Utilidad del mes", value: `Q ${data.profit}`, badge: margin === null ? undefined : `Margen ${margin}%` },
+  ];
+  const isCurrent = data.month === data.today.slice(0, 7);
+
+  return <div className="home">
+    <div className="home-month">
+      <h2>{monthName(data.month)}</h2>
+      <Link href={`/dashboard?month=${shiftMonth(data.month, -1)}`} className="home-nav">← Mes anterior</Link>
+      {!isCurrent && <Link href={`/dashboard?month=${shiftMonth(data.month, 1)}`} className="home-nav">Mes siguiente →</Link>}
+    </div>
+
+    <div className="home-cards">
+      {cards.map(c => {
+        const Icon = icons[c.key];
+        return <button type="button" key={c.key} className={`home-card home-card-${c.key}`} aria-pressed={card === c.key} onClick={() => setCard(c.key)}>
+          <span className="kpi-icon"><Icon size={20} strokeWidth={1.75} aria-hidden="true" /></span>
+          <span className="kpi-label">{c.label}</span><strong>{c.value}</strong>
+          {c.badge && <span className="kpi-badge">{c.badge}</span>}
+        </button>;
+      })}
+    </div>
+
+    <section className="card home-panel" aria-label="Detalle de la tarjeta" aria-live="polite">
+      <h3>{cards.find(c => c.key === card)!.label}</h3>
+      {card === "active" && <People list={data.active} empty="Aún no hay socios con membresía vigente." />}
+      {card === "expiring" && <People list={data.expiring} empty="Nadie vence en los próximos 7 días." />}
+      {card === "new" && <People list={data.newCustomers} empty="Sin clientes nuevos este mes." />}
+      {card === "income" && <p>Cobros confirmados de membresías y ventas, menos reintegros. <Link className="record-link" href="/reportes">Ver reportes</Link></p>}
+      {card === "expenses" && (data.categories.length ? <ul className="home-categories">{data.categories.map(c => <li key={c.category}><span>{c.category}</span><i style={{ width: `${Number(c.amount) / topCategory * 100}%` }} /><strong>Q {c.amount}</strong></li>)}</ul> : <p className="home-empty">Sin gastos registrados este mes.</p>)}
+      {card === "profit" && <p>Ingresos netos Q {data.income} menos gastos Q {data.expenses}. No incluye costo de inventario no registrado como gasto.</p>}
+    </section>
+
+    <section className="card home-panel">
+      <h3>Ingresos y gastos por día</h3>
+      <div className="home-legend"><span className="dot dot-income" />Ingresos <span className="dot dot-expense" />Gastos · {data.visits} visitas en el mes</div>
+      <div className="home-chart">
+        {data.days.map(d => <button type="button" key={d.date} className="home-column" aria-pressed={d.date === day.date} aria-label={`${dayName(d.date)}: ingresos Q ${d.income}, gastos Q ${d.expenses}`} title={`${dayName(d.date)}\nIngresos Q ${d.income}\nGastos Q ${d.expenses}`} onClick={() => setSelected(d.date)}>
+          <span className="home-bars"><i className="bar-income" style={{ height: `${Math.max(0, Number(d.income)) / peak * 100}%` }} /><i className="bar-expense" style={{ height: `${Number(d.expenses) / peak * 100}%` }} /></span>
+          <small>{Number(d.date.slice(8))}</small>
+        </button>)}
+      </div>
+    </section>
+
+    <div className="home-calendar-grid">
+      <section className="card home-panel">
+        <h3>Calendario</h3>
+        <div className="home-legend"><span className="dot dot-due" />Vencimientos <span className="dot dot-new" />Nuevos <span className="dot dot-income" />Cobros <span className="dot dot-expense" />Gastos</div>
+        <div className="home-calendar">
+          {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(name => <b key={name}>{name}</b>)}
+          {Array.from({ length: offset }, (_, index) => <span key={`blank-${index}`} />)}
+          {data.days.map(d => <button type="button" key={d.date} aria-pressed={d.date === day.date} aria-label={dayName(d.date)} className={d.date === data.today ? "is-today" : undefined} onClick={() => setSelected(d.date)}>
+            {Number(d.date.slice(8))}
+            <span>
+              {d.expirations.length > 0 && <i className="dot dot-due" />}
+              {d.newCustomers.length > 0 && <i className="dot dot-new" />}
+              {Number(d.income) !== 0 && <i className="dot dot-income" />}
+              {Number(d.expenses) > 0 && <i className="dot dot-expense" />}
+            </span>
+          </button>)}
+        </div>
+      </section>
+      <section className="card home-panel" aria-label="Detalle del día" aria-live="polite">
+        <h3>{dayName(day.date)}</h3>
+        <p>Ingresos <strong>Q {day.income}</strong> · Gastos <strong>Q {day.expenses}</strong> · {day.visits} visitas</p>
+        <People list={[...day.expirations, ...day.newCustomers]} empty="Sin vencimientos ni altas este día." />
+      </section>
+    </div>
+  </div>;
+}

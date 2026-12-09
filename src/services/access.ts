@@ -1,10 +1,21 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import type { AuthContext } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
-import { accessInput, qrPayload, type AccessResult } from "@/lib/access";
+import { accessInput, cardPayload, qrPayload, type AccessResult } from "@/lib/access";
 import { effectiveStatus, todayGuatemala } from "@/lib/membership-rules";
+import { z } from "zod";
+
+const cardCredentialInput = z.object({
+  customerId: z.string().min(1),
+  version: z.coerce.number().int().min(0),
+  operation: z.enum(["ISSUE", "ROTATE", "REVOKE"]),
+});
+
+function hashCardCredential(value: string) {
+  return createHash("sha256").update(value).digest("hex");
+}
 
 export async function changeQr(ctx: AuthContext, customerId: string, version: number, operation: "ISSUE" | "ROTATE" | "REVOKE") {
   if (operation !== "ISSUE" && ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede rotar o revocar un QR.", 403);
@@ -19,21 +30,46 @@ export async function changeQr(ctx: AuthContext, customerId: string, version: nu
   });
 }
 
+export async function changeCardCredential(ctx: AuthContext, input: unknown) {
+  const data = cardCredentialInput.parse(input);
+  if (data.operation !== "ISSUE" && ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede rotar o revocar una tarjeta.", 403);
+  return getDb().$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    const customer = await tx.customer.findFirst({ where: { id: data.customerId, gymId: ctx.gym.id, isActive: true, cardVersion: data.version } });
+    if (!customer || (data.operation === "ISSUE" && customer.cardTokenHash) || (data.operation === "REVOKE" && !customer.cardTokenHash)) {
+      throw new AppError("CONFLICT", "La tarjeta cambió o el cliente no está disponible. Recarga la página.", 409);
+    }
+    if (data.operation === "ISSUE" && data.version > 0 && ctx.user.role !== "ADMIN") {
+      throw new AppError("FORBIDDEN", "Solicita al administrador una nueva tarjeta.", 403);
+    }
+
+    const credential = data.operation === "REVOKE" ? undefined : `MGC1:${randomBytes(32).toString("base64url")}`;
+    const version = data.version + 1;
+    await tx.customer.update({
+      where: { id_gymId: { id: data.customerId, gymId: ctx.gym.id } },
+      data: { cardTokenHash: credential ? hashCardCredential(credential) : null, cardVersion: version },
+    });
+    await tx.auditLog.create({ data: { gymId: ctx.gym.id, actorId: ctx.user.id, action: `CARD_${data.operation}`, entity: "Customer", entityId: data.customerId } });
+    return { customerId: data.customerId, version, credential };
+  });
+}
+
 export async function registerAccess(ctx: AuthContext, input: unknown): Promise<AccessResult> {
   const data = accessInput.parse(input);
   if (data.override && ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede autorizar una excepción.", 403);
   const token = data.source === "QR" ? qrPayload.parse(data.value).slice(4) : undefined;
+  const cardHash = data.source === "CARD" ? hashCardCredential(cardPayload.parse(data.value)) : undefined;
   return getDb().$transaction(async tx => {
-    // Shared tenant lock serializes QR rotation, archival, membership changes and scans.
+    // Shared tenant lock serializes credential changes, archival, membership changes and scans.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
-    const customer = await tx.customer.findFirst({ where: { gymId: ctx.gym.id, isActive: true, ...(data.source === "QR" ? { qrToken: token } : { code: data.value.toUpperCase() }) } });
+    const customer = await tx.customer.findFirst({ include: { photo: { select: { customerId: true } } }, where: { gymId: ctx.gym.id, isActive: true, ...(data.source === "QR" ? { qrToken: token } : data.source === "CARD" ? { cardTokenHash: cardHash } : { code: data.value.toUpperCase() }) } });
     if (!customer) throw new AppError("INVALID_ACCESS", "Código inválido, revocado o cliente no disponible en este gimnasio.", 404);
     const today = new Date(`${todayGuatemala()}T00:00:00Z`);
     const active = await tx.membership.findFirst({ where: { gymId: ctx.gym.id, customerId: customer.id, status: "ACTIVE", startDate: { lte: today }, endDate: { gte: today } }, orderBy: { endDate: "desc" } });
     const membership = active ?? await tx.membership.findFirst({ where: { gymId: ctx.gym.id, customerId: customer.id }, orderBy: [{ endDate: "desc" }, { createdAt: "desc" }] });
     const result: AccessResult = {
       allowed: false, duplicate: false, message: "Sin membresía activa. No se registró una visita autorizada.",
-      customer: { id: customer.id, code: customer.code, name: `${customer.firstName} ${customer.lastName}` },
+      customer: { id: customer.id, code: customer.code, name: `${customer.firstName} ${customer.lastName}`, hasPhoto: !!customer.photo },
       membership: membership ? { status: effectiveStatus(membership.status, membership.endDate), startDate: membership.startDate.toISOString().slice(0, 10), endDate: membership.endDate.toISOString().slice(0, 10), daysRemaining: Math.max(0, Math.floor((membership.endDate.getTime() - today.getTime()) / 86400000) + 1) } : null,
       attendanceId: null, recordedAt: null,
     };

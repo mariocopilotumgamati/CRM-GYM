@@ -22,9 +22,9 @@ Referencias consultadas: [requisitos de Next.js](https://nextjs.org/docs/app/get
 
 El perfil de scrypt para contraseñas es `N=32768`, `r=8`, `p=3`, con sal aleatoria, siguiendo el [perfil publicado por OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt). Cambiar el coste exige medir el tiempo de autenticación y revisar el formato de hashes existentes.
 
-## Respaldo y restauración: estrategia pendiente de implementar
+## Respaldo y restauración cifrada
 
-En FASE 7 se automatizará `pg_dump` en formato custom, con retención y copia cifrada fuera de la computadora. Las credenciales se obtendrán del entorno o un almacén seguro, nunca de argumentos registrados. Cada respaldo deberá comprobarse restaurando con `pg_restore` en una base separada antes de considerarlo recuperable. Se documentarán frecuencia, responsable y tiempo objetivo de recuperación.
+FASE 7 incorpora `pg_dump` en formato custom, retención, cifrado AES-256-GCM y copia secundaria. Las credenciales se obtienen del entorno o un almacén seguro, nunca de argumentos registrados. Cada respaldo se verifica antes de copiar y una restauración solo puede crear una base `mastergym_restore_*` separada.
 
 Los comprobantes privados requerirán respaldo coordinado con sus referencias de base. Ningún comando de restauración debe sobrescribir la base operativa sin una decisión explícita. Esta entrega no instala trabajos automáticos de respaldo.
 

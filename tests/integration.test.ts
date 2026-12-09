@@ -165,7 +165,7 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
     await t.test("QR revocation, membership validation, concurrent deduplication and audited exceptions", async () => {
       const { randomUUID } = await import("node:crypto");
       const { saveCustomer } = await import("../src/services/customers");
-      const { registerAccess, changeQr } = await import("../src/services/access");
+      const { registerAccess, changeQr, changeCardCredential } = await import("../src/services/access");
       const { todayGuatemala } = await import("../src/lib/membership-rules");
       const context = { sessionId: "test", gym: { id: gymA.id, slug: gymA.slug, name: gymA.name }, user: { id: admin.id, name: admin.name, email: admin.email, role: "ADMIN" as const } };
       const staffContext = { ...context, user: { id: localStaff.id, name: localStaff.name, email: localStaff.email, role: "STAFF" as const } };
@@ -217,6 +217,30 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
       await assert.rejects(registerAccess(context, { ...newInput(), override: true, reason: "Exception fixture" }));
       await assert.rejects(changeQr(staffContext, customerId, rotated.qrVersion + 1, "ISSUE"));
       await changeQr(context, customerId, rotated.qrVersion + 1, "ISSUE");
+      const issuedCard = await changeCardCredential(staffContext, { customerId, version: 0, operation: "ISSUE" });
+      assert.match(issuedCard.credential ?? "", /^MGC1:[A-Za-z0-9_-]{43}$/);
+      const cardCustomer = await db.customer.findUniqueOrThrow({ where: { id: customerId } });
+      assert.equal(cardCustomer.cardVersion, 1);
+      assert.notEqual(cardCustomer.cardTokenHash, issuedCard.credential);
+      await assert.rejects(changeCardCredential(staffContext, { customerId, version: 1, operation: "ROTATE" }));
+      const cardInput = () => ({ source: "CARD", value: issuedCard.credential, requestKey: randomUUID() });
+      await assert.rejects(registerAccess(foreign, cardInput()));
+      await db.membership.update({ where: { id: membership.id }, data: { status: "ACTIVE", startDate: today, endDate: today } });
+      await db.attendance.updateMany({ where: { customerId }, data: { createdAt: new Date(Date.now() - 61000) } });
+      const cardVisit = await registerAccess(staffContext, cardInput());
+      assert.equal(cardVisit.allowed, true);
+      assert.equal((await db.attendance.findUniqueOrThrow({ where: { id: cardVisit.attendanceId! } })).source, "CARD");
+      const rotatedCard = await changeCardCredential(context, { customerId, version: 1, operation: "ROTATE" });
+      await assert.rejects(registerAccess(staffContext, cardInput()));
+      assert.match(rotatedCard.credential ?? "", /^MGC1:[A-Za-z0-9_-]{43}$/);
+      await db.attendance.updateMany({ where: { customerId }, data: { createdAt: new Date(Date.now() - 61000) } });
+      assert.equal((await registerAccess(staffContext, { source: "CARD", value: rotatedCard.credential, requestKey: randomUUID() })).allowed, true);
+      await changeCardCredential(context, { customerId, version: 2, operation: "REVOKE" });
+      await assert.rejects(registerAccess(staffContext, { source: "CARD", value: rotatedCard.credential, requestKey: randomUUID() }));
+      const cardLogs = await db.auditLog.findMany({ where: { gymId: gymA.id, action: { startsWith: "CARD_" } } });
+      assert.ok(cardLogs.length >= 3);
+      assert.equal(JSON.stringify(cardLogs).includes(issuedCard.credential!), false);
+      assert.equal(JSON.stringify(cardLogs).includes(rotatedCard.credential!), false);
       await db.customer.update({ where: { id: customerId }, data: { isActive: false } });
       await assert.rejects(registerAccess(context, { source: "MANUAL", value: customer.code, requestKey: randomUUID(), override: true, reason: "Exception fixture" }));
       const logs = await db.auditLog.findMany({ where: { gymId: gymA.id, action: { startsWith: "QR_" } } });
@@ -287,18 +311,40 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
       const staffContext = await resolveSessionToken(staffLogin.token);
       assert.ok(adminContext);
       assert.ok(staffContext);
+      const { todayGuatemala } = await import("../src/lib/membership-rules");
+      const { randomUUID } = await import("node:crypto");
+      const today = new Date(`${todayGuatemala()}T00:00:00Z`);
+      const createAttendanceFixture = async (gymId: string, actorId: string, code: string, visitAgeDays: number | null, membershipStatus: "ACTIVE" | "PENDING" = "ACTIVE", isActive = true, consent = false) => {
+        const customer = await db.customer.create({ data: { gymId, code, firstName: "Seguimiento", lastName: code, phone: "55550001", whatsapp: consent ? "55550001" : "", communicationConsent: consent, isActive } });
+        const plan = await db.membershipPlan.create({ data: { gymId, name: `Plan ${code}`, price: "10.00", durationDays: 30 } });
+        const membership = await db.membership.create({ data: { gymId, customerId: customer.id, planId: plan.id, planName: plan.name, appliedPrice: "10.00", startDate: new Date(today.getTime() - 30 * 86_400_000), endDate: new Date(today.getTime() + 30 * 86_400_000), status: membershipStatus, requestKey: randomUUID() } });
+        if (visitAgeDays !== null) {
+          await db.attendance.create({ data: { gymId, customerId: customer.id, membershipId: membership.id, actorId, requestKey: randomUUID(), source: "MANUAL", createdAt: new Date(Date.now() - visitAgeDays * 86_400_000) } });
+        }
+        return customer.id;
+      };
+      const atRiskId = await createAttendanceFixture(gymA.id, localStaff.id, `RISK-${suffix}`, 14.01, "ACTIVE", true, true);
+      const recentVisitId = await createAttendanceFixture(gymA.id, localStaff.id, `RECENT-${suffix}`, 2);
+      const boundaryId = await createAttendanceFixture(gymA.id, localStaff.id, `BOUNDARY-${suffix}`, 13.99);
+      const pendingMemberId = await createAttendanceFixture(gymA.id, localStaff.id, `PENDING-${suffix}`, 20, "PENDING");
+      const neverVisitedId = await createAttendanceFixture(gymA.id, localStaff.id, `NEVER-${suffix}`, null);
+      const foreignRiskId = await createAttendanceFixture(gymB.id, staff.id, `FOREIGN-${suffix}`, 20);
       await db.auditLog.createMany({ data: [
         { gymId: gymA.id, actorId: admin.id, action: "TEST_ADMIN_ONLY", entity: "User" },
         { gymId: gymA.id, actorId: localStaff.id, action: "TEST_STAFF_ONLY", entity: "User" },
         { gymId: gymB.id, actorId: staff.id, action: "TEST_OTHER_GYM", entity: "User" },
       ] });
       const adminDashboard = await getDashboardData(adminContext);
+      assert.deepEqual(adminDashboard.attendanceRisk.map((customer) => customer.id), [atRiskId]);
+      assert.equal(adminDashboard.attendanceRisk[0]?.communicationConsent, true);
+      assert.equal(adminDashboard.attendanceRiskDays, 14);
       assert.equal(adminDashboard.usersCount, 2);
       assert.deepEqual(new Set(adminDashboard.users.map((user) => user.id)), new Set([admin.id, localStaff.id]));
       assert.equal(adminDashboard.recentActivity.some((event) => event.action === "TEST_OTHER_GYM"), false);
       assert.equal(adminDashboard.recentActivity.some((event) => event.action === "TEST_STAFF_ONLY"), true);
       assert.equal(adminDashboard.recentActivity.some((event) => event.action === "TEST_ADMIN_ONLY"), true);
       const staffDashboard = await getDashboardData(staffContext);
+      assert.deepEqual(staffDashboard.attendanceRisk.map((customer) => customer.id), [atRiskId]);
       assert.equal(staffDashboard.usersCount, 1);
       assert.equal(staffDashboard.activeSessionsCount, 1);
       assert.deepEqual(staffDashboard.users.map((user) => user.id), [localStaff.id]);
@@ -310,6 +356,10 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
       assert.equal(afterDeactivation.activeUsersCount, adminDashboard.activeUsersCount - 1);
       assert.equal(afterDeactivation.activeSessionsCount, adminDashboard.activeSessionsCount - 1);
       await db.user.update({ where: { id: localStaff.id }, data: { isActive: true } });
+      await db.attendance.deleteMany({ where: { customerId: { in: [atRiskId, recentVisitId, boundaryId, pendingMemberId, foreignRiskId] } } });
+      await db.membership.deleteMany({ where: { customerId: { in: [atRiskId, recentVisitId, boundaryId, pendingMemberId, neverVisitedId, foreignRiskId] } } });
+      await db.membershipPlan.deleteMany({ where: { name: { in: [`Plan RISK-${suffix}`, `Plan RECENT-${suffix}`, `Plan BOUNDARY-${suffix}`, `Plan PENDING-${suffix}`, `Plan NEVER-${suffix}`, `Plan FOREIGN-${suffix}`] } } });
+      await db.customer.deleteMany({ where: { id: { in: [atRiskId, recentVisitId, boundaryId, pendingMemberId, neverVisitedId, foreignRiskId] } } });
     });
 
     await t.test("composite foreign keys reject cross-gym session and audit actors", async () => {

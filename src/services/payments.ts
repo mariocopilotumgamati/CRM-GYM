@@ -5,6 +5,7 @@ import { AppError } from "@/lib/errors";
 import type { AuthContext } from "@/lib/auth/types";
 import type { Prisma } from "@/generated/prisma/client";
 import { todayGuatemala } from "@/lib/membership-rules";
+import { enqueuePaidQr } from "./whatsapp-qr";
 
 const inputSchema=z.object({membershipId:z.string().min(1),method:z.enum(["CASH","TRANSFER"]),reference:z.string().trim().max(120).default(""),requestKey:z.string().uuid()}).refine(v=>v.method!=="TRANSFER"||v.reference.length>=3,"Referencia requerida");
 const conflict=()=>new AppError("CONFLICT","El pago o la membresía cambió. Recarga para revisar su estado.",409);
@@ -37,6 +38,7 @@ export async function recordPayment(ctx:AuthContext,input:unknown,evidence?:{byt
     if(cash)await activate(tx,ctx.gym.id,membership.id);
     const payment=await tx.payment.create({data:{gymId:ctx.gym.id,membershipId:membership.id,amount:membership.appliedPrice,cashShiftId:shift?.id,method:data.method,reference:data.reference||null,requestKey:data.requestKey,recordedById:ctx.user.id,status:cash?"CONFIRMED":"PENDING",decidedById:cash?ctx.user.id:null,decidedAt:cash?new Date():null}});
     if(data.method==="TRANSFER"&&evidence)await tx.paymentEvidence.create({data:{gymId:ctx.gym.id,paymentId:payment.id,bytes:new Uint8Array(evidence.bytes),mimeType:evidence.mimeType}});
+    if(cash)await enqueuePaidQr(tx,ctx,membership.id);
     await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:cash?"PAYMENT_CONFIRMED":"TRANSFER_PENDING",entity:"Payment",entityId:payment.id,metadata:{amount:payment.amount.toFixed(2),method:payment.method}}});
     return payment.id;
   });
@@ -52,6 +54,7 @@ export async function decidePayment(ctx:AuthContext,input:unknown){
     if(payment.status!=="PENDING")throw conflict();
     if(data.decision==="CONFIRMED")await activate(tx,ctx.gym.id,payment.membershipId);
     await tx.payment.update({where:{id_gymId:{id:payment.id,gymId:ctx.gym.id}},data:{status:data.decision,decidedById:ctx.user.id,decidedAt:new Date(),rejectionReason:data.decision==="REJECTED"?data.reason:null}});
+    if(data.decision==="CONFIRMED")await enqueuePaidQr(tx,ctx,payment.membershipId);
     await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:`PAYMENT_${data.decision}`,entity:"Payment",entityId:payment.id,metadata:{reason:data.reason,amount:payment.amount.toFixed(2)}}});
     return payment.id;
   });

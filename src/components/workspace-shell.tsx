@@ -1,31 +1,37 @@
 "use client";
+import { PRODUCT_NAME } from "@/lib/product";
 
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { brandForeground, type GymBrand } from "@/lib/gym-brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, UsersRound, CreditCard, ScanLine, ShoppingBag, Package, WalletCards, Banknote, ChartNoAxesCombined, UserRoundCog, Bell, Settings2, LogOut, Menu, X, ShieldCheck, ChevronRight, PanelLeftClose } from "lucide-react";
+import { LayoutDashboard, UsersRound, ScanLine, ShoppingBag, Banknote, UserRoundCog, Settings2, LogOut, Menu, X, ShieldCheck, ChevronRight, PanelLeftClose, Package, Receipt, Search, Bell } from "lucide-react";
 import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/app/login/actions";
 
 type ShellUser = { name: string; email: string; role: "ADMIN" | "STAFF" };
-const navigation = [
-  { label:"WhatsApp asistido", icon:Bell, href:"/mensajes", adminOnly:false },
-  { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard", adminOnly: false },
-  { label: "Clientes", icon: UsersRound, href: "/clientes", adminOnly: false },
-  { label: "Membresías", icon: CreditCard, href: "/membresias", adminOnly: false },
-  { label: "Control de acceso", icon: ScanLine, href: "/acceso", adminOnly: false },
-  { label: "Ventas", icon: ShoppingBag, href: "/ventas", adminOnly: false },
-  { label: "Inventario", icon: Package, href: "/inventario", adminOnly: true },
-  { label: "Pagos", icon: WalletCards, href: "/pagos", adminOnly: false },
-  { label: "Caja", icon: Banknote, href:"/caja", adminOnly: false },
-  { label: "Reportes", icon: ChartNoAxesCombined, href:"/reportes", adminOnly: true },
-  { label: "Empleados", icon: UserRoundCog, href:"/empleados", adminOnly: true },
-  { label: "Notificaciones", icon: Bell, href: "/notificaciones", adminOnly: true },
-  { label: "Configuración", icon: Settings2, href: "/configuracion", adminOnly: true },
-];
+const navigation = {
+  ADMIN: [
+    { label: "Inicio", icon: LayoutDashboard, href: "/dashboard" },
+    { label: "Clientes", icon: UsersRound, href: "/clientes" },
+    { label: "Productos", icon: Package, href: "/inventario" },
+    { label: "Gastos", icon: Receipt, href: "/gastos" },
+    { label: "Empleados", icon: UserRoundCog, href: "/empleados" },
+    { label: "Ajustes", icon: Settings2, href: "/configuracion" },
+  ],
+  STAFF: [
+    { label: "Inicio", icon: LayoutDashboard, href: "/dashboard" },
+    { label: "Entrada", icon: ScanLine, href: "/acceso" },
+    { label: "Vender", icon: ShoppingBag, href: "/ventas" },
+    { label: "Socios", icon: UsersRound, href: "/clientes" },
+    { label: "Mi caja", icon: Banknote, href: "/caja" },
+  ],
+};
 
-export function WorkspaceShell({ children, user, gymName }: { children: React.ReactNode; user: ShellUser; gymName: string }) {
+export function WorkspaceShell({ children, user, gymName, branding }: { children: React.ReactNode; user: ShellUser; gymName: string; branding?: GymBrand }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
@@ -72,33 +78,35 @@ export function WorkspaceShell({ children, user, gymName }: { children: React.Re
 
   const initials = user.name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
-  return <div className="workspace">
+  return <div className="workspace" data-custom-brand={branding?.primaryColor ? "true" : undefined} style={branding?.primaryColor ? { "--accent": branding.primaryColor, "--accent-soft": `${branding.primaryColor}18`, "--brand-foreground": brandForeground(branding.primaryColor) } as CSSProperties : undefined}>
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     {mobileOpen && <button className="sidebar-overlay" onClick={() => setMobileOpen(false)} aria-label="Cerrar menú" />}
     <aside ref={sidebarRef} className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`} aria-label="Navegación principal" id="main-navigation" role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen ? true : undefined}>
-      <div className="sidebar-brand"><Brand /><button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Cerrar menú"><X size={20} /></button></div>
+      <div className="sidebar-brand"><Brand branding={branding} /><button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Cerrar menú"><X size={20} /></button></div>
       <div className="gym-selector"><span className="gym-avatar">MG</span><span><strong>{gymName}</strong><small>Espacio del gimnasio</small></span><ShieldCheck size={17} aria-hidden="true" /></div>
       <div className="navigation-caption">PRINCIPAL</div>
       <nav className="navigation">
-        {navigation.filter((item) => !item.adminOnly || user.role === "ADMIN").map((item) => {
+        {navigation[user.role].map((item) => {
           const Icon = item.icon;
-          return item.href ? <Link key={item.label} href={item.href} className={`nav-item ${pathname === item.href ? "nav-item-active" : ""}`} aria-current={pathname === item.href ? "page" : undefined} onClick={() => setMobileOpen(false)}>
-            <Icon size={19} aria-hidden="true" /><span>{item.label}</span>{pathname === item.href && <ChevronRight size={14} className="nav-indicator" aria-hidden="true" />}
-          </Link> : <div key={item.label} className="nav-item nav-item-upcoming" aria-label={`${item.label}: próximamente`} title="Disponible en una próxima actualización"><Icon size={19} aria-hidden="true" /><span>{item.label}</span><span className="upcoming-mark" aria-hidden="true">Pronto</span></div>;
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return <Link key={item.href} href={item.href} className={`nav-item ${active ? "nav-item-active" : ""}`} aria-current={active ? "page" : undefined} onClick={() => setMobileOpen(false)}>
+            <Icon size={19} aria-hidden="true" /><span>{item.label}</span>{active && <ChevronRight size={14} className="nav-indicator" aria-hidden="true" />}
+          </Link>;
         })}
       </nav>
       <div className="sidebar-bottom">
-        <div className="workspace-label"><PanelLeftClose size={16} aria-hidden="true" /><span>MASTER GYM CRM</span><span className="version-label">v0.1</span></div>
-        <div className="sidebar-profile"><span className="profile-avatar">{initials}</span><div><strong>{user.name}</strong><small>{user.role === "ADMIN" ? "Administrador" : "Recepción"}</small></div><form action={logoutAction}><Button variant="ghost" size="icon" aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} /></Button></form></div>
+        <div className="workspace-label"><PanelLeftClose size={16} aria-hidden="true" /><span>{PRODUCT_NAME} CRM</span><span className="version-label">v0.1</span></div>
+        <div className="sidebar-profile"><span className="profile-avatar">{initials}</span><Link href="/cuenta" className="profile-link" title="Mi cuenta" onClick={() => setMobileOpen(false)}><strong>{user.name}</strong><small>{user.role === "ADMIN" ? "Administrador" : "Recepción"}</small></Link><form action={logoutAction}><Button variant="ghost" size="icon" aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} /></Button></form></div>
       </div>
     </aside>
     <div className="workspace-body">
       <header className="topbar">
-        <div className="topbar-left"><Button variant="ghost" size="icon" className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Abrir menú" aria-expanded={mobileOpen} aria-controls="main-navigation"><Menu size={21} /></Button><span className="breadcrumb-root">Mi gimnasio</span><ChevronRight size={14} aria-hidden="true" /><span>{pathname === "/empleados" ? "Empleados" : pathname.startsWith("/mensajes") ? "WhatsApp asistido" : pathname === "/caja" ? "Caja" : pathname === "/reportes" ? "Reportes" : pathname.startsWith("/ventas") ? "Ventas" : pathname === "/inventario" ? "Inventario" : pathname.startsWith("/pagos") ? "Pagos" : pathname === "/notificaciones" ? "Notificaciones" : pathname === "/acceso" ? "Control de acceso" : pathname.startsWith("/clientes") ? "Clientes" : pathname === "/planes" ? "Planes" : pathname === "/membresias" ? "Membresías" : pathname === "/configuracion" ? "Configuración" : "Dashboard"}</span></div>
-        <div className="topbar-right"><span className="environment-label">Entorno local</span><span className="topbar-divider" /><span className="topbar-role"><ShieldCheck size={16} aria-hidden="true" />{user.role === "ADMIN" ? "Administrador" : "Recepción"}</span></div>
+        <div className="topbar-left"><Button variant="ghost" size="icon" className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Abrir menú" aria-expanded={mobileOpen} aria-controls="main-navigation"><Menu size={21} /></Button><span className="breadcrumb-root">Mi gimnasio</span><ChevronRight size={14} aria-hidden="true" /><span className="topbar-crumb">{pathname.startsWith("/clases") ? "Clases grupales" : pathname === "/rutinas" ? "Rutinas" : pathname === "/empleados" ? "Empleados" : pathname.startsWith("/mensajes") ? "WhatsApp asistido" : pathname === "/caja" ? "Caja" : pathname === "/gastos" ? "Gastos" : pathname === "/reportes" ? "Reportes" : pathname === "/promociones" ? "Promociones" : pathname.startsWith("/ventas") ? "Ventas" : pathname === "/inventario" ? "Inventario" : pathname.startsWith("/pagos") ? "Pagos" : pathname === "/notificaciones" ? "Notificaciones" : pathname === "/acceso" ? "Control de acceso" : pathname.startsWith("/clientes") ? "Clientes" : pathname === "/planes" ? "Planes" : pathname === "/membresias" ? "Membresías" : pathname === "/configuracion" ? "Configuración" : "Dashboard"}</span></div>
+        <form className="topbar-search" action="/clientes" role="search"><Search size={16} aria-hidden="true" /><input name="q" type="search" maxLength={100} placeholder="Buscar socio…" aria-label="Buscar socio" /></form>
+        <div className="topbar-right"><ThemeToggle /><span className="environment-label">Entorno local</span><span className="topbar-divider" /><span className="topbar-role"><ShieldCheck size={16} aria-hidden="true" />{user.role === "ADMIN" ? "Administrador" : "Recepción"}</span>{user.role === "ADMIN" && <Link href="/notificaciones" className="topbar-icon" aria-label="Notificaciones" title="Notificaciones"><Bell size={18} strokeWidth={1.75} aria-hidden="true" /></Link>}<Link href="/cuenta" className="topbar-avatar" aria-label="Mi cuenta" title="Mi cuenta">{initials}</Link></div>
       </header>
       <main id="main-content" className="main-content">{children}</main>
-      <footer className="workspace-footer"><span>MASTER GYM <span className="footer-dot">·</span> Tu equipo, conectado.</span><span>GTQ <span className="footer-dot">·</span> America/Guatemala</span></footer>
+      <footer className="workspace-footer"><span>{PRODUCT_NAME} <span className="footer-dot">·</span> Tu equipo, conectado.</span><span>GTQ <span className="footer-dot">·</span> America/Guatemala</span></footer>
     </div>
   </div>;
 }

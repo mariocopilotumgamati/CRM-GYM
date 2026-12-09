@@ -1,0 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useRef, useState } from "react";
+import { LayoutGrid, MessageCircle, Phone, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
+
+export type DirectoryRow = {
+  id: string; code: string; name: string; initials: string; phone: string; whatsapp: string; consent: boolean; active: boolean;
+  stateKey: "active" | "expiring" | "pending" | "frozen" | "none" | "expired"; stateLabel: string; tone: "ok" | "warn" | "off";
+  endDate: string | null; daysLeft: number | null; plan: string | null; createdAt: string;
+  history: { plan: string; start: string; end: string; status: string }[]; visits: string[];
+};
+const filters = [["all", "Todos"], ["active", "Vigentes"], ["expiring", "Por vencer"], ["pending", "Pendientes de pago"], ["inactive", "Sin vigencia"]] as const;
+const statusLabel: Record<string, string> = { ACTIVE: "Activa", PENDING: "Pendiente", EXPIRED: "Vencida", FROZEN: "Congelada", CANCELLED: "Cancelada" };
+const hue = (id: string) => [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 6;
+const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-GT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const when = (iso: string) => new Date(iso).toLocaleString("es-GT", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guatemala" });
+const matches = (row: DirectoryRow, key: string) => key === "all" || (key === "inactive" ? ["none", "expired", "frozen"].includes(row.stateKey) : key === "active" ? ["active", "expiring"].includes(row.stateKey) : row.stateKey === key);
+
+function Avatar({ row }: { row: DirectoryRow }) { return <i className={`avatar avatar-${hue(row.id)}`} aria-hidden="true">{row.initials}</i>; }
+function Actions({ row, open }: { row: DirectoryRow; open: () => void }) {
+  return <span className="row-actions" onClick={event => event.stopPropagation()}>
+    <a className="row-action" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${row.name}`} title="Llamar"><Phone size={15} aria-hidden="true" /></a>
+    {row.active && <Link className="row-action" href={`/clientes/nuevo?customer=${row.id}`} aria-label={`Renovar a ${row.name}`} title="Renovar y cobrar"><RefreshCw size={15} aria-hidden="true" /></Link>}
+    <button type="button" className="row-action" onClick={open} aria-label={`Ver resumen de ${row.name}`} title="Ver resumen"><Search size={15} aria-hidden="true" /></button>
+    <Link className="row-action" href={`/clientes/${row.id}`} aria-label={`Abrir perfil de ${row.name}`} title="Perfil y edición"><UserRound size={15} aria-hidden="true" /></Link>
+  </span>;
+}
+
+export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRow[]; query: string; archived: boolean }) {
+  const [text, setText] = useState(query);
+  const [filter, setFilter] = useState("all");
+  const [view, setView] = useState<"table" | "cards">("table");
+  const [selected, setSelected] = useState<DirectoryRow | null>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  const visible = useMemo(() => {
+    const term = text.trim().toLowerCase();
+    return rows.filter(row => matches(row, filter) && (!term || [row.name, row.phone, row.code].some(v => v.toLowerCase().includes(term))));
+  }, [rows, text, filter]);
+  const open = (row: DirectoryRow) => { setSelected(row); panel.current?.showModal(); };
+  const link = (status: "active" | "archived") => `/clientes?${new URLSearchParams({ ...(text.trim() ? { q: text.trim() } : {}), ...(status === "archived" ? { status } : {}) })}`;
+
+  return <>
+    <div className="directory-bar">
+      <form className="directory-search" role="search">
+        <Search size={16} aria-hidden="true" />
+        <input className="input" name="q" value={text} onChange={event => setText(event.target.value)} maxLength={100} placeholder="Buscar por nombre, teléfono o código" aria-label="Buscar clientes" />
+        {archived && <input type="hidden" name="status" value="archived" />}
+        {text && <button type="button" className="directory-clear" onClick={() => setText("")} aria-label="Limpiar búsqueda"><X size={14} aria-hidden="true" /></button>}
+      </form>
+      <div className="segmented" role="group" aria-label="Estado del directorio">
+        <Link className="segment" aria-current={!archived ? "page" : undefined} href={link("active")}>Activos</Link>
+        <Link className="segment" aria-current={archived ? "page" : undefined} href={link("archived")}>Archivados</Link>
+      </div>
+      <div className="segmented" role="group" aria-label="Vista">
+        <button type="button" className="segment" aria-pressed={view === "table"} onClick={() => setView("table")} aria-label="Vista de tabla" title="Tabla"><Rows3 size={16} aria-hidden="true" /></button>
+        <button type="button" className="segment" aria-pressed={view === "cards"} onClick={() => setView("cards")} aria-label="Vista de tarjetas" title="Tarjetas"><LayoutGrid size={16} aria-hidden="true" /></button>
+      </div>
+    </div>
+    <div className="chips" role="group" aria-label="Filtrar por membresía">
+      {filters.map(([key, label]) => <button type="button" key={key} className="chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} <span className="chip-count">{rows.filter(r => matches(r, key)).length}</span></button>)}
+    </div>
+
+    {!visible.length && <p className="card record-empty">No se encontraron clientes. Registra uno o cambia la búsqueda y los filtros.</p>}
+    {!!visible.length && view === "table" && <div className="card table-scroll"><table className="data-table"><thead><tr><th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+      <tbody>{visible.map(row => <tr key={row.id} className="is-clickable" onClick={() => open(row)}>
+        <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button></span></span></td>
+        <td>{row.code}</td><td>{row.phone}</td>
+        <td><span className={`pill pill-${row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}`}>{row.stateLabel}</span></td>
+        <td className="actions-cell"><Actions row={row} open={() => open(row)} /></td>
+      </tr>)}</tbody></table></div>}
+    {!!visible.length && view === "cards" && <div className="customer-cards">{visible.map(row => <article key={row.id} className="card customer-card is-clickable" onClick={() => open(row)}>
+      <div className="customer-card-head"><Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small>{row.code}</small></div></div>
+      <span className={`pill pill-${row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}`}>{row.stateLabel}</span>
+      <p className="customer-card-meta"><Phone size={14} aria-hidden="true" />{row.phone}</p>
+      <Actions row={row} open={() => open(row)} />
+    </article>)}</div>}
+    <p className="record-help" aria-live="polite">Mostrando {visible.length} de {rows.length} cargados (hasta 100). Pulsa Enter en el buscador para buscar en todo el directorio.</p>
+
+    <dialog ref={panel} className="drawer drawer-narrow" aria-label="Resumen del cliente" onClick={event => { if (event.target === panel.current) panel.current?.close(); }}>
+      {selected && <div className="drawer-form">
+        <header className="drawer-header"><Avatar row={selected} /><div><h2>{selected.name}</h2><p>{selected.code} · Alta {day(selected.createdAt.slice(0, 10))}</p></div>
+          <button type="button" className="drawer-close" onClick={() => panel.current?.close()} aria-label="Cerrar panel"><X size={18} aria-hidden="true" /></button></header>
+        <div className="drawer-scroll detail-sections">
+          <section><h3>Membresía actual</h3>
+            <p><span className={`pill pill-${selected.tone === "off" ? "neutral" : selected.tone === "warn" ? "warn" : "ok"}`}>{selected.stateLabel}</span></p>
+            {selected.plan && <p>{selected.plan}{selected.endDate && <> · vence {day(selected.endDate)}{selected.daysLeft !== null && selected.daysLeft >= 0 && <> ({selected.daysLeft} {selected.daysLeft === 1 ? "día" : "días"})</>}</>}</p>}
+          </section>
+          <section><h3>Contacto</h3>
+            <p><Phone size={14} aria-hidden="true" /> <a className="record-link" href={`tel:${selected.phone.replace(/[^\d+]/g, "")}`}>{selected.phone}</a></p>
+            {selected.whatsapp && <p><MessageCircle size={14} aria-hidden="true" /> {selected.whatsapp} · {selected.consent ? "autoriza WhatsApp" : "sin autorización de WhatsApp"}</p>}
+          </section>
+          <section><h3>Historial de membresías</h3>
+            {selected.history.length ? <ul className="detail-list">{selected.history.map((h, index) => <li key={index}><strong>{h.plan}</strong><span>{day(h.start)} – {day(h.end)} · {statusLabel[h.status] ?? h.status}</span></li>)}</ul> : <p className="home-empty">Sin membresías registradas.</p>}
+          </section>
+          <section><h3>Últimas visitas</h3>
+            {selected.visits.length ? <ul className="detail-list">{selected.visits.map((v, index) => <li key={index}><span>{when(v)}</span></li>)}</ul> : <p className="home-empty">Aún no registra visitas.</p>}
+          </section>
+        </div>
+        <footer className="drawer-footer">
+          <Link className="button button-outline button-default" href={`/clientes/${selected.id}`}>Abrir perfil y editar</Link>
+          {selected.active && <Link className="button button-primary button-default" href={`/clientes/nuevo?customer=${selected.id}`}>Renovar y cobrar</Link>}
+        </footer>
+      </div>}
+    </dialog>
+  </>;
+}

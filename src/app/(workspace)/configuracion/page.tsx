@@ -1,4 +1,5 @@
 import { RecordForm } from "@/components/record-form";
+import {BackupStatus} from "@/components/backup-status";
 import { getDb } from "@/lib/db";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -9,6 +10,9 @@ import { getDashboardData } from "@/services/dashboard";
 import { formatDate } from "@/lib/format";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { randomUUID } from "node:crypto";
+import { getGymBrand } from "@/services/gym-brand";
+import { Brand } from "@/components/brand";
 
 export const metadata: Metadata = { title: "Configuración" };
 
@@ -16,9 +20,14 @@ export default async function SettingsPage() {
   const session = await requireSession();
   if (session.user.role !== "ADMIN") redirect("/dashboard");
   const data = await getDashboardData(session);
+  const branding = await getGymBrand(session);
 
-  const contacts=await getDb().gym.findUniqueOrThrow({where:{id:session.gym.id},select:{whatsapp:true,adminWhatsapp:true,contactVersion:true}});
+  const contacts=await getDb().gym.findUniqueOrThrow({where:{id:session.gym.id},select:{whatsapp:true,adminWhatsapp:true,contactVersion:true,licenseUntil:true}});
   return <>
+    <section className="card record-card"><h2>Marca del gimnasio</h2><Brand branding={branding} /><p>Nombre, logo privado y color principal de este gimnasio. PNG, JPG o WebP, máximo 512 KB.</p><RecordForm key={branding.version} operation="gym-brand" hidden={{version:String(branding.version),requestKey:randomUUID()}} fields={[{name:"name",label:"Nombre del gimnasio",value:branding.name,required:true,maxLength:120},{name:"primaryColor",label:"Color principal",type:"color",value:branding.primaryColor??"#E11D48",required:true},{name:"removeLogo",label:"Quitar logo actual",type:"checkbox"}]}><label className="form-field"><span>Logo del gimnasio</span><input className="input" type="file" name="logo" accept="image/png,image/jpeg,image/webp" /></label></RecordForm></section>
+    <section className="card record-card"><h2>Control del negocio</h2><div className="control-grid">{[["/notificaciones","Aprobar transferencias"],["/pagos","Cobros de membresías"],["/ventas","Ventas y devoluciones"],["/caja","Caja y cierres"],["/reportes","Reportes"],["/planes","Planes y precios"],["/membresias","Membresías"],["/acceso","Control de entrada"],["/mensajes","WhatsApp"]].map(([href,label])=><Link key={href} className="control-tile" href={href}>{label}</Link>)}</div></section>
+    <BackupStatus/>
+    <section className="card record-card"><h2>Licencia</h2><p>{contacts.licenseUntil?`Acceso vigente hasta ${new Date(contacts.licenseUntil.getTime()-1).toLocaleDateString("es-GT",{timeZone:"America/Guatemala"})}.`:"Instalación existente sin vencimiento configurado."} Renovaciones y suspensión: operador autorizado del sistema; los datos se conservan.</p></section>
     <section className="card record-card"><h2>Contactos WhatsApp</h2><p>Números locales de 8 dígitos usan +502. Para otros países incluye código internacional. No conecta ni envía mensajes automáticamente.</p><RecordForm operation="contacts" hidden={{version:String(contacts.contactVersion)}} fields={[{name:"whatsapp",label:"WhatsApp del gimnasio",value:contacts.whatsapp,maxLength:20},{name:"adminWhatsapp",label:"WhatsApp del administrador",value:contacts.adminWhatsapp,maxLength:20}]}/></section>
     <div className="page-heading"><div><p className="eyebrow muted-eyebrow">ADMINISTRACIÓN</p><h1>Configuración<span className="heading-dot">.</span></h1><p>La información de tu gimnasio y las cuentas de tu equipo.</p></div><Badge tone="accent"><ShieldCheck size={14} /> Solo administradores</Badge></div>
     <div className="settings-grid"><Card><CardHeader><div><CardTitle>Tu gimnasio</CardTitle><CardDescription>Datos del espacio actual</CardDescription></div><Building2 size={22} className="muted-icon" /></CardHeader><dl className="settings-details"><div><dt>Nombre</dt><dd>{session.gym.name}</dd></div><div><dt>Identificador de acceso</dt><dd className="mono">{session.gym.slug}</dd></div><div><dt>Moneda</dt><dd>Quetzal guatemalteco <Badge>GTQ</Badge></dd></div><div><dt>Zona horaria</dt><dd>America/Guatemala</dd></div></dl></Card><Card><CardHeader><div><CardTitle>Acceso protegido</CardTitle><CardDescription>Seguridad del equipo</CardDescription></div><LockKeyhole size={22} className="muted-icon" /></CardHeader><div className="security-features"><div><ShieldCheck size={20} /><span><strong>Permisos por rol</strong><small>Administración y recepción con accesos separados.</small></span></div><div><LockKeyhole size={20} /><span><strong>Sesiones individuales</strong><small>Accesos con vencimiento y cierre de sesión.</small></span></div><div><Globe2 size={20} /><span><strong>Un espacio para cada gimnasio</strong><small>Los datos pertenecen únicamente a este gimnasio.</small></span></div></div></Card></div>

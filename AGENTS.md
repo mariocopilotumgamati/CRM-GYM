@@ -20,7 +20,7 @@ Antes de modificar archivos, inspeccionar la estructura y los archivos relevante
 
 ## Convenciones
 
-TypeScript estricto, Zod en entradas del servidor y validación útil en formularios. Priorizar funciones pequeñas y componentes reutilizables. Usar español en interfaz y documentación; identificadores de código coherentes en inglés. UI: fondo `#0C1119`, tarjetas `#192231`, acento `#E11D48`, texto `#F1F5F9`.
+TypeScript estricto, Zod en entradas del servidor y validación útil en formularios. Priorizar funciones pequeñas y componentes reutilizables. Usar español en interfaz y documentación; identificadores de código coherentes en inglés. UI (rediseño claro desde 08/12/2026): fondo `#F8FAFC`, tarjetas y menú lateral `#FFFFFF` con borde `#E2E8F0`, acento `#2563EB` (la marca del gimnasio puede reemplazarlo), texto `#0F172A` y secundario `#64748B`. Hay tema claro y oscuro con botón en la cabecera (se guarda en el navegador); los colores nuevos van como tokens o con `light-dark()` en `globals.css`.
 
 No mostrar datos inventados como métricas reales. Los módulos pendientes deben permanecer identificados como tales; no crear botones que simulen guardar. Cada mutación debe confirmar únicamente lo que fue persistido.
 

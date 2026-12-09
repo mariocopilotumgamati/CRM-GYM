@@ -1,0 +1,61 @@
+import { expect, test, type Page } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+
+test.skip(process.env.ENABLE_LEGACY_MODULES === "true" || !process.env.TEST_DATABASE_URL, "Se ejecuta con test:integration -- --simple-ui.");
+const db = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
+const suffix = randomUUID().slice(0, 8);
+const day = (offset: number) => new Date(Date.now() - 6 * 3600000 + offset * 86400000).toISOString().slice(0, 10);
+
+test.afterAll(async () => { await db.end(); });
+
+async function login(page: Page) {
+  await page.goto("/login");
+  await page.getByLabel("Correo electrónico").fill(process.env.SEED_ADMIN_EMAIL!);
+  await page.getByLabel("Contraseña", { exact: true }).fill(process.env.SEED_ADMIN_PASSWORD!);
+  await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
+}
+
+test("clientes: búsqueda y filtros al instante, tarjetas, resumen lateral y alta en panel", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  const seed = async (key: string, first: string, membership?: number) => {
+    const id = `dir-${key}-${suffix}`;
+    await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,1,now())', [id, gym, `MG-${key}${suffix}`.toUpperCase(), first, `Dir${suffix}`, "55551234", randomUUID().replaceAll("-", "")]);
+    if (membership !== undefined) {
+      await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1,$2,$3,30,100,now()) ON CONFLICT DO NOTHING', [`plan-${suffix}`, gym, `Plan ${suffix}`]);
+      await db.query('INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1,$2,$1,$3,$4,$5::date,$6::date,100,\'ACTIVE\',$7)', [id, gym, `plan-${suffix}`, `Plan ${suffix}`, day(-20), day(membership), randomUUID()]);
+    }
+  };
+  await seed("a", "Soon", 3); await seed("b", "Later", 25); await seed("c", "Never");
+  await login(page);
+  await page.goto("/clientes");
+  const rows = page.locator("tbody tr");
+  await page.getByLabel("Buscar clientes").fill(`Dir${suffix}`);
+  await expect(rows).toHaveCount(3);
+  await page.getByRole("button", { name: /^Por vencer/ }).click();
+  await expect(rows).toHaveCount(1); await expect(rows.first()).toContainText("Soon");
+  await page.getByRole("button", { name: /^Vigentes/ }).click(); await expect(rows).toHaveCount(2);
+  await page.getByRole("button", { name: /^Todos/ }).click();
+  await page.getByLabel("Buscar clientes").fill("zzz-sin-resultados");
+  await expect(page.getByText("No se encontraron clientes.")).toBeVisible();
+  await page.getByLabel("Buscar clientes").fill(`Dir${suffix}`);
+  await page.getByRole("button", { name: "Vista de tarjetas" }).click();
+  await expect(page.locator(".customer-card")).toHaveCount(3);
+  await page.getByRole("button", { name: `Ver resumen de Soon Dir${suffix}` }).click();
+  const panel = page.getByRole("dialog", { name: "Resumen del cliente" });
+  await expect(panel).toContainText(`Plan ${suffix}`); await expect(panel).toContainText("Aún no registra visitas");
+  await expect(panel.getByRole("link", { name: "Renovar y cobrar" })).toHaveAttribute("href", `/clientes/nuevo?customer=dir-a-${suffix}`);
+  await page.keyboard.press("Escape"); await expect(panel).toBeHidden();
+  await expect(page.getByRole("link", { name: `Llamar a Soon Dir${suffix}` })).toHaveAttribute("href", "tel:55551234");
+
+  // Alta en el panel lateral: mismo formulario y misma acción que la pantalla de inscripción.
+  await page.getByRole("button", { name: "Inscribir socio", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "Inscribir socio" });
+  await drawer.getByLabel("Primer nombre", { exact: true }).fill("Panel");
+  await drawer.getByLabel("Primer apellido", { exact: true }).fill(`Alta${suffix}`);
+  await drawer.getByLabel("Teléfono", { exact: true }).fill("55559999");
+  await drawer.getByRole("button", { name: /Solo registrar/ }).click();
+  await drawer.getByRole("button", { name: "Agregar cliente", exact: true }).click();
+  await expect.poll(async () => (await db.query('SELECT count(*)::int AS n FROM "Customer" WHERE "gymId"=$1 AND "lastName"=$2', [gym, `Alta${suffix}`])).rows[0].n, { timeout: 20000 }).toBe(1);
+});

@@ -41,6 +41,8 @@ export async function saveEmployee(ctx:AuthContext,input:unknown) {
     }else await tx.user.update({where:{id:employee.id},data:{passwordHash}});
     // Invalida también las sesiones emitidas justo antes de esta operación.
     await tx.session.deleteMany({where:{gymId:ctx.gym.id,userId:employee.id}});
+    await tx.recoveryCode.deleteMany({where:{gymId:ctx.gym.id,userId:employee.id}});
+    await tx.passkey.deleteMany({where:{gymId:ctx.gym.id,userId:employee.id}});
     await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:d.mode==="edit"?"EMPLOYEE_UPDATED":"EMPLOYEE_PASSWORD_RESET",entity:"User",entityId:employee.id,metadata:d.mode==="edit"?{role:d.role,isActive:d.isActive}:undefined}});
     return employee.id;
   });
