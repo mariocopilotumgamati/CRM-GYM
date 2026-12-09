@@ -4,7 +4,7 @@
 
 - Pantalla táctil (puntero táctil y ≤900 px): botón principal «Escanear QR con la cámara», sin teclado automático, tarjeta/código/búsqueda en una sección plegable y «Escanear siguiente» tras cada resultado (que se desplaza a la vista). Computadora: campo enfocado para el lector USB y cámara como opción secundaria, como antes. Misma acción de servidor y mismas reglas de acceso.
 - La cámara exige HTTPS (o `localhost`): en el teléfono usar el túnel `dev:tunnel`. Nueva prueba móvil; `build`, suite completa (24 E2E) y `--simple-ui` (13) aprobados.
-- **No verificado**: lectura real de un QR con la cámara de un teléfono (la emulación no tiene imagen de QR) ni permisos de cámara en iPhone.
+- Nueva prueba E2E móvil: el botón «Escanear QR con la cámara» decodifica un QR real (PNG del propio sistema pasado por un track de vídeo sintético, sin simular el decodificador) y registra la visita, con limpieza de sus datos. **No verificado**: la cámara física de un teléfono ni los permisos de cámara en iPhone.
 
 ## Mejora para teléfono — 9 de diciembre de 2026
 
