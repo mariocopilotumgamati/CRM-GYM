@@ -40,3 +40,15 @@ for (const role of ["ADMIN", "STAFF"] as const) {
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 }
+
+test("acceso en teléfono: la cámara es el modo principal y el lector queda en una sección aparte", async ({ page }) => {
+  await login(page, "STAFF");
+  await page.goto("/acceso");
+  await expect(page.getByRole("button", { name: "Escanear QR con la cámara" })).toBeVisible();
+  await expect(page.getByText("Usar tarjeta, código escrito o búsqueda")).toBeVisible();
+  await expect(page.getByLabel("Contenido del QR")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Abrir cámara", exact: true })).toHaveCount(0);
+  await page.getByText("Usar tarjeta, código escrito o búsqueda").click();
+  await expect(page.getByLabel("Contenido del QR")).toBeVisible();
+  await page.screenshot({ path: path.resolve("test-results/mobile-acceso-camara.png") });
+});

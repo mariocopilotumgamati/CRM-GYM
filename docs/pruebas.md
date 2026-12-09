@@ -1,5 +1,11 @@
 # Pruebas
 
+## Control de acceso: cámara en teléfono, lector USB en computadora — 9 de diciembre de 2026
+
+- Pantalla táctil (puntero táctil y ≤900 px): botón principal «Escanear QR con la cámara», sin teclado automático, tarjeta/código/búsqueda en una sección plegable y «Escanear siguiente» tras cada resultado (que se desplaza a la vista). Computadora: campo enfocado para el lector USB y cámara como opción secundaria, como antes. Misma acción de servidor y mismas reglas de acceso.
+- La cámara exige HTTPS (o `localhost`): en el teléfono usar el túnel `dev:tunnel`. Nueva prueba móvil; `build`, suite completa (24 E2E) y `--simple-ui` (13) aprobados.
+- **No verificado**: lectura real de un QR con la cámara de un teléfono (la emulación no tiene imagen de QR) ni permisos de cámara en iPhone.
+
 ## Mejora para teléfono — 9 de diciembre de 2026
 
 - Ampliación: la prueba móvil recorre 17 pantallas de ADMIN y 8 de STAFF (incluidos detalle de cliente, alta, reportes, gastos, empleados, planes, ajustes y cuenta) sin desbordes; capturas revisadas. Los KPI de Gastos se apilan a una columna en móvil.
