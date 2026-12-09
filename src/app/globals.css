@@ -1386,3 +1386,12 @@ body { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; co
 .row-actions-visible { opacity:1; }
 .row-action-label { width:auto; padding:0 .75rem; display:inline-flex; align-items:center; gap:.375rem; font-size:.8125rem; font-weight:500; text-decoration:none; white-space:nowrap; }
 .reminder-form { display:inline-flex; flex-direction:column; gap:.25rem; }
+
+/* Importación de socios. */
+.import-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:1.25rem; align-items:start; }
+@media(max-width:900px) { .import-grid { grid-template-columns:1fr; } }
+.import-actions { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:.5rem; }
+.dropzone:has(input[type="file"]) { cursor:pointer; }
+.dropzone input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; }
+
+.page-actions { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }

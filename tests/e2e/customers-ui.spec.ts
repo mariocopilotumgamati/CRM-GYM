@@ -121,3 +121,30 @@ test("cobranza: clasifica vencidas, por vencer y por cobrar, y prepara el aviso 
   expect(message).toMatchObject({ status: "PREPARED", customerId: overdue });
   expect(message.body).toContain("venció el");
 });
+
+test("importar socios: vista previa, omite duplicados y errores, importa sin consentimiento ni membresías", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  const tail = String(Date.now()).slice(-4);
+  const [p1, p2, dup] = [`5581${tail}`, `5582${tail}`, `5583${tail}`];
+  await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,1,now())', [`imp-${suffix}`, gym, `MG-IMP${suffix}`.toUpperCase(), "Existente", `Imp${suffix}`, dup, randomUUID().replaceAll("-", "")]);
+  const csv = `Nombre;Apellido;Teléfono;Fecha de nacimiento;Notas\nAna;Imp${suffix};${p1};15/03/1990;Prefiere mañana\nLuis;Imp${suffix};${p2};;\nOtro;Distinto${suffix};${dup};;\nSin;Telefono${suffix};abc;;\n`;
+  await login(page);
+  await page.goto("/clientes/importar");
+  await page.getByLabel("Archivo CSV de socios").setInputFiles({ name: "socios.csv", mimeType: "text/csv", buffer: Buffer.from(csv, "utf8") });
+  await expect(page.getByText("2 listos para importar")).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText("1 duplicados omitidos")).toBeVisible();
+  await expect(page.getByText("1 con error")).toBeVisible();
+  await expect(page.getByText("teléfono inválido")).toBeVisible();
+  expect((await db.query('SELECT count(*)::int AS n FROM "Customer" WHERE "gymId"=$1 AND "lastName" LIKE $2', [gym, `Imp${suffix}`])).rows[0].n).toBe(1); // vista previa: no guardó nada
+  await page.getByRole("button", { name: "Importar 2 socios" }).click();
+  await expect(page.getByText("2 importados")).toBeVisible({ timeout: 15000 });
+  const saved = (await db.query('SELECT "firstName", phone, "communicationConsent", "birthDate"::text AS birth, "qrToken" IS NOT NULL AS has_qr FROM "Customer" WHERE "gymId"=$1 AND "lastName"=$2 ORDER BY "firstName"', [gym, `Imp${suffix}`])).rows;
+  expect(saved.filter(r => r.firstName !== "Existente")).toMatchObject([{ firstName: "Ana", phone: p1, communicationConsent: false, birth: "1990-03-15", has_qr: true }, { firstName: "Luis", phone: p2, communicationConsent: false, birth: null, has_qr: true }]);
+  expect((await db.query('SELECT count(*)::int AS n FROM "Membership" WHERE "customerId" IN (SELECT id FROM "Customer" WHERE "gymId"=$1 AND "lastName"=$2)', [gym, `Imp${suffix}`])).rows[0].n).toBe(0);
+  expect((await db.query('SELECT count(*)::int AS n FROM "AuditLog" WHERE "gymId"=$1 AND action=\'CUSTOMERS_IMPORTED\'', [gym])).rows[0].n).toBeGreaterThan(0);
+  // Repetir el mismo archivo no crea nada: todo queda como duplicado.
+  await page.getByRole("button", { name: "Importar otro archivo" }).click();
+  await page.getByLabel("Archivo CSV de socios").setInputFiles({ name: "socios.csv", mimeType: "text/csv", buffer: Buffer.from(csv, "utf8") });
+  await expect(page.getByText("0 listos para importar")).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole("button", { name: /^Importar 0 socios/ })).toBeDisabled();
+});

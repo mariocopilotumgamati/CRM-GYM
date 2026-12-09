@@ -1,5 +1,13 @@
 # Pruebas
 
+## Importación de socios (CSV) — 9 de diciembre de 2026
+
+- `/clientes/importar` (solo ADMIN, botón «Importar» en Clientes): plantilla descargable, vista previa y confirmación. El archivo se lee en el navegador; el servidor valida cada fila con `customerSchema`, omite duplicados por teléfono o nombre (base y archivo) y reporta errores por fila. Máximo 1,000 filas y 1 MB.
+- Reglas elegidas: solo crea socios (sin membresías ni cobros; no activa membresías), `communicationConsent` siempre falso, código y QR como en el alta normal, una sola transacción con bloqueo del gimnasio y un registro de auditoría con solo conteos (sin datos personales). Repetir el archivo no crea nada.
+- Excel (.xlsx) no se lee: se pide guardar como CSV UTF-8 (acepta coma, punto y coma o tabulador, y fechas DD/MM/AAAA).
+- Pruebas: 3 unitarias de `csv.ts` (`npm test` 40) y un E2E en `customers-ui.spec.ts` (vista previa sin guardar, importación, duplicado y error, sin consentimiento ni membresías, repetición idempotente). Suite completa y `--simple-ui` (7) aprobados.
+- No verificado: archivos de miles de filas y CSV en codificación ANSI (se avisa si hay caracteres ilegibles).
+
 ## Menú por secciones y Cobranza — 9 de diciembre de 2026
 
 - Menú agrupado: ADMIN (Operación: Inicio, Clientes, Cobranza, Productos · Dinero: Pagos, Caja, Gastos, Reportes · Gestión: Empleados, Ajustes); STAFF (Operación + Cobranza y Mi caja). Rutas y permisos sin cambios.

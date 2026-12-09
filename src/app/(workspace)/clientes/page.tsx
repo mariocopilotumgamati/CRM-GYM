@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { FileSpreadsheet } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { todayGuatemala } from "@/lib/membership-rules";
@@ -45,7 +47,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
   return <>
     <div className="page-heading"><div><h1>Clientes</h1><p>Directorio de tu gimnasio</p></div>
-      <CustomerDrawer {...options} startDate={today} />
+      <div className="page-actions">{ctx.user.role === "ADMIN" && <Link className="button button-outline button-default" href="/clientes/importar"><FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> Importar</Link>}<CustomerDrawer {...options} startDate={today} /></div>
     </div>
     <CustomerDirectory rows={rows} query={q} archived={params.status === "archived"} />
   </>;
