@@ -20,10 +20,14 @@ test("ADMIN expenses, filters, void, financial CSV and STAFF denial", async ({ p
       await (role === "ADMIN" ? page.context() : clerk).addCookies([{ name: SESSION_COOKIE, value: session.token, url: baseURL!, httpOnly: true, sameSite: "Lax" }]);
     }
     await page.goto("/gastos");
-    const form = page.locator("form").filter({ has: page.locator('input[value="expense"]') });
-    await form.getByLabel("Categoría", { exact: true }).fill("Servicios");
+    await page.getByRole("button", { name: "Nuevo gasto" }).click();
+    const form = page.getByRole("dialog", { name: "Registrar gasto pagado" });
+    await form.getByRole("button", { name: "Registrar gasto" }).click();
+    await expect(form.getByText("Elige o escribe una categoría.")).toBeVisible();
+    await form.getByRole("button", { name: "Servicios", exact: true }).click();
     await form.getByLabel("Descripción").fill("Electricidad de prueba");
     await form.getByLabel("Importe GTQ").fill("12.35");
+    await expect(form.getByText("Se registrará Q 12.35 en Servicios")).toBeVisible();
     await form.getByRole("button", { name: "Registrar gasto" }).click();
     await expect(page.getByRole("heading", { name: "Total vigente: Q 12.35" })).toBeVisible();
     await page.goto("/dashboard");

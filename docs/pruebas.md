@@ -1,5 +1,12 @@
 # Pruebas
 
+## Gastos y Reportes más claros — 9 de diciembre de 2026
+
+- Gastos: «Nuevo gasto» abre un panel (categorías sugeridas más las ya usadas como chips, método en chips, validación al instante y aviso «Gasto registrado») con los mismos campos y la misma acción `expense`. Resumen (total vigente, registros, categoría mayor), períodos rápidos (Hoy, Este mes, Mes pasado, 30 días), filtros de método y estado en chips, barras por categoría con datos reales, tabla con iconos y píldoras. Sin cambios de servicio.
+- Reportes: navegación fija por secciones, rango «Hoy», movimientos con píldoras de concepto y método, importes alineados (negativos en rojo), turnos en chip, diferencia de cierres en píldora verde/roja/ámbar. «Ingresos, gastos y utilidad» pasa a cuatro tarjetas (utilidad verde o roja). Cifras y textos de las pruebas intactos.
+- `expenses.spec.ts` actualizado al panel (valida el mensaje de campos vacíos y el resumen previo al guardar). Aprobados: suite completa (24 E2E), `--expenses-browser`, `--simple-ui` (8, incluye contraste claro/oscuro), `npm test` (40). Se corrigió un texto secundario con contraste 2.56 detectado por la auditoría.
+- No verificado: uso en celular físico y reportes con miles de movimientos.
+
 ## Contacto de emergencia y exportar listas — 9 de diciembre de 2026
 
 - Migración nueva `20261209000100_customer_emergency_contact` (dos columnas con valor vacío por defecto; no altera datos). **Pendiente en la base operativa:** respaldar y ejecutar `npm.cmd run db:migrate`; hasta entonces las pantallas de clientes de la base operativa fallarán. Se aplicó y verificó solo en el clúster temporal de integración.

@@ -1,4 +1,4 @@
-import { Activity, Banknote, CalendarDays, CreditCard, Download, Search, Tag, UsersRound } from "lucide-react";
+import { Activity, Banknote, CalendarDays, CreditCard, Download, Landmark, Search, Tag, UsersRound } from "lucide-react";
 import { getCashClosingReport } from "@/services/cash-corrections";
 import { requireRole } from "@/lib/auth/session";
 import { getCommercialReport } from "@/services/reports";
@@ -81,6 +81,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     return `/reportes?${next}`;
   };
   const quickRanges = [
+    { label: "Hoy", from: today, to: today },
     { label: "7 días", from: shiftDate(to, -6), to },
     { label: "30 días", from: shiftDate(to, -29), to },
     { label: "90 días", from: shiftDate(to, -89), to },
@@ -158,8 +159,11 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
       </form>
     </section>
 
+    <nav className="section-nav no-print" aria-label="Secciones del reporte">
+      <a className="chip" href="#resumen">Resumen</a><a className="chip" href="#grafica">Comportamiento</a><a className="chip" href="#movimientos">Movimientos</a><a className="chip" href="#cierres">Cierres de caja</a>
+    </nav>
     <FinancialSummary ctx={ctx} from={from} to={to} />
-    <section className="report-summary-grid" aria-label="Resumen del período">
+    <section id="resumen" className="report-summary-grid" aria-label="Resumen del período">
       <article className="card report-metric report-metric-primary">
         <div className="report-metric-top">
           <h2>Ingresos netos: <span>Q {data.total}</span></h2>
@@ -205,7 +209,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     <p className="report-pending-note"><span aria-hidden="true">i</span>{data.pending} pagos pendientes de ambas fuentes, sin filtrar por fechas; excluidos de ingresos.</p>
 
     <div className="report-dashboard-grid">
-      <section className="card report-card report-chart-card">
+      <section id="grafica" className="card report-card report-chart-card">
         <div className="report-card-heading">
           <div>
             <h2>Comportamiento del período</h2>
@@ -288,7 +292,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
       </section>
     </div>
 
-    <section className="card report-detail-card" aria-labelledby="report-transactions-title">
+    <section id="movimientos" className="card report-detail-card" aria-labelledby="report-transactions-title">
       <div className="report-detail-heading">
         <div>
           <h2 id="report-transactions-title">Detalle de movimientos</h2>
@@ -297,11 +301,14 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
       </div>
       <div className="table-scroll">
         <table className="data-table">
-          <thead><tr><th>Fecha Guatemala / ID</th><th>Concepto / original</th><th>Empleado</th><th>Método</th><th>GTQ</th><th>Turno</th></tr></thead>
+          <thead><tr><th>Fecha Guatemala / ID</th><th>Concepto / original</th><th>Empleado</th><th>Método</th><th className="num">GTQ</th><th>Turno</th></tr></thead>
           <tbody>{data.rows.map(row => <tr key={`${row.source}-${row.id}`}>
-            <td>{row.at.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}<br />{row.id}</td>
-            <td>{row.source}<br />{row.originalId}</td>
-            <td>{row.employee.name}</td><td>{row.method}</td><td>{row.amount}</td><td>{row.shift ?? "Sin turno"}</td>
+            <td>{row.at.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}<br /><span className="code-chip">{row.id}</span></td>
+            <td><span className={`pill ${/^(Anulación|Devolución)/.test(row.source) ? "pill-bad" : row.source === "Membresía" ? "pill-info" : "pill-neutral"}`}>{row.source}</span><br /><span className="code-chip">{row.originalId}</span></td>
+            <td>{row.employee.name}</td>
+            <td><span className="meta-line">{row.method === "CASH" ? <Banknote size={14} strokeWidth={1.75} aria-hidden="true" /> : <Landmark size={14} strokeWidth={1.75} aria-hidden="true" />}{row.method === "CASH" ? "Efectivo" : "Transferencia"}</span></td>
+            <td className="num"><strong className={`money${Number(row.amount) < 0 ? " money-neg" : ""}`}>{row.amount}</strong></td>
+            <td>{row.shift ? <span className="code-chip">{row.shift}</span> : <span className="pill pill-neutral">Sin turno</span>}</td>
           </tr>)}</tbody>
         </table>
       </div>
@@ -327,14 +334,14 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
         <table className="data-table">
           <thead><tr><th>Turno / empleado</th><th>Cierre original</th><th>Esperado</th><th>Contado original / vigente</th><th>Diferencia original / vigente</th><th>Corrección vigente</th></tr></thead>
           <tbody>{closings.map(shift => <tr key={shift.id}>
-            <td>{shift.id} / {shift.employee}</td>
+            <td><span className="code-chip">{shift.id}</span><br />{shift.employee}</td>
             <td>{shift.closedAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td>
             <td>Q {shift.expected}</td>
             <td>Q {shift.originalCounted} / Q {shift.counted}</td>
-            <td>Q {shift.originalDifference} / Q {shift.difference}</td>
+            <td>Q {shift.originalDifference} / <span className={`pill ${Number(shift.difference) === 0 ? "pill-ok" : Number(shift.difference) < 0 ? "pill-bad" : "pill-warn"}`}>Q {shift.difference}</span></td>
             <td>{shift.revision
               ? `V${shift.revision} - ${shift.correctedBy} - ${shift.correctedAt!.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} - ${shift.reason}`
-              : "Sin correcciones"}</td>
+              : <span className="pill pill-neutral">Sin correcciones</span>}</td>
           </tr>)}</tbody>
         </table>
       </div>
