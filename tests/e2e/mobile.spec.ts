@@ -26,12 +26,12 @@ for (const role of ["ADMIN", "STAFF"] as const) {
   test(`${role}: móvil sin desbordes, con barra inferior y botones táctiles`, async ({ page }) => {
     test.setTimeout(180000);
     await login(page, role);
-    const routes = role === "ADMIN" ? ["/dashboard", "/clientes", "/cobranza", "/pagos", "/inventario", "/ventas", "/caja", "/gastos"] : ["/dashboard", "/acceso", "/ventas", "/clientes", "/caja"];
+    const routes = role === "ADMIN" ? ["/dashboard", "/clientes", `/clientes/${id}`, "/clientes/nuevo", "/cobranza", "/pagos", "/inventario", "/ventas", "/caja", "/gastos", "/reportes", "/empleados", "/planes", "/configuracion", "/membresias", "/mensajes", "/cuenta"] : ["/dashboard", "/acceso", "/ventas", "/clientes", `/clientes/nuevo?customer=${id}`, "/cobranza", "/caja", "/cuenta"];
     for (const route of routes) {
       await page.goto(route);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${route} desborda ${overflow}px`).toBeLessThanOrEqual(1);
-      await page.screenshot({ path: path.resolve(`test-results/mobile-${role}${route.replaceAll("/", "-")}.png`), fullPage: false, animations: "disabled" });
+      await page.screenshot({ path: path.resolve(`test-results/mobile-${role}${route.split("?")[0].replace(id, "detalle").replaceAll("/", "-")}.png`), fullPage: false, animations: "disabled" });
     }
     const bar = page.getByRole("navigation", { name: "Navegación rápida" });
     await expect(bar).toBeVisible();

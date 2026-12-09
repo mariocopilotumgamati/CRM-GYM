@@ -2,6 +2,7 @@
 
 ## Mejora para teléfono — 9 de diciembre de 2026
 
+- Ampliación: la prueba móvil recorre 17 pantallas de ADMIN y 8 de STAFF (incluidos detalle de cliente, alta, reportes, gastos, empleados, planes, ajustes y cuenta) sin desbordes; capturas revisadas. Pendiente menor: el recuadro «Total vigente» de Gastos se parte en tres líneas en 390 px.
 - Barra inferior fija (ADMIN: Inicio, Clientes, Cobranza, Pagos, Más; STAFF: Inicio, Entrada, Vender, Socios, Más; «Más» abre el menú completo). Controles de al menos 44 px, campos a 16 px (sin zoom de iOS), chips deslizables, paneles a pantalla completa, botones de formulario a todo el ancho y márgenes seguros del iPhone.
 - Clientes muestra tarjetas en el teléfono; Vender añade una barra «Ver carrito · unidades · total»; Pagos oculta columnas secundarias.
 - Nueva prueba `tests/e2e/mobile.spec.ts` (390 px, táctil, ADMIN y STAFF): sin desbordes horizontales, barra visible con enlaces ≥44 px y menú «Más». `build`, `npm test` (40), suite completa (24 E2E) y `--simple-ui` (12) aprobados.
