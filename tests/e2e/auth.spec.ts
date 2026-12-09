@@ -104,7 +104,7 @@ test("STAFF cannot open ADMIN routes and mobile navigation remains usable", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: path.resolve("test-results/dashboard-mobile.png"), fullPage: true, animations: "disabled" });
   await page.getByRole("button", { name: "Abrir menú" }).click();
-  await expect(page.getByRole("link", { name: "Inicio", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Secciones" }).getByRole("link", { name: "Inicio", exact: true })).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Navegación principal" })).toBeVisible();
   await page.keyboard.press("Shift+Tab");
   expect(await page.locator("#main-navigation").evaluate((element) => element.contains(document.activeElement))).toBe(true);

@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "next dev --hostname localhost",
+    "dev:tunnel": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-tunnel.ps1",
+    "dev:phone": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-phone.ps1",
     "start:app": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-dev.ps1",
     "build": "prisma generate && next build",
     "start": "next start --hostname localhost",

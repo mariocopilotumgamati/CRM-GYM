@@ -38,3 +38,5 @@ exports/
 .pgpass
 pgpass.conf
 .npmrc
+
+.certs/

@@ -59,7 +59,8 @@ export function SaleForm({ products, promotions, requestKey }: { products: Produ
       </div>
       {!shown.length && <p className="record-help">No hay productos para esta búsqueda.</p>}
     </div>
-    <div className="card pos-cart">
+    {units > 0 && <a className="pos-jump" href="#pos-cart"><ShoppingCart size={18} aria-hidden="true" /> Ver carrito · {units} · <strong>Q {quote.appliedTotal}</strong></a>}
+    <div className="card pos-cart" id="pos-cart">
       <div className="pos-cart-head"><h2><ShoppingCart size={18} strokeWidth={1.75} aria-hidden="true" />Carrito</h2>{units > 0 && <><span className="pill pill-info">{units} {units === 1 ? "unidad" : "unidades"}</span><button type="button" className="pos-clear" onClick={() => changeCart({})} disabled={busy}><Trash2 size={14} aria-hidden="true" /> Vaciar</button></>}</div>
       {!inCart.length && <p className="record-help pos-empty">Aún no has agregado productos.</p>}
       {inCart.map(p => <div className="pos-line" key={p.id}>

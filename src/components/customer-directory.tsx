@@ -54,7 +54,7 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
         <Link className="segment" aria-current={!archived ? "page" : undefined} href={link("active")}>Activos</Link>
         <Link className="segment" aria-current={archived ? "page" : undefined} href={link("archived")}>Archivados</Link>
       </div>
-      <div className="segmented" role="group" aria-label="Vista">
+      <div className="segmented view-toggle" role="group" aria-label="Vista">
         <button type="button" className="segment" aria-pressed={view === "table"} onClick={() => setView("table")} aria-label="Vista de tabla" title="Tabla"><Rows3 size={16} aria-hidden="true" /></button>
         <button type="button" className="segment" aria-pressed={view === "cards"} onClick={() => setView("cards")} aria-label="Vista de tarjetas" title="Tarjetas"><LayoutGrid size={16} aria-hidden="true" /></button>
       </div>
@@ -64,19 +64,19 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
     </div>
 
     {!visible.length && <EmptyState icon={Users} title="No se encontraron clientes" hint="Cambia la búsqueda o los filtros, o registra un socio nuevo con «Inscribir socio»." />}
-    {!!visible.length && view === "table" && <div className="card table-scroll"><table className="data-table"><thead><tr><th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+    {!!visible.length && <div className="directory-views" data-view={view}><div className="card table-scroll directory-table"><table className="data-table"><thead><tr><th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
       <tbody>{visible.map(row => <tr key={row.id} className="is-clickable" onClick={() => open(row)}>
         <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button></span></span></td>
         <td><span className="code-chip">{row.code}</span></td><td><span className="contact-cell"><Phone size={14} strokeWidth={1.75} aria-hidden="true" /><a className="record-link" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} onClick={event => event.stopPropagation()}>{row.phone}</a><CopyButton value={row.phone} label="teléfono" /></span></td>
         <td><span className={`pill pill-${row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}`}>{row.stateLabel}</span></td>
         <td className="actions-cell"><Actions row={row} open={() => open(row)} /></td>
-      </tr>)}</tbody></table></div>}
-    {!!visible.length && view === "cards" && <div className="customer-cards">{visible.map(row => <article key={row.id} className="card customer-card is-clickable" onClick={() => open(row)}>
+      </tr>)}</tbody></table></div>
+    <div className="customer-cards">{visible.map(row => <article key={row.id} className="card customer-card is-clickable" onClick={() => open(row)}>
       <div className="customer-card-head"><Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small><span className="code-chip">{row.code}</span></small></div></div>
       <span className={`pill pill-${row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}`}>{row.stateLabel}</span>
       <p className="customer-card-meta"><Phone size={14} aria-hidden="true" />{row.phone}</p>
       <Actions row={row} open={() => open(row)} />
-    </article>)}</div>}
+    </article>)}</div></div>}
     <p className="record-help" aria-live="polite">Mostrando {visible.length} de {rows.length} cargados (hasta 100). Pulsa Enter en el buscador para buscar en todo el directorio.</p>
 
     <dialog ref={panel} className="drawer drawer-narrow" aria-label="Resumen del cliente" onClick={event => { if (event.target === panel.current) panel.current?.close(); }}>

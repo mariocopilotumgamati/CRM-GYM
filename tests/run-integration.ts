@@ -158,7 +158,7 @@ async function verify() {
       await new Promise(resolve => setTimeout(resolve, 500));
     }
     if (!ready) throw new Error("No inició el servidor aislado de la interfaz simple.");
-    await run(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "tests/e2e/simple-ui.spec.ts", "tests/e2e/theme.spec.ts", "tests/e2e/customers-ui.spec.ts"], env);
+    await run(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "tests/e2e/simple-ui.spec.ts", "tests/e2e/theme.spec.ts", "tests/e2e/customers-ui.spec.ts", "tests/e2e/mobile.spec.ts"], env);
     return;
   }
   if (qrWhatsappOnly) {

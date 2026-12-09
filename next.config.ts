@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Solo desarrollo: permite abrir el sistema desde un teléfono en la red local (scripts/start-phone.ps1).
+  ...(process.env.DEV_PHONE_HOST ? { allowedDevOrigins: [process.env.DEV_PHONE_HOST] } : {}),
   serverExternalPackages: ["pg"],
   experimental: { serverActions: { bodySizeLimit: "3mb" } },
   async headers() {

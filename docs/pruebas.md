@@ -1,5 +1,17 @@
 # Pruebas
 
+## Mejora para teléfono — 9 de diciembre de 2026
+
+- Barra inferior fija (ADMIN: Inicio, Clientes, Cobranza, Pagos, Más; STAFF: Inicio, Entrada, Vender, Socios, Más; «Más» abre el menú completo). Controles de al menos 44 px, campos a 16 px (sin zoom de iOS), chips deslizables, paneles a pantalla completa, botones de formulario a todo el ancho y márgenes seguros del iPhone.
+- Clientes muestra tarjetas en el teléfono; Vender añade una barra «Ver carrito · unidades · total»; Pagos oculta columnas secundarias.
+- Nueva prueba `tests/e2e/mobile.spec.ts` (390 px, táctil, ADMIN y STAFF): sin desbordes horizontales, barra visible con enlaces ≥44 px y menú «Más». `build`, `npm test` (40), suite completa (24 E2E) y `--simple-ui` (12) aprobados.
+- No verificado en un iPhone real (solo emulación Chromium a 390 px).
+
+## Acceso desde el teléfono (pruebas en red local) — 9 de diciembre de 2026
+
+- `npm.cmd run dev:phone` ([scripts/start-phone.ps1](../scripts/start-phone.ps1)): detecta la IP de la red, crea un certificado propio en `.certs/` (ignorado por Git) y arranca `next dev` con HTTPS en `0.0.0.0`. `APP_URL` y `DEV_PHONE_HOST` se definen solo para ese proceso; `.env` no cambia y la regla de HTTPS obligatorio se conserva.
+- Verificado: tipos y lint; el script crea el certificado y Next arranca con HTTPS. **No verificado**: carga y login desde un teléfono real (Next se negó a arrancar a la vez que el `npm run dev` normal, que debe detenerse antes). El certificado propio muestra advertencia en el teléfono; es solo para pruebas en red privada.
+
 ## Guía de primer uso y CSV de Clientes filtrado — 9 de diciembre de 2026
 
 - Inicio (ADMIN): «Guía de primer uso» de solo lectura con 5 pasos (logo, WhatsApp, plan, cuenta de recepción, socios) que se marcan solos y desaparece al completarse. Sin datos inventados ni escrituras.

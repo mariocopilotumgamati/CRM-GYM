@@ -14,6 +14,7 @@ import { logoutAction } from "@/app/login/actions";
 
 type ShellUser = { name: string; email: string; role: "ADMIN" | "STAFF" };
 type NavItem = { label: string; icon: typeof LayoutDashboard; href: string };
+const quickNav: Record<"ADMIN" | "STAFF", string[]> = { ADMIN: ["/dashboard", "/clientes", "/cobranza", "/pagos"], STAFF: ["/dashboard", "/acceso", "/ventas", "/clientes"] };
 const navigation: Record<"ADMIN" | "STAFF", { caption: string; items: NavItem[] }[]> = {
   ADMIN: [
     { caption: "OPERACIÓN", items: [
@@ -124,6 +125,14 @@ export function WorkspaceShell({ children, user, gymName, branding }: { children
         <div className="topbar-right"><ThemeToggle /><span className="environment-label">Entorno local</span><span className="topbar-divider" /><span className="topbar-role"><ShieldCheck size={16} aria-hidden="true" />{user.role === "ADMIN" ? "Administrador" : "Recepción"}</span>{user.role === "ADMIN" && <Link href="/notificaciones" className="topbar-icon" aria-label="Notificaciones" title="Notificaciones"><Bell size={18} strokeWidth={1.75} aria-hidden="true" /></Link>}<Link href="/cuenta" className="topbar-avatar" aria-label="Mi cuenta" title="Mi cuenta">{initials}</Link></div>
       </header>
       <main id="main-content" className="main-content">{children}</main>
+      <nav className="bottom-nav" aria-label="Navegación rápida">
+        {navigation[user.role].flatMap(group => group.items).filter(item => quickNav[user.role].includes(item.href)).map(item => {
+          const Icon = item.icon;
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return <Link key={item.href} href={item.href} className={`bottom-nav-item ${active ? "is-active" : ""}`} aria-current={active ? "page" : undefined}><Icon size={22} strokeWidth={1.75} aria-hidden="true" /><span>{item.label}</span></Link>;
+        })}
+        <button type="button" className="bottom-nav-item" onClick={() => setMobileOpen(true)} aria-label="Más" aria-expanded={mobileOpen} aria-controls="main-navigation"><Menu size={22} strokeWidth={1.75} aria-hidden="true" /><span>Más</span></button>
+      </nav>
       <footer className="workspace-footer"><span>{PRODUCT_NAME} <span className="footer-dot">·</span> Tu equipo, conectado.</span><span>GTQ <span className="footer-dot">·</span> America/Guatemala</span></footer>
     </div>
   </div>;
