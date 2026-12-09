@@ -36,7 +36,7 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
     let rows: { id: string; cells: string[] }[] = [];
     let fetched: string[] = [];
     if (type === "customers") {
-      const found = await db.customer.findMany({ ...page, where: { gymId: ctx.gym.id }, include: { memberships: { where: { status: { not: "CANCELLED" } }, orderBy: { endDate: "desc" }, take: 1, select: { status: true, planName: true, endDate: true } } } });
+      const found = await db.customer.findMany({ ...page, where: { gymId: ctx.gym.id, ...(params.get("status") === "archived" ? { isActive: false } : params.get("status") === "active" ? { isActive: true } : {}), ...(q ? { OR: [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }, { phone: { contains: q } }, { code: { contains: q, mode: "insensitive" } }] } : {}) }, include: { memberships: { where: { status: { not: "CANCELLED" } }, orderBy: { endDate: "desc" }, take: 1, select: { status: true, planName: true, endDate: true } } } });
       fetched = found.map(c => c.id);
       rows = found.map(c => { const m = c.memberships[0]; return { id: c.id, cells: [c.code, `${c.firstName} ${c.lastName}`, c.phone, c.whatsapp, c.emergencyContactName, c.emergencyContactPhone, c.isActive ? "Activo" : "Archivado", m ? `${m.planName} (${membershipLabels[effectiveStatus(m.status, m.endDate)]})` : "Sin membresía", m ? day(m.endDate) : "", gt(c.createdAt)] }; });
     } else if (type === "products") {

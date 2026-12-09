@@ -171,6 +171,8 @@ test("contacto de emergencia se guarda sin borrarse al editar notas, y las lista
   expect(text).toContain('"Código","Nombre","Teléfono"');
   expect(text).toContain(`MG-EMG${suffix}`.toUpperCase());
   expect(text).toContain("Rosa Madre");
+  expect(await (await page.request.get(`/api/export/customers?status=active&q=zzz-no-existe-${suffix}`)).text()).not.toContain(`MG-EMG${suffix}`.toUpperCase());
+  expect(await (await page.request.get(`/api/export/customers?status=archived`)).text()).not.toContain(`MG-EMG${suffix}`.toUpperCase());
   for (const kind of ["products", "expenses", "payments"]) expect((await page.request.get(`/api/export/${kind}`)).status()).toBe(200);
   expect((await page.request.get("/api/export/desconocido")).status()).toBe(400);
   await page.context().clearCookies();
@@ -203,4 +205,12 @@ test("productos: filtros de stock y categoría; el CSV respeta lo filtrado; pago
   } finally {
     await db.query('DELETE FROM "Product" WHERE id = ANY($1)', [ids]);
   }
+});
+
+test("inicio ADMIN muestra la guía de primer uso con pasos reales", async ({ page }) => {
+  await login(page);
+  const guide = page.getByRole("region", { name: "Guía de primer uso" });
+  const counts = (await db.query(`SELECT (SELECT count(*) FROM "MembershipPlan" WHERE "isActive")::int AS plans, (SELECT count(*) FROM "GymLogo")::int AS logos, (SELECT count(*) FROM "Gym" WHERE whatsapp <> '')::int AS wa, (SELECT count(*) FROM "User" WHERE role = 'STAFF' AND "isActive")::int AS staff`)).rows[0];
+  const incomplete = !counts.plans || !counts.logos || !counts.wa || !counts.staff;
+  if (incomplete) { await expect(guide).toBeVisible(); await expect(guide.locator("li")).toHaveCount(5); } else await expect(guide).toHaveCount(0);
 });

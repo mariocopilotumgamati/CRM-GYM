@@ -1,5 +1,10 @@
 # Pruebas
 
+## Guía de primer uso y CSV de Clientes filtrado — 9 de diciembre de 2026
+
+- Inicio (ADMIN): «Guía de primer uso» de solo lectura con 5 pasos (logo, WhatsApp, plan, cuenta de recepción, socios) que se marcan solos y desaparece al completarse. Sin datos inventados ni escrituras.
+- CSV de Clientes respeta búsqueda y Activos/Archivados (sin parámetros sigue exportando todo). Pruebas E2E ampliadas. `build`, `npm test`, suite completa y `--simple-ui` (10) aprobados.
+
 ## Filtros en Pagos y Productos; CSV filtrado — 9 de diciembre de 2026
 
 - Pagos: búsqueda por cliente/código y chips de estado y método. Productos: chips Todos/Stock bajo/Disponibles/Inactivos y categoría. Los filtros viajan en la URL; «Exportar CSV» usa los mismos filtros (el de Pagos cubre todo el historial). Solo lectura; sin cambios de permisos.

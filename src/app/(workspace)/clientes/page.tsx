@@ -48,7 +48,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
   return <>
     <div className="page-heading"><div><h1>Clientes</h1><p>Directorio de tu gimnasio</p></div>
-      <div className="page-actions">{ctx.user.role === "ADMIN" && <ExportButton kind="customers" />}{ctx.user.role === "ADMIN" && <Link className="button button-outline button-default" href="/clientes/importar"><FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> Importar</Link>}<CustomerDrawer {...options} startDate={today} /></div>
+      <div className="page-actions">{ctx.user.role === "ADMIN" && <ExportButton kind="customers" query={`?${new URLSearchParams({ status: params.status === "archived" ? "archived" : "active", ...(q ? { q } : {}) })}`} />}{ctx.user.role === "ADMIN" && <Link className="button button-outline button-default" href="/clientes/importar"><FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> Importar</Link>}<CustomerDrawer {...options} startDate={today} /></div>
     </div>
     <CustomerDirectory rows={rows} query={q} archived={params.status === "archived"} />
   </>;

@@ -11,6 +11,7 @@ import { todayGuatemala } from "@/lib/membership-rules";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SetupGuide } from "@/components/setup-guide";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -32,6 +33,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
       <div className="date-label"><CalendarDays size={17} /><span>{formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" })}</span></div>
     </div>
+
+    {admin && <SetupGuide gymId={session.gym.id} />}
 
     {overview && <HomeOverview key={overview.month} data={overview} />}
 
