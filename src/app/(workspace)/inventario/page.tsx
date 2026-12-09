@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ExportButton } from "@/components/export-button";
-import { PackageOpen, History } from "lucide-react";
+import { PackageOpen, History, Search } from "lucide-react";
 import { InlineEdit } from "@/components/inline-edit";
 import { EmptyState } from "@/components/empty-state";
 import { requireRole } from "@/lib/auth/session";
@@ -24,16 +24,21 @@ const fields = (p?: Product): Field[] => [
   { name: "isActive", label: "Disponible para venta", type: "checkbox", checked: p?.isActive ?? true },
 ];
 const quick = (p: Product): Record<string, string> => ({ id: p.id, version: String(p.version), sku: p.sku, name: p.name, barcode: p.barcode ?? "", category: p.category, cost: p.cost.toFixed(2), price: p.price.toFixed(2), minimumStock: String(p.minimumStock), ...(p.isActive ? { isActive: "on" } : {}) });
-export default async function Inventory({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+const stockFilters = [["all", "Todos"], ["low", "Stock bajo"], ["active", "Disponibles"], ["inactive", "Inactivos"]] as const;
+export default async function Inventory({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; cat?: string }> }) {
   const ctx = await requireRole(["ADMIN"]);
-  const { q = "" } = await searchParams;
-  const products = await getDb().product.findMany({ where: { gymId: ctx.gym.id, OR: [{ name: { contains: q.slice(0,120), mode: "insensitive" } }, { sku: { contains: q.slice(0,120), mode: "insensitive" } }, { barcode: q.slice(0,60) }] }, orderBy: { name: "asc" }, take: 100, include: { image: { select: { updatedAt: true } } } });
+  const { q = "", f: fp, cat: cp = "" } = await searchParams;
+  const f = stockFilters.find(s => s[0] === fp)?.[0] ?? "all"; const cat = cp.slice(0, 80);
+  const href = (o: Record<string, string>) => `/inventario?${new URLSearchParams(Object.entries({ q, f, cat, ...o }).filter(([k, v]) => v && !(k === "f" && v === "all")))}`;
+  const found = await getDb().product.findMany({ where: { gymId: ctx.gym.id, ...(cat ? { category: cat } : {}), ...(f === "active" ? { isActive: true } : f === "inactive" ? { isActive: false } : {}), OR: [{ name: { contains: q.slice(0,120), mode: "insensitive" } }, { sku: { contains: q.slice(0,120), mode: "insensitive" } }, { barcode: q.slice(0,60) }] }, orderBy: { name: "asc" }, take: f === "low" ? 500 : 100, include: { image: { select: { updatedAt: true } } } });
+  const products = (f === "low" ? found.filter(p => p.stock - p.reservedStock <= p.minimumStock) : found).slice(0, 100);
   const movements = await getDb().inventoryMovement.findMany({ where: { gymId: ctx.gym.id }, include: { product: { select: { name: true } }, actor: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 50 });
   const categories = (await getDb().product.findMany({ where: { gymId: ctx.gym.id }, distinct: ["category"], select: { category: true }, orderBy: { category: "asc" }, take: 12 })).map(c => c.category);
-  return <><div className="page-heading"><div><p className="eyebrow muted-eyebrow">TIENDA Y INVENTARIO</p><h1>Productos<span className="heading-dot">.</span></h1><p>Agrega foto, código de barras, precio y existencias.</p></div><ExportButton kind="products" /></div>
+  return <><div className="page-heading"><div><p className="eyebrow muted-eyebrow">TIENDA Y INVENTARIO</p><h1>Productos<span className="heading-dot">.</span></h1><p>Agrega foto, código de barras, precio y existencias.</p></div><ExportButton kind="products" query={`?${new URLSearchParams(Object.entries({ q, f, cat }).filter(([, v]) => v))}`} /></div>
     <QuickProductForm categories={categories} />
     <InventoryScanner key={randomUUID()} />
-    <form className="record-form"><label>Buscar por nombre, SKU o código de barras<input className="input" name="q" defaultValue={q} maxLength={120} /></label><button className="record-link">Buscar</button></form>
+    <form className="directory-bar" role="search"><div className="directory-search"><Search size={16} aria-hidden="true" /><input className="input" name="q" defaultValue={q} maxLength={120} placeholder="Buscar por nombre, SKU o código de barras" aria-label="Buscar por nombre, SKU o código de barras" /></div><input type="hidden" name="f" value={f} /><input type="hidden" name="cat" value={cat} /><button className="button button-outline button-default">Buscar</button></form>
+    <div className="filter-groups"><div className="chips" role="group" aria-label="Estado del inventario">{stockFilters.map(([v, l]) => <a key={v} className="chip" href={href({ f: v })} aria-current={f === v ? "true" : undefined}>{l}</a>)}</div>{categories.length > 1 && <div className="chips" role="group" aria-label="Categoría">{["", ...categories].map(c => <a key={c} className="chip" href={href({ cat: c })} aria-current={cat === c ? "true" : undefined}>{c || "Todas las categorías"}</a>)}</div>}</div>
     <p className="record-help">Hasta 100 productos por búsqueda.</p>
     {products.map(p => <details className="card record-card" key={p.id}><summary>{p.image && <Image unoptimized className="product-thumb" src={productImageUrl(p.id, p.image.updatedAt)} width={40} height={40} alt="" />}<span className="code-chip">{p.sku}</span> {p.name} · Stock físico: {p.stock} · Reservado: {p.reservedStock} · Disponible: {p.stock - p.reservedStock} {p.stock - p.reservedStock <= p.minimumStock && <span className="pill pill-warn">Stock bajo</span>} {!p.isActive && <span className="pill pill-neutral">Inactivo</span>}</summary>
       <div className="inline-row"><span className="meta-line">Nombre</span><InlineEdit operation="product" name="name" label={`nombre de ${p.name}`} value={p.name} maxLength={120} hidden={quick(p)} />

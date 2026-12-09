@@ -1,5 +1,11 @@
 # Pruebas
 
+## Filtros en Pagos y Productos; CSV filtrado — 9 de diciembre de 2026
+
+- Pagos: búsqueda por cliente/código y chips de estado y método. Productos: chips Todos/Stock bajo/Disponibles/Inactivos y categoría. Los filtros viajan en la URL; «Exportar CSV» usa los mismos filtros (el de Pagos cubre todo el historial). Solo lectura; sin cambios de permisos.
+- Nueva prueba E2E (filtros y CSV filtrado, con productos propios retirados al final). `build`, `npm test`, suite completa y `--simple-ui` (9) aprobados.
+- No hecho: panel lateral en Pagos/Productos (se mantiene el detalle existente); el CSV de Clientes aún no respeta filtros en vivo.
+
 ## Detalle de pago/venta y acceso pulidos — 9 de diciembre de 2026
 
 - Detalle de pago y de venta: estado en píldora, importes destacados, iconos en descargas y «Volver»; textos de recibo sin cambios (impresión intacta). Acceso: búsqueda con icono, tipo de visita en píldoras y estado vacío.

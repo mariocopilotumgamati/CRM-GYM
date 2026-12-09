@@ -176,3 +176,31 @@ test("contacto de emergencia se guarda sin borrarse al editar notas, y las lista
   await page.context().clearCookies();
   expect((await page.request.get("/api/export/customers")).status()).toBeGreaterThanOrEqual(401);
 });
+
+test("productos: filtros de stock y categoría; el CSV respeta lo filtrado; pagos con filtros", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  const ids = [`flo-${suffix}`, `fok-${suffix}`, `fin-${suffix}`];
+  await db.query(`INSERT INTO "Product" (id,"gymId",sku,name,category,cost,price,stock,"minimumStock","isActive") VALUES ($1::text,$4,$1::text,$1::text,$5,1,2,1,5,true),($2::text,$4,$2::text,$2::text,$5,1,2,50,5,true),($3::text,$4,$3::text,$3::text,$5,1,2,50,5,false)`, [...ids, gym, `Cat${suffix}`]);
+  try {
+    await login(page);
+    await page.goto(`/inventario?q=-${suffix}`);
+    await expect(page.locator("details.card")).toHaveCount(3);
+    await page.getByRole("link", { name: "Stock bajo", exact: true }).click();
+    await expect(page).toHaveURL(/f=low/);
+    await expect(page.locator("details.card")).toHaveCount(1);
+    await expect(page.locator("details.card").first()).toContainText(ids[0]);
+    await page.goto(`/inventario?q=-${suffix}&f=inactive`);
+    await expect(page.locator("details.card")).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "Inactivos", exact: true })).toHaveAttribute("aria-current", "true");
+    const all = await (await page.request.get(`/api/export/products?q=-${suffix}`)).text();
+    const low = await (await page.request.get(`/api/export/products?q=-${suffix}&f=low`)).text();
+    for (const id of ids) expect(all).toContain(id);
+    expect(low).toContain(ids[0]); expect(low).not.toContain(ids[1]); expect(low).not.toContain(ids[2]);
+    await page.goto("/pagos?status=PENDING&method=CASH");
+    await expect(page.getByRole("link", { name: "Pendientes", exact: true })).toHaveAttribute("aria-current", "true");
+    await expect(page.getByRole("link", { name: "Efectivo", exact: true })).toHaveAttribute("aria-current", "true");
+    expect((await page.request.get("/api/export/payments?status=CONFIRMED&method=TRANSFER&q=zzz")).status()).toBe(200);
+  } finally {
+    await db.query('DELETE FROM "Product" WHERE id = ANY($1)', [ids]);
+  }
+});
