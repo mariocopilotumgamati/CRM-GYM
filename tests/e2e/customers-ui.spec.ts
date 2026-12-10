@@ -241,10 +241,22 @@ test("enviar QR por WhatsApp: mensaje de bienvenida o reingreso al número del c
     await box.screenshot({ path: "test-results/qr-whatsapp-share.png" });
     await box.getByRole("button", { name: "Ya lo envié" }).click();
     await expect.poll(async () => (await prepared())[0].status).toBe("MANUAL_REPORTED");
+    // Tras cobrar, el recibo ofrece enviar el QR al instante.
+    const plan = `wsp-plan-${suffix}`, pay = `wsp-pay-${suffix}`;
+    const admin = (await db.query('SELECT id FROM "User" WHERE "gymId"=$1 AND role=$2 LIMIT 1', [gym, "ADMIN"])).rows[0].id;
+    await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1,$2,$3,30,100,now())', [plan, gym, `Plan ${plan}`]);
+    await db.query(`INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1,$2,$3,$1,$4,$5::date,$6::date,100,'ACTIVE',$7)`, [plan, gym, id, `Plan ${plan}`, day(0), day(29), randomUUID()]);
+    await db.query(`INSERT INTO "Payment" (id,"gymId","membershipId",amount,method,status,"requestKey","recordedById","decidedById","decidedAt","createdAt") VALUES ($1,$2,$3,100,'CASH','CONFIRMED',$4,$5,$5,now(),now())`, [pay, gym, plan, randomUUID(), admin]);
+    await page.goto(`/pagos/${pay}`);
+    await expect(page.getByRole("region", { name: "Enviar QR por WhatsApp" })).toContainText("+50255123456");
+    await expect(page.getByRole("region", { name: "Enviar QR por WhatsApp" }).getByLabel("Mensaje (puedes editarlo)")).toHaveValue(/vigente hasta/);
     await page.goto("/clientes");
     await page.getByLabel("Buscar clientes").fill("Wanda");
     await expect(page.getByRole("link", { name: "Enviar QR por WhatsApp a Wanda Whatsapp" })).toBeVisible();
   } finally {
+    await db.query('DELETE FROM "Payment" WHERE id=$1', [`wsp-pay-${suffix}`]);
+    await db.query('DELETE FROM "Membership" WHERE id=$1', [`wsp-plan-${suffix}`]);
+    await db.query('DELETE FROM "MembershipPlan" WHERE id=$1', [`wsp-plan-${suffix}`]);
     await db.query('DELETE FROM "AssistedMessage" WHERE "customerId" = ANY($1)', [[id, noConsent]]);
     await db.query('DELETE FROM "Customer" WHERE id = ANY($1)', [[id, noConsent]]);
   }

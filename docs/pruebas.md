@@ -4,6 +4,7 @@
 
 - Ficha del cliente: sección «Enviar QR por WhatsApp» (también acceso rápido en la fila y en el panel del directorio). Bienvenida o reingreso (por defecto: reingreso si ya tuvo una membresía pagada vencida; editable), mensaje con nombre, gimnasio y vigencia, y tres pasos: abrir el chat del número del cliente (`wa.me`, registra un `AssistedMessage` PREPARED), adjuntar la imagen del QR con la hoja de compartir del teléfono (o descargarla) y «Ya lo envié» (MANUAL_REPORTED: lo declara el empleado, WhatsApp no lo confirma).
 - Reglas: requiere cliente activo, consentimiento, número válido y QR emitido; el texto nunca contiene el token del QR; el sistema no envía nada por sí solo. Reutiliza `prepareMessage`/`updateMessage` (idempotencia y auditoría). Sin migración.
+- Al terminar una inscripción o un cobro confirmado, el recibo (`/pagos/[id]`) muestra el mismo asistente con la vigencia en el mensaje; no se imprime. Lógica compartida en `src/services/qr-share.ts` (solo lectura, filtrada por gimnasio).
 - Prueba E2E con `window.open` simulado (no se abre WhatsApp real). `build`, `npm test`, suite completa y `--simple-ui` (16) aprobados.
 - **No verificado**: compartir la imagen con la hoja nativa de un iPhone/Android ni el envío real; el envío automático con la API oficial sigue pendiente de cuenta y plantilla.
 
