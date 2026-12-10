@@ -1541,3 +1541,28 @@ button.record-link:disabled { opacity:.55; cursor:default; }
 .scan-main { width:100%; min-height:3.5rem; font-size:1.0625rem; margin:.5rem 0; }
 .scan-stop { width:100%; margin-bottom:.5rem; }
 .access-mobile .camera-preview { max-height:60dvh; width:100%; object-fit:cover; border-radius:1rem; margin:.5rem 0; }
+
+/* Paleta oscura refinada: negro neutro con capas, bordes finos y acento luminoso. Solo cambian los valores oscuros. */
+:root {
+  --bg: light-dark(#f8fafc, #08090c);
+  --panel: light-dark(#ffffff, #101217);
+  --soft: light-dark(#f8fafc, #171a21);
+  --line: light-dark(#e2e8f0, #252932);
+  --text: light-dark(#0f172a, #ececf0);
+  --text-strong: light-dark(#0f172a, #f7f7fa);
+  --text-body: light-dark(#334155, #c9ccd6);
+  --muted: light-dark(#5b6b81, #9aa0ae);
+  --text-soft: light-dark(#94a3b8, #7a8090);
+  --accent: light-dark(#2563eb, #7ea8ff);
+  --accent-soft: light-dark(#eff6ff, #7ea8ff1c);
+}
+.workspace .card, .workspace .home-card { box-shadow: inset 0 1px 0 light-dark(transparent, #ffffff0a); }
+.workspace .sidebar { background: light-dark(#ffffff, #0c0e12); }
+.workspace .topbar { background: light-dark(#ffffff, #0c0e12); }
+.sidebar .gym-selector, .topbar-search input { background: var(--soft); }
+.sidebar .nav-item:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: -2px; border-radius: .75rem; }
+html[data-theme="dark"] .data-table th { background: #14171d; }
+/* Marca propia: en oscuro el color de la marca se aclara para texto e iconos y el original se conserva en botones. */
+html[data-theme="dark"] .workspace[data-custom-brand] { --accent: color-mix(in srgb, var(--brand) 22%, #ffffff) !important; }
+html[data-theme="dark"] .workspace[data-custom-brand] :is(.button-primary, .quick-action-primary, .brand-symbol) { background: var(--brand); border-color: color-mix(in srgb, var(--brand) 60%, #ffffff); color: var(--brand-foreground); }
+html[data-theme="dark"] .control-icon { background: color-mix(in srgb, var(--accent) 16%, transparent); }

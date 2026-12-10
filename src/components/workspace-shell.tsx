@@ -95,7 +95,7 @@ export function WorkspaceShell({ children, user, gymName, branding }: { children
 
   const initials = user.name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
-  return <div className="workspace" data-custom-brand={branding?.primaryColor ? "true" : undefined} style={branding?.primaryColor ? { "--accent": branding.primaryColor, "--accent-soft": `${branding.primaryColor}18`, "--brand-foreground": brandForeground(branding.primaryColor) } as CSSProperties : undefined}>
+  return <div className="workspace" data-custom-brand={branding?.primaryColor ? "true" : undefined} style={branding?.primaryColor ? { "--accent": branding.primaryColor, "--brand": branding.primaryColor, "--accent-soft": `${branding.primaryColor}18`, "--brand-foreground": brandForeground(branding.primaryColor) } as CSSProperties : undefined}>
     <a className="skip-link" href="#main-content">Saltar al contenido</a>
     {mobileOpen && <button className="sidebar-overlay" onClick={() => setMobileOpen(false)} aria-label="Cerrar menú" />}
     <aside ref={sidebarRef} className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`} aria-label="Navegación principal" id="main-navigation" role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen ? true : undefined}>

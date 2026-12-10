@@ -104,3 +104,26 @@ for (const role of ["ADMIN", "STAFF"] as const) {
     expect(problems).toEqual([]);
   });
 }
+
+test("marca propia oscura: el color de la marca se aclara en texto e iconos y no pierde contraste", async ({ page }) => {
+  const original = (await db.query('SELECT "primaryColor" AS c FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].c;
+  await db.query('UPDATE "Gym" SET "primaryColor"=$1 WHERE slug=$2', ["#0B3D2E", "master-gym"]);
+  try {
+    await page.goto("/login");
+    await page.getByLabel("Correo electrónico").fill(process.env.SEED_ADMIN_EMAIL!);
+    await page.getByLabel("Contraseña", { exact: true }).fill(process.env.SEED_ADMIN_PASSWORD!);
+    await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
+    await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
+    await page.evaluate(() => localStorage.setItem("theme", "dark"));
+    for (const route of ["/configuracion", "/clientes", "/dashboard"]) {
+      await page.goto(route);
+      await expect(page.locator("html")).toHaveJSProperty("dataset.theme", "dark");
+      expect(await unreadable(page), route).toEqual([]);
+    }
+    await page.goto("/configuracion");
+    await page.screenshot({ path: path.resolve("test-results/theme-dark-marca-propia.png") });
+  } finally {
+    await db.query('UPDATE "Gym" SET "primaryColor"=$1 WHERE slug=$2', [original, "master-gym"]);
+    await page.evaluate(() => localStorage.clear());
+  }
+});

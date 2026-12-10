@@ -1,5 +1,11 @@
 # Pruebas
 
+## Paleta oscura refinada — 9 de diciembre de 2026
+
+- Tema oscuro: negro neutro por capas (fondo `#08090c`, paneles `#101217`, barras `#0c0e12`, bordes finos `#252932`), texto `#ececf0` y acento más luminoso `#7ea8ff`. El tema claro no cambia (tokens con `light-dark()`).
+- Marca propia: en oscuro el color del gimnasio se aclara para texto e iconos (antes quedaba casi invisible con colores de marca oscuros) y se conserva en botones y logo. Nueva prueba con una marca verde oscuro que audita contraste en 3 pantallas.
+- `build`, `npm test`, suite completa (24 E2E) y `--simple-ui` (15, contraste en claro/oscuro) aprobados. No revisado en pantallas físicas distintas de la emulación.
+
 ## Control de acceso: cámara en teléfono, lector USB en computadora — 9 de diciembre de 2026
 
 - Pantalla táctil (puntero táctil y ≤900 px): botón principal «Escanear QR con la cámara», sin teclado automático, tarjeta/código/búsqueda en una sección plegable y «Escanear siguiente» tras cada resultado (que se desplaza a la vista). Computadora: campo enfocado para el lector USB y cámara como opción secundaria, como antes. Misma acción de servidor y mismas reglas de acceso.
