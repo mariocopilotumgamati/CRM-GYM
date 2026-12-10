@@ -18,6 +18,7 @@
   - [ ] Publicar con dominio HTTPS y activar respaldos programados (requiere autorización).
 - [x] Actualizar dos E2E antiguos a los formularios rápidos de cliente y producto.
 
+- [x] Envío asistido del QR por WhatsApp desde Clientes (10/12/2026). Regla elegida: abrir `wa.me` con el mensaje (PREPARED) y adjuntar el QR con la hoja de compartir; «Ya lo envié» solo declara el envío (MANUAL_REPORTED).
 - [x] QR automático por WhatsApp (04/12/2026): alta encola bienvenida en OfficialMessage, PNG privado enviado por media ID, estado y reenvío idempotente en ficha; typecheck/lint/build, integración simulada y E2E aprobados. Regla elegida: consentimiento/número/QR vigentes antes de subir y antes de enviar; máximo tres intentos seguros con espera; timeout/5xx del envío queda UNKNOWN sin repetición; conservar siempre el flujo manual y no incluir qrToken en URLs, cola ni auditoría.
 - [x] Migración `20261204000300_whatsapp_qr` aplicada a `mastergym` (08/12/2026) tras respaldo verificado y ensayo en copia restaurada; ver [[pruebas]]. Regla elegida: ensayar la migración en una base `mastergym_restore_*` antes de la operativa.
 - [ ] Activación de QR WhatsApp: plantilla aprobada con encabezado IMAGE/un parámetro y configuración privada `qrWelcome` y `qrReentry`; revisar cola antes de activar worker/envíos. Requiere autorización explícita.

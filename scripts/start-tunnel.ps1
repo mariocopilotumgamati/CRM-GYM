@@ -11,7 +11,7 @@ Remove-Item $log -ErrorAction SilentlyContinue
 $tunnel = Start-Process -FilePath $exe -ArgumentList 'tunnel', '--no-autoupdate', '--url', "http://localhost:$Port", '--logfile', $log -PassThru -WindowStyle Hidden
 try {
     $url = $null
-    for ($i = 0; $i -lt 40 -and -not $url; $i++) {
+    for ($i = 0; $i -lt 120 -and -not $url; $i++) {
         Start-Sleep -Milliseconds 750
         if (Test-Path $log) { $m = [regex]::Match((Get-Content $log -Raw -ErrorAction SilentlyContinue), 'https://[a-z0-9-]+\.trycloudflare\.com'); if ($m.Success) { $url = $m.Value } }
     }

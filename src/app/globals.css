@@ -1566,3 +1566,15 @@ html[data-theme="dark"] .data-table th { background: #14171d; }
 html[data-theme="dark"] .workspace[data-custom-brand] { --accent: color-mix(in srgb, var(--brand) 22%, #ffffff) !important; }
 html[data-theme="dark"] .workspace[data-custom-brand] :is(.button-primary, .quick-action-primary, .brand-symbol) { background: var(--brand); border-color: color-mix(in srgb, var(--brand) 60%, #ffffff); color: var(--brand-foreground); }
 html[data-theme="dark"] .control-icon { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+/* Enviar QR por WhatsApp. */
+.qr-share h2 { display:flex; align-items:center; gap:.5rem; }
+.qr-share-grid { display:grid; grid-template-columns:auto minmax(0,1fr); gap:1.25rem; align-items:start; margin:1rem 0; }
+.qr-share-form { display:grid; gap:.75rem; }
+.qr-steps { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; }
+.qr-steps li { display:flex; gap:.875rem; align-items:flex-start; padding:.875rem; border:1px solid var(--line); border-radius:.875rem; background:var(--soft); }
+.qr-steps li > span { display:grid; place-items:center; flex-shrink:0; width:1.75rem; height:1.75rem; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:.8125rem; }
+.qr-steps li > div { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem; }
+.qr-steps li > div > strong { flex-basis:100%; color:var(--text-strong); }
+@media (max-width: 767px) { .qr-share-grid { grid-template-columns:1fr; justify-items:center; } .qr-share-form { width:100%; } .qr-steps .button { width:100%; justify-content:center; } }
+.qr-share-form textarea.input { min-height:8rem; height:auto; padding:.75rem; line-height:1.5; resize:vertical; }

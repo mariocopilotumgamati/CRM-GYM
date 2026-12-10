@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { Pool } from "pg";
 
 test.skip(process.env.ENABLE_LEGACY_MODULES === "true" || !process.env.TEST_DATABASE_URL, "Se ejecuta con test:integration -- --simple-ui.");
@@ -213,4 +213,39 @@ test("inicio ADMIN muestra la guía de primer uso con pasos reales", async ({ pa
   const counts = (await db.query(`SELECT (SELECT count(*) FROM "MembershipPlan" WHERE "isActive")::int AS plans, (SELECT count(*) FROM "GymLogo")::int AS logos, (SELECT count(*) FROM "Gym" WHERE whatsapp <> '')::int AS wa, (SELECT count(*) FROM "User" WHERE role = 'STAFF' AND "isActive")::int AS staff`)).rows[0];
   const incomplete = !counts.plans || !counts.logos || !counts.wa || !counts.staff;
   if (incomplete) { await expect(guide).toBeVisible(); await expect(guide.locator("li")).toHaveCount(5); } else await expect(guide).toHaveCount(0);
+});
+
+test("enviar QR por WhatsApp: mensaje de bienvenida o reingreso al número del cliente, sin enviar nada solo", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  const id = `wsp-${suffix}`, noConsent = `wsn-${suffix}`;
+  const seed = (cid: string, first: string, consent: boolean, phone: string) => db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,whatsapp,"communicationConsent","qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$6,$7,$8,1,now())', [cid, gym, `MG-${cid.toUpperCase()}`, first, "Whatsapp", phone, consent, randomBytes(32).toString("base64url")]);
+  await seed(id, "Wanda", true, "55123456"); await seed(noConsent, "Nadia", false, "55123457");
+  try {
+    await login(page);
+    await page.addInitScript(() => { (window as unknown as { opened: string[] }).opened = []; window.open = (url?: string | URL) => { (window as unknown as { opened: string[] }).opened.push(String(url)); return null; }; });
+    await page.goto(`/clientes/${noConsent}`);
+    await expect(page.getByText("Para enviarlo hacen falta")).toBeVisible();
+    await page.goto(`/clientes/${id}`);
+    const box = page.getByRole("region", { name: "Enviar QR por WhatsApp" });
+    await expect(box).toContainText("+50255123456");
+    await expect(box.getByRole("button", { name: "Bienvenida" })).toHaveAttribute("aria-pressed", "true");
+    await expect(box.getByLabel("Mensaje (puedes editarlo)")).toHaveValue(/Wanda, ¡bienvenido\/a a/);
+    await box.getByRole("button", { name: "Reingreso" }).click();
+    await expect(box.getByLabel("Mensaje (puedes editarlo)")).toHaveValue(/tenerte de vuelta/);
+    await expect(box.getByRole("button", { name: "Ya lo envié" })).toBeDisabled();
+    await box.getByRole("button", { name: "Abrir WhatsApp" }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { opened: string[] }).opened[0])).toMatch(/^https:\/\/wa\.me\/50255123456\?text=/);
+    const prepared = async () => (await db.query('SELECT status, phone, body FROM "AssistedMessage" WHERE "customerId"=$1', [id])).rows;
+    await expect.poll(prepared).toMatchObject([{ status: "PREPARED", phone: "50255123456" }]);
+    expect((await prepared())[0].body).not.toContain((await db.query('SELECT "qrToken" AS t FROM "Customer" WHERE id=$1', [id])).rows[0].t);
+    await box.screenshot({ path: "test-results/qr-whatsapp-share.png" });
+    await box.getByRole("button", { name: "Ya lo envié" }).click();
+    await expect.poll(async () => (await prepared())[0].status).toBe("MANUAL_REPORTED");
+    await page.goto("/clientes");
+    await page.getByLabel("Buscar clientes").fill("Wanda");
+    await expect(page.getByRole("link", { name: "Enviar QR por WhatsApp a Wanda Whatsapp" })).toBeVisible();
+  } finally {
+    await db.query('DELETE FROM "AssistedMessage" WHERE "customerId" = ANY($1)', [[id, noConsent]]);
+    await db.query('DELETE FROM "Customer" WHERE id = ANY($1)', [[id, noConsent]]);
+  }
 });
