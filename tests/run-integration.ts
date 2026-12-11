@@ -218,7 +218,7 @@ async function verify() {
     await run(process.execPath,["node_modules/@playwright/test/cli.js","test",barcodeBrowser ? "tests/e2e/product-barcode.spec.ts" : "tests/e2e/gym-brand.spec.ts"],env);
     return;
   }
-  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/tenant-isolation.integration.ts"], env);
+  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/tenant-isolation.integration.ts", "tests/rls.integration.ts"], env);
   if (tenantOnly) {
     await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/integration.test.ts", "tests/sale-transfers.integration.ts"], env);
     return;

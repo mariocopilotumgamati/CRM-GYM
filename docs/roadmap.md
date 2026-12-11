@@ -15,6 +15,7 @@
 - [ ] Fase 6: nombre, publicación en la nube, respaldos y licencias. Hecho (08/12/2026): WhatsApp por Zernio probado con transporte simulado; alta/licencias (`gym:manage`), respaldos cifrados y `deploy:check` ya existían. Falta: nombre, servidor y dominio HTTPS, programar respaldos (requiere autorización) y envío real. Regla elegida: QR por enlace propio firmado de una hora, no en el almacenamiento público del proveedor.
   - [x] (08/12/2026) Nombre configurable, aviso de licencia y listado de gimnasios. Regla elegida: avisar solo a ADMIN cuando queden 15 días o menos; el vencimiento sigue bloqueando el acceso.
   - [x] Proveedor de aplicación elegido: Vercel (11/12/2026); guía en [[despliegue-vercel]]. Base elegida: Supabase. Falta crear el proyecto, el nombre comercial y el precio.
+  - [x] (11/12/2026) Migración RLS preparada para Supabase y probada en base aislada; falta aplicarla (con respaldo) y desactivar la Data API.
   - [ ] Publicar con dominio HTTPS y activar respaldos programados (requiere autorización).
 - [x] Actualizar dos E2E antiguos a los formularios rápidos de cliente y producto.
 

@@ -1,5 +1,11 @@
 # Pruebas
 
+## Migración RLS para Supabase — 11 de diciembre de 2026
+
+- Migración aplicada en el clúster temporal; `db:validate` aprobado. Nueva prueba `rls.integration` aprobada: ninguna tabla pública sin RLS y la aplicación sigue leyendo con el rol propietario.
+- Suite completa: 4 ejecuciones seguidas fallaron en `product-barcode.spec.ts` (foco del escáner en `/inventario`), con y sin esta migración. Una ejecución posterior, sin cambiar código, pasó: aislada (`--barcode-browser`, el foco llega ~1.5 s después de cargar) y completa (24 E2E aprobados, respaldo/restauración aprobado). Causa raíz no identificada; se trata como intermitente y se vigilará.
+- No verificado: Supabase real (roles `anon`/`authenticated` no existen en el clúster local).
+
 ## Skeletons de carga y truncado con tooltip — 10 de diciembre de 2026
 
 - `PageSkeleton` (`src/components/page-skeleton.tsx`) como `loading.tsx` en dashboard, reportes, caja, gastos, cobranza y notificaciones; respeta `prefers-reduced-motion`. Truncado con elipsis en celdas de tablas y nombre con tooltip en el directorio.
