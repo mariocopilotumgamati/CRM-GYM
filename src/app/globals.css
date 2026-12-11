@@ -1631,3 +1631,6 @@ details.record-card[open] > summary { padding-bottom: 1rem; margin-bottom: 1rem;
 .product-thumb { border-radius: .5rem; background: var(--soft); margin-right: 0; }
 @media (max-width: 767px) { .product-toolbar { justify-content: stretch; } .product-toolbar .button { width: 100%; justify-content: center; } }
 .workspace .detail-sections h3, .workspace .drawer-group legend { letter-spacing: .06em; word-spacing: .15em; color: var(--muted); font-family: var(--font-body), system-ui, sans-serif; }
+.workspace :is(h1,h2,h3,h4) { word-spacing: .12em; letter-spacing: -.01em; }
+@media (max-width: 767px) { .workspace .record-fields, .workspace .record-form { gap: .875rem; } .workspace .form-field > span { margin-bottom: .25rem; } }
+.workspace .card .empty-state { border: 0; box-shadow: none; background: transparent; }

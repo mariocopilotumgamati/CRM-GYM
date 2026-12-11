@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
+import { Wallet } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { RecordForm } from "@/components/record-form";
 
 type Shift = Prisma.CashShiftGetPayload<{ include: { actor: { select: { name: true } }; closingCorrections: { include: { actor: { select: { name: true } } } } } }>;
@@ -29,6 +31,6 @@ export function CashClosingHistory({ shifts, admin }: { shifts: Shift[]; admin: 
         </> : <p>El turno debe estar cerrado antes de registrar una corrección.</p>}
       </details>;
     })}
-    {!shifts.length && <p>Aún no hay turnos.</p>}
+    {!shifts.length && <EmptyState icon={Wallet} title="Aún no hay turnos" hint="Los turnos de caja abiertos y cerrados aparecerán aquí." />}
   </section>;
 }
