@@ -14,7 +14,7 @@
 - [ ] Pulido visual (09/12/2026): hecho tipografía (Plus Jakarta Sans y Inter, cifras tabulares), micro-interacciones y panel lateral de producto con vista previa, arrastrar foto, margen y aviso al guardar. Clientes (09/12/2026): panel lateral de alta con el mismo formulario y acción, búsqueda y filtros al instante, vista de tabla o tarjetas, acciones al pasar el mouse y panel de resumen. Sin correo, empresa ni etiquetas porque no existen en los datos; el resumen no muestra importes. Regla elegida: sin estados inventados (Borrador); solo Disponible/No disponible y Agotado derivado del stock.
 - [ ] Fase 6: nombre, publicación en la nube, respaldos y licencias. Hecho (08/12/2026): WhatsApp por Zernio probado con transporte simulado; alta/licencias (`gym:manage`), respaldos cifrados y `deploy:check` ya existían. Falta: nombre, servidor y dominio HTTPS, programar respaldos (requiere autorización) y envío real. Regla elegida: QR por enlace propio firmado de una hora, no en el almacenamiento público del proveedor.
   - [x] (08/12/2026) Nombre configurable, aviso de licencia y listado de gimnasios. Regla elegida: avisar solo a ADMIN cuando queden 15 días o menos; el vencimiento sigue bloqueando el acceso.
-  - [ ] Elegir nombre comercial, proveedor de nube y precio (decisión del propietario).
+  - [x] Proveedor de aplicación elegido: Vercel (11/12/2026); guía en [[despliegue-vercel]]. Base elegida: Supabase. Falta crear el proyecto, el nombre comercial y el precio.
   - [ ] Publicar con dominio HTTPS y activar respaldos programados (requiere autorización).
 - [x] Actualizar dos E2E antiguos a los formularios rápidos de cliente y producto.
 

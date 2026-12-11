@@ -1578,3 +1578,21 @@ html[data-theme="dark"] .control-icon { background: color-mix(in srgb, var(--acc
 .qr-steps li > div > strong { flex-basis:100%; color:var(--text-strong); }
 @media (max-width: 767px) { .qr-share-grid { grid-template-columns:1fr; justify-items:center; } .qr-share-form { width:100%; } .qr-steps .button { width:100%; justify-content:center; } }
 .qr-share-form textarea.input { min-height:8rem; height:auto; padding:.75rem; line-height:1.5; resize:vertical; }
+
+/* Skeletons de carga y truncado con tooltip. */
+.skeleton { display:block; border-radius:.625rem; background:linear-gradient(90deg, var(--soft) 25%, color-mix(in srgb, var(--soft) 55%, var(--panel)) 50%, var(--soft) 75%); background-size:200% 100%; animation:skeleton-shimmer 1.4s ease-in-out infinite; }
+@keyframes skeleton-shimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
+.skeleton-title { width:min(16rem,60%); height:1.75rem; margin-bottom:.625rem; }
+.skeleton-line { width:min(22rem,70%); height:.875rem; }
+.skeleton-button { width:8rem; height:2.5rem; border-radius:.75rem; }
+.skeleton-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(10rem,1fr)); gap:1rem; margin-bottom:1.5rem; }
+.skeleton-card { height:5.5rem; border-radius:1rem; }
+.skeleton-table { display:grid; gap:.875rem; padding:1.25rem; }
+.skeleton-row { display:flex; align-items:center; gap:1rem; }
+.skeleton-row .skeleton-line { flex:1; width:auto; }
+.skeleton-avatar { flex-shrink:0; width:2rem; height:2rem; border-radius:999px; }
+.skeleton-pill { flex-shrink:0; width:5rem; height:1.5rem; border-radius:999px; }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation:none; } }
+.data-table td { max-width:22rem; }
+.data-table td:not(.actions-cell) .name-button, .data-table td .truncate { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.data-table td .person-cell > span { min-width:0; }

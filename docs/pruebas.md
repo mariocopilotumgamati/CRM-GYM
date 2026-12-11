@@ -1,5 +1,11 @@
 # Pruebas
 
+## Skeletons de carga y truncado con tooltip — 10 de diciembre de 2026
+
+- `PageSkeleton` (`src/components/page-skeleton.tsx`) como `loading.tsx` en dashboard, reportes, caja, gastos, cobranza y notificaciones; respeta `prefers-reduced-motion`. Truncado con elipsis en celdas de tablas y nombre con tooltip en el directorio.
+- Decisión: **no** hay `loading.tsx` global. Con streaming, `notFound()` respondía 200 en los módulos ocultos (falló `simple-ui` en `/rutinas`); se retiró para conservar el 404 probado. Tampoco en rutas con `[id]`.
+- `build`, `npm test` (40), suite completa (24) y `--simple-ui` (16) aprobados. No se midió visualmente el skeleton (carga demasiado rápida en local).
+
 ## Enviar QR por WhatsApp desde Clientes (envío asistido) — 10 de diciembre de 2026
 
 - Ficha del cliente: sección «Enviar QR por WhatsApp» (también acceso rápido en la fila y en el panel del directorio). Bienvenida o reingreso (por defecto: reingreso si ya tuvo una membresía pagada vencida; editable), mensaje con nombre, gimnasio y vigencia, y tres pasos: abrir el chat del número del cliente (`wa.me`, registra un `AssistedMessage` PREPARED), adjuntar la imagen del QR con la hoja de compartir del teléfono (o descargarla) y «Ya lo envié» (MANUAL_REPORTED: lo declara el empleado, WhatsApp no lo confirma).

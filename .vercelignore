@@ -1,0 +1,12 @@
+backups
+uploads
+test-results
+.obsidian
+Bienvenido.md
+PROJECT_STATUS.md
+docs
+tests
+.env*
+!.env.example
+*.dump
+*.key

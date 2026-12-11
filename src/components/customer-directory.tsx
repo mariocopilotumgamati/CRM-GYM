@@ -67,7 +67,7 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
     {!visible.length && <EmptyState icon={Users} title="No se encontraron clientes" hint="Cambia la búsqueda o los filtros, o registra un socio nuevo con «Inscribir socio»." />}
     {!!visible.length && <div className="directory-views" data-view={view}><div className="card table-scroll directory-table"><table className="data-table"><thead><tr><th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
       <tbody>{visible.map(row => <tr key={row.id} className="is-clickable" onClick={() => open(row)}>
-        <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button></span></span></td>
+        <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" title={row.name} onClick={() => open(row)}>{row.name}</button></span></span></td>
         <td><span className="code-chip">{row.code}</span></td><td><span className="contact-cell"><Phone size={14} strokeWidth={1.75} aria-hidden="true" /><a className="record-link" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} onClick={event => event.stopPropagation()}>{row.phone}</a><CopyButton value={row.phone} label="teléfono" /></span></td>
         <td><span className={`pill pill-${row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}`}>{row.stateLabel}</span></td>
         <td className="actions-cell"><Actions row={row} open={() => open(row)} /></td>
