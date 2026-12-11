@@ -1,5 +1,11 @@
 # Pruebas
 
+## Endurecimiento de funciones para Supabase — 11 de diciembre de 2026
+
+- Migración `20261211000200_harden_functions`: fija `search_path` en dos funciones de protección del historial y retira EXECUTE de `public.rls_auto_enable()` (solo existe en Supabase) a `PUBLIC`, `anon` y `authenticated`.
+- `db:validate`, `typecheck` y `lint` aprobados. Suite de integración completa: 24 E2E aprobados y respaldo/restauración aprobados; `rls.integration` comprueba también el `search_path`.
+- No verificado: el REVOKE sobre `rls_auto_enable` (no existe en el clúster local). **Aún no aplicada a Supabase.**
+
 ## Migración RLS para Supabase — 11 de diciembre de 2026
 
 - Migración aplicada en el clúster temporal; `db:validate` aprobado. Nueva prueba `rls.integration` aprobada: ninguna tabla pública sin RLS y la aplicación sigue leyendo con el rol propietario.
