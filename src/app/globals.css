@@ -1644,3 +1644,14 @@ input[type="color"].input { max-width: 8rem; padding: .25rem; cursor: pointer; }
 .data-table td.actions-cell > * { display: inline-flex; align-items: center; vertical-align: middle; margin-left: .5rem; }
 /* Táctil: no hay hover, así que las acciones de fila siempre se ven. */
 @media (hover: none), (max-width: 767px) { .row-actions { opacity: 1; } .customer-card .row-actions { justify-content: flex-start; } }
+/* Cobranza y listas similares en celular: cada fila se convierte en tarjeta, sin desplazamiento horizontal. */
+@media (max-width: 767px) {
+  .stack-table, .stack-table tbody { display: block; width: 100%; min-width: 0; }
+  .stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack-table tr { display: grid; gap: .625rem; padding: 1rem; border-bottom: 1px solid var(--line); }
+  .stack-table tr:last-child { border-bottom: 0; }
+  .workspace .stack-table td { display: block; padding: 0; border: 0; max-width: none; }
+  .stack-table td.actions-cell { text-align: left; }
+  .stack-table td.actions-cell > * { margin-left: 0; margin-right: .5rem; }
+  .stack-table td.actions-cell .row-actions { flex-wrap: wrap; gap: .5rem; }
+}

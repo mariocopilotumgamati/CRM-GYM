@@ -51,7 +51,7 @@ export function CollectionsList({ rows, pendingTransfers }: { rows: CollectionRo
       {filters.map(([key, label]) => <button type="button" key={key} className="chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} <span className="chip-count">{count(key)}</span></button>)}
     </div>
     {!visible.length ? <EmptyState icon={Wallet} title={rows.length ? "Nada con esos filtros" : "Todo al día"} hint={rows.length ? "Cambia el filtro o la búsqueda." : "No hay membresías vencidas, por vencer ni solicitudes sin cobrar."} />
-      : <div className="card table-scroll"><table className="data-table"><thead><tr><th>Cliente</th><th>Membresía</th><th>Situación</th><th>Referencia</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+      : <div className="card table-scroll"><table className="data-table stack-table"><thead><tr><th>Cliente</th><th>Membresía</th><th>Situación</th><th>Referencia</th><th><span className="sr-only">Acciones</span></th></tr></thead>
         <tbody>{visible.map(row => <tr key={row.customerId}>
           <td><Link className="name-button" href={`/clientes/${row.customerId}`}>{row.name}</Link><span className="meta-line"><Phone size={14} strokeWidth={1.75} aria-hidden="true" />{row.phone}<CopyButton value={row.phone} label="teléfono" /></span></td>
           <td>{row.plan}<span className="meta-line">{row.kind === "pending" ? "Sin fecha de pago" : `Hasta ${day(row.endDate)}`}</span></td>
