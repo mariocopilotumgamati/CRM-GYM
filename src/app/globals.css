@@ -1596,3 +1596,26 @@ html[data-theme="dark"] .control-icon { background: color-mix(in srgb, var(--acc
 .data-table td { max-width:22rem; }
 .data-table td:not(.actions-cell) .name-button, .data-table td .truncate { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .data-table td .person-cell > span { min-width:0; }
+
+/* Sistema de diseño final: ritmo de espaciado, tarjetas, tipografía y avisos. Va al final para unificar las capas anteriores. */
+:root { --space-page: 2rem; --space-section: 1.5rem; --space-card: 1.5rem; --radius-card: 1rem; --shadow-card: 0 1px 2px color-mix(in srgb, #0f172a 6%, transparent), 0 1px 3px color-mix(in srgb, #0f172a 4%, transparent); }
+.workspace .main-content { padding: var(--space-page); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-section); align-content: start; }
+@media (max-width: 767px) { .workspace .main-content { padding: 1.25rem 1rem; gap: 1.25rem; } }
+.workspace .main-content > .page-heading { margin-bottom: 0; }
+.workspace .card { border-radius: var(--radius-card); box-shadow: var(--shadow-card); border-color: color-mix(in srgb, var(--line) 85%, transparent); }
+.workspace .record-card { padding: var(--space-card); margin-bottom: 0; }
+.workspace .card-header { padding: var(--space-card) var(--space-card) 1rem; }
+.workspace .page-heading h1 { font-size: 1.625rem; letter-spacing: -.02em; line-height: 1.25; }
+.workspace .page-heading p { margin-top: .25rem; font-size: .875rem; }
+.workspace .data-table th { padding: .75rem 1rem; }
+.workspace .data-table td { padding: .875rem 1rem; }
+.workspace .data-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, var(--soft)); }
+.kpi-value, .pos-total, .stock, .data-table td { font-variant-numeric: tabular-nums; }
+.mono, .code-chip, [class*="sku"], [class*="barcode"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.empty-state { padding: 3.5rem 1.5rem; gap: .625rem; }
+.empty-state > :last-child:not(p):not(strong):not(.empty-icon) { margin-top: .5rem; }
+/* Avisos flotantes (sonner) con la paleta del panel. */
+[data-sonner-toaster] { --normal-bg: var(--panel); --normal-text: var(--text-strong); --normal-border: var(--line); --border-radius: .875rem; font-family: var(--font-body), system-ui, sans-serif; }
+[data-sonner-toast] { box-shadow: 0 8px 24px color-mix(in srgb, #0f172a 12%, transparent); font-size: .875rem; }
+.home-calendar-grid { align-items: start; }
+@media (max-width: 767px) { .workspace .page-actions { width: 100%; } .workspace .page-actions > :is(.button, a, form, button) { flex: 1 1 100%; justify-content: center; } }

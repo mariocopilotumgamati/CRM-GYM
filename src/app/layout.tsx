@@ -17,5 +17,5 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Aplica el tema guardado antes de pintar para evitar el destello.
   const theme = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
-  return <html lang="es-GT" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: theme }} /></head><body>{children}<Toaster position="bottom-right" richColors /></body></html>;
+  return <html lang="es-GT" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: theme }} /></head><body>{children}<Toaster position="bottom-right" richColors closeButton visibleToasts={3} /></body></html>;
 }

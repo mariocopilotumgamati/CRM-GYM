@@ -1,5 +1,10 @@
 # Pruebas
 
+## Pulido visual global — 11 de diciembre de 2026
+
+- Solo presentación: capa final de diseño en `globals.css` (ritmo de espaciado, tarjetas, avisos), `Toaster` con botón de cierre y 8 esqueletos de carga nuevos (módulos ocultos excluidos: un `loading.tsx` cambiaba su 404).
+- Verificado: typecheck, lint, pruebas unitarias, build y `--simple-ui` (16 aprobadas) con capturas de escritorio y celular revisadas. Un desborde en Reportes (celular) detectado y corregido. La prueba de notas en línea de `customers-ui` falló de forma intermitente en 2 de 6 corridas (pasos distintos) y pasó sin cambios; causa no determinada.
+
 ## Restablecer acceso del administrador — 11 de diciembre de 2026
 
 - Nuevo modo `gym:manage -- reset-admin`. Probado en `licensing.integration` (contraseña corta rechazada, correo inexistente rechazado, cambio de contraseña y correo, auditoría). Suite completa: 24 E2E aprobados; typecheck y lint aprobados. No ejecutado contra Supabase por el asistente.
