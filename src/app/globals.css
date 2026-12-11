@@ -1634,3 +1634,11 @@ details.record-card[open] > summary { padding-bottom: 1rem; margin-bottom: 1rem;
 .workspace :is(h1,h2,h3,h4) { word-spacing: .12em; letter-spacing: -.01em; }
 @media (max-width: 767px) { .workspace .record-fields, .workspace .record-form { gap: .875rem; } .workspace .form-field > span { margin-bottom: .25rem; } }
 .workspace .card .empty-state { border: 0; box-shadow: none; background: transparent; }
+/* Reportes, Ajustes y Cobranza: ritmo vertical dentro de bloques y alineación de acciones. */
+.workspace .reports { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-section); }
+.workspace .reports > * { margin-top: 0; margin-bottom: 0; }
+.workspace .record-card > * + * { margin-top: .875rem; }
+.workspace .record-card > h2 + p { margin-top: .375rem; }
+input[type="color"].input { max-width: 8rem; padding: .25rem; cursor: pointer; }
+.data-table td.actions-cell { text-align: right; white-space: nowrap; }
+.data-table td.actions-cell > * { display: inline-flex; align-items: center; vertical-align: middle; margin-left: .5rem; }
