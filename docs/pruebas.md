@@ -1,5 +1,12 @@
 # Pruebas
 
+## Publicación en Vercel y Supabase — 11 de diciembre de 2026
+
+- Despliegue de producción `dpl_4yJ4bGueGdqLTkimeS2vogn75eh2` (commit `7d34661`): compilación correcta, estado READY, sin errores ni advertencias en los registros de ejecución.
+- Supabase: 29 migraciones, RLS en las 42 tablas, sin avisos de seguridad de nivel WARN. Revisado por el conector, solo lectura.
+- Inicio de sesión del administrador en producción: probado por el propietario, entró. Ninguna otra función se probó en producción.
+- No verificado: flujos de cobro, venta y entrada en producción, WhatsApp real, respaldos programados y restauración desde Supabase.
+
 ## Endurecimiento de funciones para Supabase — 11 de diciembre de 2026
 
 - Migración `20261211000200_harden_functions`: fija `search_path` en dos funciones de protección del historial y retira EXECUTE de `public.rls_auto_enable()` (solo existe en Supabase) a `PUBLIC`, `anon` y `authenticated`.

@@ -16,7 +16,8 @@
   - [x] (08/12/2026) Nombre configurable, aviso de licencia y listado de gimnasios. Regla elegida: avisar solo a ADMIN cuando queden 15 días o menos; el vencimiento sigue bloqueando el acceso.
   - [x] Proveedor de aplicación elegido: Vercel (11/12/2026); guía en [[despliegue-vercel]]. Base elegida: Supabase. Falta crear el proyecto, el nombre comercial y el precio.
   - [x] (11/12/2026) Migración RLS preparada para Supabase y probada en base aislada; falta aplicarla (con respaldo) y desactivar la Data API.
-  - [ ] Publicar con dominio HTTPS y activar respaldos programados (requiere autorización).
+  - [x] (11/12/2026) Publicado en Vercel + Supabase: https://crm-gym-three.vercel.app (HTTPS de Vercel); inicio de sesión del administrador verificado por el propietario con el pooler de transacciones (6543). Regla elegida: `DATABASE_URL` solo como variable sensible en Vercel; migraciones desde el equipo del operador por el pooler de sesión (5432).
+  - [ ] Pendiente: dominio propio, plan de pago de Vercel (el gratuito es no comercial), Data API de Supabase desactivada, respaldos programados, WhatsApp real y nombre comercial.
 - [x] Actualizar dos E2E antiguos a los formularios rápidos de cliente y producto.
 
 - [x] Envío asistido del QR por WhatsApp desde Clientes (10/12/2026). Regla elegida: abrir `wa.me` con el mensaje (PREPARED) y adjuntar el QR con la hoja de compartir; «Ya lo envié» solo declara el envío (MANUAL_REPORTED).
