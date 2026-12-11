@@ -1642,3 +1642,5 @@ details.record-card[open] > summary { padding-bottom: 1rem; margin-bottom: 1rem;
 input[type="color"].input { max-width: 8rem; padding: .25rem; cursor: pointer; }
 .data-table td.actions-cell { text-align: right; white-space: nowrap; }
 .data-table td.actions-cell > * { display: inline-flex; align-items: center; vertical-align: middle; margin-left: .5rem; }
+/* Táctil: no hay hover, así que las acciones de fila siempre se ven. */
+@media (hover: none), (max-width: 767px) { .row-actions { opacity: 1; } .customer-card .row-actions { justify-content: flex-start; } }
