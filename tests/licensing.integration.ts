@@ -12,5 +12,12 @@ test("operator licensing creates isolated gyms and audits renew/suspend/resume w
  assert.equal(run(["suspend",slug]),0);assert.equal((await db.gym.findUniqueOrThrow({where:{slug}})).isActive,false);assert.equal(run(["resume",slug]),0);
  assert.equal(run(["renew",slug,"2100-12-31"]),0);assert.notEqual(run(["renew",slug,"2099-12-31"]),0);
  assert.equal(run(["list"]),0);
- assert.equal(await db.auditLog.count({where:{gymId:gym.id}}),4);assert.equal(await db.user.count({where:{gymId:gym.id}}),1);
+ const before=(await db.user.findFirstOrThrow({where:{gymId:gym.id}})).passwordHash;
+ const reset=(args:string[],password:string)=>spawnSync(process.execPath,["--conditions=react-server","--import","tsx","scripts/manage-gym.ts",...args],{env:{...env,PROVISION_ADMIN_PASSWORD:password},windowsHide:true,stdio:"pipe"}).status;
+ assert.notEqual(reset(["reset-admin",slug,"operator@example.test"],"corta"),0);
+ assert.notEqual(reset(["reset-admin",slug,"nadie@example.test"],randomUUID()),0);
+ assert.equal(reset(["reset-admin",slug,"operator@example.test","nuevo@example.test"],randomUUID()),0);
+ const after=await db.user.findFirstOrThrow({where:{gymId:gym.id}});assert.notEqual(after.passwordHash,before);assert.equal(after.email,"nuevo@example.test");
+ assert.equal(await db.auditLog.count({where:{gymId:gym.id,action:"ADMIN_ACCESS_RESET"}}),1);
+ assert.equal(await db.auditLog.count({where:{gymId:gym.id}}),5);assert.equal(await db.user.count({where:{gymId:gym.id}}),1);
 });

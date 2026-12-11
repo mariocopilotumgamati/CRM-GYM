@@ -7,10 +7,25 @@ import {licenseDaysLeft} from "../src/lib/license";
 import {civilDate} from "../src/lib/membership-rules";
 const db=getDb();
 try{
- const [mode,slug,nameOrDate,date]=process.argv.slice(2);z.enum(["list","create","renew","suspend","resume"]).parse(mode);
+ const [mode,slug,nameOrDate,date]=process.argv.slice(2);z.enum(["list","create","renew","suspend","resume","reset-admin"]).parse(mode);
  if(mode==="list"){
   const gyms=await db.gym.findMany({orderBy:{slug:"asc"},select:{slug:true,name:true,isActive:true,licenseUntil:true}});
   for(const gym of gyms){const days=licenseDaysLeft(gym.licenseUntil);console.log([gym.slug,gym.name,!gym.isActive?"SUSPENDIDO":days===0?"VENCIDO":"ACTIVO",days===null?"sin vencimiento":`quedan ${days} días`].join(" | "));}
+ }else if(mode==="reset-admin"){
+  // reset-admin <slug> <correo actual> [correo nuevo]; la contraseña nueva llega por PROVISION_ADMIN_PASSWORD.
+  z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80).parse(slug);
+  const current=z.string().trim().toLowerCase().email().max(254).parse(nameOrDate);
+  const next=date?z.string().trim().toLowerCase().email().max(254).parse(date):current;
+  const passwordHash=await hashPassword(newPasswordSchema.parse(process.env.PROVISION_ADMIN_PASSWORD));
+  await db.$transaction(async tx=>{
+   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`license:${slug}`},0))`;
+   const gym=await tx.gym.findUniqueOrThrow({where:{slug}});
+   const admin=await tx.user.findFirstOrThrow({where:{gymId:gym.id,email:current,role:"ADMIN",isActive:true}});
+   await tx.user.update({where:{id:admin.id},data:{passwordHash,email:next}});
+   await tx.session.deleteMany({where:{gymId:gym.id,userId:admin.id}});
+   await tx.auditLog.create({data:{gymId:gym.id,action:"ADMIN_ACCESS_RESET",entity:"User",entityId:admin.id,metadata:{emailChanged:next!==current,operator:"local-cli"}}});
+  });
+  console.log("Acceso del administrador restablecido; sesiones anteriores cerradas.");
  }else{z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80).parse(slug);
  const until=mode==="create"||mode==="renew"?new Date(new Date(`${civilDate.parse(mode==="create"?date:nameOrDate)}T00:00:00-06:00`).getTime()+86400000):null;
  if(until&&until<=new Date())throw Error();

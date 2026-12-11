@@ -1,5 +1,9 @@
 # Pruebas
 
+## Restablecer acceso del administrador — 11 de diciembre de 2026
+
+- Nuevo modo `gym:manage -- reset-admin`. Probado en `licensing.integration` (contraseña corta rechazada, correo inexistente rechazado, cambio de contraseña y correo, auditoría). Suite completa: 24 E2E aprobados; typecheck y lint aprobados. No ejecutado contra Supabase por el asistente.
+
 ## Publicación en Vercel y Supabase — 11 de diciembre de 2026
 
 - Despliegue de producción `dpl_4yJ4bGueGdqLTkimeS2vogn75eh2` (commit `7d34661`): compilación correcta, estado READY, sin errores ni advertencias en los registros de ejecución.
