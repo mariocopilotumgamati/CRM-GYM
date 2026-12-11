@@ -1619,3 +1619,15 @@ html[data-theme="dark"] .control-icon { background: color-mix(in srgb, var(--acc
 [data-sonner-toast] { box-shadow: 0 8px 24px color-mix(in srgb, #0f172a 12%, transparent); font-size: .875rem; }
 .home-calendar-grid { align-items: start; }
 @media (max-width: 767px) { .workspace .page-actions { width: 100%; } .workspace .page-actions > :is(.button, a, form, button) { flex: 1 1 100%; justify-content: center; } }
+/* Productos y listas: el espaciado lo da la cuadrícula del contenido, no los márgenes sueltos. */
+.workspace .main-content > * { margin-top: 0; margin-bottom: 0; }
+details.record-card > summary { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; cursor: pointer; list-style: none; color: var(--text-strong); font-weight: 500; }
+details.record-card > summary::-webkit-details-marker { display: none; }
+details.record-card > summary::after { content: ""; margin-left: auto; width: .5rem; height: .5rem; border-right: 2px solid var(--text-soft); border-bottom: 2px solid var(--text-soft); transform: rotate(45deg); transition: transform .15s; }
+details.record-card[open] > summary::after { transform: rotate(-135deg); }
+details.record-card { transition: border-color .15s, box-shadow .15s; }
+details.record-card:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+details.record-card[open] > summary { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.product-thumb { border-radius: .5rem; background: var(--soft); margin-right: 0; }
+@media (max-width: 767px) { .product-toolbar { justify-content: stretch; } .product-toolbar .button { width: 100%; justify-content: center; } }
+.workspace .detail-sections h3, .workspace .drawer-group legend { letter-spacing: .06em; word-spacing: .15em; color: var(--muted); font-family: var(--font-body), system-ui, sans-serif; }

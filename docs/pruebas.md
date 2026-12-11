@@ -3,6 +3,7 @@
 ## Pulido visual global — 11 de diciembre de 2026
 
 - Solo presentación: capa final de diseño en `globals.css` (ritmo de espaciado, tarjetas, avisos), `Toaster` con botón de cierre y 8 esqueletos de carga nuevos (módulos ocultos excluidos: un `loading.tsx` cambiaba su 404).
+- Productos y Clientes: márgenes sueltos neutralizados (la cuadrícula da el espaciado), tarjetas de producto con indicador de apertura, botón «Nuevo producto» a todo el ancho en celular y rótulos de panel con espaciado corregido; paneles revisados con capturas.
 - Verificado: typecheck, lint, pruebas unitarias, build y `--simple-ui` (16 aprobadas) con capturas de escritorio y celular revisadas. Un desborde en Reportes (celular) detectado y corregido. La prueba de notas en línea de `customers-ui` falló de forma intermitente en 2 de 6 corridas (pasos distintos) y pasó sin cambios; causa no determinada.
 
 ## Restablecer acceso del administrador — 11 de diciembre de 2026
