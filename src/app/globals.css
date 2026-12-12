@@ -1664,3 +1664,6 @@ input[type="color"].input { max-width: 8rem; padding: .25rem; cursor: pointer; }
 .inline-edit-form .conflict-notice { flex-basis: 100%; }
 .conflict-draft { display: flex; align-items: flex-start; gap: .5rem; width: 100%; padding: .5rem .75rem; border-radius: .625rem; background: var(--panel); border: 1px dashed var(--line); color: var(--text-body); white-space: pre-wrap; overflow-wrap: anywhere; }
 .conflict-draft > span { flex: 1; min-width: 0; }
+/* Resumen de tarjeta desplegable a todo el ancho y chips con icono en una sola línea. */
+details.record-card > summary { width: 100%; box-sizing: border-box; }
+.chip { display: inline-flex; align-items: center; gap: .375rem; }
