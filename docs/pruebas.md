@@ -2,6 +2,7 @@
 
 ## Pulido visual global — 11 de diciembre de 2026
 
+- Cierre de pendientes visuales: el selector nativo de archivo (logo, foto de producto) tiene botón con estilo y texto en una línea, y los campos de formularios en cuadrícula ya no suman margen doble (se verificó con captura en Ajustes, 390 px).
 - Ventas, Planes y Ajustes revisados en celular con capturas: Ventas y Planes sin cambios; la tabla «Equipo del gimnasio» de Ajustes se muestra como tarjetas (`stack-table`) porque la columna Rol se cortaba. Pendiente menor: la separación entre campos de formularios en celular sigue algo amplia y el selector nativo de archivo se ve cortado.
 - Inicio y Productos revisados en celular (390 px) con capturas: indicadores de Inicio en dos columnas compactas, vista previa de «Agregar producto» compacta (antes ocupaba un tercio de la pantalla) y fila Nombre/Precio del producto en cuadrícula. Los datos de producto de la captura eran de prueba, en una base temporal.
 - Caja, Empleados y Gastos revisados en escritorio con capturas: el resumen de tarjetas desplegables ocupa todo el ancho (la línea bajo «Nuevo empleado» quedaba corta) y los chips con icono (método de pago del gasto) alinean icono y texto. La tarjeta «Gastos vigentes del período» muestra solo el importe; «Total vigente:» queda como texto para lectores de pantalla (la prueba de gastos lo comprueba por nombre accesible).

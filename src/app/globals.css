@@ -1686,3 +1686,7 @@ details.record-card > summary { width: 100%; box-sizing: border-box; }
   .workspace .home-card .kpi-label { font-size: .75rem; line-height: 1.3; }
   .workspace .home-card .kpi-value { font-size: 1.25rem; }
 }
+/* Selector de archivo legible y sin márgenes dobles entre campos de formularios en cuadrícula. */
+.workspace input[type="file"].input { padding: .5rem .75rem; font-size: .8125rem; color: var(--muted); }
+.workspace input[type="file"].input::file-selector-button { margin-right: .75rem; padding: .375rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+.workspace :is(.record-form, .record-fields) > .form-field { margin-bottom: 0; }
