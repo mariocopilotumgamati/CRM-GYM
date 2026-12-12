@@ -46,7 +46,7 @@ export function CollectionsList({ rows, pendingTransfers }: { rows: CollectionRo
       {pendingTransfers !== null && <Link href="/pagos" className="card kpi-mini kpi-link"><span className="kpi-mini-icon tone-warn"><Clock size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Transferencias por aprobar</small><strong>{pendingTransfers}</strong></div></Link>}
     </div>
     <div className="directory-bar">
-      <div className="directory-search"><Search size={16} aria-hidden="true" /><input className="input" value={text} onChange={e => setText(e.target.value)} placeholder="Buscar por nombre, teléfono o código" aria-label="Buscar en cobranza" maxLength={100} /></div>
+      <div className="directory-search"><Search size={16} aria-hidden="true" /><input className="input" value={text} onChange={e => setText(e.target.value)} placeholder="Nombre, teléfono o código" aria-label="Buscar en cobranza" maxLength={100} /></div>
     </div>
     <div className="chips" role="group" aria-label="Filtrar cobranza">
       {filters.map(([key, label]) => <button type="button" key={key} className="chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} <span className="chip-count">{count(key)}</span></button>)}

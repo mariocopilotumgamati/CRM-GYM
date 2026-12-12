@@ -47,7 +47,7 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
     <div className="directory-bar">
       <form className="directory-search" role="search">
         <Search size={16} aria-hidden="true" />
-        <input className="input" name="q" value={text} onChange={event => setText(event.target.value)} maxLength={100} placeholder="Buscar por nombre, teléfono o código" aria-label="Buscar clientes" />
+        <input className="input" name="q" value={text} onChange={event => setText(event.target.value)} maxLength={100} placeholder="Nombre, teléfono o código" aria-label="Buscar clientes" />
         {archived && <input type="hidden" name="status" value="archived" />}
         {text && <button type="button" className="directory-clear" onClick={() => setText("")} aria-label="Limpiar búsqueda"><X size={14} aria-hidden="true" /></button>}
       </form>

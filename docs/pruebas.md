@@ -2,6 +2,7 @@
 
 ## Pulido visual global — 11 de diciembre de 2026
 
+- Dashboard y Clientes revisados en celular con capturas (lista, renovar, inscribir): sin desbordes ni cortes; solo se acortó el texto de ayuda de los buscadores de Clientes, Productos y Cobranza porque se cortaba a 390 px.
 - Cierre de pendientes visuales: el selector nativo de archivo (logo, foto de producto) tiene botón con estilo y texto en una línea, y los campos de formularios en cuadrícula ya no suman margen doble (se verificó con captura en Ajustes, 390 px).
 - Ventas, Planes y Ajustes revisados en celular con capturas: Ventas y Planes sin cambios; la tabla «Equipo del gimnasio» de Ajustes se muestra como tarjetas (`stack-table`) porque la columna Rol se cortaba. Pendiente menor: la separación entre campos de formularios en celular sigue algo amplia y el selector nativo de archivo se ve cortado.
 - Inicio y Productos revisados en celular (390 px) con capturas: indicadores de Inicio en dos columnas compactas, vista previa de «Agregar producto» compacta (antes ocupaba un tercio de la pantalla) y fila Nombre/Precio del producto en cuadrícula. Los datos de producto de la captura eran de prueba, en una base temporal.
