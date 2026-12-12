@@ -12,7 +12,6 @@ export function reportFilters(input: unknown = {}) {
   if (!parsed.success) throw new AppError("FILTERS", "Revisa empleado, método, búsqueda (máximo 100 caracteres) y página.", 400);
   return parsed.data;
 }
-export type ReportFilters = z.infer<typeof schema>;
 export const REPORT_PAGE_SIZE = 25;
 
 export function csvCell(value: string) {

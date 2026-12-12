@@ -124,7 +124,7 @@ export function bestPromotionQuote(
     baseTotal: fromCents(baseCents),
     appliedTotal: fromCents(baseCents - discount),
     discountAmount: fromCents(discount),
-    itemDiscounts: items.map((item, index) => ({
+    itemDiscounts: items.map((_item, index) => ({
       quantity: best?.quantities[index] ?? 0,
       amount: fromCents(itemDiscounts[index]),
     })),
