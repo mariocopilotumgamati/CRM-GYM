@@ -11,6 +11,18 @@ export function ProductScanner({ purpose, onProduct, disabled=false, onBusy }: {
   const [error,setError] = useState(false);
   useEffect(()=>{callbacks.current={onProduct,onBusy};},[onProduct,onBusy]);
   useEffect(()=>{input.current?.focus();},[]);
+  /** Un lector USB "teclea" el código: si el cursor no está en un campo de texto, la lectura se redirige a este campo. */
+  useEffect(()=>{
+    function redirect(e:KeyboardEvent){
+      if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1||e.key===" ")return;
+      const el=document.activeElement;
+      if(el instanceof HTMLTextAreaElement||el instanceof HTMLSelectElement||(el instanceof HTMLElement&&el.isContentEditable))return;
+      if(el instanceof HTMLInputElement&&!["checkbox","radio","button","submit","reset","file","color","range"].includes(el.type))return;
+      if(input.current&&!input.current.disabled)input.current.focus();
+    }
+    document.addEventListener("keydown",redirect);
+    return()=>document.removeEventListener("keydown",redirect);
+  },[]);
   function scan(code:string) {
     if (!code.trim()) return;
     count.current++; callbacks.current.onBusy?.(true);
@@ -29,5 +41,5 @@ export function ProductScanner({ purpose, onProduct, disabled=false, onBusy }: {
     e.preventDefault();e.stopPropagation();
     if(disabled)return;
     const code=e.currentTarget.value;e.currentTarget.value="";scan(code);
-  }}/></label><small>El lector USB debe terminar con Enter. Cada lectura consulta el servidor.</small>{message&&<p role={error?"alert":"status"} className={error?"form-error":undefined}>{message}</p>}</div>;
+  }}/></label><small>Escanea en cualquier momento: el código se agrega solo. El lector USB debe terminar con Enter.</small>{message&&<p role={error?"alert":"status"} className={error?"form-error":undefined}>{message}</p>}</div>;
 }

@@ -2,6 +2,7 @@
 
 ## Pulido visual global — 11 de diciembre de 2026
 
+- Lector de código de barras: en Ventas, si el cursor no está en un campo de texto, lo que «teclea» el lector se redirige al campo de escaneo (cubierto en `--barcode-browser`). Causa raíz corregida: los esqueletos de carga de Clientes, Productos, Pagos y Ventas cubrían también las páginas de detalle, y un registro ajeno respondía 200 en vez de 404 (la prueba de etiquetas ya fallaba por eso). Las listas y sus esqueletos pasaron a un grupo de rutas `(lista)`; las URL no cambian.
 - Venta más rápida: en Ventas, Enter en el buscador agrega al carrito el producto con SKU exacto o el único resultado y limpia la búsqueda; el tope de stock y el resto de reglas siguen en el servidor y en `setQuantity`. Cubierto en la prueba «inventory product entry and cash sale» (`E2E_GREP`). La confirmación de efectivo recibido sigue siendo obligatoria.
 - Mejoras: acciones de Clientes con texto corto (Llamar, Renovar, QR, Resumen, Perfil; el nombre accesible no cambia); mensajes de WhatsApp del QR más cortos y textos de la tarjeta de envío simplificados (el envío sigue siendo manual y nunca se probó contra WhatsApp real); botones de Reportes con relleno horizontal. Sin cambios de lógica de negocio.
 - Dashboard y Clientes revisados en celular con capturas (lista, renovar, inscribir): sin desbordes ni cortes; solo se acortó el texto de ayuda de los buscadores de Clientes, Productos y Cobranza porque se cortaba a 390 px.

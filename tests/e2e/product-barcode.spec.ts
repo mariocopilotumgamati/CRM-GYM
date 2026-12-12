@@ -28,6 +28,8 @@ test("product barcode USB scans beyond 500, exact lookup, admin labels and stock
     await expect(page.getByLabel("Cantidad ZZZ Scanner target")).toHaveValue("3");
     await expect(page.getByText("Total: Q 0.90",{exact:true})).toBeVisible();await expect(scan).toBeFocused();
     await scan.fill("Exact-SKU");await scan.press("Enter");await expect(page.getByLabel("Cantidad ZZZ Scanner target")).toHaveValue("4");
+    await page.getByRole("heading",{name:"Vender"}).click();await expect(scan).not.toBeFocused();
+    await page.keyboard.type("000000123456");await page.keyboard.press("Enter");await expect(page.getByLabel("Cantidad ZZZ Scanner target")).toHaveValue("5");
     await scan.fill("exact-sku");await scan.press("Enter");await expect(page.locator('p[role="alert"]')).toContainText("SKU exacto");
     expect((await db.query('SELECT count(*)::int AS n FROM "Sale" WHERE "gymId"=$1',[admin.gymId])).rows[0].n).toBe(0);
     expect((await page.request.get("/api/products/lookup?code=Exact-SKU&purpose=stock")).status()).toBe(403);
