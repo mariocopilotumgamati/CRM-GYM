@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
+import { ActionError } from "@/components/action-error";
 
 type Target = { id: string; label: string };
 type PromotionItem = { productId: string | null; planId: string | null; quantity: number };
@@ -87,7 +88,7 @@ export function PromotionForm({
     </div>
     {targetKind === "product" && <Button type="button" variant="outline" disabled={rows.length >= 50} onClick={() => setRows(current => [...current, { targetId: "", quantity: 1 }])}>Agregar producto al combo</Button>}
     <p className="record-help">Solo se aplica la mejor oferta vigente. No se combinan promociones; el precio final se recalcula en el servidor.</p>
-    {state.error && <p className="form-error" role="alert">{state.error}</p>}
+    <ActionError state={state} />
     <Button disabled={pending || !targets.length}>{pending ? "Guardando…" : promotion ? "Guardar cambios" : "Crear promoción"}</Button>
   </form>;
 }

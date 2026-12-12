@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ProductScanner } from "@/components/product-scanner";
 import type { ScannedProduct } from "@/lib/product-barcode";
 import { bestPromotionQuote, type PromotionOffer } from "@/lib/promotion-rules";
+import { ActionError } from "@/components/action-error";
 type Product = { id: string; sku: string; name: string; category?: string; minimumStock?: number; price: string; stock: number; version: number; image?: string | null };
 export function SaleForm({ products, promotions, requestKey }: { products: Product[]; promotions: PromotionOffer[]; requestKey: string }) {
   const [state, action, pending] = useActionState(operationAction, {});
@@ -84,7 +85,7 @@ export function SaleForm({ products, promotions, requestKey }: { products: Produ
         <label className="form-field"><span>Referencia</span><input className="input" name="reference" required minLength={3} maxLength={120} disabled={pending} /></label>
         <label className="form-field"><span>Comprobante PNG/JPEG (máximo 2 MB)</span><input className="input" name="evidence" type="file" accept="image/png,image/jpeg" required disabled={pending} /></label>
       </>}
-      {state.error && <p className="form-error" role="alert">{state.error}</p>}
+      <ActionError state={state} />
       <Button className="pos-submit" disabled={busy || !items.length}>{pending ? "Registrando…" : method === "CASH" ? "Confirmar venta" : "Registrar transferencia pendiente"}</Button>
     </div>
   </form>;

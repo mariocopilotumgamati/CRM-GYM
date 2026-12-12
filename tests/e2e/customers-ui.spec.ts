@@ -285,3 +285,23 @@ test("edición en línea: si el registro cambió, muestra un aviso claro y recar
   await expect(page.locator(".inline-edit-value").getByText("Nota de otra persona")).toBeVisible();
   await expect(notice).toHaveCount(0);
 });
+
+test("formulario completo: si el plan cambió, muestra el aviso de conflicto y recargar trae la versión actual", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  const planId = `cfp-${suffix}`, name = `Plan conflicto ${suffix}`;
+  await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1,$2,$3,30,100,now())', [planId, gym, name]);
+  await login(page);
+  await page.goto("/planes");
+  const card = page.locator("details", { hasText: name });
+  await card.locator("summary").click();
+  await card.getByLabel("Nombre del plan").fill(`${name} editado`);
+  // Otro guardado cambia la versión mientras el formulario sigue abierto.
+  await db.query('UPDATE "MembershipPlan" SET price=150, version=version+1 WHERE id=$1', [planId]);
+  await card.getByRole("button", { name: "Guardar", exact: true }).click();
+  const notice = page.getByRole("alert").filter({ hasText: "Este registro cambió mientras lo llenabas." });
+  await expect(notice).toBeVisible();
+  expect((await db.query('SELECT name, price::text AS price FROM "MembershipPlan" WHERE id=$1', [planId])).rows[0]).toEqual({ name, price: "150.00" });
+  await page.getByRole("button", { name: "Recargar la página" }).click();
+  await expect(page.locator("details", { hasText: name }).locator(".money")).toHaveText("Q 150.00");
+  await expect(page.getByRole("alert").filter({ hasText: "cambió mientras" })).toHaveCount(0);
+});

@@ -4,6 +4,7 @@ import { operationAction } from "@/app/(workspace)/operations";
 import { ProductScanner } from "@/components/product-scanner";
 import { Button } from "@/components/ui/button";
 import type { ScannedProduct } from "@/lib/product-barcode";
+import { ActionError } from "@/components/action-error";
 
 export function InventoryScanner() {
   const [state,action,pending]=useActionState(operationAction,{});
@@ -27,7 +28,7 @@ export function InventoryScanner() {
       <label>Tipo de ajuste<select className="input" value={direction} disabled={pending||scanning} onChange={e=>setDirection(Number(e.target.value))}><option value={1}>Entrada</option><option value={-1}>Salida</option></select></label>
       <label>Unidades a ajustar<input className="input" type="number" required min="1" max="1000000" step="1" value={selection.quantity} disabled={pending||scanning} onChange={e=>update({...selection,quantity:Math.max(1,Math.min(1000000,Math.trunc(Number(e.target.value)||1)))})}/></label>
       <label>Motivo del ajuste<input className="input" name="reason" minLength={10} maxLength={500} required disabled={pending}/></label>
-      {state.error&&<p role="alert" className="form-error">{state.error}</p>}
+      <ActionError state={state} />
       <Button disabled={pending||scanning}>Registrar movimiento escaneado</Button><Button type="button" variant="outline" disabled={pending||scanning} onClick={()=>{update(null);setDirection(1);}}>Descartar ajuste</Button>
     </form>}
   </section>;

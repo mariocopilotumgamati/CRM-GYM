@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
+import { ActionError } from "@/components/action-error";
 
 type Item = { id: string; name: string; price: string; available: number };
 export function CompensationForm({ source, sourceId, original, remaining, method, revision, requestKey, items }: {
@@ -33,7 +34,7 @@ export function CompensationForm({ source, sourceId, original, remaining, method
     <label>Motivo de compensación<input className="input" name="reason" minLength={10} maxLength={500} required disabled={pending}/></label>
     {method === "TRANSFER" ? <label>Referencia del reintegro bancario<input className="input" name="reference" minLength={3} maxLength={120} required disabled={pending}/></label> : <p>Salida del turno ADMIN abierto actual, con saldo suficiente. No modifica el turno ni el cierre del cobro original.</p>}
     <label className="record-checkbox"><input name="acknowledged" type="checkbox" required disabled={pending}/>Confirmo el reintegro realizado por el método original y las unidades indicadas; no es una solicitud ni un envío automático.</label>
-    {state.error && <p className="form-error" role="alert">{state.error}</p>}
+    <ActionError state={state} />
     <Button disabled={pending || (source === "SALE" && kind !== "VOID" && !selected.length)}>{pending ? "Guardando…" : "Registrar compensación"}</Button>
   </form>;
 }

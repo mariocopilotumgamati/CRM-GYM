@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
 import { bestPromotionQuote, type PromotionOffer } from "@/lib/promotion-rules";
+import { ActionError } from "@/components/action-error";
 
 type Plan = { id: string; name: string; durationDays: number; price: string };
 
@@ -38,7 +39,7 @@ export function MembershipRequestForm({
       <label className="form-field"><span>Fecha de inicio</span><input className="input" name="startDate" type="date" defaultValue={startDate} required disabled={pending} /></label>
     </div>
     {plan && quote && <p className="record-help">Precio lista Q {plan.price}{quote.promotionId ? ` · ${quote.promotionName} · descuento Q ${quote.discountAmount}` : ""} · Total a cobrar Q {quote.appliedTotal}. El servidor recalcula el precio y pide revisión si la oferta cambia.</p>}
-    {state.error && <p role="alert" className="form-error">{state.error}</p>}
+    <ActionError state={state} />
     <Button disabled={pending || !plan}>{pending ? "Guardando…" : "Crear solicitud"}</Button>
   </form>;
 }

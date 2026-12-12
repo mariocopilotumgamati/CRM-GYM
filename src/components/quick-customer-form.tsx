@@ -5,6 +5,7 @@ import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, Phone, UserRound } from "lucide-react";
 import { bestPromotionQuote, type PromotionOffer } from "@/lib/promotion-rules";
+import { ActionError } from "@/components/action-error";
 
 type Plan = { id: string; name: string; durationDays: number; price: string };
 type Props = {
@@ -66,7 +67,7 @@ export function QuickCustomerForm({ plans, promotions, startDate, requestKey, pa
         <label className="form-field"><span>Comprobante PNG/JPEG (máximo 2 MB)</span><input className="input" name="evidence" type="file" accept="image/png,image/jpeg" required disabled={pending} /></label>
       </>}
     </>}
-    {state.error && <p role="alert" className="form-error">{state.error}</p>}
+    <ActionError state={state} />
     <Button className="quick-entry-submit" disabled={pending || (!!customer && !plan)} type="submit">{pending ? "Guardando…" : !plan ? "Agregar cliente" : customer ? "Renovar y cobrar" : "Inscribir y cobrar"}</Button>
   </form>;
 }

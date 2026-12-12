@@ -5,6 +5,7 @@ import { Banknote, Check, Landmark, Plus, Receipt, X } from "lucide-react";
 import { toast } from "sonner";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
+import { ActionError } from "@/components/action-error";
 
 type Props = { requestKey: string; today: string; categories: string[] };
 const FLAG = "expense-submitted";
@@ -67,7 +68,7 @@ export function ExpenseDrawer({ requestKey, today, categories }: Props) {
           {amount > 0 && !errors.amount && <p className="margin-note" aria-live="polite"><Check size={14} aria-hidden="true" /> Se registrará <strong>Q {amount.toFixed(2)}</strong> en {values.category.trim() || "…"} · {method === "CASH" ? "efectivo" : "transferencia"}.</p>}
         </div>
         <footer className="drawer-footer">
-          {state.error && <p role="alert" className="form-error">{state.error}</p>}
+          <ActionError state={state} />
           <Button type="button" variant="outline" onClick={() => dialog.current?.close()}>Cancelar</Button>
           <Button className="quick-entry-submit" disabled={pending} type="submit">{pending ? "Guardando…" : "Registrar gasto"}</Button>
         </footer>

@@ -6,6 +6,7 @@ import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
 import { Check, ImagePlus, PackagePlus, Plus, Trash2, X } from "lucide-react";
 import { BarcodeField } from "@/components/barcode-field";
+import { ActionError } from "@/components/action-error";
 
 const MAX_IMAGE = 1024 * 1024;
 const money = (value: number) => value.toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -124,7 +125,7 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
           </aside>
         </div>
         <footer className="drawer-footer">
-          {state.error && <p role="alert" className="form-error">{state.error}</p>}
+          <ActionError state={state} />
           <Button type="button" variant="outline" onClick={() => dialog.current?.close()}>Cancelar</Button>
           <Button className="quick-entry-submit" disabled={pending || invalid} type="submit">{pending ? "Guardando…" : "Agregar producto"}</Button>
         </footer>

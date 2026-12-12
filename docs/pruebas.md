@@ -2,6 +2,7 @@
 
 ## Pulido visual global — 11 de diciembre de 2026
 
+- Aviso de conflicto extendido: componente compartido `ActionError` en los 10 formularios que usan `operationAction` (cliente rápido, producto, venta, promoción, solicitud de membresía, gasto, compensación, escáner de inventario, cobranza y formularios genéricos). Los formularios completos no conservan lo escrito tras un error (React restablece los campos sin control), por eso su texto pide recargar y repetir el cambio. Prueba nueva con un plan editado mientras otra persona lo cambió; suite 18/18 en tres corridas. Los formularios que usan otras acciones (portal del socio, clases, rutinas, acceso) no devuelven `code` y conservan su mensaje simple.
 - Edición en línea con conflicto de versión: `operationAction` devuelve además `code`; `InlineEdit` muestra «Este dato cambió mientras lo editabas», conserva el texto escrito (con botón de copiar) y ofrece «Recargar la página». Prueba nueva en `customers-ui`; suite 17/17 en tres corridas. Hallazgo: React restablece el campo tras un error, por eso el borrador se guarda aparte.
 - Prueba intermitente de notas (`customers-ui`): causa hallada, era una carrera de la prueba (editaba antes de que llegara la página redirigida tras el primer guardado y enviaba la `version` anterior; el bloqueo optimista la rechaza). Reproducida con 2,5 s de retraso (0/6 aprobadas) y resuelta esperando la respuesta del guardado (6/6). No era defecto del componente ni de `loading.tsx`.
 

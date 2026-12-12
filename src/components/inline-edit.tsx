@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Check, Pencil, RefreshCw, X } from "lucide-react";
+import { Check, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 import { operationAction } from "@/app/(workspace)/operations";
+import { ActionError } from "@/components/action-error";
 import { CopyButton } from "@/components/copy-button";
 
 type Props = {
@@ -31,13 +32,8 @@ export function InlineEdit({ operation, name, value, label, children, hidden, ty
       : <input className="input" name={name} defaultValue={value} maxLength={maxLength} type={type} inputMode={type === "number" ? "decimal" : undefined} step={type === "number" ? "0.01" : undefined} min={type === "number" ? "0" : undefined} aria-label={label} onChange={event => setDraft(event.target.value)} required autoFocus />}
     <button type="submit" className="inline-edit-ok" disabled={pending} aria-label={`Guardar ${label}`} title="Guardar"><Check size={16} strokeWidth={1.75} aria-hidden="true" /></button>
     <button type="button" className="inline-edit-cancel" onClick={() => setEditing(false)} aria-label="Cancelar" title="Cancelar"><X size={16} strokeWidth={1.75} aria-hidden="true" /></button>
-    {state.code === "CONFLICT"
-      ? <div role="alert" className="form-error conflict-notice">
-        <strong>Este dato cambió mientras lo editabas.</strong>
-        <p>Otro guardado reciente actualizó el registro, por eso no se aplicó tu cambio. Copia tu texto antes de recargar para ver la versión actual.</p>
-        <div className="conflict-draft"><span>{draft}</span><CopyButton value={draft} label="tu texto" /></div>
-        <button type="button" className="button button-outline button-default" onClick={() => window.location.reload()}><RefreshCw size={14} strokeWidth={1.75} aria-hidden="true" /> Recargar la página</button>
-      </div>
-      : state.error && <p role="alert" className="form-error">{state.error}</p>}
+    <ActionError state={state} title="Este dato cambió mientras lo editabas." hint="Otro guardado reciente actualizó el registro, por eso no se aplicó tu cambio. Copia tu texto antes de recargar para ver la versión actual.">
+      <div className="conflict-draft"><span>{draft}</span><CopyButton value={draft} label="tu texto" /></div>
+    </ActionError>
   </form>;
 }

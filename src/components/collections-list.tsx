@@ -9,6 +9,7 @@ import { StatusPill } from "@/components/status-pill";
 import { operationAction } from "@/app/(workspace)/operations";
 import { useActionState } from "react";
 import type { CollectionRow } from "@/services/collections";
+import { ActionError } from "@/components/action-error";
 
 const filters = [["all", "Todos"], ["overdue", "Vencidas"], ["soon", "Vencen en 7 días"], ["pending", "Por cobrar"]] as const;
 const kindPill = { overdue: ["REJECTED", "Vencida"], soon: ["PENDING", "Por vencer"], pending: ["INFO", "Por cobrar"] } as const;
@@ -23,7 +24,7 @@ function Reminder({ row }: { row: CollectionRow }) {
     <input type="hidden" name="operation" value="message" /><input type="hidden" name="customerId" value={row.customerId} />
     <input type="hidden" name="requestKey" value={row.messageKey} /><input type="hidden" name="body" value={row.message} />
     <button type="submit" className="row-action row-action-label" disabled={pending} title="Prepara el mensaje para revisarlo antes de enviarlo"><MessageCircle size={14} strokeWidth={1.75} aria-hidden="true" /> {pending ? "Preparando…" : "Avisar"}</button>
-    {state.error && <p role="alert" className="form-error">{state.error}</p>}
+    <ActionError state={state} />
   </form>;
 }
 
