@@ -1655,3 +1655,7 @@ input[type="color"].input { max-width: 8rem; padding: .25rem; cursor: pointer; }
   .stack-table td.actions-cell > * { margin-left: 0; margin-right: .5rem; }
   .stack-table td.actions-cell .row-actions { flex-wrap: wrap; gap: .5rem; }
 }
+/* Reportes en celular: una columna para que los importes no se partan. */
+.report-payment-row strong, .report-metric-number, .report-metric .money { white-space: nowrap; }
+@media (max-width: 520px) { .workspace .report-summary-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .workspace .report-dashboard .card > .button, .workspace .report-dashboard .card > a.button { white-space: normal; width: 100%; justify-content: center; text-align: center; } }
