@@ -23,6 +23,6 @@ export async function QrWhatsappStatus({ ctx, customerId }: { ctx: AuthContext; 
     {process.env.WHATSAPP_SEND_ENABLED !== "true" && <p>Envíos deshabilitados: la cola no contacta a WhatsApp.</p>}
     {!configured && <p>Falta configurar la plantilla de bienvenida; utiliza el flujo manual.</p>}
     {eligible && configured && !blocked && <RecordForm operation="qr-whatsapp" hidden={{ customerId, qrVersion: String(customer.qrVersion), previousId: latest?.id ?? "", requestKey: randomUUID() }} fields={[]} submit="Reenviar QR"><p>Encola la bienvenida con tu QR actual; encolar no confirma envío.</p></RecordForm>}
-    <p>Para el envío manual, descarga el PNG en la tarjeta QR y adjúntalo al mensaje preparado. Si el resultado es desconocido, revisa primero en Meta para evitar duplicados.</p>
+    <p>Envío manual: descarga el QR y adjúntalo al mensaje. Si el resultado es incierto, revisa antes en Meta para no duplicar.</p>
   </section>;
 }

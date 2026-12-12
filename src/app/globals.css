@@ -1690,3 +1690,8 @@ details.record-card > summary { width: 100%; box-sizing: border-box; }
 .workspace input[type="file"].input { padding: .5rem .75rem; font-size: .8125rem; color: var(--muted); }
 .workspace input[type="file"].input::file-selector-button { margin-right: .75rem; padding: .375rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
 .workspace :is(.record-form, .record-fields) > .form-field { margin-bottom: 0; }
+/* Acciones de Clientes con texto: icono + etiqueta corta. */
+.row-actions .row-action { width: auto; padding: 0 .625rem; display: inline-flex; align-items: center; gap: .375rem; font-size: .8125rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
+@media (max-width: 767px) { .customer-card .row-actions { flex-wrap: wrap; gap: .5rem; } }
+/* Reportes: los botones sin clase de tamaño quedaban sin relleno horizontal. */
+.workspace .reports .button:not(.button-sm):not(.button-icon) { padding: .5rem 1rem; min-height: 2.5rem; }

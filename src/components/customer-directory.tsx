@@ -22,11 +22,11 @@ const matches = (row: DirectoryRow, key: string) => key === "all" || (key === "i
 function Avatar({ row }: { row: DirectoryRow }) { return <i className={`avatar avatar-${hue(row.id)}`} aria-hidden="true">{row.initials}</i>; }
 function Actions({ row, open }: { row: DirectoryRow; open: () => void }) {
   return <span className="row-actions" onClick={event => event.stopPropagation()}>
-    <a className="row-action" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${row.name}`} title="Llamar"><Phone size={15} aria-hidden="true" /></a>
-    {row.active && <Link className="row-action" href={`/clientes/nuevo?customer=${row.id}`} aria-label={`Renovar a ${row.name}`} title="Renovar y cobrar"><RefreshCw size={15} aria-hidden="true" /></Link>}
-    {row.active && row.consent && row.whatsapp && <Link className="row-action" href={`/clientes/${row.id}#whatsapp`} aria-label={`Enviar QR por WhatsApp a ${row.name}`} title="Enviar QR por WhatsApp"><MessageCircle size={15} aria-hidden="true" /></Link>}
-    <button type="button" className="row-action" onClick={open} aria-label={`Ver resumen de ${row.name}`} title="Ver resumen"><Search size={15} aria-hidden="true" /></button>
-    <Link className="row-action" href={`/clientes/${row.id}`} aria-label={`Abrir perfil de ${row.name}`} title="Perfil y edición"><UserRound size={15} aria-hidden="true" /></Link>
+    <a className="row-action" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${row.name}`} title="Llamar"><Phone size={15} aria-hidden="true" /><span>Llamar</span></a>
+    {row.active && <Link className="row-action" href={`/clientes/nuevo?customer=${row.id}`} aria-label={`Renovar a ${row.name}`} title="Renovar y cobrar"><RefreshCw size={15} aria-hidden="true" /><span>Renovar</span></Link>}
+    {row.active && row.consent && row.whatsapp && <Link className="row-action" href={`/clientes/${row.id}#whatsapp`} aria-label={`Enviar QR por WhatsApp a ${row.name}`} title="Enviar QR por WhatsApp"><MessageCircle size={15} aria-hidden="true" /><span>QR</span></Link>}
+    <button type="button" className="row-action" onClick={open} aria-label={`Ver resumen de ${row.name}`} title="Ver resumen"><Search size={15} aria-hidden="true" /><span>Resumen</span></button>
+    <Link className="row-action" href={`/clientes/${row.id}`} aria-label={`Abrir perfil de ${row.name}`} title="Perfil y edición"><UserRound size={15} aria-hidden="true" /><span>Perfil</span></Link>
   </span>;
 }
 

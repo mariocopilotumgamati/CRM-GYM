@@ -9,8 +9,8 @@ const until = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("
 export function qrMessageText(kind: QrMessageKind, input: { name: string; gym: string; validUntil?: string | null }) {
   const vigencia = input.validUntil ? ` Tu membresía está vigente hasta el ${until(input.validUntil)}.` : "";
   return kind === "welcome"
-    ? `Hola ${input.name}, ¡bienvenido/a a ${input.gym}! 💪 Te enviamos tu código QR personal: muéstralo en recepción cada vez que vengas.${vigencia} ¡Te esperamos!`
-    : `Hola ${input.name}, ¡qué gusto tenerte de vuelta en ${input.gym}! 💪 Este es tu código QR para volver a entrar: muéstralo en recepción.${vigencia} ¡Nos vemos pronto!`;
+    ? `Hola ${input.name}, ¡bienvenido/a a ${input.gym}! 💪 Aquí está tu QR: muéstralo en recepción para entrar.${vigencia}`
+    : `Hola ${input.name}, ¡qué gusto tenerte de vuelta en ${input.gym}! 💪 Aquí está tu QR: muéstralo en recepción para entrar.${vigencia}`;
 }
 /** Reingreso si ya tuvo una membresía pagada que terminó antes de hoy; de lo contrario, bienvenida. */
 export function defaultQrKind(history: { endDate: Date; paid: boolean }[], today: string): QrMessageKind {

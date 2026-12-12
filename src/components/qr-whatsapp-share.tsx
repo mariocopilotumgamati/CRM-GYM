@@ -56,7 +56,7 @@ export function QrWhatsappShare({ customerId, name, gym, phone, qrVersion, valid
 
   return <section className="card record-card qr-share" id="whatsapp" aria-label="Enviar QR por WhatsApp">
     <h2><MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" /> Enviar QR por WhatsApp</h2>
-    <p className="record-help">Destino: <strong>+{phone}</strong>. El mensaje y el QR salen desde tu WhatsApp cuando tú pulsas Enviar; el sistema no envía nada por sí solo.</p>
+    <p className="record-help">Para <strong>+{phone}</strong>. Lo envías tú desde tu WhatsApp; el sistema no envía nada solo.</p>
     <div className="qr-share-grid">
       <Image unoptimized src={qrUrl} alt="Código QR del cliente" width={160} height={160} className="qr-image" />
       <div className="qr-share-form">
@@ -67,9 +67,9 @@ export function QrWhatsappShare({ customerId, name, gym, phone, qrVersion, valid
       </div>
     </div>
     <ol className="qr-steps">
-      <li><span>1</span><div><strong>Abrir el chat con el mensaje</strong><Button type="button" onClick={openChat} disabled={pending || !body.trim()}><MessageCircle size={16} aria-hidden="true" /> Abrir WhatsApp</Button></div></li>
-      <li><span>2</span><div><strong>Adjuntar el QR</strong><Button type="button" variant="outline" onClick={() => void shareQr()}><Share2 size={16} aria-hidden="true" /> Compartir imagen del QR</Button><a className="record-link" href={qrUrl} download={`qr-${name}.png`}><Download size={14} aria-hidden="true" /> Descargar</a></div></li>
-      <li><span>3</span><div><strong>Cuando lo envíes, anótalo</strong>{reported ? <p className="pill pill-ok"><CheckCircle2 size={14} aria-hidden="true" /> Envío anotado</p> : <Button type="button" variant="outline" onClick={report} disabled={pending || !messageId}>Ya lo envié</Button>}{!messageId && !reported && <small className="record-help">Disponible después del paso 1.</small>}</div></li>
+      <li><span>1</span><div><strong>Abre el chat</strong><Button type="button" onClick={openChat} disabled={pending || !body.trim()}><MessageCircle size={16} aria-hidden="true" /> Abrir WhatsApp</Button></div></li>
+      <li><span>2</span><div><strong>Adjunta el QR</strong><Button type="button" variant="outline" onClick={() => void shareQr()}><Share2 size={16} aria-hidden="true" /> Compartir imagen del QR</Button><a className="record-link" href={qrUrl} download={`qr-${name}.png`}><Download size={14} aria-hidden="true" /> Descargar</a></div></li>
+      <li><span>3</span><div><strong>Anota el envío</strong>{reported ? <p className="pill pill-ok"><CheckCircle2 size={14} aria-hidden="true" /> Envío anotado</p> : <Button type="button" variant="outline" onClick={report} disabled={pending || !messageId}>Ya lo envié</Button>}{!messageId && !reported && <small className="record-help">Se activa tras el paso 1.</small>}</div></li>
     </ol>
     {error && <p className="form-error" role="alert">{error}</p>}
   </section>;

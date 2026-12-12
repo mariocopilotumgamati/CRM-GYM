@@ -2,6 +2,7 @@
 
 ## Pulido visual global — 11 de diciembre de 2026
 
+- Mejoras: acciones de Clientes con texto corto (Llamar, Renovar, QR, Resumen, Perfil; el nombre accesible no cambia); mensajes de WhatsApp del QR más cortos y textos de la tarjeta de envío simplificados (el envío sigue siendo manual y nunca se probó contra WhatsApp real); botones de Reportes con relleno horizontal. Sin cambios de lógica de negocio.
 - Dashboard y Clientes revisados en celular con capturas (lista, renovar, inscribir): sin desbordes ni cortes; solo se acortó el texto de ayuda de los buscadores de Clientes, Productos y Cobranza porque se cortaba a 390 px.
 - Cierre de pendientes visuales: el selector nativo de archivo (logo, foto de producto) tiene botón con estilo y texto en una línea, y los campos de formularios en cuadrícula ya no suman margen doble (se verificó con captura en Ajustes, 390 px).
 - Ventas, Planes y Ajustes revisados en celular con capturas: Ventas y Planes sin cambios; la tabla «Equipo del gimnasio» de Ajustes se muestra como tarjetas (`stack-table`) porque la columna Rol se cortaba. Pendiente menor: la separación entre campos de formularios en celular sigue algo amplia y el selector nativo de archivo se ve cortado.
