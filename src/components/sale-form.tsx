@@ -1,5 +1,6 @@
 "use client";
-import { Banknote, Landmark, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { Banknote, Landmark, PackageSearch, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import Image from "next/image";
 import { useActionState, useRef, useState } from "react";
 import { operationAction } from "@/app/(workspace)/operations";
@@ -68,7 +69,7 @@ export function SaleForm({ products, promotions, requestKey }: { products: Produ
           {cart[p.id] > 0 && <b className="pos-badge">{cart[p.id]}</b>}
         </button>)}
       </div>
-      {!shown.length && <p className="record-help">No hay productos para esta búsqueda.</p>}
+      {!shown.length && <EmptyState icon={PackageSearch} title="No hay productos para esta búsqueda" hint={catalog.length ? "Prueba con otro nombre o SKU, o escanea el código." : "Agrega productos en Productos para venderlos aquí."} />}
     </div>
     {units > 0 && <a className="pos-jump" href="#pos-cart"><ShoppingCart size={18} aria-hidden="true" /> Ver carrito · {units} · <strong>Q {quote.appliedTotal}</strong></a>}
     <div className="card pos-cart" id="pos-cart">
