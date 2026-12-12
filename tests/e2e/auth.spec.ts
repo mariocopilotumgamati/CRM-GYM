@@ -449,7 +449,9 @@ test("inventory product entry and cash sale persist through the browser", async 
  const tile=page.getByRole("button",{name:`Agregar ${name}`,exact:true});
  const source=await tile.locator("img").getAttribute("src");
  expect((await page.request.get(source!)).headers()["content-type"]).toBe("image/png");
- await tile.click();await tile.click();
+ await tile.click();
+ const search=page.getByLabel("Buscar producto");await search.fill(name);await search.press("Enter");
+ await expect(search).toHaveValue("");
  await expect(page.getByLabel(`Cantidad ${name}`,{exact:true})).toHaveValue("2");
  await page.screenshot({path:path.resolve("test-results/pos.png"),fullPage:true});
  await expect(page.getByText("Total: Q 10.50",{exact:true})).toBeVisible();

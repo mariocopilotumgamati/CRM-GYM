@@ -38,6 +38,16 @@ export function SaleForm({ products, promotions, requestKey }: { products: Produ
     if (value > 0 && !cartRef.current[p.id] && Object.values(cartRef.current).filter(q => q > 0).length >= 50) return;
     changeCart({ ...cartRef.current, [p.id]: Math.max(0, Math.min(available(p), Math.trunc(value || 0))) });
   }
+  /** Enter en el buscador agrega al carrito el SKU exacto o el único resultado; los límites de stock los aplica setQuantity. */
+  function addFromSearch() {
+    const text = query.trim().toLowerCase();
+    if (!text) return;
+    const matches = catalog.filter(p => `${p.name} ${p.sku}`.toLowerCase().includes(text));
+    const target = catalog.find(p => p.sku.toLowerCase() === text) ?? (matches.length === 1 ? matches[0] : undefined);
+    if (!target || available(target) < 1) return;
+    setQuantity(target, (cartRef.current[target.id] || 0) + 1);
+    setQuery("");
+  }
   const categories = [...new Set(catalog.map(p => p.category).filter((c): c is string => !!c))].sort((a, b) => a.localeCompare(b, "es"));
   const shown = catalog.filter(p => (!category || p.category === category) && `${p.name} ${p.sku}`.toLowerCase().includes(query.toLowerCase()));
   const units = Object.values(cart).reduce((sum, q) => sum + (q > 0 ? q : 0), 0);
@@ -49,7 +59,7 @@ export function SaleForm({ products, promotions, requestKey }: { products: Produ
   return <form action={action} className="pos"><input type="hidden" name="operation" value="sale" /><input type="hidden" name="requestKey" value={requestKey} /><input type="hidden" name="items" value={JSON.stringify(items)} /><input type="hidden" name="expectedTotal" value={quote.appliedTotal} /><input type="hidden" name="expectedPromotionId" value={quote.promotionId ?? ""} /><input type="hidden" name="method" value={method} />
     <div className="card pos-catalog">
       <ProductScanner purpose="sale" onProduct={scanned} onBusy={setScanning} disabled={pending} />
-      <label className="form-field"><span>Buscar producto</span><span className="input-group"><Search size={16} aria-hidden="true" /><input className="input" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }} placeholder="Nombre o SKU" /></span></label>
+      <label className="form-field"><span>Buscar producto</span><span className="input-group"><Search size={16} aria-hidden="true" /><input className="input" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key !== "Enter") return; e.preventDefault(); addFromSearch(); }} placeholder="Nombre o SKU · Enter agrega" /></span></label>
       {categories.length > 1 && <div className="chips" role="group" aria-label="Categorías"><button type="button" className="chip" aria-pressed={!category} onClick={() => setCategory("")}>Todas</button>{categories.map(c => <button type="button" key={c} className="chip" aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}</div>}
       <div className="pos-grid">
         {shown.map(p => <button type="button" key={p.id} className="pos-tile" disabled={busy || (cart[p.id] || 0) >= available(p)} aria-label={`Agregar ${p.name}`} onClick={() => setQuantity(p, (cartRef.current[p.id] || 0) + 1)}>
