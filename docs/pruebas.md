@@ -3,6 +3,7 @@
 ## Pulido visual global — 11 de diciembre de 2026
 
 - Solo presentación: capa final de diseño en `globals.css` (ritmo de espaciado, tarjetas, avisos), `Toaster` con botón de cierre y 8 esqueletos de carga nuevos (módulos ocultos excluidos: un `loading.tsx` cambiaba su 404).
+- Caja, Empleados, Pagos y Gastos revisados en celular con capturas: solo «Solicitudes por cobrar» de Pagos necesitaba ajuste (tarjetas con `stack-table`). Las demás tablas conservan desplazamiento horizontal porque sus celdas no se entienden sin encabezado.
 - Celular (390 px): las acciones de fila ya no dependen del hover (invisibles en táctil) y se muestran siempre. Cobranza en celular: cada fila se muestra como tarjeta (clase `stack-table`, solo CSS). Reportes en celular: tarjetas de resumen en una columna (≤520 px) con importes sin partir.
 - Reportes, Ajustes y Cobranza revisadas con capturas: bloques de Reportes con separación uniforme (la nota de pendientes ya no se encima), párrafos de Ajustes separados de sus campos, selector de color acotado y acciones de Cobranza alineadas a la derecha.
 - Ventas, Planes, Empleados y Caja revisadas con capturas: títulos recuperan el espacio entre palabras, Caja usa estado vacío con icono (sin tarjeta doble) y los formularios en celular reducen su separación. Pendiente: la separación entre campos en celular sigue algo amplia.
