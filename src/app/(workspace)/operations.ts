@@ -27,7 +27,7 @@ import { savePromotion } from "@/services/promotions";
 import { createExpense, voidExpense } from "@/services/expenses";
 import { resendCustomerQr } from "@/services/whatsapp-qr";
 
-export async function operationAction(_state:{error?:string},form:FormData):Promise<{error?:string}>{
+export async function operationAction(_state:{error?:string;code?:string},form:FormData):Promise<{error?:string;code?:string}>{
   const ctx=await requireSession();
   let destination="/clientes";
   try{
@@ -103,7 +103,8 @@ export async function operationAction(_state:{error?:string},form:FormData):Prom
   }catch(error){
     if(error instanceof ZodError)return {error:"Revisa los campos obligatorios, cantidades, confirmación y precios con hasta dos decimales."};
     if(typeof error==="object"&&error!==null&&"code" in error&&error.code==="P2002")return {error:"Ya existe un registro con ese nombre o código."};
-    return {error:publicError(error).error};
+    const shown=publicError(error);
+    return {error:shown.error,code:shown.code};
   }
   for(const path of ["/clientes","/planes","/membresias","/dashboard","/inventario","/ventas","/caja","/reportes","/mensajes","/empleados","/configuracion","/notificaciones","/pagos","/acceso","/promociones"])revalidatePath(path);
   revalidatePath(destination.split("?")[0]);

@@ -264,3 +264,24 @@ test("enviar QR por WhatsApp: mensaje de bienvenida o reingreso al número del c
     await db.query('DELETE FROM "Customer" WHERE id = ANY($1)', [[id, noConsent]]);
   }
 });
+
+test("edición en línea: si el registro cambió, muestra un aviso claro y recargar trae la versión actual", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  const id = `cnf-${suffix}`;
+  await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,1,now())', [id, gym, `MG-CNF${suffix}`.toUpperCase(), "Conflicto", `Cia${suffix}`, `5599${String(Date.now()).slice(-4)}`, randomUUID().replaceAll("-", "")]);
+  await login(page);
+  await page.goto(`/clientes/${id}`);
+  await page.getByRole("button", { name: "Editar notas del cliente" }).click();
+  await page.getByLabel("notas del cliente", { exact: true }).fill("Mi nota");
+  // Otro guardado cambia la versión mientras el formulario sigue abierto.
+  await db.query('UPDATE "Customer" SET notes=$2, version=version+1 WHERE id=$1', [id, "Nota de otra persona"]);
+  await page.getByRole("button", { name: "Guardar notas del cliente" }).click();
+  const notice = page.getByRole("alert").filter({ hasText: "Este dato cambió mientras lo editabas." });
+  await expect(notice).toBeVisible();
+  await expect(notice.getByText("Mi nota", { exact: true })).toBeVisible();
+  await expect(notice.getByRole("button", { name: "Copiar tu texto" })).toBeVisible();
+  expect((await db.query('SELECT notes FROM "Customer" WHERE id=$1', [id])).rows[0].notes).toBe("Nota de otra persona");
+  await page.getByRole("button", { name: "Recargar la página" }).click();
+  await expect(page.locator(".inline-edit-value").getByText("Nota de otra persona")).toBeVisible();
+  await expect(notice).toHaveCount(0);
+});

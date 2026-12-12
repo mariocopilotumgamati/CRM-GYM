@@ -1659,3 +1659,8 @@ input[type="color"].input { max-width: 8rem; padding: .25rem; cursor: pointer; }
 .report-payment-row strong, .report-metric-number, .report-metric .money { white-space: nowrap; }
 @media (max-width: 520px) { .workspace .report-summary-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .workspace .report-dashboard .card > .button, .workspace .report-dashboard .card > a.button { white-space: normal; width: 100%; justify-content: center; text-align: center; } }
+.conflict-notice { display: grid; gap: .5rem; justify-items: start; }
+.conflict-notice p { margin: 0; }
+.inline-edit-form .conflict-notice { flex-basis: 100%; }
+.conflict-draft { display: flex; align-items: flex-start; gap: .5rem; width: 100%; padding: .5rem .75rem; border-radius: .625rem; background: var(--panel); border: 1px dashed var(--line); color: var(--text-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.conflict-draft > span { flex: 1; min-width: 0; }
