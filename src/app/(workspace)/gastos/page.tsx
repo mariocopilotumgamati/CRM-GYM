@@ -44,7 +44,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
     <p className="record-help">Este registro clasifica gastos; no retira ni reintegra efectivo. Si el pago salió de caja, registra su salida en Caja una sola vez. La utilidad resta únicamente gastos vigentes, nunca CashMovement.</p>
 
     <div className="kpi-strip">
-      <section className="card kpi-mini"><span className="kpi-mini-icon tone-bad"><TrendingDown size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Gastos vigentes del período</small><h2 className="kpi-heading">Total vigente: Q {data.total}</h2></div></section>
+      <section className="card kpi-mini"><span className="kpi-mini-icon tone-bad"><TrendingDown size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Gastos vigentes del período</small><h2 className="kpi-heading"><span className="sr-only">Total vigente: </span>Q {data.total}</h2></div></section>
       <section className="card kpi-mini"><span className="kpi-mini-icon tone-info"><Layers size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Registros con estos filtros</small><strong>{data.count}</strong></div></section>
       <section className="card kpi-mini"><span className="kpi-mini-icon tone-warn"><Tag size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Categoría con más gasto</small><strong>{top ? top.category : "—"}{top && <span className="kpi-mini-sub"> · {money(top.amount)}</span>}</strong></div></section>
     </div>
