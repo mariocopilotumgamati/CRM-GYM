@@ -2,6 +2,8 @@
 
 ## Pulido visual global — 11 de diciembre de 2026
 
+- Prueba intermitente de notas (`customers-ui`): causa hallada, era una carrera de la prueba (editaba antes de que llegara la página redirigida tras el primer guardado y enviaba la `version` anterior; el bloqueo optimista la rechaza). Reproducida con 2,5 s de retraso (0/6 aprobadas) y resuelta esperando la respuesta del guardado (6/6). No era defecto del componente ni de `loading.tsx`.
+
 - Solo presentación: capa final de diseño en `globals.css` (ritmo de espaciado, tarjetas, avisos), `Toaster` con botón de cierre y 8 esqueletos de carga nuevos (módulos ocultos excluidos: un `loading.tsx` cambiaba su 404).
 - Caja, Empleados, Pagos y Gastos revisados en celular con capturas: solo «Solicitudes por cobrar» de Pagos necesitaba ajuste (tarjetas con `stack-table`). Las demás tablas conservan desplazamiento horizontal porque sus celdas no se entienden sin encabezado.
 - Celular (390 px): las acciones de fila ya no dependen del hover (invisibles en táctil) y se muestran siempre. Cobranza en celular: cada fila se muestra como tarjeta (clase `stack-table`, solo CSS). Reportes en celular: tarjetas de resumen en una columna (≤520 px) con importes sin partir.

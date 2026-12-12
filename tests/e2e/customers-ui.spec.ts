@@ -157,7 +157,10 @@ test("contacto de emergencia se guarda sin borrarse al editar notas, y las lista
   await page.goto(`/clientes/${id}`);
   await page.getByLabel("Contacto de emergencia (nombre)").fill("Rosa Madre");
   await page.getByLabel("Contacto de emergencia (teléfono)").fill("5566-7788");
+  // Esperar la redirección del guardado: editar antes enviaría la versión anterior del cliente (bloqueo optimista).
+  const saved = page.waitForResponse(response => response.request().method() === "POST" && response.url().includes(`/clientes/${id}`));
   await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await saved; await page.waitForLoadState("networkidle");
   await expect.poll(async () => (await db.query('SELECT "emergencyContactName" AS n, "emergencyContactPhone" AS p FROM "Customer" WHERE id=$1', [id])).rows[0], { timeout: 15000 }).toEqual({ n: "Rosa Madre", p: "55667788" });
   await page.getByRole("button", { name: "Editar notas del cliente" }).click();
   await page.getByLabel("notas del cliente", { exact: true }).fill("Solo una nota");
