@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AlarmClock, Receipt, TrendingUp, UserPlus, UsersRound, Wallet } from "lucide-react";
+import { MetricCard, type MetricTone } from "@/components/metric-card";
 import { shiftMonth, type HomeOverview as Overview, type Person } from "@/lib/home-month";
 
 type CardKey = "active" | "expiring" | "new" | "income" | "expenses" | "profit";
 
 const icons = { active: UsersRound, expiring: AlarmClock, new: UserPlus, income: Wallet, expenses: Receipt, profit: TrendingUp };
+const tones: Record<keyof typeof icons, MetricTone> = { active: "ok", expiring: "warn", new: "info", income: "cyan", expenses: "bad", profit: "violet" };
 const monthName = (month: string) => new Date(`${month}-01T12:00:00Z`).toLocaleDateString("es-GT", { month: "long", year: "numeric", timeZone: "UTC" });
 const dayName = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("es-GT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -44,14 +46,7 @@ export function HomeOverview({ data }: { data: Overview }) {
     </div>
 
     <div className="home-cards">
-      {cards.map(c => {
-        const Icon = icons[c.key];
-        return <button type="button" key={c.key} className={`home-card home-card-${c.key}`} aria-pressed={card === c.key} onClick={() => setCard(c.key)}>
-          <span className="kpi-icon"><Icon size={20} strokeWidth={1.75} aria-hidden="true" /></span>
-          <span className="kpi-label">{c.label}</span><strong>{c.value}</strong>
-          {c.badge && <span className="kpi-badge">{c.badge}</span>}
-        </button>;
-      })}
+      {cards.map(c => <MetricCard key={c.key} icon={icons[c.key]} tone={tones[c.key]} label={c.label} value={c.value} badge={c.badge} pressed={card === c.key} onSelect={() => setCard(c.key)} className={c.key === "expenses" || c.key === "profit" ? "metric-wide" : undefined} />)}
     </div>
 
     <section className="card home-panel" aria-label="Detalle de la tarjeta" aria-live="polite">

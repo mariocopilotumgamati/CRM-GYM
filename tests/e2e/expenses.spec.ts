@@ -29,7 +29,7 @@ test("ADMIN expenses, filters, void, financial CSV and STAFF denial", async ({ p
     await form.getByLabel("Importe GTQ").fill("12.35");
     await expect(form.getByText("Se registrará Q 12.35 en Servicios")).toBeVisible();
     await form.getByRole("button", { name: "Registrar gasto" }).click();
-    await expect(page.getByRole("heading", { name: "Total vigente: Q 12.35" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Gastos vigentes del período: Q 12.35" })).toBeVisible();
     await page.goto("/dashboard");
     const summary = page.getByRole("region", { name: "Ingresos, gastos y utilidad" });
     await expect(summary).toContainText("Q -12.35");
@@ -38,12 +38,12 @@ test("ADMIN expenses, filters, void, financial CSV and STAFF denial", async ({ p
     await page.goto("/reportes");
     await expect(page.getByRole("region", { name: "Ingresos, gastos y utilidad" })).toContainText("Q -12.35");
     await page.goto("/gastos?category=Otra");
-    await expect(page.getByRole("heading", { name: "Total vigente: Q 0.00" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Gastos vigentes del período: Q 0.00" })).toBeVisible();
     await page.goto("/gastos");
     await page.getByText("Anular gasto", { exact: true }).click();
     await page.getByLabel("Motivo (mínimo 10 caracteres)").fill("Registro duplicado de prueba");
     await page.getByRole("button", { name: "Confirmar anulación" }).click();
-    await expect(page.getByRole("heading", { name: "Total vigente: Q 0.00" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Gastos vigentes del período: Q 0.00" })).toBeVisible();
     await page.goto("/gastos?status=voided");
     await expect(page.getByText("Anulado: Registro duplicado de prueba")).toBeVisible();
     expect((await db.query('SELECT count(*)::int AS n FROM "Expense" WHERE "gymId"=$1 AND "voidedAt" IS NOT NULL', [gymId])).rows[0].n).toBe(1);

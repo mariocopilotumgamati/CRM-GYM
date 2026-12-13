@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { AlertCircle, CalendarClock, Clock, MessageCircle, Phone, RefreshCw, Search, Wallet } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
+import { MetricCard } from "@/components/metric-card";
 import { StatusPill } from "@/components/status-pill";
 import { operationAction } from "@/app/(workspace)/operations";
 import { useActionState } from "react";
@@ -39,11 +40,11 @@ export function CollectionsList({ rows, pendingTransfers }: { rows: CollectionRo
   const owed = rows.filter(r => r.kind === "pending").reduce((sum, r) => sum + Number(r.price), 0);
 
   return <>
-    <div className="kpi-strip">
-      <div className="card kpi-mini"><span className="kpi-mini-icon tone-bad"><AlertCircle size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Vencidas</small><strong>{count("overdue")}</strong></div></div>
-      <div className="card kpi-mini"><span className="kpi-mini-icon tone-warn"><CalendarClock size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Vencen en 7 días</small><strong>{count("soon")}</strong></div></div>
-      <div className="card kpi-mini"><span className="kpi-mini-icon tone-info"><Wallet size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Por cobrar</small><strong>{count("pending")}{count("pending") > 0 && <span className="kpi-mini-sub"> · Q {owed.toFixed(2)}</span>}</strong></div></div>
-      {pendingTransfers !== null && <Link href="/pagos" className="card kpi-mini kpi-link"><span className="kpi-mini-icon tone-warn"><Clock size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Transferencias por aprobar</small><strong>{pendingTransfers}</strong></div></Link>}
+    <div className="metric-grid">
+      <MetricCard icon={AlertCircle} tone="bad" label="Vencidas" value={count("overdue")} />
+      <MetricCard icon={CalendarClock} tone="warn" label="Vencen en 7 días" value={count("soon")} />
+      <MetricCard icon={Wallet} label="Por cobrar" value={count("pending")} caption={count("pending") > 0 ? `Q ${owed.toFixed(2)} pendientes` : undefined} />
+      {pendingTransfers !== null && <MetricCard href="/pagos" icon={Clock} tone="warn" label="Transferencias por aprobar" value={pendingTransfers} caption="Revisar en Pagos" />}
     </div>
     <div className="directory-bar">
       <div className="directory-search"><Search size={16} aria-hidden="true" /><input className="input" value={text} onChange={e => setText(e.target.value)} placeholder="Nombre, teléfono o código" aria-label="Buscar en cobranza" maxLength={100} /></div>

@@ -9,6 +9,7 @@ import { RecordForm } from "@/components/record-form";
 import { ExpenseDrawer } from "@/components/expense-drawer";
 import { ExportButton } from "@/components/export-button";
 import { EmptyState } from "@/components/empty-state";
+import { MetricCard } from "@/components/metric-card";
 
 const SUGGESTED = ["Alquiler", "Servicios", "Salarios", "Mantenimiento", "Equipo", "Publicidad", "Insumos", "Otros"];
 const shift = (date: string, days: number) => new Date(new Date(`${date}T00:00:00Z`).getTime() + days * 86400000).toISOString().slice(0, 10);
@@ -43,10 +44,10 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
       <div className="page-actions"><ExportButton kind="expenses" query={`?from=${from}&to=${to}`} /><ExpenseDrawer requestKey={randomUUID()} today={today} categories={categories} /></div></div>
     <p className="record-help">Este registro clasifica gastos; no retira ni reintegra efectivo. Si el pago salió de caja, registra su salida en Caja una sola vez. La utilidad resta únicamente gastos vigentes, nunca CashMovement.</p>
 
-    <div className="kpi-strip">
-      <section className="card kpi-mini"><span className="kpi-mini-icon tone-bad"><TrendingDown size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Gastos vigentes del período</small><h2 className="kpi-heading"><span className="sr-only">Total vigente: </span>Q {data.total}</h2></div></section>
-      <section className="card kpi-mini"><span className="kpi-mini-icon tone-info"><Layers size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Registros con estos filtros</small><strong>{data.count}</strong></div></section>
-      <section className="card kpi-mini"><span className="kpi-mini-icon tone-warn"><Tag size={18} strokeWidth={1.75} aria-hidden="true" /></span><div><small>Categoría con más gasto</small><strong>{top ? top.category : "—"}{top && <span className="kpi-mini-sub"> · {money(top.amount)}</span>}</strong></div></section>
+    <div className="metric-grid">
+      <MetricCard heading icon={TrendingDown} tone="bad" label="Gastos vigentes del período" value={<>Q {data.total}</>} />
+      <MetricCard icon={Layers} label="Registros con estos filtros" value={data.count} />
+      <MetricCard icon={Tag} tone="warn" label="Categoría con más gasto" value={top ? top.category : "—"} caption={top ? money(top.amount) : undefined} />
     </div>
 
     <section className="card filter-panel" aria-label="Filtros de gastos">
