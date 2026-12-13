@@ -34,6 +34,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <div className="date-label"><CalendarDays size={17} /><span>{formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" })}</span></div>
     </div>
 
+    <div className="dashboard-flow">
     {admin && <SetupGuide gymId={session.gym.id} />}
 
     {overview && <HomeOverview key={overview.month} data={overview} />}
@@ -114,5 +115,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     </div>
 
     {admin && <FinancialSummary ctx={session} from={params.from ?? `${today.slice(0, 7)}-01`} to={params.to ?? today} action="/dashboard" />}
+    </div>
   </>;
 }

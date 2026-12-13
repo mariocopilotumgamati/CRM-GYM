@@ -1497,3 +1497,25 @@ details.record-card > summary { width: 100%; box-sizing: border-box; }
 }
 /* En filas como tarjeta, la primera celda usa todo el ancho (anula el ancho fijo de tablas desplazables). */
 @media (max-width: 767px) { .record-card .stack-table td:first-child { width: auto; max-width: none; } }
+/* Tonos: enlaces y botones secundarios del tablero usan el acento (quedaban verdes del tema anterior). Los verdes de estado «ok» se conservan. */
+.collect-mini, .store-link, .store-sale a { color: var(--accent); }
+.store-product-icon, .quick-entry-icon, .store-card .card-header h2 svg { color: var(--accent); }
+.cash-income strong { color: light-dark(#047857, #6ee7b7); }
+/* Botón WhatsApp: mismo contraste que el botón principal (antes 3.4:1 en claro y 2:1 en oscuro). */
+.whatsapp-mini { background: var(--accent-strong); color: #fff; }
+.whatsapp-mini:hover { background: #1e40af; }
+.workspace[data-custom-brand] .whatsapp-mini { background: var(--accent); color: var(--brand-foreground); }
+html[data-theme="dark"] .workspace[data-custom-brand] .whatsapp-mini { background: var(--brand); color: var(--brand-foreground); }
+/* Inicio en celular: primero lo del día (cifras, caja, vencimientos); gráfica y calendario después. */
+@media (max-width: 767px) {
+  .dashboard-flow { display: flex; flex-direction: column; gap: 1.25rem; }
+  .dashboard-flow .home { display: contents; }
+  .dashboard-flow > *, .dashboard-flow .home > * { margin-top: 0; margin-bottom: 0; }
+  .dashboard-flow .reference-top-grid, .dashboard-flow .attendance-risk-card { order: 1; }
+  .dashboard-flow .home-chart-panel, .dashboard-flow .home-calendar-grid { order: 2; }
+  .dashboard-flow .reference-bottom-grid { order: 3; }
+  .dashboard-flow > .report-card { order: 4; }
+  .empty-activity { padding: 1.5rem 1rem; }
+  .home-column:not(:nth-child(5n+1)) small { visibility: hidden; }
+}
+.expiring-row .whatsapp-mini svg { color: currentColor; }

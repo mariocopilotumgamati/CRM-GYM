@@ -59,7 +59,7 @@ export function HomeOverview({ data }: { data: Overview }) {
       {card === "profit" && <p>Ingresos netos Q {data.income} menos gastos Q {data.expenses}. No incluye costo de inventario no registrado como gasto.</p>}
     </section>
 
-    <section className="card home-panel">
+    <section className="card home-panel home-chart-panel">
       <h3>Ingresos y gastos por día</h3>
       <div className="home-legend"><span className="dot dot-income" />Ingresos <span className="dot dot-expense" />Gastos · {data.visits} visitas en el mes</div>
       <div className="home-chart">

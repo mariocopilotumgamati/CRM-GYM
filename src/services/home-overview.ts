@@ -10,6 +10,8 @@ import { reportScope } from "./report-scope";
 
 const localDay = (instant: Date) => new Date(instant.getTime() - 6 * 3600000).toISOString().slice(0, 10);
 const civilDay = (date: Date) => date.toISOString().slice(0, 10);
+// Solo presentación: "2026-12-13" → "13 dic 2026" para las notas de las listas.
+const shortDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("es-GT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const customerSelect = { select: { id: true, firstName: true, lastName: true } } as const;
 const person = (c: { id: string; firstName: string; lastName: string }, note: string): Person => ({ id: c.id, name: `${c.firstName} ${c.lastName}`, note });
 
@@ -65,9 +67,9 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
     month, today,
     income: income.toFixed(2), expenses: spent.toFixed(2), profit: income.minus(spent).toFixed(2),
     visits: visits.length,
-    active: active.map(m => person(m.last.customer, `Hasta ${civilDay(m.last.endDate)}`)),
-    expiring: active.filter(m => civilDay(m.last.endDate) <= soon).map(m => person(m.last.customer, `Vence ${civilDay(m.last.endDate)}`)),
-    newCustomers: customers.map(c => person(c, localDay(c.createdAt))),
+    active: active.map(m => person(m.last.customer, `Hasta ${shortDay(civilDay(m.last.endDate))}`)),
+    expiring: active.filter(m => civilDay(m.last.endDate) <= soon).map(m => person(m.last.customer, `Vence ${shortDay(civilDay(m.last.endDate))}`)),
+    newCustomers: customers.map(c => person(c, `Alta ${shortDay(localDay(c.createdAt))}`)),
     categories: [...categories].map(([category, amount]) => ({ category, amount: amount.toFixed(2) })).sort((a, b) => Number(b.amount) - Number(a.amount)),
     days: [...days.values()].map(d => ({ ...d, income: d.income.toFixed(2), expenses: d.expenses.toFixed(2) })),
   };
