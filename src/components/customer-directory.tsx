@@ -6,6 +6,7 @@ import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
 import { HeartPulse, LayoutGrid, Users, MessageCircle, Phone, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
 import { Pill } from "@/components/status-pill";
+import { DataTable } from "@/components/data-table";
 
 export type DirectoryRow = {
   id: string; code: string; name: string; initials: string; phone: string; whatsapp: string; emergencyName: string; emergencyPhone: string; consent: boolean; active: boolean;
@@ -66,13 +67,13 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
     </div>
 
     {!visible.length && <EmptyState icon={Users} title="No se encontraron clientes" hint="Cambia la búsqueda o los filtros, o registra un socio nuevo con «Inscribir socio»." />}
-    {!!visible.length && <div className="directory-views" data-view={view}><div className="card table-scroll directory-table"><table className="data-table"><thead><tr><th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+    {!!visible.length && <div className="directory-views" data-view={view}><DataTable label="Directorio de clientes" card className="directory-table"><thead><tr><th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
       <tbody>{visible.map(row => <tr key={row.id} className="is-clickable" onClick={() => open(row)}>
         <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" title={row.name} onClick={() => open(row)}>{row.name}</button></span></span></td>
         <td><span className="code-chip">{row.code}</span></td><td><span className="contact-cell"><Phone size={14} strokeWidth={1.75} aria-hidden="true" /><a className="record-link" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} onClick={event => event.stopPropagation()}>{row.phone}</a><CopyButton value={row.phone} label="teléfono" /></span></td>
         <td><Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill></td>
         <td className="actions-cell"><Actions row={row} open={() => open(row)} /></td>
-      </tr>)}</tbody></table></div>
+      </tr>)}</tbody></DataTable>
     <div className="customer-cards">{visible.map(row => <article key={row.id} className="card customer-card is-clickable" onClick={() => open(row)}>
       <div className="customer-card-head"><Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small><span className="code-chip">{row.code}</span></small></div></div>
       <Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill>

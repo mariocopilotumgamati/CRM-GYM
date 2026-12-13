@@ -14,6 +14,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { productImageUrl } from "@/lib/product-image";
 import { Pill } from "@/components/status-pill";
+import { DataTable } from "@/components/data-table";
 
 const fields = (p?: Product): Field[] => [
   { name: "sku", label: "SKU", value: p?.sku, required: true, maxLength: 60 },
@@ -48,6 +49,6 @@ export default async function Inventory({ searchParams }: { searchParams: Promis
       {p.barcode&&<Link className="record-link" href={`/inventario/${p.id}/etiqueta`}>Imprimir etiqueta</Link>}
       <h2>Ajustar existencias</h2><RecordForm operation="stock" hidden={{ productId: p.id, requestKey: randomUUID() }} fields={[{ name: "delta", label: "Cantidad (+ entrada / − salida)", type: "number", required: true, min: "-1000000", max: "1000000" }, { name: "reason", label: "Motivo (mínimo 10 caracteres)", required: true, maxLength: 500 }]} submit="Registrar movimiento" />
     </details>)}{!products.length && <EmptyState icon={PackageOpen} title="No hay productos para esta búsqueda" hint="Prueba con otro nombre, SKU o código de barras, o agrega uno con «Agregar producto»." />}
-    <section className="card record-card"><h2>Últimos 50 movimientos</h2>{!!movements.length && <div className="table-scroll"><table className="data-table"><thead><tr><th>Fecha</th><th>Producto</th><th>Cambio</th><th>Motivo</th><th>Responsable</th></tr></thead><tbody>{movements.map(m => <tr key={m.id}><td>{m.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td><td>{m.product.name}</td><td><Pill tone={m.delta > 0 ? "ok" : "bad"}>{m.delta > 0 ? "+" : ""}{m.delta}</Pill></td><td>{m.reason}</td><td>{m.actor.name}</td></tr>)}</tbody></table></div>}{!movements.length && <EmptyState icon={History} title="Aún no hay movimientos" hint="Cada entrada, salida o venta de producto aparecerá aquí." />}</section>
+    <section className="card record-card"><h2>Últimos 50 movimientos</h2>{!!movements.length && <DataTable label="Movimientos de inventario"><thead><tr><th>Fecha</th><th>Producto</th><th>Cambio</th><th>Motivo</th><th>Responsable</th></tr></thead><tbody>{movements.map(m => <tr key={m.id}><td>{m.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td><td>{m.product.name}</td><td><Pill tone={m.delta > 0 ? "ok" : "bad"}>{m.delta > 0 ? "+" : ""}{m.delta}</Pill></td><td>{m.reason}</td><td>{m.actor.name}</td></tr>)}</tbody></DataTable>}{!movements.length && <EmptyState icon={History} title="Aún no hay movimientos" hint="Cada entrada, salida o venta de producto aparecerá aquí." />}</section>
   </>;
 }

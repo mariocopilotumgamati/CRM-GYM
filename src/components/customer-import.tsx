@@ -7,6 +7,7 @@ import { importCustomersAction, type ImportState } from "@/app/(workspace)/clien
 import { Button } from "@/components/ui/button";
 import { mapImportRows, parseCsv } from "@/lib/csv";
 import { Pill } from "@/components/status-pill";
+import { DataTable } from "@/components/data-table";
 
 const template = "Nombre,Apellido,Teléfono,WhatsApp,Fecha de nacimiento,Notas\nMaría,López,5555-1234,5555-1234,15/03/1990,Prefiere clases de la mañana\n";
 const MAX_BYTES = 1024 * 1024;
@@ -59,8 +60,8 @@ export function CustomerImport() {
         <Pill tone="neutral">{state.summary.duplicate} duplicados omitidos</Pill>
         <Pill tone="bad">{state.summary.error} con error</Pill>
       </div>}
-      {state.results && !!state.results.length && <div className="table-scroll"><table className="data-table"><thead><tr><th>Fila</th><th>Socio</th><th>Resultado</th></tr></thead>
-        <tbody>{state.results.slice(0, 200).map(r => <tr key={r.line}><td>{r.line}</td><td>{r.name}</td><td>{r.status === "ok" ? <Pill tone="ok" dot={false}><CheckCircle2 size={12} aria-hidden="true" /> {done ? "Importado" : "Nuevo"}</Pill> : r.status === "duplicate" ? <Pill tone="neutral">Duplicado: {r.reason}</Pill> : <Pill tone="bad" dot={false}><XCircle size={12} aria-hidden="true" /> {r.reason}</Pill>}</td></tr>)}</tbody></table></div>}
+      {state.results && !!state.results.length && <DataTable label="Resultado de la importación"><thead><tr><th>Fila</th><th>Socio</th><th>Resultado</th></tr></thead>
+        <tbody>{state.results.slice(0, 200).map(r => <tr key={r.line}><td>{r.line}</td><td>{r.name}</td><td>{r.status === "ok" ? <Pill tone="ok" dot={false}><CheckCircle2 size={12} aria-hidden="true" /> {done ? "Importado" : "Nuevo"}</Pill> : r.status === "duplicate" ? <Pill tone="neutral">Duplicado: {r.reason}</Pill> : <Pill tone="bad" dot={false}><XCircle size={12} aria-hidden="true" /> {r.reason}</Pill>}</td></tr>)}</tbody></DataTable>}
       {state.results && state.results.length > 200 && <p className="record-help">Se muestran las primeras 200 filas de {state.results.length}.</p>}
       <div className="import-actions">
         {!done && <Button type="button" onClick={commit} disabled={pending || !state.summary?.ok}><FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> {pending ? "Procesando…" : `Importar ${state.summary?.ok ?? 0} socios`}</Button>}

@@ -1479,3 +1479,5 @@ details.record-card > summary { width: 100%; box-sizing: border-box; }
 /* Pill: etiqueta única. Sin punto para conteos o cuando ya lleva icono. */
 .pill-plain::before { display: none; }
 .pill svg { flex-shrink: 0; }
+/* DataTable: el área desplazable recibe foco con teclado (flechas para desplazar). */
+.table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

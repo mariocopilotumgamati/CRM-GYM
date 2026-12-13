@@ -11,6 +11,7 @@ import { ReportsDashboardChart } from "@/components/reports-dashboard-chart";
 import { FinancialSummary } from "@/components/financial-summary";
 import { MetricCard, MetricRow } from "@/components/metric-card";
 import { Pill } from "@/components/status-pill";
+import { DataTable } from "@/components/data-table";
 
 function shiftDate(date: string, days: number) {
   const value = new Date(`${date}T00:00:00.000Z`);
@@ -193,22 +194,22 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
         <details className="report-data-details">
           <summary>Ver visitas diarias y clientes atendidos</summary>
           <p>Atendidos = clientes únicos con asistencia; no cuenta intentos denegados.</p>
-          <div className="table-scroll">
-            <table className="data-table report-compact-table">
+          <DataTable label="Visitas diarias" compact>
+            
               <thead><tr><th>Fecha Guatemala</th><th>Visitas</th><th>Clientes únicos</th></tr></thead>
               <tbody>{data.attendance.map(day => <tr key={day.day}><td>{day.day}</td><td>{day.visits}</td><td>{day.customers}</td></tr>)}</tbody>
-            </table>
-          </div>
+            
+          </DataTable>
           {!data.attendance.length && <p>Sin asistencias en este período.</p>}
         </details>
         <details className="report-data-details">
           <summary>Ver ingresos netos por día</summary>
-          <div className="table-scroll">
-            <table className="data-table report-compact-table">
+          <DataTable label="Ingresos netos por día" compact>
+            
               <thead><tr><th>Fecha Guatemala</th><th>Ingresos netos</th></tr></thead>
               <tbody>{data.daily.map(day => <tr key={day.day}><td>{day.day}</td><td>Q {day.amount}</td></tr>)}</tbody>
-            </table>
-          </div>
+            
+          </DataTable>
           {!data.daily.length && <p>No hay ingresos confirmados en este período.</p>}
         </details>
       </section>
@@ -271,8 +272,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           <p>{data.rowCount} resultados · Página {data.page} de {Math.max(1, Math.ceil(data.rowCount / REPORT_PAGE_SIZE))} · {REPORT_PAGE_SIZE} por página. El CSV contiene todo el detalle, no solo esta página.</p>
         </div>
       </div>
-      <div className="table-scroll">
-        <table className="data-table">
+      <DataTable label="Detalle de movimientos">
+        
           <thead><tr><th>Fecha Guatemala / ID</th><th>Concepto / original</th><th>Empleado</th><th>Método</th><th className="num">GTQ</th><th>Turno</th></tr></thead>
           <tbody>{data.rows.map(row => <tr key={`${row.source}-${row.id}`}>
             <td>{row.at.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}<br /><span className="code-chip">{row.id}</span></td>
@@ -282,8 +283,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
             <td className="num"><strong className={`money${Number(row.amount) < 0 ? " money-neg" : ""}`}>{row.amount}</strong></td>
             <td>{row.shift ? <span className="code-chip">{row.shift}</span> : <Pill tone="neutral">Sin turno</Pill>}</td>
           </tr>)}</tbody>
-        </table>
-      </div>
+        
+      </DataTable>
       {!data.rows.length && <p className="report-empty report-table-empty">Sin movimientos en esta página.</p>}
       <nav aria-label="Páginas de movimientos" className="report-pagination no-print">
         {data.page > 1 && <a className="button button-outline" href={pageLink(data.page - 1)}>Anterior</a>}
@@ -302,8 +303,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           view: "cash",
         })}`}>Descargar cierres CSV</a>
       </div>
-      <div className="table-scroll">
-        <table className="data-table">
+      <DataTable label="Cierres del período">
+        
           <thead><tr><th>Turno / empleado</th><th>Cierre original</th><th>Esperado</th><th>Contado original / vigente</th><th>Diferencia original / vigente</th><th>Corrección vigente</th></tr></thead>
           <tbody>{closings.map(shift => <tr key={shift.id}>
             <td><span className="code-chip">{shift.id}</span><br />{shift.employee}</td>
@@ -315,8 +316,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
               ? `V${shift.revision} - ${shift.correctedBy} - ${shift.correctedAt!.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} - ${shift.reason}`
               : <Pill tone="neutral">Sin correcciones</Pill>}</td>
           </tr>)}</tbody>
-        </table>
-      </div>
+        
+      </DataTable>
       {!closings.length && <p className="report-empty report-table-empty">No hay cierres en esta página.</p>}
       <nav aria-label="Páginas de cierres" className="report-pagination no-print">
         {closingPage > 1 && <a className="button button-outline" href={closePageLink(closingPage - 1)}>Cierres anteriores</a>}
