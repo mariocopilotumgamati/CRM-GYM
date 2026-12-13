@@ -230,19 +230,21 @@ test("enviar QR por WhatsApp: mensaje de bienvenida o reingreso al número del c
     await expect(page.getByText("Para enviarlo hacen falta")).toBeVisible();
     await page.goto(`/clientes/${id}`);
     const box = page.getByRole("region", { name: "Enviar QR por WhatsApp" });
-    await expect(box).toContainText("+50255123456");
+    await expect(box).toContainText("+502 5512 3456");
     await expect(box.getByRole("button", { name: "Bienvenida" })).toHaveAttribute("aria-pressed", "true");
     await expect(box.getByLabel("Mensaje (puedes editarlo)")).toHaveValue(/Wanda, ¡bienvenido\/a a/);
     await box.getByRole("button", { name: "Reingreso" }).click();
     await expect(box.getByLabel("Mensaje (puedes editarlo)")).toHaveValue(/tenerte de vuelta/);
-    await expect(box.getByRole("button", { name: "Ya lo envié" })).toBeDisabled();
-    await box.getByRole("button", { name: "Abrir WhatsApp" }).click();
+    await expect(box.getByRole("button", { name: "Sí, anotar envío" })).toHaveCount(0);
+    await box.getByRole("button", { name: "Enviar por WhatsApp" }).click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { opened: string[] }).opened[0])).toMatch(/^https:\/\/wa\.me\/50255123456\?text=/);
     const prepared = async () => (await db.query('SELECT status, phone, body FROM "AssistedMessage" WHERE "customerId"=$1', [id])).rows;
     await expect.poll(prepared).toMatchObject([{ status: "PREPARED", phone: "50255123456" }]);
     expect((await prepared())[0].body).not.toContain((await db.query('SELECT "qrToken" AS t FROM "Customer" WHERE id=$1', [id])).rows[0].t);
     await box.screenshot({ path: "test-results/qr-whatsapp-share.png" });
-    await box.getByRole("button", { name: "Ya lo envié" }).click();
+    await expect(box.getByRole("status")).toContainText(/Se abrió el chat con el mensaje escrito/);
+    await box.getByRole("button", { name: "Sí, anotar envío" }).click();
+    await expect(box.getByText("Envío anotado")).toBeVisible();
     await expect.poll(async () => (await prepared())[0].status).toBe("MANUAL_REPORTED");
     // Tras cobrar, el recibo ofrece enviar el QR al instante.
     const plan = `wsp-plan-${suffix}`, pay = `wsp-pay-${suffix}`;
@@ -251,7 +253,7 @@ test("enviar QR por WhatsApp: mensaje de bienvenida o reingreso al número del c
     await db.query(`INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1,$2,$3,$1,$4,$5::date,$6::date,100,'ACTIVE',$7)`, [plan, gym, id, `Plan ${plan}`, day(0), day(29), randomUUID()]);
     await db.query(`INSERT INTO "Payment" (id,"gymId","membershipId",amount,method,status,"requestKey","recordedById","decidedById","decidedAt","createdAt") VALUES ($1,$2,$3,100,'CASH','CONFIRMED',$4,$5,$5,now(),now())`, [pay, gym, plan, randomUUID(), admin]);
     await page.goto(`/pagos/${pay}`);
-    await expect(page.getByRole("region", { name: "Enviar QR por WhatsApp" })).toContainText("+50255123456");
+    await expect(page.getByRole("region", { name: "Enviar QR por WhatsApp" })).toContainText("+502 5512 3456");
     await expect(page.getByRole("region", { name: "Enviar QR por WhatsApp" }).getByLabel("Mensaje (puedes editarlo)")).toHaveValue(/vigente hasta/);
     await page.goto("/clientes");
     await page.getByLabel("Buscar clientes").fill("Wanda");

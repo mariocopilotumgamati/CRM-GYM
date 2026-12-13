@@ -15,6 +15,8 @@ export async function QrWhatsappStatus({ ctx, customerId }: { ctx: AuthContext; 
   try { reentry = qrWelcomeConfig(ctx.gym.slug, "qrReentry").message.template; } catch { /* Optional until configured. */ }
   const eligible = customer.isActive && customer.communicationConsent && customer.whatsapp && customer.qrToken;
   const blocked = latest && qrBlocking(ctx.gym.slug).includes(latest.status);
+  // Sin envío automático configurado ni historial, este bloque solo añadía ruido: el envío asistido está arriba.
+  if (!configured && !latest) return null;
   return <section className="card record-card"><h2>QR por WhatsApp</h2>
     <p>{latest ? qrMessageLabels[latest.status]?.replace("Meta", "el proveedor") ?? "Estado pendiente de revisión" : "Sin envío automático en cola."}</p>
     {latest && <p>Mensaje: {latest.template === reentry ? "reingreso" : "bienvenida"}.</p>}

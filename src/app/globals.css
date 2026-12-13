@@ -1322,15 +1322,6 @@ html[data-theme="dark"] .control-icon { background: color-mix(in srgb, var(--acc
 
 /* Enviar QR por WhatsApp. */
 .qr-share h2 { display:flex; align-items:center; gap:.5rem; }
-.qr-share-grid { display:grid; grid-template-columns:auto minmax(0,1fr); gap:1.25rem; align-items:start; margin:1rem 0; }
-.qr-share-form { display:grid; gap:.75rem; }
-.qr-steps { list-style:none; margin:0; padding:0; display:grid; gap:.75rem; }
-.qr-steps li { display:flex; gap:.875rem; align-items:flex-start; padding:.875rem; border:1px solid var(--line); border-radius:.875rem; background:var(--soft); }
-.qr-steps li > span { display:grid; place-items:center; flex-shrink:0; width:1.75rem; height:1.75rem; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:.8125rem; }
-.qr-steps li > div { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem; }
-.qr-steps li > div > strong { flex-basis:100%; color:var(--text-strong); }
-@media (max-width: 767px) { .qr-share-grid { grid-template-columns:1fr; justify-items:center; } .qr-share-form { width:100%; } .qr-steps .button { width:100%; justify-content:center; } }
-.qr-share-form textarea.input { min-height:8rem; height:auto; padding:.75rem; line-height:1.5; resize:vertical; }
 
 /* Skeletons de carga y truncado con tooltip. */
 .skeleton { display:block; border-radius:.625rem; background:linear-gradient(90deg, var(--soft) 25%, color-mix(in srgb, var(--soft) 55%, var(--panel)) 50%, var(--soft) 75%); background-size:200% 100%; animation:skeleton-shimmer 1.4s ease-in-out infinite; }
@@ -1519,3 +1510,21 @@ html[data-theme="dark"] .workspace[data-custom-brand] .whatsapp-mini { backgroun
   .home-column:not(:nth-child(5n+1)) small { visibility: hidden; }
 }
 .expiring-row .whatsapp-mini svg { color: currentColor; }
+/* Envío del QR por WhatsApp: un solo botón; el mensaje se edita en un desplegable. */
+.qr-share-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+.qr-share-head > div { display: grid; gap: .625rem; justify-items: start; }
+.qr-share-head h2 { margin: 0; }
+.qr-share-edit { margin: 1rem 0 0; }
+.qr-share-edit summary { display: inline-flex; align-items: center; gap: .375rem; cursor: pointer; color: var(--accent); font-size: .875rem; font-weight: 500; }
+.qr-share-edit[open] summary { margin-bottom: .75rem; }
+.qr-share-edit textarea.input { min-height: 8rem; height: auto; padding: .75rem; line-height: 1.5; resize: vertical; }
+.workspace .qr-share-send { width: 100%; min-height: 3rem; margin-top: 1rem; font-size: 1rem; justify-content: center; }
+.qr-share-result { display: grid; gap: .5rem; margin-top: .875rem; padding: .875rem 1rem; border-radius: .875rem; background: var(--accent-soft); font-size: .875rem; }
+.qr-share-result p { display: flex; gap: .5rem; align-items: flex-start; margin: 0; }
+.qr-share-result svg { flex-shrink: 0; margin-top: .125rem; color: var(--accent); }
+.qr-share-confirm { color: var(--muted); }
+.qr-share-confirm .record-link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+@media (max-width: 767px) { .qr-share-head { grid-template-columns: 1fr; justify-items: center; text-align: center; } .qr-share-head > div { justify-items: center; } }
+.qr-share-result .pill { justify-self: start; }
+.qr-share-confirm { align-items: baseline !important; }
+@media (min-width: 768px) { .workspace .qr-share-send { width: auto; min-width: 18rem; padding-inline: 1.5rem; } }

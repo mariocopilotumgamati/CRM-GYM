@@ -1,77 +1,113 @@
 "use client";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
-import { toast } from "sonner";
-import { CheckCircle2, Download, MessageCircle, Share2 } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Download, MessageCircle, PencilLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/status-pill";
 import { prepareQrMessageAction, reportQrMessageAction } from "@/app/(workspace)/clientes/[id]/whatsapp-actions";
 import { qrMessageKinds, qrMessageText, type QrMessageKind } from "@/lib/qr-message";
 
 type Props = { customerId: string; name: string; gym: string; phone: string; qrVersion: number; validUntil: string | null; defaultKind: QrMessageKind };
+type Result = "shared" | "pasted" | "downloaded";
 
-/** Envío asistido: abre el chat del número del cliente con el mensaje y adjunta la imagen del QR desde la hoja de compartir. */
+/** Solo presentación: 50255123456 → +502 5512 3456. */
+const prettyPhone = (digits: string) => /^502\d{8}$/.test(digits) ? `+502 ${digits.slice(3, 7)} ${digits.slice(7)}` : `+${digits}`;
+
+const hints: Record<Result, string> = {
+  shared: "Elige el chat del cliente en WhatsApp: el QR va con el mensaje como pie de foto.",
+  pasted: "Se abrió el chat con el mensaje escrito y el QR quedó copiado: pégalo (Ctrl+V) y presiona Enviar.",
+  downloaded: "Se abrió el chat con el mensaje escrito y se descargó el QR: adjúntalo y presiona Enviar.",
+};
+
+/**
+ * Envío asistido en un solo paso: el sistema nunca envía solo.
+ * Celular: hoja de compartir con la imagen del QR y el mensaje juntos.
+ * Computadora: abre el chat del número con el mensaje y deja el QR en el portapapeles (o lo descarga).
+ * Cada intento queda PREPARED; «anotar envío» solo declara lo que hizo el empleado (MANUAL_REPORTED).
+ */
 export function QrWhatsappShare({ customerId, name, gym, phone, qrVersion, validUntil, defaultKind }: Props) {
   const [kind, setKind] = useState<QrMessageKind>(defaultKind);
   const [body, setBody] = useState(() => qrMessageText(defaultKind, { name, gym, validUntil }));
   const [messageId, setMessageId] = useState<string>();
+  const [result, setResult] = useState<Result>();
   const [reported, setReported] = useState(false);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const requestKey = useRef(crypto.randomUUID());
+  const qr = useRef<File | null>(null);
   const qrUrl = `/api/customers/${customerId}/qr?v=${qrVersion}`;
+  const fileName = `qr-${name.replace(/\s+/g, "-").toLowerCase()}.png`;
 
-  function pick(next: QrMessageKind) { setKind(next); setBody(qrMessageText(next, { name, gym, validUntil })); setMessageId(undefined); setReported(false); requestKey.current = crypto.randomUUID(); }
-  function edit(value: string) { setBody(value); setMessageId(undefined); setReported(false); requestKey.current = crypto.randomUUID(); }
+  // La imagen se descarga antes del clic: compartir y copiar exigen hacerlo dentro del gesto del usuario.
+  useEffect(() => {
+    let alive = true;
+    fetch(qrUrl, { cache: "no-store" }).then(r => r.ok ? r.blob() : null).then(blob => { if (alive && blob) qr.current = new File([blob], fileName, { type: "image/png" }); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [qrUrl, fileName]);
 
-  function openChat() {
+  function reset() { setMessageId(undefined); setResult(undefined); setReported(false); requestKey.current = crypto.randomUUID(); }
+  function pick(next: QrMessageKind) { setKind(next); setBody(qrMessageText(next, { name, gym, validUntil })); reset(); }
+  function edit(value: string) { setBody(value); reset(); }
+
+  function download(file: File) { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); URL.revokeObjectURL(a.href); }
+  const prepare = () => prepareQrMessageAction({ customerId, body, requestKey: requestKey.current });
+
+  async function send() {
     setError("");
+    const file = qr.current;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    if (touch && file && navigator.canShare?.({ files: [file], text: body })) {
+      const prepared = prepare();
+      try { await navigator.share({ files: [file], text: body }); }
+      catch (cause) { if (cause instanceof DOMException && cause.name === "AbortError") { await prepared; return; } setError("No se pudo abrir la hoja de compartir. Intenta de nuevo."); return; }
+      const done = await prepared;
+      if (done.error) { setError(done.error); return; }
+      setMessageId(done.id); setResult("shared");
+      return;
+    }
+    let copied = false;
+    if (file && typeof ClipboardItem !== "undefined") {
+      try { await navigator.clipboard.write([new ClipboardItem({ "image/png": file })]); copied = true; } catch { copied = false; }
+    }
     start(async () => {
-      const result = await prepareQrMessageAction({ customerId, body, requestKey: requestKey.current });
-      if (result.error || !result.link) { setError(result.error ?? "No se pudo preparar el mensaje."); return; }
-      setMessageId(result.id);
-      window.open(result.link, "_blank", "noopener,noreferrer");
+      const done = await prepare();
+      if (done.error || !done.link) { setError(done.error ?? "No se pudo preparar el mensaje."); return; }
+      window.open(done.link, "_blank", "noopener,noreferrer");
+      if (!copied && file) download(file);
+      setMessageId(done.id); setResult(copied ? "pasted" : "downloaded");
     });
   }
-  async function shareQr() {
-    setError("");
-    try {
-      const blob = await (await fetch(qrUrl, { cache: "no-store" })).blob();
-      const file = new File([blob], `qr-${name.replace(/\s+/g, "-").toLowerCase()}.png`, { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: body }); return; }
-      const link = document.createElement("a"); link.href = URL.createObjectURL(file); link.download = file.name; link.click(); URL.revokeObjectURL(link.href);
-      toast.info("Tu navegador no puede compartir imágenes: se descargó el QR para adjuntarlo en WhatsApp.");
-    } catch (cause) {
-      if (cause instanceof DOMException && cause.name === "AbortError") return;
-      setError("No se pudo compartir la imagen. Descárgala y adjúntala en WhatsApp.");
-    }
-  }
+
   function report() {
     if (!messageId) return;
     start(async () => {
-      const result = await reportQrMessageAction({ id: messageId, customerId });
-      if (result.error) { setError(result.error); return; }
-      setReported(true); toast.success("Envío anotado. WhatsApp no lo confirma: es lo que declaras tú.");
+      const done = await reportQrMessageAction({ id: messageId, customerId });
+      if (done.error) { setError(done.error); return; }
+      setReported(true);
     });
   }
 
   return <section className="card record-card qr-share" id="whatsapp" aria-label="Enviar QR por WhatsApp">
-    <h2><MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" /> Enviar QR por WhatsApp</h2>
-    <p className="record-help">Para <strong>+{phone}</strong>. Lo envías tú desde tu WhatsApp; el sistema no envía nada solo.</p>
-    <div className="qr-share-grid">
-      <Image unoptimized src={qrUrl} alt="Código QR del cliente" width={160} height={160} className="qr-image" />
-      <div className="qr-share-form">
+    <div className="qr-share-head">
+      <Image unoptimized src={qrUrl} alt="Código QR del cliente" width={120} height={120} className="qr-image" />
+      <div>
+        <h2><MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" /> Enviar QR por WhatsApp</h2>
+        <p className="record-help">Para <strong>{prettyPhone(phone)}</strong>. El mensaje y el QR salen juntos desde tu WhatsApp.</p>
         <div className="segmented" role="group" aria-label="Tipo de mensaje">
           {qrMessageKinds.map(item => <button type="button" key={item.value} className="segment" aria-pressed={kind === item.value} onClick={() => pick(item.value)}>{item.label}</button>)}
         </div>
-        <label className="field"><span>Mensaje (puedes editarlo)</span><textarea className="input" rows={5} maxLength={1000} value={body} onChange={event => edit(event.target.value)} /></label>
       </div>
     </div>
-    <ol className="qr-steps">
-      <li><span>1</span><div><strong>Abre el chat</strong><Button type="button" onClick={openChat} disabled={pending || !body.trim()}><MessageCircle size={16} aria-hidden="true" /> Abrir WhatsApp</Button></div></li>
-      <li><span>2</span><div><strong>Adjunta el QR</strong><Button type="button" variant="outline" onClick={() => void shareQr()}><Share2 size={16} aria-hidden="true" /> Compartir imagen del QR</Button><a className="record-link" href={qrUrl} download={`qr-${name}.png`}><Download size={14} aria-hidden="true" /> Descargar</a></div></li>
-      <li><span>3</span><div><strong>Anota el envío</strong>{reported ? <Pill tone="ok" dot={false}><CheckCircle2 size={14} aria-hidden="true" /> Envío anotado</Pill> : <Button type="button" variant="outline" onClick={report} disabled={pending || !messageId}>Ya lo envié</Button>}{!messageId && !reported && <small className="record-help">Se activa tras el paso 1.</small>}</div></li>
-    </ol>
+    <details className="qr-share-edit">
+      <summary><PencilLine size={14} aria-hidden="true" /> Ver o editar el mensaje</summary>
+      <label className="field"><span>Mensaje (puedes editarlo)</span><textarea className="input" rows={5} maxLength={1000} value={body} onChange={event => edit(event.target.value)} /></label>
+    </details>
+    <Button type="button" className="qr-share-send" onClick={() => void send()} disabled={pending || !body.trim()}><MessageCircle size={18} aria-hidden="true" /> Enviar por WhatsApp</Button>
+    {result && <div className="qr-share-result" role="status">
+      <p>{result === "pasted" ? <ClipboardCheck size={16} aria-hidden="true" /> : result === "downloaded" ? <Download size={16} aria-hidden="true" /> : <MessageCircle size={16} aria-hidden="true" />} {hints[result]}</p>
+      {reported ? <Pill tone="ok" dot={false}><CheckCircle2 size={14} aria-hidden="true" /> Envío anotado</Pill>
+        : <p className="qr-share-confirm">¿Ya salió? <button type="button" className="record-link" onClick={report} disabled={pending}>Sí, anotar envío</button></p>}
+    </div>}
     {error && <p className="form-error" role="alert">{error}</p>}
   </section>;
 }
