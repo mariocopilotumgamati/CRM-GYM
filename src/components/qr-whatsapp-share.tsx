@@ -5,13 +5,11 @@ import { CheckCircle2, ClipboardCheck, Download, MessageCircle, PencilLine } fro
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/status-pill";
 import { prepareQrMessageAction, reportQrMessageAction } from "@/app/(workspace)/clientes/[id]/whatsapp-actions";
+import { prettyPhone } from "@/lib/whatsapp";
 import { qrMessageKinds, qrMessageText, type QrMessageKind } from "@/lib/qr-message";
 
 type Props = { customerId: string; name: string; gym: string; phone: string; qrVersion: number; validUntil: string | null; defaultKind: QrMessageKind };
 type Result = "shared" | "pasted" | "downloaded";
-
-/** Solo presentación: 50255123456 → +502 5512 3456. */
-const prettyPhone = (digits: string) => /^502\d{8}$/.test(digits) ? `+502 ${digits.slice(3, 7)} ${digits.slice(7)}` : `+${digits}`;
 
 const hints: Record<Result, string> = {
   shared: "Elige el chat del cliente en WhatsApp: el QR va con el mensaje como pie de foto.",

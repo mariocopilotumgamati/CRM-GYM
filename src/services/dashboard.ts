@@ -61,7 +61,7 @@ export async function getDashboardData(context: AuthContext) {
             { status: "FROZEN", endDate: { gte: today, lte: inSevenDays } },
           ],
         },
-        include: { customer: { select: { id: true, firstName: true, lastName: true, whatsapp: true, phone: true } } },
+        include: { customer: { select: { id: true, firstName: true, lastName: true, whatsapp: true, phone: true, communicationConsent: true, isActive: true } } },
         orderBy: [{ endDate: "asc" }, { createdAt: "desc" }],
         take: 8,
       }),

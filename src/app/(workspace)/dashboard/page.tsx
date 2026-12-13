@@ -3,7 +3,7 @@ import { FinancialSummary } from "@/components/financial-summary";
 import Link from "next/link";
 import { HomeOverview } from "@/components/home-overview";
 import { getHomeOverview } from "@/services/home-overview";
-import { CalendarDays, ScanLine, UserPlus, ShoppingCart, Clock3, WalletCards, MessageCircle, UsersRound, Package, HeartPulse } from "lucide-react";
+import { CalendarDays, ScanLine, UserPlus, ShoppingCart, Clock3, WalletCards, UsersRound, Package, HeartPulse, HandCoins, Phone } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
 import { getDashboardData } from "@/services/dashboard";
 import { formatDate, formatTime } from "@/lib/format";
@@ -12,6 +12,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { Pill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { SetupGuide } from "@/components/setup-guide";
+import { WhatsAppQuickSendButton } from "@/components/whatsapp-quick-send";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -43,6 +44,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <Button asChild className="quick-action quick-action-primary"><Link href="/acceso"><ScanLine size={18} /><span><strong>Entrada</strong><small>Escanear QR</small></span></Link></Button>
       <Button asChild variant="outline" className="quick-action"><Link href="/clientes/nuevo"><UserPlus size={18} /><span><strong>Inscribir o renovar</strong><small>Registrar y cobrar</small></span></Link></Button>
       <Button asChild variant="outline" className="quick-action"><Link href="/ventas"><ShoppingCart size={18} /><span><strong>Vender</strong><small>Productos</small></span></Link></Button>
+      <Button asChild variant="outline" className="quick-action"><Link href="/cobranza"><HandCoins size={18} /><span><strong>Cobranza</strong><small>Vencidos y avisos</small></span></Link></Button>
     </div>}
 
     <div className="reference-top-grid">
@@ -68,8 +70,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             const expired = membership.status === "EXPIRED" || membership.endDate.toISOString().slice(0, 10) < today;
             return <div className="expiring-row" key={membership.id}>
               <span className={`expiring-marker ${expired ? "expired" : ""}`} />
-              <span className="expiring-person"><strong>{fullName}</strong><small>{expired ? "Vencido" : "Vence hoy"} · {membership.customer.phone || "Sin teléfono"}</small></span>
-              {membership.customer.whatsapp ? <Link className="whatsapp-mini" href="/mensajes" aria-label={`WhatsApp para ${fullName}`}><MessageCircle size={16} /> WhatsApp</Link> : <Link className="collect-mini" href="/membresias">Cobrar</Link>}
+              <span className="expiring-person"><strong>{fullName}</strong><small>{expired ? "Vencido" : membership.endDate.toISOString().slice(0, 10) === today ? "Vence hoy" : `Vence ${formatDate(membership.endDate, { day: "numeric", month: "short", timeZone: "UTC" })}`} · {membership.customer.phone || "Sin teléfono"}</small></span>
+              <span className="expiring-actions">
+                {membership.customer.phone && <a className="call-mini" href={`tel:${membership.customer.phone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${fullName}`}><Phone size={16} aria-hidden="true" /></a>}
+                {membership.customer.whatsapp && membership.customer.communicationConsent && membership.customer.isActive
+                  ? <WhatsAppQuickSendButton className="whatsapp-mini" gym={session.gym.name} today={today} target={{ id: membership.customer.id, name: fullName, whatsapp: membership.customer.whatsapp, endDate: membership.endDate.toISOString().slice(0, 10), template: "renewal" }} />
+                  : <Link className="collect-mini" href="/membresias">Cobrar</Link>}
+              </span>
             </div>;
           })}
         </div> : <div className="empty-activity"><Clock3 size={24} /><strong>Sin vencimientos cercanos</strong></div>}

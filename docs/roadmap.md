@@ -20,6 +20,7 @@
   - [ ] Pendiente: dominio propio, plan de pago de Vercel (el gratuito es no comercial), Data API de Supabase desactivada, respaldos programados, WhatsApp real y nombre comercial.
 - [x] Actualizar dos E2E antiguos a los formularios rápidos de cliente y producto.
 
+- [x] Envío rápido de WhatsApp y acciones en filas de socios (13/12/2026). Regla elegida: plantillas fijas, solo con consentimiento; queda PREPARED y el envío es manual. Leads, órdenes, bandeja, Evolution y modo demo quedan fuera por decisión del usuario.
 - [x] Envío del QR por WhatsApp en un solo botón (13/12/2026). Regla elegida: celular comparte imagen y mensaje juntos; computadora abre el chat con el mensaje y copia el QR; PREPARED al preparar, MANUAL_REPORTED solo si el empleado lo anota.
 - [x] Envío asistido del QR por WhatsApp desde Clientes (10/12/2026). Regla elegida: abrir `wa.me` con el mensaje (PREPARED) y adjuntar el QR con la hoja de compartir; «Ya lo envié» solo declara el envío (MANUAL_REPORTED).
 - [x] QR automático por WhatsApp (04/12/2026): alta encola bienvenida en OfficialMessage, PNG privado enviado por media ID, estado y reenvío idempotente en ficha; typecheck/lint/build, integración simulada y E2E aprobados. Regla elegida: consentimiento/número/QR vigentes antes de subir y antes de enviar; máximo tres intentos seguros con espera; timeout/5xx del envío queda UNKNOWN sin repetición; conservar siempre el flujo manual y no incluir qrToken en URLs, cola ni auditoría.

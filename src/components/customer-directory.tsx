@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
-import { HeartPulse, LayoutGrid, Users, MessageCircle, Phone, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
+import { HeartPulse, LayoutGrid, Users, MessageCircle, Phone, QrCode, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
+import { WhatsAppQuickSend } from "@/components/whatsapp-quick-send";
+import type { MessageTemplateKey } from "@/lib/message-templates";
 
 export type DirectoryRow = {
   id: string; code: string; name: string; initials: string; phone: string; whatsapp: string; emergencyName: string; emergencyPhone: string; consent: boolean; active: boolean;
@@ -22,17 +24,22 @@ const when = (iso: string) => new Date(iso).toLocaleString("es-GT", { dateStyle:
 const matches = (row: DirectoryRow, key: string) => key === "all" || (key === "inactive" ? ["none", "expired", "frozen"].includes(row.stateKey) : key === "active" ? ["active", "expiring"].includes(row.stateKey) : row.stateKey === key);
 
 function Avatar({ row }: { row: DirectoryRow }) { return <i className={`avatar avatar-${hue(row.id)}`} aria-hidden="true">{row.initials}</i>; }
-function Actions({ row, open }: { row: DirectoryRow; open: () => void }) {
+const templateFor = (row: DirectoryRow): MessageTemplateKey => row.stateKey === "expiring" || row.stateKey === "expired" ? "renewal" : row.stateKey === "pending" ? "payment" : "greeting";
+const canMessage = (row: DirectoryRow) => row.active && row.consent && !!row.whatsapp;
+
+function Actions({ row, open, message }: { row: DirectoryRow; open: () => void; message: () => void }) {
   return <span className="row-actions" onClick={event => event.stopPropagation()}>
+    {canMessage(row) && <button type="button" className="row-action row-action-wa" onClick={message} aria-label={`Mensaje de WhatsApp a ${row.name}`} title="Mensaje de WhatsApp"><MessageCircle size={15} aria-hidden="true" /><span>WhatsApp</span></button>}
     <a className="row-action" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${row.name}`} title="Llamar"><Phone size={15} aria-hidden="true" /><span>Llamar</span></a>
     {row.active && <Link className="row-action" href={`/clientes/nuevo?customer=${row.id}`} aria-label={`Renovar a ${row.name}`} title="Renovar y cobrar"><RefreshCw size={15} aria-hidden="true" /><span>Renovar</span></Link>}
-    {row.active && row.consent && row.whatsapp && <Link className="row-action" href={`/clientes/${row.id}#whatsapp`} aria-label={`Enviar QR por WhatsApp a ${row.name}`} title="Enviar QR por WhatsApp"><MessageCircle size={15} aria-hidden="true" /><span>QR</span></Link>}
+    {row.active && row.consent && row.whatsapp && <Link className="row-action" href={`/clientes/${row.id}#whatsapp`} aria-label={`Enviar QR por WhatsApp a ${row.name}`} title="Enviar QR por WhatsApp"><QrCode size={15} aria-hidden="true" /><span>QR</span></Link>}
     <button type="button" className="row-action" onClick={open} aria-label={`Ver resumen de ${row.name}`} title="Ver resumen"><Search size={15} aria-hidden="true" /><span>Resumen</span></button>
     <Link className="row-action" href={`/clientes/${row.id}`} aria-label={`Abrir perfil de ${row.name}`} title="Perfil y edición"><UserRound size={15} aria-hidden="true" /><span>Perfil</span></Link>
   </span>;
 }
 
-export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRow[]; query: string; archived: boolean }) {
+export function CustomerDirectory({ rows, query, archived, gym, today }: { rows: DirectoryRow[]; query: string; archived: boolean; gym: string; today: string }) {
+  const [sendTo, setSendTo] = useState<DirectoryRow | null>(null);
   const [text, setText] = useState(query);
   const [filter, setFilter] = useState("all");
   const [view, setView] = useState<"table" | "cards">("table");
@@ -72,13 +79,13 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
         <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" title={row.name} onClick={() => open(row)}>{row.name}</button></span></span></td>
         <td><span className="code-chip">{row.code}</span></td><td><span className="contact-cell"><Phone size={14} strokeWidth={1.75} aria-hidden="true" /><a className="record-link" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} onClick={event => event.stopPropagation()}>{row.phone}</a><CopyButton value={row.phone} label="teléfono" /></span></td>
         <td><Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill></td>
-        <td className="actions-cell"><Actions row={row} open={() => open(row)} /></td>
+        <td className="actions-cell"><Actions row={row} open={() => open(row)} message={() => setSendTo(row)} /></td>
       </tr>)}</tbody></DataTable>
     <div className="customer-cards">{visible.map(row => <article key={row.id} className="card customer-card is-clickable" onClick={() => open(row)}>
       <div className="customer-card-head"><Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small><span className="code-chip">{row.code}</span></small></div></div>
       <Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill>
       <p className="customer-card-meta"><Phone size={14} aria-hidden="true" />{row.phone}</p>
-      <Actions row={row} open={() => open(row)} />
+      <Actions row={row} open={() => open(row)} message={() => setSendTo(row)} />
     </article>)}</div></div>}
     <p className="record-help" aria-live="polite">Mostrando {visible.length} de {rows.length} cargados (hasta 100). Pulsa Enter en el buscador para buscar en todo el directorio.</p>
 
@@ -106,11 +113,13 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
           </section>
         </div>
         <footer className="drawer-footer">
-          {selected.active && selected.consent && selected.whatsapp && <Link className="button button-outline button-default" href={`/clientes/${selected.id}#whatsapp`}><MessageCircle size={16} aria-hidden="true" /> Enviar QR</Link>}
+          {selected.active && selected.consent && selected.whatsapp && <Link className="button button-outline button-default" href={`/clientes/${selected.id}#whatsapp`}><QrCode size={16} aria-hidden="true" /> Enviar QR</Link>}
+          {canMessage(selected) && <button type="button" className="button button-outline button-default" onClick={() => { panel.current?.close(); setSendTo(selected); }}><MessageCircle size={16} aria-hidden="true" /> WhatsApp</button>}
           <Link className="button button-outline button-default" href={`/clientes/${selected.id}`}>Abrir perfil y editar</Link>
           {selected.active && <Link className="button button-primary button-default" href={`/clientes/nuevo?customer=${selected.id}`}>Renovar y cobrar</Link>}
         </footer>
       </div>}
     </dialog>
+    {sendTo && <WhatsAppQuickSend key={sendTo.id} target={{ id: sendTo.id, name: sendTo.name, whatsapp: sendTo.whatsapp, endDate: sendTo.endDate, template: templateFor(sendTo) }} gym={gym} today={today} onClose={() => setSendTo(null)} />}
   </>;
 }
