@@ -10,6 +10,7 @@ import { PrintButton } from "@/components/print-button";
 import { ReportsDashboardChart } from "@/components/reports-dashboard-chart";
 import { FinancialSummary } from "@/components/financial-summary";
 import { MetricCard, MetricRow } from "@/components/metric-card";
+import { Pill } from "@/components/status-pill";
 
 function shiftDate(date: string, days: number) {
   const value = new Date(`${date}T00:00:00.000Z`);
@@ -275,11 +276,11 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           <thead><tr><th>Fecha Guatemala / ID</th><th>Concepto / original</th><th>Empleado</th><th>Método</th><th className="num">GTQ</th><th>Turno</th></tr></thead>
           <tbody>{data.rows.map(row => <tr key={`${row.source}-${row.id}`}>
             <td>{row.at.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}<br /><span className="code-chip">{row.id}</span></td>
-            <td><span className={`pill ${/^(Anulación|Devolución)/.test(row.source) ? "pill-bad" : row.source === "Membresía" ? "pill-info" : "pill-neutral"}`}>{row.source}</span><br /><span className="code-chip">{row.originalId}</span></td>
+            <td><Pill tone={/^(Anulación|Devolución)/.test(row.source) ? "bad" : row.source === "Membresía" ? "info" : "neutral"}>{row.source}</Pill><br /><span className="code-chip">{row.originalId}</span></td>
             <td>{row.employee.name}</td>
             <td><span className="meta-line">{row.method === "CASH" ? <Banknote size={14} strokeWidth={1.75} aria-hidden="true" /> : <Landmark size={14} strokeWidth={1.75} aria-hidden="true" />}{row.method === "CASH" ? "Efectivo" : "Transferencia"}</span></td>
             <td className="num"><strong className={`money${Number(row.amount) < 0 ? " money-neg" : ""}`}>{row.amount}</strong></td>
-            <td>{row.shift ? <span className="code-chip">{row.shift}</span> : <span className="pill pill-neutral">Sin turno</span>}</td>
+            <td>{row.shift ? <span className="code-chip">{row.shift}</span> : <Pill tone="neutral">Sin turno</Pill>}</td>
           </tr>)}</tbody>
         </table>
       </div>
@@ -309,10 +310,10 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
             <td>{shift.closedAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td>
             <td>Q {shift.expected}</td>
             <td>Q {shift.originalCounted} / Q {shift.counted}</td>
-            <td>Q {shift.originalDifference} / <span className={`pill ${Number(shift.difference) === 0 ? "pill-ok" : Number(shift.difference) < 0 ? "pill-bad" : "pill-warn"}`}>Q {shift.difference}</span></td>
+            <td>Q {shift.originalDifference} / <Pill tone={Number(shift.difference) === 0 ? "ok" : Number(shift.difference) < 0 ? "bad" : "warn"}>Q {shift.difference}</Pill></td>
             <td>{shift.revision
               ? `V${shift.revision} - ${shift.correctedBy} - ${shift.correctedAt!.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} - ${shift.reason}`
-              : <span className="pill pill-neutral">Sin correcciones</span>}</td>
+              : <Pill tone="neutral">Sin correcciones</Pill>}</td>
           </tr>)}</tbody>
         </table>
       </div>

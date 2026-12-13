@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Check, ImagePlus, PackagePlus, Plus, Trash2, X } from "lucide-react";
 import { BarcodeField } from "@/components/barcode-field";
 import { ActionError } from "@/components/action-error";
+import { Pill } from "@/components/status-pill";
 
 const MAX_IMAGE = 1024 * 1024;
 const money = (value: number) => value.toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -120,7 +121,7 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
               <strong>{values.name.trim() || "Nombre del producto"}</strong>
               <small>{values.category.trim() || "Categoría"}</small>
               <span className="preview-price">Q {Number.isFinite(price) ? money(price) : "0.00"}</span>
-              <span className={`state-pill ${!available ? "state-off" : left === 0 ? "state-warn" : "state-ok"}`}>{!available ? "No disponible" : left === 0 ? "Agotado" : `${left} en existencia`}</span>
+              <Pill tone={!available ? "bad" : left === 0 ? "warn" : "ok"}>{!available ? "No disponible" : left === 0 ? "Agotado" : `${left} en existencia`}</Pill>
             </div>
           </aside>
         </div>

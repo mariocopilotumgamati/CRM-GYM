@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, Circle, Rocket } from "lucide-react";
 import { getDb } from "@/lib/db";
+import { Pill } from "@/components/status-pill";
 
 /** Guía de primer uso: solo lectura; cada paso se marca solo según lo ya configurado. Se oculta al completarla. */
 export async function SetupGuide({ gymId }: { gymId: string }) {
@@ -22,7 +23,7 @@ export async function SetupGuide({ gymId }: { gymId: string }) {
   const completed = steps.filter(s => s.done).length;
   if (completed === steps.length) return null;
   return <section className="card setup-guide" aria-label="Guía de primer uso">
-    <header><Rocket size={18} strokeWidth={1.75} aria-hidden="true" /><h2>Guía de primer uso</h2><span className="pill pill-info">{completed} de {steps.length}</span></header>
+    <header><Rocket size={18} strokeWidth={1.75} aria-hidden="true" /><h2>Guía de primer uso</h2><Pill tone="info" dot={false}>{completed} de {steps.length}</Pill></header>
     <ol>{steps.map(s => <li key={s.label} className={s.done ? "is-done" : undefined}>
       <span className="setup-mark" aria-hidden="true">{s.done ? <Check size={14} /> : <Circle size={14} />}</span>
       <span>{s.label}{s.done && <small className="sr-only"> (listo)</small>}</span>

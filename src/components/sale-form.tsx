@@ -9,6 +9,7 @@ import { ProductScanner } from "@/components/product-scanner";
 import type { ScannedProduct } from "@/lib/product-barcode";
 import { bestPromotionQuote, type PromotionOffer } from "@/lib/promotion-rules";
 import { ActionError } from "@/components/action-error";
+import { Pill } from "@/components/status-pill";
 type Product = { id: string; sku: string; name: string; category?: string; minimumStock?: number; price: string; stock: number; version: number; image?: string | null };
 export function SaleForm({ products, promotions, requestKey }: { products: Product[]; promotions: PromotionOffer[]; requestKey: string }) {
   const [state, action, pending] = useActionState(operationAction, {});
@@ -73,7 +74,7 @@ export function SaleForm({ products, promotions, requestKey }: { products: Produ
     </div>
     {units > 0 && <a className="pos-jump" href="#pos-cart"><ShoppingCart size={18} aria-hidden="true" /> Ver carrito · {units} · <strong>Q {quote.appliedTotal}</strong></a>}
     <div className="card pos-cart" id="pos-cart">
-      <div className="pos-cart-head"><h2><ShoppingCart size={18} strokeWidth={1.75} aria-hidden="true" />Carrito</h2>{units > 0 && <><span className="pill pill-info">{units} {units === 1 ? "unidad" : "unidades"}</span><button type="button" className="pos-clear" onClick={() => changeCart({})} disabled={busy}><Trash2 size={14} aria-hidden="true" /> Vaciar</button></>}</div>
+      <div className="pos-cart-head"><h2><ShoppingCart size={18} strokeWidth={1.75} aria-hidden="true" />Carrito</h2>{units > 0 && <><Pill tone="info" dot={false}>{units} {units === 1 ? "unidad" : "unidades"}</Pill><button type="button" className="pos-clear" onClick={() => changeCart({})} disabled={busy}><Trash2 size={14} aria-hidden="true" /> Vaciar</button></>}</div>
       {!inCart.length && <p className="record-help pos-empty">Aún no has agregado productos.</p>}
       {inCart.map(p => <div className="pos-line" key={p.id}>
         <span><strong>{p.name}</strong><small>Q {p.price} × {cart[p.id]} = <b>Q {(Number(p.price) * cart[p.id]).toFixed(2)}</b></small></span>

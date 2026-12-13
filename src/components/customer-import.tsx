@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { importCustomersAction, type ImportState } from "@/app/(workspace)/clientes/importar/actions";
 import { Button } from "@/components/ui/button";
 import { mapImportRows, parseCsv } from "@/lib/csv";
+import { Pill } from "@/components/status-pill";
 
 const template = "Nombre,Apellido,Teléfono,WhatsApp,Fecha de nacimiento,Notas\nMaría,López,5555-1234,5555-1234,15/03/1990,Prefiere clases de la mañana\n";
 const MAX_BYTES = 1024 * 1024;
@@ -54,12 +55,12 @@ export function CustomerImport() {
       {state.error && <p role="alert" className="form-error">{state.error}</p>}
       {notes.map(n => <p key={n} className="record-help"><TriangleAlert size={14} aria-hidden="true" /> {n}</p>)}
       {state.summary && <div className="chips" aria-label="Resumen">
-        <span className="pill pill-ok">{state.summary.ok} {done ? "importados" : "listos para importar"}</span>
-        <span className="pill pill-neutral">{state.summary.duplicate} duplicados omitidos</span>
-        <span className="pill pill-bad">{state.summary.error} con error</span>
+        <Pill tone="ok">{state.summary.ok} {done ? "importados" : "listos para importar"}</Pill>
+        <Pill tone="neutral">{state.summary.duplicate} duplicados omitidos</Pill>
+        <Pill tone="bad">{state.summary.error} con error</Pill>
       </div>}
       {state.results && !!state.results.length && <div className="table-scroll"><table className="data-table"><thead><tr><th>Fila</th><th>Socio</th><th>Resultado</th></tr></thead>
-        <tbody>{state.results.slice(0, 200).map(r => <tr key={r.line}><td>{r.line}</td><td>{r.name}</td><td>{r.status === "ok" ? <span className="pill pill-ok"><CheckCircle2 size={12} aria-hidden="true" /> {done ? "Importado" : "Nuevo"}</span> : r.status === "duplicate" ? <span className="pill pill-neutral">Duplicado: {r.reason}</span> : <span className="pill pill-bad"><XCircle size={12} aria-hidden="true" /> {r.reason}</span>}</td></tr>)}</tbody></table></div>}
+        <tbody>{state.results.slice(0, 200).map(r => <tr key={r.line}><td>{r.line}</td><td>{r.name}</td><td>{r.status === "ok" ? <Pill tone="ok" dot={false}><CheckCircle2 size={12} aria-hidden="true" /> {done ? "Importado" : "Nuevo"}</Pill> : r.status === "duplicate" ? <Pill tone="neutral">Duplicado: {r.reason}</Pill> : <Pill tone="bad" dot={false}><XCircle size={12} aria-hidden="true" /> {r.reason}</Pill>}</td></tr>)}</tbody></table></div>}
       {state.results && state.results.length > 200 && <p className="record-help">Se muestran las primeras 200 filas de {state.results.length}.</p>}
       <div className="import-actions">
         {!done && <Button type="button" onClick={commit} disabled={pending || !state.summary?.ok}><FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> {pending ? "Procesando…" : `Importar ${state.summary?.ok ?? 0} socios`}</Button>}

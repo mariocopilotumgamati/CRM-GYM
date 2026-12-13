@@ -4,6 +4,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { CheckCircle2, Download, MessageCircle, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Pill } from "@/components/status-pill";
 import { prepareQrMessageAction, reportQrMessageAction } from "@/app/(workspace)/clientes/[id]/whatsapp-actions";
 import { qrMessageKinds, qrMessageText, type QrMessageKind } from "@/lib/qr-message";
 
@@ -69,7 +70,7 @@ export function QrWhatsappShare({ customerId, name, gym, phone, qrVersion, valid
     <ol className="qr-steps">
       <li><span>1</span><div><strong>Abre el chat</strong><Button type="button" onClick={openChat} disabled={pending || !body.trim()}><MessageCircle size={16} aria-hidden="true" /> Abrir WhatsApp</Button></div></li>
       <li><span>2</span><div><strong>Adjunta el QR</strong><Button type="button" variant="outline" onClick={() => void shareQr()}><Share2 size={16} aria-hidden="true" /> Compartir imagen del QR</Button><a className="record-link" href={qrUrl} download={`qr-${name}.png`}><Download size={14} aria-hidden="true" /> Descargar</a></div></li>
-      <li><span>3</span><div><strong>Anota el envío</strong>{reported ? <p className="pill pill-ok"><CheckCircle2 size={14} aria-hidden="true" /> Envío anotado</p> : <Button type="button" variant="outline" onClick={report} disabled={pending || !messageId}>Ya lo envié</Button>}{!messageId && !reported && <small className="record-help">Se activa tras el paso 1.</small>}</div></li>
+      <li><span>3</span><div><strong>Anota el envío</strong>{reported ? <Pill tone="ok" dot={false}><CheckCircle2 size={14} aria-hidden="true" /> Envío anotado</Pill> : <Button type="button" variant="outline" onClick={report} disabled={pending || !messageId}>Ya lo envié</Button>}{!messageId && !reported && <small className="record-help">Se activa tras el paso 1.</small>}</div></li>
     </ol>
     {error && <p className="form-error" role="alert">{error}</p>}
   </section>;

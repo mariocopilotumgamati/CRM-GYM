@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
 import { HeartPulse, LayoutGrid, Users, MessageCircle, Phone, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
+import { Pill } from "@/components/status-pill";
 
 export type DirectoryRow = {
   id: string; code: string; name: string; initials: string; phone: string; whatsapp: string; emergencyName: string; emergencyPhone: string; consent: boolean; active: boolean;
@@ -69,12 +70,12 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
       <tbody>{visible.map(row => <tr key={row.id} className="is-clickable" onClick={() => open(row)}>
         <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" title={row.name} onClick={() => open(row)}>{row.name}</button></span></span></td>
         <td><span className="code-chip">{row.code}</span></td><td><span className="contact-cell"><Phone size={14} strokeWidth={1.75} aria-hidden="true" /><a className="record-link" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} onClick={event => event.stopPropagation()}>{row.phone}</a><CopyButton value={row.phone} label="teléfono" /></span></td>
-        <td><span className={`pill pill-${row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}`}>{row.stateLabel}</span></td>
+        <td><Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill></td>
         <td className="actions-cell"><Actions row={row} open={() => open(row)} /></td>
       </tr>)}</tbody></table></div>
     <div className="customer-cards">{visible.map(row => <article key={row.id} className="card customer-card is-clickable" onClick={() => open(row)}>
       <div className="customer-card-head"><Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small><span className="code-chip">{row.code}</span></small></div></div>
-      <span className={`pill pill-${row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}`}>{row.stateLabel}</span>
+      <Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill>
       <p className="customer-card-meta"><Phone size={14} aria-hidden="true" />{row.phone}</p>
       <Actions row={row} open={() => open(row)} />
     </article>)}</div></div>}
@@ -86,7 +87,7 @@ export function CustomerDirectory({ rows, query, archived }: { rows: DirectoryRo
           <button type="button" className="drawer-close" onClick={() => panel.current?.close()} aria-label="Cerrar panel"><X size={18} aria-hidden="true" /></button></header>
         <div className="drawer-scroll detail-sections">
           <section><h3>Membresía actual</h3>
-            <p><span className={`pill pill-${selected.tone === "off" ? "neutral" : selected.tone === "warn" ? "warn" : "ok"}`}>{selected.stateLabel}</span></p>
+            <p><Pill tone={selected.tone === "off" ? "neutral" : selected.tone === "warn" ? "warn" : "ok"}>{selected.stateLabel}</Pill></p>
             {selected.plan && <p>{selected.plan}{selected.endDate && <> · vence {day(selected.endDate)}{selected.daysLeft !== null && selected.daysLeft >= 0 && <> ({selected.daysLeft} {selected.daysLeft === 1 ? "día" : "días"})</>}</>}</p>}
           </section>
           <section><h3>Contacto</h3>

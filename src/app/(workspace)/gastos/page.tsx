@@ -10,6 +10,7 @@ import { ExpenseDrawer } from "@/components/expense-drawer";
 import { ExportButton } from "@/components/export-button";
 import { EmptyState } from "@/components/empty-state";
 import { MetricCard } from "@/components/metric-card";
+import { Pill } from "@/components/status-pill";
 
 const SUGGESTED = ["Alquiler", "Servicios", "Salarios", "Mantenimiento", "Equipo", "Publicidad", "Insumos", "Otros"];
 const shift = (date: string, days: number) => new Date(new Date(`${date}T00:00:00Z`).getTime() + days * 86400000).toISOString().slice(0, 10);
@@ -81,9 +82,9 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
     {data.rows.length ? <div className="card table-scroll"><table className="data-table"><thead><tr><th>Pago / responsable</th><th>Categoría / descripción</th><th>Importe / método</th><th>Estado</th></tr></thead><tbody>
       {data.rows.map(row => <tr key={row.id}>
         <td><span className="meta-line"><Calendar size={14} strokeWidth={1.75} aria-hidden="true" />{row.paidAt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" })}</span><span className="meta-line"><User size={14} strokeWidth={1.75} aria-hidden="true" />{row.createdBy.name}</span></td>
-        <td><span className="pill pill-info">{row.category}</span><br />{row.description}</td>
+        <td><Pill tone="info" dot={false}>{row.category}</Pill><br />{row.description}</td>
         <td><strong className="money">Q {row.amount.toFixed(2)}</strong><span className="meta-line">{row.method === "CASH" ? <Banknote size={14} strokeWidth={1.75} aria-hidden="true" /> : <Landmark size={14} strokeWidth={1.75} aria-hidden="true" />}{row.method === "CASH" ? "Efectivo" : "Transferencia"}</span></td>
-        <td>{row.voidedAt ? <span className="pill pill-bad">Anulado: {row.voidReason}</span> : <details><summary>Anular gasto</summary><p>Corrige un registro; no confirma un reintegro ni modifica caja.</p><RecordForm operation="expense-void" hidden={{ id: row.id, requestKey: randomUUID() }} fields={[{ name: "reason", label: "Motivo (mínimo 10 caracteres)", required: true, maxLength: 500 }]} submit="Confirmar anulación" /></details>}</td>
+        <td>{row.voidedAt ? <Pill tone="bad">Anulado: {row.voidReason}</Pill> : <details><summary>Anular gasto</summary><p>Corrige un registro; no confirma un reintegro ni modifica caja.</p><RecordForm operation="expense-void" hidden={{ id: row.id, requestKey: randomUUID() }} fields={[{ name: "reason", label: "Motivo (mínimo 10 caracteres)", required: true, maxLength: 500 }]} submit="Confirmar anulación" /></details>}</td>
       </tr>)}
     </tbody></table></div>
       : <EmptyState icon={Receipt} title="Sin gastos en este período" hint="Cambia el período o los filtros, o registra un gasto con «Nuevo gasto»." />}

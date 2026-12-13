@@ -3,6 +3,7 @@ import type { AuthContext } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
 import { Download, Receipt, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { MetricCard } from "@/components/metric-card";
+import { Pill } from "@/components/status-pill";
 
 export async function FinancialSummary({ ctx, from, to, action }: { ctx: AuthContext; from: string; to: string; action?: string }) {
   if (ctx.user.role !== "ADMIN") return null;
@@ -22,7 +23,7 @@ export async function FinancialSummary({ ctx, from, to, action }: { ctx: AuthCon
       <MetricCard icon={Receipt} tone="bad" label="Gastos vigentes" value={<>Q {data.expenses}</>} caption={<>{data.categories.length} categorías</>} />
       <MetricCard icon={Number(data.profit) < 0 ? TrendingDown : TrendingUp} tone={Number(data.profit) < 0 ? "bad" : "ok"} trend={Number(data.profit) < 0 ? "loss" : "gain"} label="Utilidad" value={<>Q {data.profit}</>} caption="Ingresos − reintegros − gastos" />
     </div>
-    {!!data.categories.length && <div className="chips" aria-label="Gastos por categoría">{data.categories.map(c => <span key={c.category} className="pill pill-neutral">{c.category}: Q {c.amount}</span>)}</div>}
+    {!!data.categories.length && <div className="chips" aria-label="Gastos por categoría">{data.categories.map(c => <Pill key={c.category} dot={false}>{c.category}: Q {c.amount}</Pill>)}</div>}
     <p className="record-help">Utilidad por cobros: ingresos confirmados menos reintegros y gastos pagados vigentes. No incluye movimientos de caja ni costo de inventario no registrado como gasto. Las anulaciones excluyen el gasto de su período original.</p>
     <a className="button button-outline button-default" href={`/api/reports?${new URLSearchParams({ view: "financial", from, to })}`}><Download size={16} strokeWidth={1.75} aria-hidden="true" /> Descargar ingresos, gastos y utilidad CSV</a>
   </section>;

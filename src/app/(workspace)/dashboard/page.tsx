@@ -9,7 +9,7 @@ import { getDashboardData } from "@/services/dashboard";
 import { formatDate, formatTime } from "@/lib/format";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Pill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { SetupGuide } from "@/components/setup-guide";
 
@@ -60,7 +60,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </Card>
 
       <Card className="expiring-card">
-        <CardHeader><div><CardTitle>Vencen hoy o vencidos</CardTitle><CardDescription>Clientes que requieren seguimiento</CardDescription></div><Badge tone="accent">{data.expiring.length}</Badge></CardHeader>
+        <CardHeader><div><CardTitle>Vencen hoy o vencidos</CardTitle><CardDescription>Clientes que requieren seguimiento</CardDescription></div><Pill tone={data.expiring.length ? "warn" : "ok"} dot={false}>{data.expiring.length}</Pill></CardHeader>
         {data.expiring.length ? <div className="expiring-list">
           {data.expiring.slice(0, 5).map((membership) => {
             const fullName = `${membership.customer.firstName} ${membership.customer.lastName}`;
@@ -76,7 +76,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     </div>
 
     <Card className="attendance-risk-card">
-      <CardHeader><div><CardTitle><HeartPulse size={18} /> Seguimiento de asistencia</CardTitle><CardDescription>Socios activos sin visitas en los últimos {data.attendanceRiskDays} días</CardDescription></div><Badge tone={data.attendanceRisk.length ? "accent" : "success"}>{data.attendanceRisk.length}</Badge></CardHeader>
+      <CardHeader><div><CardTitle><HeartPulse size={18} /> Seguimiento de asistencia</CardTitle><CardDescription>Socios activos sin visitas en los últimos {data.attendanceRiskDays} días</CardDescription></div><Pill tone={data.attendanceRisk.length ? "warn" : "ok"} dot={false}>{data.attendanceRisk.length}</Pill></CardHeader>
       {data.attendanceRisk.length ? <div className="attendance-risk-list">
         {data.attendanceRisk.map((customer) => {
           const name = `${customer.firstName} ${customer.lastName}`;
@@ -91,12 +91,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
     <div className="reference-bottom-grid">
       <Card className="live-access-card">
-        <CardHeader><div><CardTitle><Clock3 size={18} /> Últimos accesos / Check-in en vivo</CardTitle><CardDescription>Accesos registrados recientemente</CardDescription></div><Badge>Últimos 7 días</Badge></CardHeader>
+        <CardHeader><div><CardTitle><Clock3 size={18} /> Últimos accesos / Check-in en vivo</CardTitle><CardDescription>Accesos registrados recientemente</CardDescription></div><Pill dot={false}>Últimos 7 días</Pill></CardHeader>
         {data.attendance.length ? <div className="live-access-list">
           {data.attendance.slice(0, 5).map((attendance) => <div className="live-access-row" key={attendance.id}>
             <span className="live-avatar">{attendance.customer.firstName.slice(0, 1)}{attendance.customer.lastName.slice(0, 1)}</span>
             <span className="live-person"><strong>{attendance.customer.firstName} {attendance.customer.lastName}</strong><small>Registró {attendance.actor.name} · {formatTime(attendance.createdAt)}</small></span>
-            <Badge tone={attendance.isException ? "accent" : "success"}>{attendance.isException ? "Excepción" : "Activo"}</Badge>
+            <Pill tone={attendance.isException ? "warn" : "ok"}>{attendance.isException ? "Excepción" : "Activo"}</Pill>
           </div>)}
         </div> : <div className="empty-activity"><UsersRound size={24} /><strong>No hay accesos registrados</strong></div>}
       </Card>
