@@ -1481,3 +1481,9 @@ details.record-card > summary { width: 100%; box-sizing: border-box; }
 .pill svg { flex-shrink: 0; }
 /* DataTable: el área desplazable recibe foco con teclado (flechas para desplazar). */
 .table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Filas como tarjeta en celular: etiqueta corta sobre los datos que no se explican solos. */
+@media (max-width: 767px) { .stack-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: .125rem; font-size: .75rem; color: var(--muted); } }
+@media (max-width: 767px) {
+  .workspace .stack-table td { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; }
+  .stack-table td:has(> .stack-hide:only-child) { display: none; }
+}
