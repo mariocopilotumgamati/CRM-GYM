@@ -371,26 +371,6 @@ a.nav-item:hover { background: light-dark(#ffffff06,#131d2f06); color: #fff; }
 .report-range-chip { padding: .4rem .7rem; border: 1px solid light-dark(#10231a12,#ffffff17); border-radius: 999px; color: var(--muted); font-size: .78rem; transition: background .15s, border-color .15s, color .15s; }
 .report-range-chip:hover, .report-range-chip.is-active { border-color: color-mix(in srgb, var(--accent) 33%, transparent); background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--accent); }
 .report-filter-actions .button { min-height: 2.55rem; }
-.report-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .85rem; }
-.report-metric { min-width: 0; min-height: 10.4rem; padding: 1.05rem 1.15rem; background: linear-gradient(145deg, light-dark(#f9fafb,#192438), light-dark(#fdfdfe,#131d2f)); }
-.report-metric-primary { background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), linear-gradient(145deg, light-dark(#f8f9fb,#192438), light-dark(#fdfdfe,#131d2f)); }
-.report-metric-top { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
-.report-metric-top h2 { color: var(--muted); font-size: .78rem; font-weight: 550; }
-.report-metric-primary h2 { color: var(--text); }
-.report-metric-primary h2 span { display: block; margin-top: .35rem; color: var(--text); font-size: 1.75rem; font-weight: 700; letter-spacing: -.055em; line-height: 1.2; }
-.report-metric-icon { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; border: 1px solid color-mix(in srgb, var(--accent) 13%, transparent); border-radius: .65rem; background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--accent); }
-.report-metric-caption { margin-top: .45rem; color: var(--muted); font-size: .72rem; line-height: 1.5; }
-.report-metric-foot { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin-top: .55rem; color: var(--muted); font-size: .72rem; }
-.report-payment-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .55rem; color: var(--muted); font-size: .8rem; }
-.report-payment-row span { display: flex; align-items: center; gap: .4rem; }
-.report-payment-row svg { color: var(--muted); }
-.report-payment-row strong { color: var(--text); font-variant-numeric: tabular-nums; }
-.report-metric-number { margin-top: .55rem; color: var(--text); font-size: 1.8rem; font-weight: 700; letter-spacing: -.05em; }
-.report-metric-number span { margin-left: .45rem; color: var(--muted); font-size: .8rem; font-weight: 500; letter-spacing: 0; }
-.report-membership-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .45rem; margin-top: .8rem; }
-.report-membership-row strong { color: var(--text); font-size: 1.2rem; }
-.report-membership-row span { color: var(--muted); font-size: .7rem; }
-.report-membership-row i { margin: 0 .1rem; color: var(--muted); font-style: normal; }
 .report-pending-note { display: flex; align-items: flex-start; gap: .55rem; margin-top: -.35rem; color: var(--muted); font-size: .75rem; line-height: 1.5; }
 .report-pending-note > span { display: grid; place-items: center; width: 1rem; height: 1rem; flex: 0 0 auto; border: 1px solid #698675; border-radius: 50%; color: var(--muted); font-size: .65rem; }
 .report-dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 1rem; align-items: start; }
@@ -454,7 +434,6 @@ a.nav-item:hover { background: light-dark(#ffffff06,#131d2f06); color: #fff; }
 .report-table-empty { padding: 1rem 1.2rem; }
 
 @media (max-width: 1060px) {
-  .report-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .report-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .report-dashboard-grid, .report-lower-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -467,10 +446,6 @@ a.nav-item:hover { background: light-dark(#ffffff06,#131d2f06); color: #fff; }
   .report-search-field { grid-column: auto; }
   .report-filter-footer { align-items: stretch; flex-direction: column; }
   .report-filter-actions { justify-content: flex-end; }
-  .report-summary-grid { gap: .65rem; }
-  .report-metric { min-height: 9.5rem; padding: .9rem; }
-  .report-metric-primary h2 span, .report-metric-number { font-size: 1.5rem; }
-  .report-metric-foot { gap: .35rem .6rem; font-size: .66rem; }
   .report-dashboard-grid, .report-lower-grid { gap: .75rem; }
   .report-card { padding: 1rem; }
   .report-detail-card { padding: 0; }
@@ -483,7 +458,7 @@ a.nav-item:hover { background: light-dark(#ffffff06,#131d2f06); color: #fff; }
 }
 @media print {
   .report-dashboard { gap: .5rem; }
-  .report-summary-grid, .report-dashboard-grid, .report-lower-grid { break-inside: avoid; }
+  .report-dashboard-grid, .report-lower-grid { break-inside: avoid; }
   .report-chart-plot { height: 220px; }
   .report-scroll-list { max-height: none; overflow: visible; }
 }
@@ -1264,10 +1239,6 @@ a.chip { display:inline-flex; align-items:center; gap:.375rem; text-decoration:n
 .fin-tile strong { color:var(--text-strong); font-family:var(--font-heading),sans-serif; font-size:1.5rem; font-variant-numeric:tabular-nums; }
 .fin-sub { color:var(--muted); font-size:.75rem; }
 .fin-tile .kpi-mini-icon { margin-bottom:.25rem; }
-.fin-profit.is-gain { border-color:light-dark(#a7f3d0,#14532d); background:light-dark(#ecfdf5,#0c2a21); }
-.fin-profit.is-gain strong, .fin-profit.is-gain .kpi-mini-icon { color:light-dark(#047857,#6ee7b7); }
-.fin-profit.is-loss { border-color:light-dark(#fecdd3,#7f1d3a); background:light-dark(#fff1f2,#3a1520); }
-.fin-profit.is-loss strong, .fin-profit.is-loss .kpi-mini-icon { color:light-dark(#be123c,#fda4af); }
 
 /* Ajustes ordenado, Empleados, Planes y Caja. */
 .control-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr)); gap:.75rem; }
@@ -1496,8 +1467,6 @@ input[type="color"].input { max-width: 8rem; padding: .25rem; cursor: pointer; }
   .stack-table td.actions-cell .row-actions { flex-wrap: wrap; gap: .5rem; }
 }
 /* Reportes en celular: una columna para que los importes no se partan. */
-.report-payment-row strong, .report-metric-number, .report-metric .money { white-space: nowrap; }
-@media (max-width: 520px) { .workspace .report-summary-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .workspace .report-dashboard .card > .button, .workspace .report-dashboard .card > a.button { white-space: normal; width: 100%; justify-content: center; text-align: center; } }
 .conflict-notice { display: grid; gap: .5rem; justify-items: start; }
 .conflict-notice p { margin: 0; }
@@ -1534,3 +1503,25 @@ details.record-card > summary { width: 100%; box-sizing: border-box; }
 @media (max-width: 767px) { .customer-card .row-actions { flex-wrap: wrap; gap: .5rem; } }
 /* Reportes: los botones sin clase de tamaño quedaban sin relleno horizontal. */
 .workspace .reports .button:not(.button-sm):not(.button-icon) { padding: .5rem 1rem; min-height: 2.5rem; }
+/* Tarjeta de cifra común (MetricCard): mismo tamaño, jerarquía y números tabulares en todos los módulos. */
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.report-card .metric-grid { margin: 1rem 0; }
+.metric-card { display: flex; flex-direction: column; gap: .375rem; min-width: 0; padding: 1.125rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-card, 1rem); background: var(--panel); box-shadow: var(--shadow-card, none); }
+.metric-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin-bottom: .375rem; border-radius: .75rem; }
+.metric-icon.tone-ok { background: light-dark(#ecfdf5, #0c2a21); color: light-dark(#047857, #6ee7b7); }
+.metric-icon.tone-accent { background: var(--accent-soft); color: var(--accent); }
+.metric-icon.tone-neutral { background: light-dark(#f1f5f9, #1e293b); color: var(--muted); }
+.metric-title { display: flex; flex-direction: column; gap: .25rem; margin: 0; font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: normal; word-spacing: normal; }
+.metric-label { color: var(--muted); font-size: .8125rem; font-weight: 500; line-height: 1.35; }
+.metric-value { color: var(--text-strong); font-family: var(--font-heading), sans-serif; font-size: 1.5rem; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.metric-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: 0; color: var(--muted); font-size: .8125rem; }
+.metric-row span { display: inline-flex; align-items: center; gap: .375rem; }
+.metric-row strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.metric-caption { margin: auto 0 0; padding-top: .25rem; color: var(--muted); font-size: .75rem; line-height: 1.45; }
+.metric-gain { border-color: light-dark(#a7f3d0, #14532d); background: light-dark(#ecfdf5, #0c2a21); }
+.metric-gain .metric-value { color: light-dark(#047857, #6ee7b7); }
+.metric-loss { border-color: light-dark(#fecdd3, #7f1d3a); background: light-dark(#fff1f2, #3a1520); }
+.metric-loss .metric-value { color: light-dark(#be123c, #fda4af); }
+@media (max-width: 767px) { .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } .metric-card { padding: .875rem; } .metric-value { font-size: 1.25rem; white-space: normal; } .metric-icon { width: 2.25rem; height: 2.25rem; } }
+/* Los dos puntos solo existen para el nombre accesible («Ingresos netos: Q 12.50»); se mantienen en línea para no añadir espacios. */
+.metric-colon { font-size: 0; }

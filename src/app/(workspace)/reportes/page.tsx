@@ -9,6 +9,7 @@ import { getDb } from "@/lib/db";
 import { PrintButton } from "@/components/print-button";
 import { ReportsDashboardChart } from "@/components/reports-dashboard-chart";
 import { FinancialSummary } from "@/components/financial-summary";
+import { MetricCard, MetricRow } from "@/components/metric-card";
 
 function shiftDate(date: string, days: number) {
   const value = new Date(`${date}T00:00:00.000Z`);
@@ -163,48 +164,18 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
       <a className="chip" href="#resumen">Resumen</a><a className="chip" href="#grafica">Comportamiento</a><a className="chip" href="#movimientos">Movimientos</a><a className="chip" href="#cierres">Cierres de caja</a>
     </nav>
     <FinancialSummary ctx={ctx} from={from} to={to} />
-    <section id="resumen" className="report-summary-grid" aria-label="Resumen del período">
-      <article className="card report-metric report-metric-primary">
-        <div className="report-metric-top">
-          <h2>Ingresos netos: <span>Q {data.total}</span></h2>
-          <span className="report-metric-icon"><Activity size={19} aria-hidden="true" /></span>
-        </div>
-        <p className="report-metric-caption">Cobros confirmados menos reintegros</p>
-        <div className="report-metric-foot"><span>Bruto Q {data.gross}</span><span>Reintegros Q {data.refunds}</span></div>
-      </article>
-      <article className="card report-metric">
-        <div className="report-metric-top">
-          <h2>Cobros por método</h2>
-          <span className="report-metric-icon"><CreditCard size={19} aria-hidden="true" /></span>
-        </div>
-        <div className="report-payment-row"><span><Banknote size={15} aria-hidden="true" /> Efectivo</span><strong>Q {data.cash}</strong></div>
-        <div className="report-payment-row"><span><CreditCard size={15} aria-hidden="true" /> Transferencias</span><strong>Q {data.transfer}</strong></div>
-        <p className="report-metric-caption">Efectivo sin turno: Q {data.unassigned}</p>
-      </article>
-      <article className="card report-metric">
-        <div className="report-metric-top">
-          <h2>Asistencia</h2>
-          <span className="report-metric-icon"><UsersRound size={19} aria-hidden="true" /></span>
-        </div>
-        <div className="report-metric-number">{data.visits}<span>visitas</span></div>
-        <p className="report-metric-caption">{data.attended} clientes únicos atendidos · excepciones autorizadas incluidas</p>
-      </article>
-      <article className="card report-metric">
-        <div className="report-metric-top">
-          <h2>Descuentos otorgados</h2>
-          <span className="report-metric-icon"><Tag size={19} aria-hidden="true" /></span>
-        </div>
-        <div className="report-metric-number">Q {data.discounts}</div>
-        <p className="report-metric-caption">Promociones de ventas y membresías con cobro confirmado</p>
-      </article>
-      <article className="card report-metric">
-        <div className="report-metric-top">
-          <h2>Estado de membresías</h2>
-          <span className="report-metric-icon"><UsersRound size={19} aria-hidden="true" /></span>
-        </div>
-        <div className="report-membership-row"><strong>{data.active}</strong><span>Activas ahora</span><i>·</i><strong>{data.expired}</strong><span>Vencidas</span></div>
-        <p className="report-metric-caption">{data.customers ?? 0} clientes nuevos en todo el gimnasio durante el período</p>
-      </article>
+    <section id="resumen" className="metric-grid" aria-label="Resumen del período">
+      <MetricCard heading icon={Activity} tone="accent" label="Ingresos netos" value={<>Q {data.total}</>} caption="Cobros confirmados menos reintegros">
+        <MetricRow label="Bruto" value={<>Q {data.gross}</>} />
+        <MetricRow label="Reintegros" value={<>Q {data.refunds}</>} />
+      </MetricCard>
+      <MetricCard heading icon={CreditCard} label="Cobros por método" caption={<>Efectivo sin turno: Q {data.unassigned}</>}>
+        <MetricRow icon={Banknote} label="Efectivo" value={<>Q {data.cash}</>} />
+        <MetricRow icon={CreditCard} label="Transferencias" value={<>Q {data.transfer}</>} />
+      </MetricCard>
+      <MetricCard heading icon={UsersRound} label="Asistencia" value={<>{data.visits} visitas</>} caption={<>{data.attended} clientes únicos atendidos · excepciones autorizadas incluidas</>} />
+      <MetricCard heading icon={Tag} tone="warn" label="Descuentos otorgados" value={<>Q {data.discounts}</>} caption="Promociones de ventas y membresías con cobro confirmado" />
+      <MetricCard heading icon={UsersRound} tone="ok" label="Membresías activas" value={data.active} caption={<>{data.expired} vencidas · {data.customers ?? 0} clientes nuevos en todo el gimnasio durante el período</>} />
     </section>
     <p className="report-pending-note"><span aria-hidden="true">i</span>{data.pending} pagos pendientes de ambas fuentes, sin filtrar por fechas; excluidos de ingresos.</p>
 
