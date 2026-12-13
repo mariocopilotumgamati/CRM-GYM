@@ -272,16 +272,16 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           <p>{data.rowCount} resultados · Página {data.page} de {Math.max(1, Math.ceil(data.rowCount / REPORT_PAGE_SIZE))} · {REPORT_PAGE_SIZE} por página. El CSV contiene todo el detalle, no solo esta página.</p>
         </div>
       </div>
-      <DataTable label="Detalle de movimientos">
+      <DataTable label="Detalle de movimientos" stack>
         
           <thead><tr><th>Fecha Guatemala / ID</th><th>Concepto / original</th><th>Empleado</th><th>Método</th><th className="num">GTQ</th><th>Turno</th></tr></thead>
           <tbody>{data.rows.map(row => <tr key={`${row.source}-${row.id}`}>
             <td>{row.at.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}<br /><span className="code-chip">{row.id}</span></td>
             <td><Pill tone={/^(Anulación|Devolución)/.test(row.source) ? "bad" : row.source === "Membresía" ? "info" : "neutral"}>{row.source}</Pill><br /><span className="code-chip">{row.originalId}</span></td>
-            <td>{row.employee.name}</td>
+            <td data-label="Empleado">{row.employee.name}</td>
             <td><span className="meta-line">{row.method === "CASH" ? <Banknote size={14} strokeWidth={1.75} aria-hidden="true" /> : <Landmark size={14} strokeWidth={1.75} aria-hidden="true" />}{row.method === "CASH" ? "Efectivo" : "Transferencia"}</span></td>
-            <td className="num"><strong className={`money${Number(row.amount) < 0 ? " money-neg" : ""}`}>{row.amount}</strong></td>
-            <td>{row.shift ? <span className="code-chip">{row.shift}</span> : <Pill tone="neutral">Sin turno</Pill>}</td>
+            <td className="num" data-label="Importe GTQ"><strong className={`money${Number(row.amount) < 0 ? " money-neg" : ""}`}>{row.amount}</strong></td>
+            <td data-label="Turno">{row.shift ? <span className="code-chip">{row.shift}</span> : <Pill tone="neutral">Sin turno</Pill>}</td>
           </tr>)}</tbody>
         
       </DataTable>
@@ -303,16 +303,16 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           view: "cash",
         })}`}>Descargar cierres CSV</a>
       </div>
-      <DataTable label="Cierres del período">
+      <DataTable label="Cierres del período" stack>
         
           <thead><tr><th>Turno / empleado</th><th>Cierre original</th><th>Esperado</th><th>Contado original / vigente</th><th>Diferencia original / vigente</th><th>Corrección vigente</th></tr></thead>
           <tbody>{closings.map(shift => <tr key={shift.id}>
             <td><span className="code-chip">{shift.id}</span><br />{shift.employee}</td>
-            <td>{shift.closedAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td>
-            <td>Q {shift.expected}</td>
-            <td>Q {shift.originalCounted} / Q {shift.counted}</td>
-            <td>Q {shift.originalDifference} / <Pill tone={Number(shift.difference) === 0 ? "ok" : Number(shift.difference) < 0 ? "bad" : "warn"}>Q {shift.difference}</Pill></td>
-            <td>{shift.revision
+            <td data-label="Cierre original">{shift.closedAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td>
+            <td data-label="Esperado">Q {shift.expected}</td>
+            <td data-label="Contado original / vigente">Q {shift.originalCounted} / Q {shift.counted}</td>
+            <td data-label="Diferencia original / vigente">Q {shift.originalDifference} / <Pill tone={Number(shift.difference) === 0 ? "ok" : Number(shift.difference) < 0 ? "bad" : "warn"}>Q {shift.difference}</Pill></td>
+            <td data-label="Corrección vigente">{shift.revision
               ? `V${shift.revision} - ${shift.correctedBy} - ${shift.correctedAt!.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} - ${shift.reason}`
               : <Pill tone="neutral">Sin correcciones</Pill>}</td>
           </tr>)}</tbody>

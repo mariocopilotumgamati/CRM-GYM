@@ -1487,3 +1487,13 @@ details.record-card > summary { width: 100%; box-sizing: border-box; }
   .workspace .stack-table td { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible; }
   .stack-table td:has(> .stack-hide:only-child) { display: none; }
 }
+/* Cifras con desglose: si el renglón no cabe, el importe baja y queda a la derecha. */
+.metric-row { flex-wrap: wrap; row-gap: .125rem; }
+.metric-row span { min-width: 0; }
+.metric-row strong { margin-left: auto; }
+@media (max-width: 767px) {
+  .stack-table td.num { text-align: left; }
+  .stack-table .code-chip { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+}
+/* En filas como tarjeta, la primera celda usa todo el ancho (anula el ancho fijo de tablas desplazables). */
+@media (max-width: 767px) { .record-card .stack-table td:first-child { width: auto; max-width: none; } }
