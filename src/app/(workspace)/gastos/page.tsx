@@ -80,7 +80,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
         return <div className="bar-row" key={t.category}><span className="bar-label"><Tag size={13} strokeWidth={1.75} aria-hidden="true" />{t.category}</span><span className="bar-track" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span><strong className="money">Q {t.amount}</strong><small>{pct}%</small></div>;
       })}</div></section>}
 
-    {data.rows.length ? <DataTable label="Gastos del período" card><thead><tr><th>Pago / responsable</th><th>Categoría / descripción</th><th>Importe / método</th><th>Estado</th></tr></thead><tbody>
+    {data.rows.length ? <DataTable label="Gastos del período" card stack><thead><tr><th>Pago / responsable</th><th>Categoría / descripción</th><th>Importe / método</th><th>Estado</th></tr></thead><tbody>
       {data.rows.map(row => <tr key={row.id}>
         <td><span className="meta-line"><Calendar size={14} strokeWidth={1.75} aria-hidden="true" />{row.paidAt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" })}</span><span className="meta-line"><User size={14} strokeWidth={1.75} aria-hidden="true" />{row.createdBy.name}</span></td>
         <td><Pill tone="info" dot={false}>{row.category}</Pill><br />{row.description}</td>
