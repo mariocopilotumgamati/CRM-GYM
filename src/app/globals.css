@@ -1594,3 +1594,146 @@ dialog.command-palette[open] { display: flex; animation: command-in .15s ease-ou
 @media (min-width:1024px) { .signin { grid-template-columns:repeat(2,minmax(0,1fr)); } .signin-story { display:flex; } .signin-mobile-brand { display:none; } }
 @media (min-width:1280px) { .signin-panel { padding:4rem; } .signin-headline { font-size:3.25rem; } }
 @media (prefers-reduced-motion:reduce) { .signin-submit:active:not(:disabled) { transform:none; } }
+
+/* Paleta ejecutiva (14/12/2026): canvas gris, superficies blancas, bordes finos y acento esmeralda. Va al final y solo cambia la capa visual.
+   La marca del gimnasio (Ajustes) sigue reemplazando --accent desde el estilo en línea de .workspace. */
+:root {
+  --bg: light-dark(#f3f4f6, #090a0d);
+  --panel: light-dark(#ffffff, #12141a);
+  --chrome: light-dark(#fafafa, #0d0f13);
+  --soft: light-dark(#f9fafb, #171a21);
+  --line: light-dark(#e5e7eb, rgba(255,255,255,.08));
+  --text: light-dark(#111827, #f9fafb);
+  --text-strong: light-dark(#111827, #f9fafb);
+  --text-body: light-dark(#374151, #d1d5db);
+  --muted: light-dark(#6b7280, #9ca3af);
+  --text-soft: light-dark(#9ca3af, #6b7280);
+  --accent: light-dark(#059669, #10b981);
+  --accent-strong: light-dark(#059669, #10b981);
+  --accent-hover: light-dark(#047857, #34d399);
+  --accent-foreground: light-dark(#ffffff, #022c22);
+  --accent-soft: light-dark(#ecfdf5, rgba(16,185,129,.12));
+  --icon-box: light-dark(#f3f4f6, rgba(255,255,255,.05));
+  --icon-ink: light-dark(#374151, #cbd5e1);
+  --badge-neutral-bg: light-dark(#f3f4f6, rgba(255,255,255,.06));
+  --badge-neutral-ink: light-dark(#4b5563, #d1d5db);
+  --badge-positive-bg: light-dark(#ecfdf5, rgba(16,185,129,.14));
+  --badge-positive-ink: light-dark(#047857, #6ee7b7);
+  --chart-2: light-dark(#64748b, #94a3b8);
+  --radius-card: .75rem;
+  --shadow-card: 0 1px 2px rgba(16,24,40,.04);
+}
+/* Marca propia: botones con el color original y su texto legible; en oscuro --accent ya se aclara para texto e iconos. */
+.workspace[data-custom-brand] { --accent-strong: var(--brand); --accent-hover: var(--brand); --accent-foreground: var(--brand-foreground); }
+body, .workspace { background: var(--bg); color: var(--text-body); }
+
+/* Menú lateral y cabecera: superficie propia separada por borde fino. */
+.workspace .sidebar { background: var(--chrome); border-right: 1px solid var(--line); }
+.workspace .topbar { background: light-dark(rgba(250,250,250,.85), rgba(13,15,19,.85)); border-bottom: 1px solid var(--line); }
+.sidebar .gym-selector { background: var(--panel); border-color: var(--line); }
+.sidebar .gym-avatar { background: light-dark(#111827, #f9fafb); color: light-dark(#ffffff, #111827); font-weight: 600; border-radius: .5rem; letter-spacing: .02em; }
+.sidebar .profile-avatar, .topbar-avatar { background: var(--icon-box); color: var(--text-strong); border: 1px solid var(--line); }
+.sidebar .brand-symbol { background: var(--accent-strong); color: var(--accent-foreground); }
+.sidebar .nav-item { color: var(--muted); }
+.sidebar .nav-item:hover, .topbar-icon:hover, .theme-toggle:hover { background: light-dark(#f3f4f6, rgba(255,255,255,.05)); color: var(--text-strong); }
+.sidebar .nav-item-active, .sidebar a.nav-item-active:hover { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.sidebar .navigation { scrollbar-width: thin; scrollbar-color: light-dark(#d1d5db, rgba(255,255,255,.12)) transparent; }
+.sidebar .navigation::-webkit-scrollbar { width: 6px; }
+.sidebar .navigation::-webkit-scrollbar-track { background: transparent; }
+.sidebar .navigation::-webkit-scrollbar-thumb { background: light-dark(#d1d5db, rgba(255,255,255,.12)); border-radius: 999px; }
+.sidebar .navigation:not(:hover)::-webkit-scrollbar-thumb { background: transparent; }
+.theme-toggle, .topbar-icon { background: var(--panel); border-color: var(--line); }
+
+/* Tarjetas y paneles. */
+.workspace :is(.card, .metric-card, .fin-tile, .preview-tile, .control-tile, .board-column) { border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+.workspace :is(.card, .metric-card, .fin-tile, .preview-tile, .control-tile) { background: var(--panel); border-radius: var(--radius-card); }
+.workspace .card:hover { box-shadow: var(--shadow-card); }
+.workspace .home-nav, .workspace .date-label { background: var(--panel); border-color: var(--line); }
+.workspace :is(h1, h2, h3, h4), .workspace .page-heading h1 { color: var(--text-strong); }
+.workspace :is(.metric-value, .fin-tile strong, .money, .pos-total, .receipt-total, .cash-breakdown strong) { font-variant-numeric: tabular-nums; }
+.workspace .metric-value, .workspace .fin-tile strong { color: var(--text-strong); }
+.workspace :is(.muted-eyebrow, .heading-dot) { color: var(--muted); }
+html[data-theme="dark"] .workspace .data-table th, .workspace .data-table th { background: var(--soft); }
+
+/* Botones y acciones principales: acento con texto legible en ambos temas. */
+.button-primary, .workspace-body .button-primary, .workspace-body .quick-action-primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-foreground); }
+.button-primary:hover:not(:disabled), .workspace-body .quick-action-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.pos-badge, .step-title b, .pos-methods button[aria-pressed="true"], .pos-jump, .whatsapp-mini, .quick-entry-submit { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-foreground); }
+.whatsapp-mini:hover, .quick-entry-submit:hover:not(:disabled) { background: var(--accent-hover); }
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+
+/* Inicio: seis indicadores en cuadrícula uniforme 1 / 2 / 3 columnas con 20 px de separación. */
+.workspace .home-cards { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.workspace .home-cards .metric-wide { grid-column: auto; }
+@media (min-width: 640px) { .workspace .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .workspace .home-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.workspace .home-cards > .metric-card { height: 100%; }
+.workspace .metric-grid { gap: 20px; }
+@media (max-width: 767px) { .workspace .metric-grid { gap: .75rem; } }
+
+/* Iconos monocromáticos (indicadores, Ajustes, accesos rápidos y tienda). */
+.workspace :is(.metric-icon, .control-icon, .store-product-icon, .quick-entry-icon) { width: 36px; height: 36px; border-radius: 8px; background: var(--icon-box); border: 1px solid var(--line); color: var(--icon-ink); }
+.workspace .metric-icon { margin-bottom: .25rem; }
+.workspace .control-grid .control-icon { background: var(--icon-box); color: var(--icon-ink); }
+.workspace-body .reference-actions .quick-action svg { background: var(--icon-box); border: 1px solid var(--line); border-radius: 8px; color: var(--icon-ink); }
+.workspace-body .reference-actions .quick-action:hover, .control-tile:hover { border-color: light-dark(#d1d5db, rgba(255,255,255,.16)); background: var(--panel); }
+
+/* Badges: neutro para contexto, positivo para estados favorables. */
+.workspace .metric-badge, .workspace .metric-delta, .pill-neutral, .pill-info, .tone-info { background: var(--badge-neutral-bg); color: var(--badge-neutral-ink); border-color: transparent; }
+.workspace .metric-badge.tone-ok, .workspace .metric-delta.tone-ok, .pill-ok { background: var(--badge-positive-bg); color: var(--badge-positive-ink); border-color: transparent; }
+.pill { border-color: transparent; }
+.workspace .metric-gain { background: var(--panel); border-color: var(--line); }
+.workspace .metric-gain .metric-value { color: var(--badge-positive-ink); }
+.workspace .metric-loss { background: var(--panel); border-color: var(--line); }
+.workspace .metric-loss .metric-value { color: light-dark(#b91c1c, #fca5a5); }
+
+/* Avatares y marcas secundarias en gris; el acento queda para acciones y estados. */
+.avatar[class*="avatar-"], .person-cell i, .live-avatar, .team-avatar { background: var(--icon-box); color: var(--icon-ink); }
+.workspace .card-header h2 svg, .attendance-risk-card .card-header h2 svg { color: var(--muted); }
+.report-product-index { background: var(--icon-box); color: var(--icon-ink); }
+.report-ranking-track span { background: var(--accent); }
+.empty-icon { background: var(--icon-box); color: var(--icon-ink); }
+.sparkline { color: var(--accent); }
+
+/* Gráficas y leyendas: ingresos en esmeralda, segunda serie en gris pizarra. */
+.bar-income, .dot-income { background: var(--accent); }
+.dot-new { background: var(--chart-2); }
+
+/* Paleta ejecutiva fuera del espacio de trabajo: acceso, recuperación, errores y portal del socio. */
+.card { background: var(--panel); border-color: var(--line); }
+.portal-auth-shell { background: var(--bg); }
+.member-portal-header { border-bottom-color: var(--line); }
+.member-portal-header span { color: var(--muted); }
+.full-state > svg { color: var(--muted); }
+.full-state p { color: var(--muted); }
+.signin { background: var(--bg); color: var(--text-strong); }
+.signin-panel { background: var(--chrome); border-color: var(--line); box-shadow: var(--shadow-card); }
+.signin-tagline, .signin-box header p, .signin-recover, .signin-password button { color: var(--muted); }
+.signin-recover:hover { color: var(--text-strong); }
+.signin-pills li { background: var(--panel); border-color: var(--line); color: var(--text-body); }
+.signin-theme { background: var(--panel); border-color: var(--line); color: var(--text-strong); }
+.signin-theme:hover { background: light-dark(#f3f4f6, rgba(255,255,255,.05)); }
+.signin-form label { color: var(--text-strong); }
+.signin-input { background: var(--panel); border-color: var(--line); color: var(--text-strong); border-radius: .625rem; }
+.signin-input::placeholder { color: var(--text-soft); }
+.signin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); background: var(--panel); }
+.signin-submit { background: var(--accent-strong); color: var(--accent-foreground); border-radius: .625rem; font-weight: 600; }
+.signin-submit:hover:not(:disabled) { background: var(--accent-hover); }
+
+/* Capas flotantes: diálogos, paneles laterales, paleta Ctrl+K, avisos y navegación móvil. */
+dialog.drawer, .confirm-dialog, dialog.command-palette, .bulk-bar { background: var(--panel); border-color: var(--line); color: var(--text); }
+dialog.drawer::backdrop, .confirm-dialog::backdrop, dialog.command-palette::backdrop { background: light-dark(rgba(17,24,39,.35), rgba(0,0,0,.6)); }
+.command-item[aria-selected="true"] { background: light-dark(#f3f4f6, rgba(255,255,255,.06)); }
+.toast { background: light-dark(#111827, #f9fafb); color: light-dark(#ffffff, #111827); }
+@media (max-width: 767px) { .bottom-nav { background: var(--chrome); border-top-color: var(--line); } .sidebar { background: var(--chrome); } }
+
+/* Clientes, cobranza, acceso y venta: estados positivos en esmeralda, selección y tarjetas sobrias. */
+.customer-card:hover, .pos-tile:hover:not(:disabled), .plan-tile:hover { border-color: light-dark(#d1d5db, rgba(255,255,255,.16)); background: var(--panel); }
+.workspace-body .access-result.access-ok { background: var(--badge-positive-bg); border-color: var(--accent); }
+.pos-total, .receipt-total, .expected-callout { background: var(--soft); color: var(--text-strong); border: 1px solid var(--line); }
+.pos-change, .margin-note, .copy-button[data-done], .inline-edit-ok, .is-done .setup-mark { color: var(--badge-positive-ink); }
+.pos-change, .margin-note { background: var(--badge-positive-bg); }
+.row-actions .row-action-wa, .row-actions .row-action-wa:hover { color: var(--badge-positive-ink); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.board-ok header h3::before, .timeline-payment, .timeline-whatsapp { color: var(--accent); }
+.board-ok header h3::before { background: var(--accent); }
+.pos-placeholder { background: var(--icon-box); color: var(--icon-ink); }

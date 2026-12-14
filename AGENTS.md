@@ -20,7 +20,7 @@ Antes de modificar archivos, inspeccionar la estructura y los archivos relevante
 
 ## Convenciones
 
-TypeScript estricto, Zod en entradas del servidor y validación útil en formularios. Priorizar funciones pequeñas y componentes reutilizables. Usar español en interfaz y documentación; identificadores de código coherentes en inglés. UI (rediseño claro desde 08/12/2026): fondo `#F8FAFC`, tarjetas y menú lateral `#FFFFFF` con borde `#E2E8F0`, acento `#2563EB` (la marca del gimnasio puede reemplazarlo), texto `#0F172A` y secundario `#64748B`. Hay tema claro y oscuro con botón en la cabecera (se guarda en el navegador); los colores nuevos van como tokens o con `light-dark()` en `globals.css`.
+TypeScript estricto, Zod en entradas del servidor y validación útil en formularios. Priorizar funciones pequeñas y componentes reutilizables. Usar español en interfaz y documentación; identificadores de código coherentes en inglés. UI (paleta ejecutiva desde 14/12/2026, claro / oscuro): canvas `#F3F4F6` / `#090A0D`, tarjetas `#FFFFFF` / `#12141A`, menú lateral y cabecera `#FAFAFA` / `#0D0F13`, bordes `#E5E7EB` / `rgba(255,255,255,.08)`, títulos y cifras `#111827` / `#F9FAFB`, secundario `#6B7280` / `#9CA3AF`, acento esmeralda `#059669` / `#10B981` (la marca del gimnasio puede reemplazarlo). Iconos de indicadores monocromáticos; badges solo neutro o positivo. Hay tema claro y oscuro con botón en la cabecera (se guarda en el navegador); los colores nuevos van como tokens o con `light-dark()` en `globals.css`.
 
 No mostrar datos inventados como métricas reales. Los módulos pendientes deben permanecer identificados como tales; no crear botones que simulen guardar. Cada mutación debe confirmar únicamente lo que fue persistido.
 

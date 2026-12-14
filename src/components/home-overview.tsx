@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AlarmClock, Receipt, TrendingUp, UserPlus, UsersRound, Wallet } from "lucide-react";
-import { MetricCard, type MetricTone } from "@/components/metric-card";
+import { MetricCard } from "@/components/metric-card";
 import { delta } from "@/lib/trend";
 import { monthDays, shiftMonth, type HomeOverview as Overview, type Person } from "@/lib/home-month";
 
 type CardKey = "active" | "expiring" | "new" | "income" | "expenses" | "profit";
 
 const icons = { active: UsersRound, expiring: AlarmClock, new: UserPlus, income: Wallet, expenses: Receipt, profit: TrendingUp };
-const tones: Record<keyof typeof icons, MetricTone> = { active: "ok", expiring: "warn", new: "info", income: "cyan", expenses: "bad", profit: "violet" };
 const monthName = (month: string) => new Date(`${month}-01T12:00:00Z`).toLocaleDateString("es-GT", { month: "long", year: "numeric", timeZone: "UTC" });
 const dayName = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString("es-GT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -51,7 +50,7 @@ export function HomeOverview({ data }: { data: Overview }) {
     </div>
 
     <div className="home-cards">
-      {cards.map(c => <MetricCard key={c.key} icon={icons[c.key]} tone={tones[c.key]} label={c.label} value={c.value} badge={c.badge} change={c.change} spark={c.spark} pressed={card === c.key} onSelect={() => setCard(c.key)} className={c.key === "expenses" || c.key === "profit" ? "metric-wide" : undefined} />)}
+      {cards.map(c => <MetricCard key={c.key} icon={icons[c.key]} tone="neutral" label={c.label} value={c.value} badge={c.badge} change={c.change} spark={c.spark} pressed={card === c.key} onSelect={() => setCard(c.key)} />)}
     </div>
 
     <section className="card home-panel" aria-label="Detalle de la tarjeta" aria-live="polite">

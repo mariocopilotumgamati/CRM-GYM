@@ -101,8 +101,8 @@ export function ReportsDashboardChart({
               <stop offset="95%" stopColor="var(--accent)" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="report-attendance-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#79b8ff" stopOpacity={0.22} />
-              <stop offset="95%" stopColor="#79b8ff" stopOpacity={0} />
+              <stop offset="0%" stopColor="var(--chart-2)" stopOpacity={0.22} />
+              <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid stroke="var(--line)" strokeDasharray="3 5" vertical={false} />
@@ -151,7 +151,7 @@ export function ReportsDashboardChart({
               type="monotone"
               dataKey="visits"
               name="Visitas"
-              stroke="#76b7ff"
+              stroke="var(--chart-2)"
               strokeWidth={2.5}
               fill="url(#report-attendance-fill)"
               activeDot={{ r: 5, strokeWidth: 3, stroke: "var(--panel)" }}
