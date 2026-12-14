@@ -4,7 +4,7 @@ test("acceso: sin identificador visible, error claro, Enter, recuperación y amb
   await page.setViewportSize({ width: 1344, height: 756 });
   await page.goto("/login");
   await expect(page.getByLabel("Identificador del gimnasio")).toHaveCount(0);
-  await expect(page.locator('.signin-form input[name="gymSlug"]')).toHaveValue("master-gym");
+  await expect(page.locator('.signin-form input[name="gymSlug"]')).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Inicia sesión" })).toBeVisible();
   await expect(page.getByText("Más gestión.")).toBeVisible();
   await page.screenshot({ path: "test-results/signin-claro.png", animations: "disabled" });

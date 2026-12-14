@@ -6,16 +6,14 @@ import { LoginForm } from "@/components/login-form";
 import { PasskeyControls } from "@/components/passkey-controls";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getSession } from "@/lib/auth/session";
-import { loginGymSlug } from "@/lib/default-gym";
 import { legacyModulesEnabled } from "@/lib/features";
 import { PRODUCT_NAME } from "@/lib/product";
 
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ gym?: string }> }) {
+export default async function LoginPage() {
   const session = await getSession();
   if (session) redirect("/dashboard");
-  const gymSlug = loginGymSlug((await searchParams).gym);
 
   return <main className="signin">
     <section className="signin-story" aria-label={`Bienvenido a ${PRODUCT_NAME}`}>
@@ -36,7 +34,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="signin-box">
         <div className="signin-mobile-brand"><Brand /></div>
         <header><h1>Inicia sesión</h1><p>Ingresa con tu cuenta para continuar.</p></header>
-        <LoginForm gymSlug={gymSlug} />
+        <LoginForm />
         {legacyModulesEnabled() && <details><summary>Acceder con passkey</summary><PasskeyControls /></details>}
       </div>
     </section>

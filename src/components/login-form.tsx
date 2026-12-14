@@ -5,12 +5,11 @@ import { useActionState, useState } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { loginAction } from "@/app/login/actions";
 
-export function LoginForm({ gymSlug }: { gymSlug: string }) {
+export function LoginForm() {
   const [state, formAction, pending] = useActionState(loginAction, {});
   const [showPassword, setShowPassword] = useState(false);
 
   return <form action={formAction} className="signin-form">
-    <input type="hidden" name="gymSlug" value={gymSlug} />
     <div>
       <label htmlFor="email">Correo electrónico</label>
       <input id="email" name="email" type="email" className="signin-input" placeholder="tu@correo.com" required maxLength={254} autoComplete="username" spellCheck={false} autoCapitalize="none" />

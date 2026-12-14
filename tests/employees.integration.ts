@@ -28,6 +28,7 @@ test("empleados: permisos, sesiones, historial y último administrador",async t=
    assert.equal(await resolveSessionToken(login.token),null);
    await assert.rejects(authenticate({gymSlug:gym.slug,email:staff.email,password:secret}));
    assert.ok(await authenticate({gymSlug:gym.slug,email:staff.email,password:replacement}));
+   assert.ok(await authenticate({email:staff.email,password:replacement}));
    const audits=JSON.stringify(await db.auditLog.findMany({where:{gymId:gym.id}}));
    assert.ok(!audits.includes(replacement)&&!audits.includes(secret)&&!audits.includes("scrypt$"));
  });

@@ -291,6 +291,8 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
     await t.test("same email belongs to separate gyms; sessions resolve the correct tenant and role", async () => {
       const first = await authenticate({ gymSlug: gymA.slug, email, password });
       const second = await authenticate({ gymSlug: gymB.slug, email, password });
+      // La misma clave en dos gimnasios es ambigua: sin identificador no se elige ninguno.
+      await assert.rejects(authenticate({ email, password }), { code: "INVALID_CREDENTIALS" });
       const contextA = await resolveSessionToken(first.token);
       const contextB = await resolveSessionToken(second.token);
       assert.equal(contextA?.gym.id, gymA.id);

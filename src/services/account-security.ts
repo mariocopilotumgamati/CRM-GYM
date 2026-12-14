@@ -33,8 +33,8 @@ export async function updateOwnSecurity(ctx:AuthContext,input:unknown){
 
 export async function recoverAccount(input:unknown){
  const d=loginSchema.omit({password:true}).extend({code:z.string().regex(/^[A-Za-z0-9_-]{43}$/),newPassword:newPasswordSchema}).parse(input);
- await throttle(`${d.gymSlug}:${d.email}`);
- const db=getDb();const user=await db.user.findFirst({where:{email:d.email,isActive:true,gym:{slug:d.gymSlug,isActive:true}},select:{id:true,gymId:true}});
+ await throttle(`${d.gymSlug??""}:${d.email}`);
+ const db=getDb();const user=await db.user.findFirst({where:{email:d.email,isActive:true,gym:{isActive:true,...(d.gymSlug&&{slug:d.gymSlug})},recoveryCodes:{some:{tokenHash:digest(d.code)}}},select:{id:true,gymId:true}});
  // Keep expensive work comparable for known and unknown accounts.
  const nextHash=await hashPassword(d.newPassword);
  if(!user)throw invalid();

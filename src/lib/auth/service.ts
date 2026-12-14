@@ -32,14 +32,20 @@ export async function authenticate(input: LoginInput): Promise<{ token: string; 
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) throw new AppError("INVALID_CREDENTIALS", "Revisa el correo y la contraseña.", 400);
   const { gymSlug, email, password } = parsed.data;
-  const key = createHash("sha256").update(`${gymSlug}\0${email}`).digest("hex");
+  const key = createHash("sha256").update(`${gymSlug ?? ""}\0${email}`).digest("hex");
   if (!(await reserveLoginAttempt(key))) {
     throw new AppError("TOO_MANY_ATTEMPTS", "Demasiados intentos. Espera 15 minutos antes de volver a intentar.", 429);
   }
   const db = getDb();
-  const user = await db.user.findFirst({ where: { email, gym: { slug: gymSlug } }, include: { gym: true } });
-  const valid = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
-  if (!valid || !user || !user.isActive || !gymAvailable(user.gym)) {
+  // Sin identificador, el gimnasio sale de la cuenta: la contraseña debe abrir exactamente una.
+  const candidates = await db.user.findMany({ where: { email, ...(gymSlug && { gym: { slug: gymSlug } }) }, include: { gym: true }, take: 5 });
+  if (!candidates.length) await verifyPassword(password, DUMMY_PASSWORD_HASH);
+  const matches = [];
+  for (const candidate of candidates) {
+    if (await verifyPassword(password, candidate.passwordHash) && candidate.isActive && gymAvailable(candidate.gym)) matches.push(candidate);
+  }
+  const user = matches.length === 1 ? matches[0] : null;
+  if (!user) {
     throw new AppError("INVALID_CREDENTIALS", "Revisa el correo y la contraseña.", 400);
   }
   const { token, tokenHash } = createSessionToken();

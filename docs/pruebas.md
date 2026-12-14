@@ -1,5 +1,10 @@
 # Pruebas
 
+## Acceso sin identificador de gimnasio — 14 de diciembre de 2026
+
+- El acceso y la recuperación ya no usan identificador: el gimnasio sale de la cuenta (correo y contraseña, o correo y código). Si la misma clave abre cuentas en dos gimnasios, se rechaza.
+- Se retiran `?gym=` y `NEXT_PUBLIC_DEFAULT_GYM_SLUG`. El portal del socio conserva su identificador.
+
 ## Rediseño del acceso — 14 de diciembre de 2026
 
 - Pantalla en dos columnas; sin campo de identificador del gimnasio. Se envía oculto: `?gym=identificador`, si no `NEXT_PUBLIC_DEFAULT_GYM_SLUG`, si no `master-gym`. Autenticación, sesiones y redirecciones sin cambios.
