@@ -30,7 +30,7 @@ export async function reserveLoginAttempt(key: string): Promise<boolean> {
 
 export async function authenticate(input: LoginInput): Promise<{ token: string; expiresAt: Date }> {
   const parsed = loginSchema.safeParse(input);
-  if (!parsed.success) throw new AppError("INVALID_CREDENTIALS", "Revisa el gimnasio, correo y contraseña.", 400);
+  if (!parsed.success) throw new AppError("INVALID_CREDENTIALS", "Revisa el correo y la contraseña.", 400);
   const { gymSlug, email, password } = parsed.data;
   const key = createHash("sha256").update(`${gymSlug}\0${email}`).digest("hex");
   if (!(await reserveLoginAttempt(key))) {
@@ -40,7 +40,7 @@ export async function authenticate(input: LoginInput): Promise<{ token: string; 
   const user = await db.user.findFirst({ where: { email, gym: { slug: gymSlug } }, include: { gym: true } });
   const valid = await verifyPassword(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
   if (!valid || !user || !user.isActive || !gymAvailable(user.gym)) {
-    throw new AppError("INVALID_CREDENTIALS", "Revisa el gimnasio, correo y contraseña.", 400);
+    throw new AppError("INVALID_CREDENTIALS", "Revisa el correo y la contraseña.", 400);
   }
   const { token, tokenHash } = createSessionToken();
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
@@ -49,7 +49,7 @@ export async function authenticate(input: LoginInput): Promise<{ token: string; 
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} AND "gymId" = ${user.gymId} FOR UPDATE`;
     const current = await tx.user.findUnique({ where: { id_gymId: { id: user.id, gymId: user.gymId } }, include: { gym: true } });
     if (!current?.isActive || !gymAvailable(current.gym) || current.passwordHash !== user.passwordHash || current.email !== email) {
-      throw new AppError("INVALID_CREDENTIALS", "Revisa el gimnasio, correo y contraseña.", 400);
+      throw new AppError("INVALID_CREDENTIALS", "Revisa el correo y la contraseña.", 400);
     }
     await tx.session.deleteMany({ where: { gymId: user.gymId, userId: user.id, expiresAt: { lte: new Date() } } });
     await tx.session.create({ data: { gymId: user.gymId, userId: user.id, tokenHash, expiresAt } });

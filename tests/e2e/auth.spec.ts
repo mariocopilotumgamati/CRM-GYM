@@ -10,7 +10,7 @@ let otherGymId: string;
 
 async function login(page: Page, role: "ADMIN" | "STAFF") {
   await page.goto("/login");
-  await page.getByLabel("Identificador del gimnasio").fill("master-gym");
+  await expect(page.getByLabel("Identificador del gimnasio")).toHaveCount(0);
   await page.getByLabel("Correo electrónico").fill(process.env[role === "ADMIN" ? "SEED_ADMIN_EMAIL" : "SEED_STAFF_EMAIL"]!);
   await page.getByLabel("Contraseña", { exact: true }).fill(process.env[role === "ADMIN" ? "SEED_ADMIN_PASSWORD" : "SEED_STAFF_PASSWORD"]!);
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();

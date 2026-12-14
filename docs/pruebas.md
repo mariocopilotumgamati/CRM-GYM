@@ -1,5 +1,10 @@
 # Pruebas
 
+## Rediseño del acceso — 14 de diciembre de 2026
+
+- Pantalla en dos columnas; sin campo de identificador del gimnasio. Se envía oculto: `?gym=identificador`, si no `NEXT_PUBLIC_DEFAULT_GYM_SLUG`, si no `master-gym`. Autenticación, sesiones y redirecciones sin cambios.
+- `typecheck`, `lint`, `npm test`, `build`, suite completa (27 aprobadas, 19 omitidas) y `--simple-ui` (21) aprobados. Nueva prueba `signin.spec.ts`: clave incorrecta, Enter, recuperación, claro, oscuro y 390 px.
+
 ## Revisión general tras los tres pasos — 14 de diciembre de 2026
 
 - `db:validate`, `typecheck`, `lint`, `npm test` (44), `build`, suite completa (26 aprobadas, 19 omitidas) y `--simple-ui` (20) aprobados. Capturas ADMIN claro, oscuro y móvil revisadas.

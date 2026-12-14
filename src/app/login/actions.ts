@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { authenticate, revokeSession } from "@/lib/auth/service";
 import { SESSION_COOKIE, isSessionToken } from "@/lib/auth/tokens";
 import { publicError } from "@/lib/errors";
+import { loginGymSlug } from "@/lib/default-gym";
 import { applicationOrigin, assertSameOrigin } from "@/lib/security/origin";
 
 export type LoginState = { error?: string };
@@ -13,7 +14,7 @@ export async function loginAction(_previousState: LoginState, formData: FormData
   try {
     assertSameOrigin((await headers()).get("origin"));
     const result = await authenticate({
-      gymSlug: String(formData.get("gymSlug") ?? ""),
+      gymSlug: loginGymSlug(String(formData.get("gymSlug") ?? "")),
       email: String(formData.get("email") ?? ""),
       password: String(formData.get("password") ?? ""),
     });

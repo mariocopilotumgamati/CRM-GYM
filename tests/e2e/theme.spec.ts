@@ -51,6 +51,7 @@ for (const role of ["ADMIN", "STAFF"] as const) {
     for (const theme of ["light", "dark"]) {
       if (theme === "dark") await page.getByRole("button", { name: "Cambiar tema claro u oscuro" }).click();
       await expect(page.locator("html")).toHaveJSProperty("dataset.theme", theme === "dark" ? "dark" : undefined);
+      await page.evaluate(() => Promise.all(document.getAnimations().map(animation => animation.finished))); // medir tras la transición de tema
       problems.push(...(await unreadable(page)).map(p => `${theme} /login ${p}`));
       await page.screenshot({ path: path.resolve(`test-results/theme-${theme}-login-${role}.png`) });
     }
