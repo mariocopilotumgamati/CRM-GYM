@@ -4,10 +4,12 @@ import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import type { AuthContext } from "@/lib/auth/types";
 import { whatsappNumber, whatsappLink } from "@/lib/whatsapp";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 const conflict = () => new AppError("MESSAGE_UNAVAILABLE", "Revisa el consentimiento, número y estado del cliente o mensaje.", 409);
 const phone = z.string().max(20).transform((v,ctx)=>{if(!v.trim())return "";try{return whatsappNumber(v);}catch{ctx.addIssue({code:"custom",message:"Número inválido"});return z.NEVER;}});
 export async function saveContacts(ctx: AuthContext, input: unknown) {
-  if(ctx.user.role!=="ADMIN")throw new AppError("FORBIDDEN","Solo ADMIN configura contactos.",403);
+  assertAdmin(ctx, "Solo ADMIN configura contactos.");
   const d=z.object({whatsapp:phone,adminWhatsapp:phone,version:z.coerce.number().int().positive()}).parse(input);
   await getDb().$transaction(async tx=>{
     const result=await tx.gym.updateMany({where:{id:ctx.gym.id,contactVersion:d.version},data:{whatsapp:d.whatsapp,adminWhatsapp:d.adminWhatsapp,contactVersion:{increment:1}}});
@@ -18,7 +20,7 @@ export async function saveContacts(ctx: AuthContext, input: unknown) {
 export async function prepareMessage(ctx:AuthContext,input:unknown){
  const d=z.object({customerId:z.string().min(1),body:z.string().trim().min(1).max(1000),requestKey:z.string().uuid()}).parse(input);
  return getDb().$transaction(async tx=>{
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+  await lockGym(tx, ctx.gym.id);
   const c=await tx.customer.findFirst({where:{id:d.customerId,gymId:ctx.gym.id,isActive:true,communicationConsent:true}});
   if(!c||!c.whatsapp)throw conflict();
   let recipient;try{recipient=whatsappNumber(c.whatsapp);}catch{throw conflict();}
@@ -37,7 +39,7 @@ export async function messageLink(ctx:AuthContext,id:string){
 export async function updateMessage(ctx:AuthContext,input:unknown){
  const d=z.object({id:z.string().min(1),status:z.enum(["MANUAL_REPORTED","CANCELLED"]),acknowledged:z.literal(true)}).parse(input);
  await getDb().$transaction(async tx=>{
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+  await lockGym(tx, ctx.gym.id);
   const m=await tx.assistedMessage.findFirst({where:{id:d.id,gymId:ctx.gym.id,...(ctx.user.role==="STAFF"?{actorId:ctx.user.id}:{})}});
   if(!m)throw conflict();if(m.status===d.status)return;if(m.status!=="PREPARED")throw conflict();
   await tx.assistedMessage.update({where:{id:m.id,gymId:ctx.gym.id},data:{status:d.status,reportedAt:new Date()}});

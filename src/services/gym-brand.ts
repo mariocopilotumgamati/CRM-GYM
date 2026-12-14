@@ -5,6 +5,8 @@ import type { AuthContext } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
 import { brandSchema, type GymBrand, type LogoFile } from "@/lib/gym-brand";
 import { validateLogo } from "@/lib/security/logo";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const conflict = () => new AppError("CONFLICT", "La marca cambió. Recarga la configuración antes de guardar.", 409);
 
@@ -20,13 +22,13 @@ export async function getGymLogo(ctx: AuthContext) {
 }
 
 export async function saveGymBrand(ctx: AuthContext, input: unknown, file?: LogoFile) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede configurar la marca.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede configurar la marca.");
   const d = brandSchema.parse(input);
   if (d.removeLogo && file) throw new AppError("LOGO", "Elige subir o quitar el logo, no ambas opciones.", 400);
   if (file) await validateLogo(file);
   const fingerprint = createHash("sha256").update(JSON.stringify({ ...d, file: file ? { mimeType: file.mimeType, hash: createHash("sha256").update(file.bytes).digest("hex") } : null })).digest("hex");
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.auditLog.findFirst({ where: { gymId: ctx.gym.id, action: "GYM_BRAND_UPDATED", metadata: { path: ["requestKey"], equals: d.requestKey } }, select: { actorId: true, metadata: true } });
     if (old) {
       if (old.actorId !== ctx.user.id || (old.metadata as { fingerprint?: string })?.fingerprint !== fingerprint) throw conflict();

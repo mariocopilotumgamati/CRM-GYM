@@ -5,13 +5,15 @@ import type { AuthContext } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { validateEvidence } from "./payments";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const conflict = () => new AppError("CONFLICT", "El registro cambió o no está disponible. Recarga la página.", 409);
 export async function changeMembershipState(ctx: AuthContext, input: unknown) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede congelar o reanudar.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede congelar o reanudar.");
   const d = z.object({ id:z.string().min(1), version:z.coerce.number().int().min(0), operation:z.enum(["FREEZE","RESUME"]), reason:z.string().trim().min(10).max(500), requestKey:z.string().uuid() }).parse(input);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.membershipStateEvent.findUnique({where:{requestKey:d.requestKey}});
     if(old) {
       if(old.gymId!==ctx.gym.id || old.membershipId!==d.id || old.actorId!==ctx.user.id || old.operation!==d.operation || old.reason!==d.reason || old.revision!==d.version+1) throw conflict();
@@ -32,7 +34,7 @@ export async function saveCustomerPhoto(ctx: AuthContext, input: unknown, file?:
   const d=z.object({id:z.string().min(1),version:z.coerce.number().int().min(1),remove:z.boolean().default(false)}).parse(input);
   if(!d.remove) { if(!file)throw new AppError("PHOTO", "Selecciona una foto PNG o JPEG de hasta 2 MB.",400); validateEvidence(file.bytes,file.mimeType); }
   return getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const updated=await tx.customer.updateMany({where:{id:d.id,gymId:ctx.gym.id,version:d.version,isActive:true},data:{version:{increment:1}}});
     if(!updated.count)throw conflict();
     if(d.remove)await tx.customerPhoto.deleteMany({where:{customerId:d.id,gymId:ctx.gym.id}});

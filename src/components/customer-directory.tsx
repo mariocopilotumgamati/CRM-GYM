@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { memo, useCallback, useMemo, useRef, useState, useTransition } from "react";
+import { memo, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useDebounced } from "@/lib/use-debounced";
 import { archiveCustomersAction } from "@/app/(workspace)/clientes/(lista)/actions";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
-import { Archive, Columns3, Download, HeartPulse, LayoutGrid, Users, MessageCircle, Phone, QrCode, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
+import { Archive, ChevronLeft, ChevronRight, Columns3, Download, HeartPulse, LayoutGrid, Users, MessageCircle, Phone, QrCode, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
 import type { MessageTemplateKey } from "@/lib/message-templates";
@@ -31,7 +31,8 @@ const statusLabel: Record<string, string> = { ACTIVE: "Activa", PENDING: "Pendie
 const hue = (id: string) => [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 6;
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-GT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const when = (iso: string) => new Date(iso).toLocaleString("es-GT", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guatemala" });
-const matches = (row: DirectoryRow, key: string) => key === "all" || (key === "today" ? row.createdToday : key === "novisit" ? row.noVisit : key === "inactive" ? ["none", "expired", "frozen"].includes(row.stateKey) : key === "active" ? ["active", "expiring"].includes(row.stateKey) : row.stateKey === key);
+type Filter = (typeof filters)[number][0];
+type View = "table" | "cards" | "board";
 
 function Avatar({ row }: { row: DirectoryRow }) { return <i className={`avatar avatar-${hue(row.id)}`} aria-hidden="true">{row.initials}</i>; }
 const templateFor = (row: DirectoryRow): MessageTemplateKey => row.stateKey === "expiring" || row.stateKey === "expired" ? "renewal" : row.stateKey === "pending" ? "payment" : "greeting";
@@ -70,22 +71,37 @@ const CardRow = memo(function CardRow({ row, admin, picked, open, toggle, messag
   </article>;
 });
 
-export function CustomerDirectory({ rows, query, archived, gym, today, admin }: { rows: DirectoryRow[]; query: string; archived: boolean; gym: string; today: string; admin: boolean }) {
+type DirectoryProps = { rows: DirectoryRow[]; query: string; archived: boolean; filter: Filter; view: View; counts: Record<Filter, number>; page: number; pageSize: number; gym: string; today: string; admin: boolean };
+
+/** Búsqueda, filtro, vista y página viven en la URL: se pueden compartir, recargar y volver atrás. */
+export function CustomerDirectory({ rows, query, archived, filter: initialFilter, view: initialView, counts, page, pageSize, gym, today, admin }: DirectoryProps) {
   const [sendTo, setSendTo] = useState<DirectoryRow | null>(null);
   const [text, setText] = useState(query);
-  const [filter, setFilter] = useState("all");
-  const [view, setView] = useState<"table" | "cards" | "board">("table");
+  // Estado local para responder al instante mientras el servidor trae la página nueva.
+  const [pendingFilter, setFilter] = useState<Filter>(initialFilter);
+  const [pendingView, setView] = useState<View>(initialView);
+  const [loading, startNavigation] = useTransition();
+  // Mientras navega se muestra lo elegido; después manda la URL (también al volver atrás).
+  const filter = loading ? pendingFilter : initialFilter, view = loading ? pendingView : initialView;
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [busy, startArchive] = useTransition();
   const confirm = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const [selected, setSelected] = useState<DirectoryRow | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
-  const search = useDebounced(text);
-  const visible = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return rows.filter(row => matches(row, filter) && (!term || [row.name, row.phone, row.code].some(v => v.toLowerCase().includes(term))));
-  }, [rows, search, filter]);
+  const search = useDebounced(text.trim(), 300);
+  const href = useCallback((next: { q?: string; status?: "active" | "archived"; filter?: Filter; view?: View; page?: number }) => {
+    const q = next.q ?? text.trim(), status = next.status ?? (archived ? "archived" : "active"), f = next.filter ?? filter, v = next.view ?? view, n = next.page ?? 1;
+    const params = new URLSearchParams({ ...(q ? { q } : {}), ...(status === "archived" ? { status } : {}), ...(f !== "all" ? { filter: f } : {}), ...(v !== "table" ? { view: v } : {}), ...(n > 1 ? { page: String(n) } : {}) });
+    return `/clientes${params.size ? `?${params}` : ""}`;
+  }, [text, archived, filter, view]);
+  const go = useCallback((url: string) => startNavigation(() => router.replace(url, { scroll: false })), [router]);
+  // Al dejar de escribir, la búsqueda se resuelve en el servidor sobre todo el directorio.
+  useEffect(() => { if (search !== query) go(href({ q: search })); }, [search]); // eslint-disable-line react-hooks/exhaustive-deps
+  const chooseFilter = (key: Filter) => { setFilter(key); setPicked(new Set()); go(href({ filter: key })); };
+  const chooseView = (key: View) => { setView(key); go(href({ view: key, page })); };
+  const visible = rows;
+  const total = counts[initialFilter], first = total ? (page - 1) * pageSize + 1 : 0, last = Math.min(total, page * pageSize), pages = Math.max(1, Math.ceil(total / pageSize));
   // Las acciones en lote solo tocan lo seleccionado que sigue a la vista.
   const chosen = admin && view !== "board" ? visible.filter(row => picked.has(row.id)) : [];
   const allPicked = !!visible.length && visible.every(row => picked.has(row.id));
@@ -98,36 +114,43 @@ export function CustomerDirectory({ rows, query, archived, gym, today, admin }: 
     setPicked(new Set()); router.refresh();
   });
   const open = useCallback((row: DirectoryRow) => { setSelected(row); panel.current?.showModal(); }, []);
-  const link = (status: "active" | "archived") => `/clientes?${new URLSearchParams({ ...(text.trim() ? { q: text.trim() } : {}), ...(status === "archived" ? { status } : {}) })}`;
+  const link = (status: "active" | "archived") => href({ status });
 
   return <>
     <div className="directory-bar">
-      <form className="directory-search" role="search">
+      <form className="directory-search" role="search" onSubmit={event => { event.preventDefault(); go(href({ q: text.trim() })); }}>
         <Search size={16} aria-hidden="true" />
         <input className="input" name="q" value={text} onChange={event => setText(event.target.value)} maxLength={100} placeholder="Nombre, teléfono o código" aria-label="Buscar clientes" />
-        {archived && <input type="hidden" name="status" value="archived" />}
-        {text && <button type="button" className="directory-clear" onClick={() => setText("")} aria-label="Limpiar búsqueda"><X size={14} aria-hidden="true" /></button>}
+                {text && <button type="button" className="directory-clear" onClick={() => setText("")} aria-label="Limpiar búsqueda"><X size={14} aria-hidden="true" /></button>}
       </form>
       <div className="segmented" role="group" aria-label="Estado del directorio">
         <Link className="segment" aria-current={!archived ? "page" : undefined} href={link("active")}>Activos</Link>
         <Link className="segment" aria-current={archived ? "page" : undefined} href={link("archived")}>Archivados</Link>
       </div>
       <div className="segmented view-toggle" role="group" aria-label="Vista">
-        <button type="button" className="segment" aria-pressed={view === "table"} onClick={() => setView("table")} aria-label="Vista de tabla" title="Tabla"><Rows3 size={16} aria-hidden="true" /></button>
-        <button type="button" className="segment" aria-pressed={view === "cards"} onClick={() => setView("cards")} aria-label="Vista de tarjetas" title="Tarjetas"><LayoutGrid size={16} aria-hidden="true" /></button>
-        <button type="button" className="segment" aria-pressed={view === "board"} onClick={() => setView("board")} aria-label="Vista de tablero" title="Tablero por estado"><Columns3 size={16} aria-hidden="true" /></button>
+        <button type="button" className="segment" aria-pressed={view === "table"} onClick={() => chooseView("table")} aria-label="Vista de tabla" title="Tabla"><Rows3 size={16} aria-hidden="true" /></button>
+        <button type="button" className="segment" aria-pressed={view === "cards"} onClick={() => chooseView("cards")} aria-label="Vista de tarjetas" title="Tarjetas"><LayoutGrid size={16} aria-hidden="true" /></button>
+        <button type="button" className="segment" aria-pressed={view === "board"} onClick={() => chooseView("board")} aria-label="Vista de tablero" title="Tablero por estado"><Columns3 size={16} aria-hidden="true" /></button>
       </div>
     </div>
     <div className="chips" role="group" aria-label="Filtrar por membresía">
-      {filters.map(([key, label]) => <button type="button" key={key} className="chip" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} <span className="chip-count">{rows.filter(r => matches(r, key)).length}</span></button>)}
+      {filters.map(([key, label]) => <button type="button" key={key} className="chip" aria-pressed={filter === key} onClick={() => chooseFilter(key)}>{label} <span className="chip-count">{counts[key]}</span></button>)}
     </div>
 
+    {loading && <p className="sr-only" role="status">Actualizando directorio…</p>}
     {!visible.length && <EmptyState icon={Users} title="No se encontraron clientes" hint="Cambia la búsqueda o los filtros, o registra un socio nuevo con «Inscribir socio»." />}
     {!!visible.length && view === "board" && <CustomerBoard rows={visible} open={open} message={setSendTo} />}
     {!!visible.length && view !== "board" && <div className="directory-views" data-view={view}><DataTable label="Directorio de clientes" card className="directory-table"><thead><tr>{admin && <th className="select-cell"><input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(visible.map(row => row.id)))} aria-label="Seleccionar todos los visibles" /></th>}<th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
       <tbody>{visible.map(row => <TableRow key={row.id} row={row} admin={admin} picked={picked.has(row.id)} open={open} toggle={toggle} message={setSendTo} />)}</tbody></DataTable>
     <div className="customer-cards">{visible.map(row => <CardRow key={row.id} row={row} admin={admin} picked={picked.has(row.id)} open={open} toggle={toggle} message={setSendTo} />)}</div></div>}
-    <p className="record-help" aria-live="polite">Mostrando {visible.length} de {rows.length} cargados (hasta 100). Pulsa Enter en el buscador para buscar en todo el directorio.</p>
+    <nav className="record-pagination" aria-label="Páginas del directorio" aria-busy={loading || undefined}>
+      <p className="record-help" aria-live="polite">{total ? `Mostrando ${first}–${last} de ${total}` : "Sin resultados"}</p>
+      {pages > 1 && <span className="segmented">
+        {page > 1 ? <Link className="segment" href={href({ page: page - 1 })} scroll={false} aria-label="Página anterior"><ChevronLeft size={16} aria-hidden="true" /> Anterior</Link> : <span className="segment" aria-disabled="true"><ChevronLeft size={16} aria-hidden="true" /> Anterior</span>}
+        <span className="segment" aria-current="page">{page} / {pages}</span>
+        {page < pages ? <Link className="segment" href={href({ page: page + 1 })} scroll={false} aria-label="Página siguiente">Siguiente <ChevronRight size={16} aria-hidden="true" /></Link> : <span className="segment" aria-disabled="true">Siguiente <ChevronRight size={16} aria-hidden="true" /></span>}
+      </span>}
+    </nav>
 
     <dialog ref={panel} className="drawer drawer-narrow" aria-label="Resumen del cliente" onClick={event => { if (event.target === panel.current) panel.current?.close(); }}>
       {selected && <div className="drawer-form">

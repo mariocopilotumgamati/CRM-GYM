@@ -36,7 +36,7 @@ El asistente de base no modifica el contenido de una base existente ni configura
 ## Autenticación
 
 1. Recibir slug de gimnasio, correo y contraseña; validar límites y origen de la petición.
-2. Aplicar límite persistente de intentos y validar cuenta/gimnasio activos.
+2. Aplicar límite persistente de intentos y validar cuenta/gimnasio activos. Con IP de confianza (Vercel o `TRUSTED_IP_HEADER`): 5 por cuenta+IP, 30 por IP y 100 por cuenta desde cualquier IP, en 15 minutos; así los fallos de un tercero no bloquean al dueño desde otra red. Sin IP de confianza: 5 por cuenta. La recuperación con código usa el mismo esquema con contadores propios.
 3. Verificar el hash de contraseña con scrypt; errores de acceso usan un mensaje genérico.
 4. Persistir una sesión con vencimiento a ocho horas y registrar su evento de auditoría.
 5. Entregar cookie HttpOnly/SameSite; usar Secure cuando `APP_URL` usa HTTPS.

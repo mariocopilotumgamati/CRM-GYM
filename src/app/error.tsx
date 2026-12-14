@@ -1,8 +1,7 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/error-state";
 
-export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <div className="full-state"><AlertCircle size={38} /><h1>No pudimos cargar esta página</h1><p>Comprueba que PostgreSQL esté disponible e inténtalo de nuevo. No se ha confirmado ninguna operación.</p><Button onClick={reset}>Volver a intentar</Button></div>;
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  return <ErrorState reset={reset} digest={error.digest} />;
 }

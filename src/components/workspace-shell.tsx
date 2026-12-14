@@ -20,6 +20,9 @@ const navigation: Record<"ADMIN" | "STAFF", { caption: string; items: NavItem[] 
   ADMIN: [
     { caption: "OPERACIÓN", items: [
       { label: "Inicio", icon: LayoutDashboard, href: "/dashboard" },
+      // En gimnasios pequeños el dueño también atiende recepción.
+      { label: "Entrada", icon: ScanLine, href: "/acceso" },
+      { label: "Vender", icon: ShoppingBag, href: "/ventas" },
       { label: "Clientes", icon: UsersRound, href: "/clientes" },
       { label: "Cobranza", icon: HandCoins, href: "/cobranza" },
       { label: "Productos", icon: Package, href: "/inventario" },

@@ -4,6 +4,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import type { AuthContext } from "@/lib/auth/types";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 const money = z.string().regex(/^\d{1,8}(\.\d{1,2})?$/);
 const conflict = () => new AppError("CASH_CONFLICT", "El turno cambió o no pertenece a tu usuario. Recarga Caja.", 409);
 
@@ -31,7 +33,7 @@ export function expectedCash(opening: Prisma.Decimal, totals: Awaited<ReturnType
 export async function openCash(ctx: AuthContext, input: unknown) {
   const d = z.object({ opening: money, requestKey: z.string().uuid() }).parse(input);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.cashShift.findUnique({ where: { requestKey: d.requestKey } });
     if (old) {
       if (old.gymId !== ctx.gym.id || old.actorId !== ctx.user.id || !old.opening.equals(d.opening)) throw conflict();
@@ -46,7 +48,7 @@ export async function openCash(ctx: AuthContext, input: unknown) {
 export async function closeCash(ctx: AuthContext, input: unknown) {
   const d = z.object({ id: z.string().min(1), counted: money, note: z.string().trim().max(500).default("") }).parse(input);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const shift = await tx.cashShift.findFirst({ where: { id: d.id, gymId: ctx.gym.id, actorId: ctx.user.id } });
     if (!shift) throw conflict();
     if (shift.closedAt) {
@@ -65,7 +67,7 @@ export async function closeCash(ctx: AuthContext, input: unknown) {
 
 
 export async function addCashMovement(ctx: AuthContext, input: unknown) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede registrar entradas/salidas extra.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede registrar entradas/salidas extra.");
   const d = z.object({
     cashShiftId: z.string().min(1),
     type: z.enum(["INCOME", "EXPENSE"]),
@@ -75,7 +77,7 @@ export async function addCashMovement(ctx: AuthContext, input: unknown) {
   }).parse(input);
   return getDb().$transaction(async tx => {
     // Comparte el bloqueo de cobros y cierres: saldo, idempotencia y escritura son atómicos.
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.cashMovement.findUnique({ where: { requestKey: d.requestKey } });
     if (old) {
       if (

@@ -3,6 +3,8 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import type { AuthContext } from "@/lib/auth/types";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const conflict = () => new AppError("CONFLICT", "La promoción cambió o sus productos ya no están disponibles. Recarga e inténtalo de nuevo.", 409);
 const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).refine(value => {
@@ -79,12 +81,12 @@ function sameRequest(existing: {
 }
 
 export async function savePromotion(ctx: AuthContext, input: unknown) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede administrar promociones.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede administrar promociones.");
   const data = promotionSchema.parse(input);
   const start = businessDate(data.startsAt);
   const end = businessDate(data.endsAt);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await lockGym(tx, ctx.gym.id);
     const previousRequest = await tx.promotion.findUnique({
       where: { requestKey: data.requestKey },
       include: { items: true },

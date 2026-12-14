@@ -33,8 +33,20 @@ test("clientes: búsqueda y filtros al instante, tarjetas, resumen lateral y alt
   const rows = page.locator("tbody tr");
   await page.getByLabel("Buscar clientes").fill(`Dir${suffix}`);
   await expect(rows).toHaveCount(3);
+  await expect(page).toHaveURL(new RegExp(`q=Dir${suffix}`));
   await page.getByRole("button", { name: /^Por vencer/ }).click();
   await expect(rows).toHaveCount(1); await expect(rows.first()).toContainText("Soon");
+  // Lote C: el filtro vive en la URL y los conteos salen del servidor; sobrevive a recargar.
+  await expect(page).toHaveURL(/filter=expiring/);
+  await page.reload(); await expect(rows).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /^Por vencer/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /^Vigentes/ }).locator(".chip-count")).toHaveText("2");
+  await expect(page.getByText("Mostrando 1–1 de 1")).toBeVisible();
+  await page.getByRole("button", { name: /^Todos/ }).click(); await expect(rows).toHaveCount(3);
+  await page.getByLabel("Buscar clientes").fill(`Soon Dir${suffix}`); await expect(rows).toHaveCount(1);
+  await page.getByLabel("Buscar clientes").fill("5555 1234"); await expect(rows.filter({ hasText: `Soon Dir${suffix}` })).toHaveCount(1);
+  await page.getByLabel("Buscar clientes").fill(`Dir${suffix}`); await expect(rows).toHaveCount(3);
+  await page.getByRole("button", { name: /^Por vencer/ }).click(); await expect(rows).toHaveCount(1);
   await page.getByRole("button", { name: /^Vigentes/ }).click(); await expect(rows).toHaveCount(2);
   await page.getByRole("button", { name: /^Todos/ }).click();
   await page.getByLabel("Buscar clientes").fill("zzz-sin-resultados");

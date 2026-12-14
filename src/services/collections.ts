@@ -1,6 +1,7 @@
 import "server-only";
 import type { AuthContext } from "@/lib/auth/types";
 import { getDb } from "@/lib/db";
+import { Prisma } from "@/generated/prisma/client";
 import { todayGuatemala } from "@/lib/membership-rules";
 
 export type CollectionKind = "pending" | "overdue" | "soon";
@@ -19,16 +20,24 @@ export async function getCollections(ctx: AuthContext, newKey: () => string): Pr
   const today = todayGuatemala();
   const t0 = new Date(`${today}T00:00:00Z`).getTime();
   const since = new Date(t0 - OVERDUE_WINDOW_DAYS * DAY);
-  const memberships = await getDb().membership.findMany({
-    where: { gymId: ctx.gym.id, status: { in: ["PENDING", "ACTIVE"] }, endDate: { gte: since }, customer: { isActive: true } },
-    orderBy: { endDate: "desc" }, take: 2000,
+  const db = getDb();
+  // La membresía más reciente de cada socio se elige en SQL (DISTINCT ON): sin tope que omita socios en silencio.
+  // Solo vuelven las que pueden requerir cobro: pendientes o con fin dentro de la ventana de «por vencer».
+  const latestIds = await db.$queryRaw<{ id: string }[]>(Prisma.sql`
+    SELECT id FROM (
+      SELECT DISTINCT ON (m."customerId") m.id, m.status, m."endDate"
+      FROM "Membership" m JOIN "Customer" c ON c.id = m."customerId" AND c."gymId" = m."gymId"
+      WHERE m."gymId" = ${ctx.gym.id} AND m.status IN ('PENDING', 'ACTIVE') AND m."endDate" >= ${since} AND c."isActive"
+      ORDER BY m."customerId", m."endDate" DESC, m."createdAt" DESC, m.id DESC
+    ) latest
+    WHERE latest.status = 'PENDING' OR latest."endDate" <= ${new Date(t0 + SOON_WINDOW_DAYS * DAY)}`);
+  const memberships = await db.membership.findMany({
+    where: { gymId: ctx.gym.id, id: { in: latestIds.map(row => row.id) } },
     select: { id: true, status: true, planName: true, endDate: true, appliedPrice: true, payments: { where: { status: { in: ["PENDING", "CONFIRMED"] } }, select: { id: true } },
       customer: { select: { id: true, code: true, firstName: true, lastName: true, phone: true, whatsapp: true, communicationConsent: true } } },
   });
-  const latest = new Map<string, (typeof memberships)[number]>();
-  for (const m of memberships) if (!latest.has(m.customer.id)) latest.set(m.customer.id, m);
   const rows: CollectionRow[] = [];
-  for (const m of latest.values()) {
+  for (const m of memberships) {
     const end = m.endDate.toISOString().slice(0, 10);
     const days = Math.round((m.endDate.getTime() - t0) / DAY);
     const unpaid = m.status === "PENDING" && !m.payments.length;

@@ -1,5 +1,6 @@
 import { PRODUCT_NAME } from "@/lib/product";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
@@ -14,8 +15,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  // Aplica el tema guardado antes de pintar para evitar el destello.
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Aplica el tema guardado antes de pintar para evitar el destello. Lleva el nonce de la CSP (src/proxy.ts).
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const theme = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
-  return <html lang="es-GT" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: theme }} /></head><body>{children}<Toaster position="bottom-right" richColors closeButton visibleToasts={3} /></body></html>;
+  return <html lang="es-GT" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: theme }} /></head><body>{children}<Toaster position="bottom-right" richColors closeButton visibleToasts={3} /></body></html>;
 }

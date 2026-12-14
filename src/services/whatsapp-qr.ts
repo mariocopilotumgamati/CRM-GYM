@@ -10,6 +10,7 @@ import { customerQrPng } from "@/lib/qr-image";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { whatsappConfig } from "./whatsapp-config";
 import { messageId, qrImageLink, sendTemplate } from "./whatsapp-transport";
+import { lockGym } from "@/lib/tenant-lock";
 
 type Config = ReturnType<typeof whatsappConfig>;
 const conflict = () => new AppError("QR_MESSAGE_CONFLICT", "La solicitud de QR cambió. Recarga la ficha y revisa el estado antes de reenviar.", 409);
@@ -73,7 +74,7 @@ export async function resendCustomerQr(ctx: AuthContext, input: unknown) {
   if (!["ADMIN", "STAFF"].includes(ctx.user.role)) throw new AppError("FORBIDDEN", "Acceso no autorizado.", 403);
   const d = z.object({ customerId: z.string().min(1), qrVersion: z.coerce.number().int().positive(), previousId: z.string().max(128).default(""), requestKey: z.string().uuid() }).parse(input);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const scheduleKey = `qr-resend:${d.customerId}:${d.qrVersion}:${d.previousId || "first"}`;
     const old = await tx.officialMessage.findUnique({ where: { requestKey: d.requestKey } });
     if (old) {

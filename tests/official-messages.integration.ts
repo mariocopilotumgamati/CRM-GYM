@@ -54,5 +54,27 @@ test("official WhatsApp: disabled send, durable idempotency, consent and authent
  assert.equal(await db.officialMessage.count({where:{source:"MEMBERSHIP_REMINDER",status:"SUBMITTED"}}),1);
  assert.equal(await db.officialMessage.count({where:{source:"MEMBERSHIP_REMINDER",status:"CANCELLED"}}),1);
  assert.equal((await enqueueMembershipReminders(gym.slug,today)).queued,0);
+ // Lote B: variables vacías o en número distinto se rechazan al encolar, con mensaje claro.
+ const manual=(parameters:string[])=>({customerId:customer.id,template:"membership_due",language:"es",parameters,requestKey:randomUUID()});
+ await assert.rejects(queueOfficialMessage(ctx,manual(["Ana","","Mensual"])),{code:"TEMPLATE_PARAMETERS",message:/variable 2 está vacía/});
+ await assert.rejects(queueOfficialMessage(ctx,manual(["Ana"])),{code:"TEMPLATE_PARAMETERS",message:/requiere 3 variables/});
+ // Un trabajo guardado antes de la regla con una variable vacía falla sin contactar al proveedor.
+ const old=await queueOfficialMessage(ctx,manual(["Ana","15/12/2026","Mensual"]));await db.officialMessage.update({where:{id:old},data:{parameters:["Ana","","Mensual"]}});
+ let providerCalls=0;await dispatchOfficialMessages(gym.slug,async()=>{providerCalls++;return Response.json({messages:[{id:"wamid.never"}]});});
+ assert.equal(providerCalls,0);assert.equal((await db.officialMessage.findUniqueOrThrow({where:{id:old}})).status,"FAILED");
+ // 429: no aceptado por el proveedor; vuelve a la cola con espera y se detiene al tercer intento.
+ const limited=await queueOfficialMessage(ctx,manual(["Ana","15/12/2026","Mensual"]));
+ let limitedCalls=0;const tooMany:typeof fetch=async()=>{limitedCalls++;return new Response(null,{status:429});};
+ await dispatchOfficialMessages(gym.slug,tooMany);
+ let row=await db.officialMessage.findUniqueOrThrow({where:{id:limited}});
+ assert.equal(row.status,"QUEUED");assert.equal(row.attempts,1);assert.ok(row.nextAttemptAt&&row.nextAttemptAt.getTime()>Date.now());
+ await dispatchOfficialMessages(gym.slug,tooMany);assert.equal(limitedCalls,1,"respeta la espera");
+ for(const attempt of [2,3]){await db.officialMessage.update({where:{id:limited},data:{nextAttemptAt:new Date(0)}});await dispatchOfficialMessages(gym.slug,tooMany);row=await db.officialMessage.findUniqueOrThrow({where:{id:limited}});assert.equal(row.attempts,attempt);}
+ assert.equal(row.status,"FAILED");assert.equal(limitedCalls,3);
+ // Webhook: un estado desconocido se ignora sin rechazar los demás del mismo lote.
+ const other=`wamid.${randomUUID()}`;
+ const mixed=JSON.stringify({object:"whatsapp_business_account",entry:[{changes:[{value:{metadata:{phone_number_id:"123"},statuses:[{id:other,status:"deleted",timestamp:"1700000001"},{id:other,status:"delivered",timestamp:"1700000002"}]}}]}]});
+ await receiveWhatsApp(mixed,sign(mixed));
+ assert.deepEqual((await db.whatsAppReceipt.findMany({where:{providerId:other}})).map(r=>r.status),["DELIVERED"]);
  delete process.env.WHATSAPP_AUTOMATIC_REMINDERS_ENABLED;delete process.env.WHATSAPP_SEND_ENABLED;delete process.env.WHATSAPP_CONFIG_JSON;delete process.env.WHATSAPP_APP_SECRET;
 });

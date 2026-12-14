@@ -6,6 +6,7 @@ import { AppError } from "@/lib/errors";
 import { accessInput, cardPayload, qrPayload, type AccessResult } from "@/lib/access";
 import { effectiveStatus, todayGuatemala } from "@/lib/membership-rules";
 import { z } from "zod";
+import { lockGym } from "@/lib/tenant-lock";
 
 const cardCredentialInput = z.object({
   customerId: z.string().min(1),
@@ -20,7 +21,7 @@ function hashCardCredential(value: string) {
 export async function changeQr(ctx: AuthContext, customerId: string, version: number, operation: "ISSUE" | "ROTATE" | "REVOKE") {
   if (operation !== "ISSUE" && ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede rotar o revocar un QR.", 403);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await lockGym(tx, ctx.gym.id);
     const customer = await tx.customer.findFirst({ where: { id: customerId, gymId: ctx.gym.id, isActive: true, qrVersion: version } });
     if (!customer || (operation === "ISSUE" && customer.qrToken) || (operation === "REVOKE" && !customer.qrToken)) throw new AppError("CONFLICT", "El QR cambió o el cliente no está disponible. Recarga la página.", 409);
     // A revoked code must be reissued by ADMIN, never by a STAFF issue request.
@@ -34,7 +35,7 @@ export async function changeCardCredential(ctx: AuthContext, input: unknown) {
   const data = cardCredentialInput.parse(input);
   if (data.operation !== "ISSUE" && ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede rotar o revocar una tarjeta.", 403);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await lockGym(tx, ctx.gym.id);
     const customer = await tx.customer.findFirst({ where: { id: data.customerId, gymId: ctx.gym.id, isActive: true, cardVersion: data.version } });
     if (!customer || (data.operation === "ISSUE" && customer.cardTokenHash) || (data.operation === "REVOKE" && !customer.cardTokenHash)) {
       throw new AppError("CONFLICT", "La tarjeta cambió o el cliente no está disponible. Recarga la página.", 409);
@@ -61,7 +62,7 @@ export async function registerAccess(ctx: AuthContext, input: unknown): Promise<
   const cardHash = data.source === "CARD" ? hashCardCredential(cardPayload.parse(data.value)) : undefined;
   return getDb().$transaction(async tx => {
     // Shared tenant lock serializes credential changes, archival, membership changes and scans.
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await lockGym(tx, ctx.gym.id);
     const customer = await tx.customer.findFirst({ include: { photo: { select: { customerId: true } } }, where: { gymId: ctx.gym.id, isActive: true, ...(data.source === "QR" ? { qrToken: token } : data.source === "CARD" ? { cardTokenHash: cardHash } : { code: data.value.toUpperCase() }) } });
     if (!customer) throw new AppError("INVALID_ACCESS", "Código inválido, revocado o cliente no disponible en este gimnasio.", 404);
     const today = new Date(`${todayGuatemala()}T00:00:00Z`);

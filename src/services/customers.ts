@@ -6,13 +6,14 @@ import { AppError } from "@/lib/errors";
 import { customerSchema, planSchema, civilDate, membershipEnd } from "@/lib/membership-rules";
 import { z } from "zod";
 import { bestPromotionQuote } from "@/lib/promotion-rules";
+import { lockGym } from "@/lib/tenant-lock";
 
 const denied = () => new AppError("FORBIDDEN", "No tienes permiso para esta operación.",403);
 const conflict = () => new AppError("CONFLICT", "El registro cambió o no está disponible. Recarga la página.",409);
 export async function saveCustomer(ctx:AuthContext, input:unknown) {
   const data=customerSchema.parse(input);
   return getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await lockGym(tx, ctx.gym.id);
     const duplicate=await tx.customer.findFirst({where:{gymId:ctx.gym.id, id:{not:data.id??""}, OR:[{phone:data.phone},{firstName:{equals:data.firstName,mode:"insensitive"},lastName:{equals:data.lastName,mode:"insensitive"}}]}});
     if(duplicate && !data.allowDuplicate) throw new AppError("DUPLICATE",`Posible duplicado: ${duplicate.code}. Revisa la lista antes de confirmar.`,409);
     const {id,version,allowDuplicate,...fields}=data;
@@ -33,7 +34,7 @@ export async function archiveCustomer(ctx:AuthContext,id:string,version:number){
   if(ctx.user.role!=="ADMIN")throw denied();
   ({id,version}=z.object({id:z.string().min(1),version:z.coerce.number().int().positive()}).parse({id,version}));
   await getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await lockGym(tx, ctx.gym.id);
     const result=await tx.customer.updateMany({where:{id,gymId:ctx.gym.id,version,isActive:true},data:{isActive:false,version:{increment:1}}});
     if(!result.count)throw conflict();
     await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"CUSTOMER_ARCHIVED",entity:"Customer",entityId:id}});
@@ -44,7 +45,7 @@ export async function archiveCustomers(ctx:AuthContext,input:unknown){
   if(ctx.user.role!=="ADMIN")throw denied();
   const items=z.array(z.object({id:z.string().min(1).max(60),version:z.number().int().positive()})).min(1).max(100).parse(input);
   await getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await lockGym(tx, ctx.gym.id);
     for(const item of items){
       const result=await tx.customer.updateMany({where:{id:item.id,gymId:ctx.gym.id,version:item.version,isActive:true},data:{isActive:false,version:{increment:1}}});
       if(!result.count)throw conflict();
@@ -57,7 +58,7 @@ export async function savePlan(ctx:AuthContext,input:unknown){
   if(ctx.user.role!=="ADMIN")throw denied();
   const {id,version,...data}=planSchema.parse(input);
   return getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await lockGym(tx, ctx.gym.id);
     let planId=id;
     if(id){const r=await tx.membershipPlan.updateMany({where:{id,gymId:ctx.gym.id,version},data:{...data,version:{increment:1}}});if(!r.count)throw conflict();}
     else {planId=(await tx.membershipPlan.create({data:{...data,gymId:ctx.gym.id}})).id;}
@@ -69,7 +70,7 @@ const requestSchema=z.object({customerId:z.string().min(1),planId:z.string().min
 export async function requestMembership(ctx:AuthContext,input:unknown){
   const data=requestSchema.parse(input);
   return getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    await lockGym(tx, ctx.gym.id);
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${data.requestKey}, 0))`;
     const existing=await tx.membership.findUnique({where:{requestKey:data.requestKey}});
     if(existing){if(existing.gymId!==ctx.gym.id || existing.customerId!==data.customerId || existing.planId!==data.planId || existing.startDate.toISOString().slice(0,10)!==data.startDate)throw conflict();return existing.id;}
@@ -98,7 +99,7 @@ export async function cancelMembership(ctx:AuthContext,id:string){
   if(ctx.user.role!=="ADMIN")throw denied();
   id=z.string().min(1).parse(id);
   await getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     if(await tx.payment.findFirst({where:{gymId:ctx.gym.id,membershipId:id,status:{in:["PENDING","CONFIRMED"]}}}))throw new AppError("PAYMENT_EXISTS","Resuelve el pago asociado antes de cancelar la solicitud.",409);
     const r=await tx.membership.updateMany({where:{id,gymId:ctx.gym.id,status:"PENDING"},data:{status:"CANCELLED"}});
     if(!r.count)throw conflict();

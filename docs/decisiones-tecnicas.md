@@ -30,6 +30,26 @@ Los comprobantes privados requerirán respaldo coordinado con sus referencias de
 
 Relacionados: [[arquitectura]], [[roadmap]], [[pruebas]].
 
+## Mantenimiento y módulos congelados (14/12/2026)
+
+- Permiso ADMIN en servicios: `assertAdmin(ctx, mensaje)` (`src/lib/auth/roles.ts`); las comprobaciones con condición adicional (QR, tarjeta, excepción de acceso) quedan explícitas en su servicio.
+- Comprobantes: `evidenceResponse` (`src/lib/evidence-response.ts`) aplica cabeceras privadas, adjunto y error genérico; cada ruta solo decide qué registro puede ver el usuario.
+- `todayGuatemala()` usa `Intl` con `America/Guatemala`; `WHATSAPP_CONFIG_JSON` se valida una vez por valor.
+- Módulos congelados (compilan, ocultos tras `ENABLE_LEGACY_MODULES`; sin cambios funcionales salvo seguridad): rutinas, clases, portal del socio, promociones y passkeys.
+
+## Concurrencia: pool y espera acotada del candado (14/12/2026)
+
+- Se conserva el candado transaccional por gimnasio en dinero, stock, credenciales y membresías: es la garantía de saldo de caja, reservas y anulaciones. Las 34 llamadas pasan por `lockGym` (`src/lib/tenant-lock.ts`).
+- `lockGym` fija `lock_timeout = 4s` solo para esa transacción: si otra operación del mismo gimnasio tarda, la nueva se rechaza con «BUSY» (503) en lugar de retener conexiones hasta agotar el pool. Nada se escribe; reintentar con la misma clave de solicitud no duplica.
+- Pool por proceso con `DATABASE_POOL_MAX` (2–30; por omisión 10, o 5 en Vercel).
+- No se hizo: candados por recurso (cliente, producto, turno). Cambiarían el orden garantizado entre escaneos, cobros y cambios de membresía; requiere una prueba de carga y revisar cada invariante antes de aplicarlo.
+
+## Límite de intentos y cabeceras de seguridad (14/12/2026)
+
+- Intentos de acceso y recuperación: contadores por cuenta+IP (5), por IP (30) y techo por cuenta (100) en 15 minutos, en `LoginAttempt` sin migración (solo cambian las claves). La IP solo se toma de un proxy de confianza (`VERCEL=1` o `TRUSTED_IP_HEADER`); sin ella se conserva el límite histórico de 5 por cuenta. Un acceso correcto libera los contadores de la cuenta, no el de la IP.
+- CSP por solicitud en `src/proxy.ts`: scripts solo con nonce y `'strict-dynamic'`; estilos con `'unsafe-inline'` porque React, Recharts y Sonner usan atributos `style`; `frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'`. HSTS de un año solo con `APP_URL` en HTTPS. Todas las páginas pasan a renderizarse por solicitud (ya lo eran salvo `/recuperar`).
+- Pendiente: el portal del socio y el acceso con passkey (módulos ocultos) siguen con su límite anterior por cuenta.
+
 ## Integración asistida y recuperación
 
 Click-to-chat sigue [documentación oficial de WhatsApp](https://faq.whatsapp.com/5913398998672934), sin automatización de WhatsApp Web ni peticiones de envío desde el servidor. [pg_restore oficial](https://www.postgresql.org/docs/current/app-pgrestore.html) permite restaurar archivos custom en una transacción; se usa base nueva, sin --clean ni cambio de conexión de la aplicación.

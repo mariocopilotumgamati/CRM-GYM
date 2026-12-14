@@ -1,12 +1,12 @@
 import "server-only";
 import { getDb } from "@/lib/db";
 import type { AuthContext } from "@/lib/auth/types";
-import { AppError } from "@/lib/errors";
 import { csvCell, reportFilters } from "@/lib/report-filters";
 import { getCashClosingReport } from "./cash-corrections";
 import { reportRange } from "./reports";
 import { reportScope } from "./report-scope";
 import { getFinancialSummary } from "./financial-summary";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const BATCH = 500;
 const employeeSelect = { id: true, name: true } as const;
@@ -22,7 +22,7 @@ export async function* financialCsv(ctx: AuthContext, from: string, to: string) 
 
 /** Bounded batches; no evidence, membership or inventory graphs in the export. */
 export async function* commercialCsv(ctx: AuthContext, from: string, to: string, input: unknown = {}) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede exportar reportes.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede exportar reportes.");
   const scope = reportScope(ctx, reportRange(from, to), input);
   const cutoff = new Date();
   yield "\uFEFF" + csv(["ID", "Cobro original", "Fecha Guatemala", "Concepto", "Empleado", "Método", "Importe GTQ", "Turno"]);

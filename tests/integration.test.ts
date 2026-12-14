@@ -402,6 +402,27 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
       // Another tenant's account with the same email stays usable.
       assert.ok((await authenticate({ gymSlug: gymA.slug, email, password })).token);
     });
+
+    await t.test("with a trusted client IP, another origin cannot lock the owner out and one IP is capped", async () => {
+      const { attemptKeys: keysFor, IP_MAX_ATTEMPTS } = await import("../src/lib/auth/service");
+      const octet = () => 1 + randomBytes(1)[0]! % 250;
+      const attacker = `198.18.${octet()}.${octet()}`, owner = `198.19.${octet()}.${octet()}`;
+      const account = `${gymA.slug}\0${localStaffEmail}`;
+      const created = [attacker, owner].flatMap(ip => Object.values(keysFor("login", account, ip, "")).filter((key): key is string => !!key));
+      try {
+        for (let i = 0; i < 5; i++) await assert.rejects(authenticate({ gymSlug: gymA.slug, email: localStaffEmail, password: "wrong password" }, attacker), (error: unknown) => error instanceof AppError && error.code === "INVALID_CREDENTIALS");
+        await assert.rejects(authenticate({ gymSlug: gymA.slug, email: localStaffEmail, password }, attacker), (error: unknown) => error instanceof AppError && error.code === "TOO_MANY_ATTEMPTS");
+        assert.ok((await authenticate({ gymSlug: gymA.slug, email: localStaffEmail, password }, owner)).token, "el dueño entra desde su propia red");
+        // Una sola IP no puede probar cuentas sin límite (rociado de contraseñas / consumo de scrypt).
+        const ipKey = keysFor("login", account, attacker, "").ip!;
+        await db.loginAttempt.update({ where: { key: ipKey }, data: { attempts: IP_MAX_ATTEMPTS } });
+        const other = `spray-${suffix}@example.test`;
+        created.push(...Object.values(keysFor("login", `${gymA.slug}\0${other}`, attacker, "")).filter((key): key is string => !!key));
+        await assert.rejects(authenticate({ gymSlug: gymA.slug, email: other, password: "wrong password" }, attacker), (error: unknown) => error instanceof AppError && error.code === "TOO_MANY_ATTEMPTS");
+      } finally {
+        await db.loginAttempt.deleteMany({ where: { key: { in: created } } });
+      }
+    });
   } finally {
     const gymIds = gyms.map((gym) => gym.id);
     await db.inventoryMovement.deleteMany({where:{gymId:{in:gymIds}}});

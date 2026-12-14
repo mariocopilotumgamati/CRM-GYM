@@ -10,11 +10,13 @@ import { AppError } from "@/lib/errors";
 import type { AuthContext } from "@/lib/auth/types";
 import { barcodeSchema, type ScannedProduct } from "@/lib/product-barcode";
 import { bestPromotionQuote, discountedUnitPrices } from "@/lib/promotion-rules";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const money = z.string().regex(/^\d{1,8}(\.\d{1,2})?$/);
 const conflict = () => new AppError("CONFLICT", "El registro cambió o no está disponible. Recarga y revisa el stock.", 409);
 function admin(ctx: AuthContext) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN administra inventario.", 403);
+  assertAdmin(ctx, "Solo ADMIN administra inventario.");
 }
 export async function saveProduct(ctx: AuthContext, input: unknown, image?: Uint8Array) {
   admin(ctx);
@@ -34,7 +36,7 @@ export async function saveProduct(ctx: AuthContext, input: unknown, image?: Uint
     removeImage: z.boolean().default(false),
   }).parse(input);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const { id, version, initialStock, removeImage, ...data } = d;
     let productId = id;
     if (id) {
@@ -89,7 +91,7 @@ export async function adjustStock(ctx: AuthContext, input: unknown) {
   admin(ctx);
   const d = z.object({ productId: z.string().min(1), delta: z.coerce.number().int().min(-1000000).max(1000000).refine(v => v !== 0), reason: z.string().trim().min(10).max(500), requestKey: z.string().uuid() }).parse(input);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.inventoryMovement.findUnique({ where: { requestKey: d.requestKey, gymId: ctx.gym.id } });
     if (old) {
       if (old.gymId !== ctx.gym.id || old.actorId !== ctx.user.id || old.productId !== d.productId || old.delta !== d.delta || old.reason !== d.reason) throw conflict();
@@ -113,7 +115,7 @@ export async function createSale(ctx: AuthContext, input: unknown, evidence?: { 
   }
   if (new Set(d.items.map(i => i.productId)).size !== d.items.length) throw conflict();
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.sale.findUnique({ where: { requestKey: d.requestKey, gymId: ctx.gym.id }, include: { items: true, payment: true } });
     if (old) {
       const oldQuantities = new Map<string, number>();
@@ -171,7 +173,7 @@ export async function decideSalePayment(ctx: AuthContext, input: unknown) {
   const d = z.object({ id: z.string().min(1), decision: z.enum(["CONFIRMED", "REJECTED"]), reason: z.string().trim().max(500).default("") })
     .refine(v => v.decision !== "REJECTED" || v.reason.length >= 10, "Explica el rechazo con al menos 10 caracteres").parse(input);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const payment = await tx.salePayment.findFirst({ where: { saleId: d.id, gymId: ctx.gym.id, method: "TRANSFER" }, include: { sale: { include: { items: true } } } });
     if (!payment) throw conflict();
     if (payment.status === d.decision) return payment.saleId;

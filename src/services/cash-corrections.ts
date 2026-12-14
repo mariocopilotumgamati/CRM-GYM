@@ -6,9 +6,11 @@ import { AppError } from "@/lib/errors";
 import type { AuthContext } from "@/lib/auth/types";
 import { reportRange } from "@/services/reports";
 import { todayGuatemala } from "@/lib/membership-rules";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 
 function admin(ctx: AuthContext) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede corregir cierres y consultar su reporte.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede corregir cierres y consultar su reporte.");
 }
 const conflict = () => new AppError("CLOSING_CONFLICT", "El cierre no está disponible o ya tiene otra corrección. Recarga Caja.", 409);
 
@@ -19,7 +21,7 @@ export async function correctCashClosing(ctx: AuthContext, input: unknown) {
     counted: z.string().regex(/^\d{1,10}(\.\d{1,2})?$/), reason: z.string().trim().min(10).max(500),
   }).parse(input);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.cashClosingCorrection.findUnique({ where: { requestKey: d.requestKey } });
     if (old) {
       if (old.gymId !== ctx.gym.id || old.actorId !== ctx.user.id || old.cashShiftId !== d.cashShiftId || old.revision !== d.revision + 1 || !old.counted.equals(d.counted) || old.reason !== d.reason) throw conflict();

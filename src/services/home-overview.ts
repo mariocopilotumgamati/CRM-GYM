@@ -2,11 +2,11 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import type { AuthContext } from "@/lib/auth/types";
 import { getDb } from "@/lib/db";
-import { AppError } from "@/lib/errors";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { monthDays, previousPeriod, resolveMonth, type HomeOverview, type Person } from "@/lib/home-month";
 import { reportRange } from "./reports";
 import { reportScope } from "./report-scope";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const localDay = (instant: Date) => new Date(instant.getTime() - 6 * 3600000).toISOString().slice(0, 10);
 const civilDay = (date: Date) => date.toISOString().slice(0, 10);
@@ -17,7 +17,7 @@ const person = (c: { id: string; firstName: string; lastName: string }, note: st
 
 /** Resumen del mes para ADMIN. Mismas reglas de cobro que reportes: confirmados menos reintegros. */
 export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string): Promise<HomeOverview> {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede consultar el resumen del negocio.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede consultar el resumen del negocio.");
   const today = todayGuatemala();
   const month = resolveMonth(requestedMonth, today);
   const dates = monthDays(month);
@@ -35,7 +35,8 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
     tx.expense.findMany({ where: { gymId, paidAt: range, voidedAt: null }, select: { amount: true, paidAt: true, category: true } }),
     tx.customer.findMany({ where: { gymId, createdAt: range }, select: { id: true, firstName: true, lastName: true, createdAt: true }, orderBy: { createdAt: "desc" } }),
     tx.membership.findMany({ where: { gymId, status: { in: ["ACTIVE", "EXPIRED"] }, endDate: { gte: asDate(dates[0]), lte: asDate(dates[dates.length - 1]) } }, select: { endDate: true, planName: true, customer: customerSelect }, orderBy: { endDate: "asc" } }),
-    tx.attendance.findMany({ where: { gymId, createdAt: range }, select: { createdAt: true } }),
+    // Visitas: la tabla más grande del mes; se cuentan por día de Guatemala en SQL en vez de traer cada fila.
+    tx.$queryRaw<{ day: string; visits: number }[]>(Prisma.sql`SELECT to_char("createdAt" AT TIME ZONE 'America/Guatemala', 'YYYY-MM-DD') AS day, count(*)::int AS visits FROM "Attendance" WHERE "gymId" = ${gymId} AND "createdAt" >= ${range.gte.toISOString()}::timestamptz AND "createdAt" < ${range.lt.toISOString()}::timestamptz GROUP BY day`),
     tx.membership.findMany({ where: { gymId, status: "ACTIVE", endDate: { gte: asDate(today) }, customer: { isActive: true } }, select: { startDate: true, endDate: true, planName: true, customer: customerSelect }, orderBy: { endDate: "asc" } }),
     tx.payment.aggregate({ where: beforeScope.confirmedPayment, _sum: { amount: true } }),
     tx.salePayment.aggregate({ where: beforeScope.confirmedSale, _sum: { amount: true } }),
@@ -58,7 +59,7 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
   }
   for (const c of customers) days.get(localDay(c.createdAt))?.newCustomers.push(person(c, "Nuevo cliente"));
   for (const m of endings) days.get(civilDay(m.endDate))?.expirations.push(person(m.customer, `Vence ${m.planName}`));
-  for (const v of visits) { const day = days.get(localDay(v.createdAt)); if (day) day.visits += 1; }
+  for (const v of visits) { const day = days.get(v.day); if (day) day.visits += v.visits; }
 
   // Un socio cuenta una vez; una renovación ya pagada evita que figure por vencer.
   const members = new Map<string, { active: boolean; last: (typeof current)[number] }>();
@@ -78,7 +79,7 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
     month, today,
     previous: { income: oldIncome.toFixed(2), expenses: oldSpent.toFixed(2), profit: oldIncome.minus(oldSpent).toFixed(2), newCustomers: oldCustomers, ...before },
     income: income.toFixed(2), expenses: spent.toFixed(2), profit: income.minus(spent).toFixed(2),
-    visits: visits.length,
+    visits: visits.reduce((total, v) => total + v.visits, 0),
     active: active.map(m => person(m.last.customer, `Hasta ${shortDay(civilDay(m.last.endDate))}`)),
     expiring: active.filter(m => civilDay(m.last.endDate) <= soon).map(m => person(m.last.customer, `Vence ${shortDay(civilDay(m.last.endDate))}`)),
     newCustomers: customers.map(c => person(c, `Alta ${shortDay(localDay(c.createdAt))}`)),

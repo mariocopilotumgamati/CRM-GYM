@@ -1,5 +1,52 @@
 # Pruebas
 
+## Paleta ejecutiva (solo capa visual) — 14 de diciembre de 2026
+
+- Tokens nuevos al final de `globals.css` (canvas, tarjetas, menú/cabecera, bordes, texto, acento esmeralda); Inicio con 6 indicadores en 1/2/3 columnas y 20 px; iconos de indicadores monocromáticos; badges neutro/positivo; «MG» sólido e invertido en oscuro; barra lateral con desplazamiento fino. Extendido a acceso, recuperación, errores, portal del socio, diálogos, paneles laterales, paleta Ctrl+K, avisos y navegación móvil. Sin cambios de lógica, rutas ni datos.
+- Aprobados: `typecheck`, `lint`, `npm test` (49 aprobadas, 1 omitida), `build` y `test:integration -- --simple-ui` (22, incluida `theme.spec`: contraste ≥ 3:1, consola y desborde a 390 px). Capturas revisadas: Inicio claro/oscuro, Inicio 390 px, Ajustes claro, Clientes 390 px y acceso oscuro.
+- No verificado visualmente: la captura de marca propia en oscuro muestra el esqueleto de carga (la prueba de contraste de esa pantalla sí aprobó); suite completa sin `--simple-ui` no ejecutada.
+
+## Auditoría, lote G: mantenibilidad — 14 de diciembre de 2026
+
+- `assertAdmin` (17 servicios), `evidenceResponse` (comprobantes de pagos y ventas), configuración de WhatsApp memorizada, `todayGuatemala` con `Intl`. Sin cambio de comportamiento ni migraciones.
+- Aprobados: `typecheck`, `lint`, `npm test` (52; nueva prueba de fecha en el cambio de día, `assertAdmin` y configuración memorizada que se renueva al cambiar la variable). `build`, `test:integration` completo (28 E2E aprobadas, 19 omitidas) y `--simple-ui` (22, incluido el menú ADMIN con Entrada y Vender y `theme.spec` en claro/oscuro y móvil).
+- No hecho: Prettier (sería un diff masivo mientras otra sesión edita la misma carpeta) y división de `operations.ts`.
+
+## Auditoría, lote F: errores y UX — 14 de diciembre de 2026
+
+- `src/lib/form-operations.ts` (`formItems`, `affectedRoutes`); `(workspace)/error.tsx`, `global-error.tsx` y `error-state.tsx` con mensaje neutro y código de soporte; QR: enlace en el documento y `revokeObjectURL` diferido; menú ADMIN con Entrada y Vender.
+- Aprobados: `typecheck`, `lint`, `npm test` (51; nueva prueba de `formItems` y del mapa de rutas). `build`, `test:integration` completo (28 E2E aprobadas, 19 omitidas) y `--simple-ui` (22, incluido el menú ADMIN con Entrada y Vender y `theme.spec` en claro/oscuro y móvil).
+- No verificado: la descarga del PNG en Safari/Firefox reales (sin esos navegadores en la suite); el límite de error no tiene prueba automatizada que provoque un fallo.
+
+## Auditoría, lote E: concurrencia — 14 de diciembre de 2026
+
+- `lockGym` centraliza las 34 llamadas al candado del gimnasio con `lock_timeout` de 4 s local a la transacción; `DATABASE_POOL_MAX` (2–30). Sin migraciones ni cambios en reglas de dinero o stock.
+- Aprobados: `typecheck`, `lint`, `npm test` (50; nueva prueba del pool), `test:integration -- --care-only` (nueva `tests/concurrency.integration.ts`: con el candado retenido 4,8 s, otro gimnasio no espera, la operación se rechaza «BUSY» entre 3,5 y 4,9 s sin escribir ni auditar, el reintento se aplica una vez y `lock_timeout` no queda en la conexión).
+- `build` y `test:integration` completo aprobados (todas las suites de dinero, stock y caja; 28 E2E aprobadas, 19 omitidas). No medido: prueba de carga con tráfico real.
+
+## Auditoría, lote D: rendimiento de lectura — 14 de diciembre de 2026
+
+- Cobranza: `DISTINCT ON ("customerId")` en SQL y solo las candidatas (pendientes o fin ≤ 7 días); se elimina `take: 2000`. Reportes: Recharts con `next/dynamic` (`ssr:false`, esqueleto). Inicio: visitas agrupadas por día de Guatemala en SQL.
+- Aprobados: `typecheck`, `lint`, `npm test` (49), `test:integration -- --care-only` (nueva prueba con 2 100 socios de relleno: vencido, pendiente y por vencer aparecen; renovado no), `build` (el chunk de Recharts de 416 KB ya no figura en la carga inicial de `/reportes`) y `test:integration` completo (incluye Inicio y Reportes; 28 E2E aprobadas, 19 omitidas).
+- No hecho: sumas de cobros de Reportes en SQL (P1‑2 restante); siguen en la app con `Decimal` para no cambiar cifras sin una comparación dedicada.
+
+## Auditoría, lote C: directorio de Clientes en el servidor — 14 de diciembre de 2026
+
+- `src/services/customer-directory.ts`: búsqueda por palabras (nombre completo en varios campos) y por dígitos (teléfono/WhatsApp con espacios), filtros con las mismas reglas del estado de cada fila, conteos sobre todo el directorio y páginas de 50 con orden estable. Búsqueda, filtro, vista y página en la URL (recargar y volver atrás conservan la vista). Sin migraciones.
+- Aprobados: `typecheck`, `lint`, `test:integration -- --care-only` (nueva `tests/customer-directory.integration.ts`: búsqueda, conteos por filtro incluida renovación que no queda «Por vencer», páginas disjuntas y parámetros acotados). `build` y `test:integration -- --simple-ui` (22 aprobadas; `customers-ui` amplía: filtro en la URL sobrevive a recargar, conteo real, «Mostrando 1–1 de 1», nombre completo y teléfono con espacio).
+
+## Auditoría, lote B: WhatsApp robusto — 14 de diciembre de 2026
+
+- Variables de plantilla obligatorias al encolar y revalidadas antes de enviar (FAILED sin llamar al proveedor); 429 reintenta con espera hasta 3 intentos en todos los orígenes; webhook ignora estados desconocidos sin rechazar el lote; WhatsApp de socios acepta 8 dígitos, 502 + 8 o «+» con código de país.
+- Aprobados: `typecheck`, `lint`, `npm test` (49), `build`, `test:integration -- --whatsapp-only` (casos nuevos: variable vacía, número de variables, trabajo antiguo con variable vacía, 429 con espera y tope, estado «deleted» ignorado) y `test:integration` completo (28 E2E aprobadas, 19 omitidas). Una primera corrida completa tuvo 3 fallos `toBeHidden` mientras otra sesión cambiaba estilos en la misma carpeta; la repetición aprobó sin cambios de código.
+- No verificado: envío real a Meta/Zernio (no se contactan proveedores en pruebas).
+
+## Auditoría, lote A: límites de acceso y cabeceras — 14 de diciembre de 2026
+
+- Límite por cuenta+IP (5), por IP (30) y techo por cuenta (100) en acceso y recuperación; IP solo de Vercel o `TRUSTED_IP_HEADER`. CSP con nonce por solicitud (`src/proxy.ts`) y HSTS con HTTPS. Sin migraciones.
+- Aprobados: `typecheck`, `lint`, `npm test` (48; nuevas `tests/access-limits.test.ts`), `build`, `test:integration` completo (integración con nuevo caso «otra IP no bloquea al dueño / tope por IP»; 27 E2E aprobadas, 19 omitidas como antes) y `--simple-ui` (22, con nueva E2E de cabeceras: nonce distinto por solicitud, sin HSTS en http y manejador inyectado bloqueado; `theme.spec` sin errores de consola).
+- No verificado: HSTS y `upgrade-insecure-requests` en el despliegue HTTPS real de Vercel; revisar las cabeceras tras el próximo despliegue.
+
 ## Acceso sin identificador de gimnasio — 14 de diciembre de 2026
 
 - El acceso y la recuperación ya no usan identificador: el gimnasio sale de la cuenta (correo y contraseña, o correo y código). Si la misma clave abre cuentas en dos gimnasios, se rechaza.

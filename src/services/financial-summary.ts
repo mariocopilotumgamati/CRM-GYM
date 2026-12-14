@@ -2,13 +2,13 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import type { AuthContext } from "@/lib/auth/types";
 import { getDb } from "@/lib/db";
-import { AppError } from "@/lib/errors";
 import { reportRange } from "./reports";
 import { reportScope } from "./report-scope";
+import { assertAdmin } from "@/lib/auth/roles";
 
 /** Gym-wide cash-basis result. CashMovement transfers are never operating expenses. */
 export async function getFinancialSummary(ctx: AuthContext, from: string, to: string) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede consultar la utilidad.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede consultar la utilidad.");
   const range = reportRange(from, to);
   const scope = reportScope(ctx, range);
   return getDb().$transaction(async tx => {

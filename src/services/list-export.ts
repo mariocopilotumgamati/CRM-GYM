@@ -2,9 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import type { AuthContext } from "@/lib/auth/types";
-import { AppError } from "@/lib/errors";
 import { csvCell } from "@/lib/report-filters";
 import { civilDate, effectiveStatus, membershipLabels, todayGuatemala } from "@/lib/membership-rules";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const BATCH = 500;
 const line = (cells: string[]) => cells.map(csvCell).join(",") + "\r\n";
@@ -15,7 +15,7 @@ const methodLabel = (m: string) => (m === "CASH" ? "Efectivo" : "Transferencia")
 
 /** Exportaciones de listas para ADMIN. Solo lectura, por lotes, sin evidencias ni tokens. */
 export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearchParams): AsyncGenerator<string> {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede exportar listas.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede exportar listas.");
   const type = z.enum(EXPORT_KINDS).parse(kind);
   const db = getDb();
   const today = todayGuatemala();

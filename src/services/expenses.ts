@@ -6,9 +6,11 @@ import type { AuthContext } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
 import { civilDate, todayGuatemala } from "@/lib/membership-rules";
 import { reportRange } from "./reports";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 
 function admin(ctx: AuthContext) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede consultar o registrar gastos.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede consultar o registrar gastos.");
 }
 const conflict = () => new AppError("EXPENSE_CONFLICT", "El gasto o la solicitud cambió. Recarga la pantalla.", 409);
 const category = z.string().trim().min(1).max(80);
@@ -21,7 +23,7 @@ export async function createExpense(ctx: AuthContext, input: unknown) {
   }).parse(input);
   const paidAt = new Date(`${d.paidAt}T00:00:00-06:00`);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.expense.findUnique({ where: { gymId_requestKey: { gymId: ctx.gym.id, requestKey: d.requestKey } } });
     if (old) {
       if (old.createdById !== ctx.user.id || old.category !== d.category || old.description !== d.description || !old.amount.equals(d.amount) || old.method !== d.method || old.paidAt.getTime() !== paidAt.getTime()) throw conflict();
@@ -37,7 +39,7 @@ export async function voidExpense(ctx: AuthContext, input: unknown) {
   admin(ctx);
   const d = z.object({ id: z.string().min(1), reason: z.string().trim().min(10).max(500), requestKey: z.string().uuid() }).parse(input);
   return getDb().$transaction(async tx => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.expense.findFirst({ where: { gymId: ctx.gym.id, voidRequestKey: d.requestKey } });
     if (old) {
       if (old.id !== d.id || old.voidReason !== d.reason || old.voidedById !== ctx.user.id) throw conflict();

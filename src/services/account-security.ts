@@ -6,7 +6,7 @@ import {AppError} from "@/lib/errors";
 import type {AuthContext} from "@/lib/auth/types";
 import {newPasswordSchema,loginSchema} from "@/lib/auth/validation";
 import {hashPassword,verifyPassword} from "@/lib/security/password";
-import {reserveLoginAttempt} from "@/lib/auth/service";
+import {attemptKeys,clearableKeys,reserveAccessAttempt,reserveLoginAttempt} from "@/lib/auth/service";
 const digest=(text:string)=>createHash("sha256").update(text).digest("hex");
 const invalid=()=>new AppError("INVALID_CREDENTIALS","No se pudo verificar el acceso. Revisa los datos.",400);
 async function throttle(key:string){if(!await reserveLoginAttempt(digest(`account:${key}`)))throw new AppError("RATE_LIMIT","Espera 15 minutos antes de volver a intentar.",429);}
@@ -31,9 +31,10 @@ export async function updateOwnSecurity(ctx:AuthContext,input:unknown){
  return {codes};
 }
 
-export async function recoverAccount(input:unknown){
+export async function recoverAccount(input:unknown,ip:string|null=null){
  const d=loginSchema.omit({password:true}).extend({code:z.string().regex(/^[A-Za-z0-9_-]{43}$/),newPassword:newPasswordSchema}).parse(input);
- await throttle(`${d.gymSlug??""}:${d.email}`);
+ const account=`${d.gymSlug??""}:${d.email}`,keys=attemptKeys("recover",account,ip,digest(`account:${account}`));
+ if(!await reserveAccessAttempt(keys))throw new AppError("RATE_LIMIT","Espera 15 minutos antes de volver a intentar.",429);
  const db=getDb();const user=await db.user.findFirst({where:{email:d.email,isActive:true,gym:{isActive:true,...(d.gymSlug&&{slug:d.gymSlug})},recoveryCodes:{some:{tokenHash:digest(d.code)}}},select:{id:true,gymId:true}});
  // Keep expensive work comparable for known and unknown accounts.
  const nextHash=await hashPassword(d.newPassword);
@@ -47,6 +48,7 @@ export async function recoverAccount(input:unknown){
   await tx.passkey.deleteMany({where:{gymId:user.gymId,userId:user.id}});
   await tx.user.update({where:{id_gymId:{id:user.id,gymId:user.gymId}},data:{passwordHash:nextHash}});
   await tx.session.deleteMany({where:{gymId:user.gymId,userId:user.id}});
+  await tx.loginAttempt.deleteMany({where:{key:{in:clearableKeys(keys)}}});
   await tx.auditLog.create({data:{gymId:user.gymId,actorId:user.id,action:"ACCOUNT_RECOVERED",entity:"User",entityId:user.id}});
  });
 }

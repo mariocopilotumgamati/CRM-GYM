@@ -10,6 +10,19 @@ const configSchema=z.record(z.string(),z.object({
  qrReentry:z.object({template:z.string().regex(/^[a-z0-9_]+$/).max(128),language:z.string().max(20)}).optional(),
  membershipReminder:z.object({template:z.string().regex(/^[a-z0-9_]+$/).max(128),language:z.string().max(20),daysBefore:z.number().int().min(0).max(30)}).optional(),
 }));
+// Se valida una vez por valor de la variable: el worker y cada envío ya no vuelven a parsear el JSON.
+let parsed:{raw:string;all:z.infer<typeof configSchema>|null}|undefined;
+function allConfigs(){
+ const raw=process.env.WHATSAPP_CONFIG_JSON??"{}";
+ if(parsed?.raw!==raw){
+  let all:z.infer<typeof configSchema>|null=null;
+  try{const candidate=configSchema.parse(JSON.parse(raw));const ids=Object.values(candidate).map(c=>c.phoneId);if(new Set(ids).size===ids.length)all=candidate;}catch{}
+  parsed={raw,all};
+ }
+ return parsed.all;
+}
 export function whatsappConfig(slug:string){
- try{const all=configSchema.parse(JSON.parse(process.env.WHATSAPP_CONFIG_JSON??"{}"));const ids=Object.values(all).map(c=>c.phoneId);if(new Set(ids).size!==ids.length)throw Error();const config=all[slug];if(!config)throw Error();return config;}catch{throw new AppError("WA_CONFIG","WhatsApp oficial requiere configuración privada y plantillas aprobadas.",503);}
+ const config=allConfigs()?.[slug];
+ if(!config)throw new AppError("WA_CONFIG","WhatsApp oficial requiere configuración privada y plantillas aprobadas.",503);
+ return config;
 }

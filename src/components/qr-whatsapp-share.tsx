@@ -47,7 +47,12 @@ export function QrWhatsappShare({ customerId, name, gym, phone, qrVersion, valid
   function pick(next: QrMessageKind) { setKind(next); setBody(qrMessageText(next, { name, gym, validUntil })); reset(); }
   function edit(value: string) { setBody(value); reset(); }
 
-  function download(file: File) { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); URL.revokeObjectURL(a.href); }
+  // Safari y Firefox leen el archivo después del clic: liberar la URL de inmediato puede descargar un PNG vacío.
+  function download(file: File) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.hidden = true;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  }
   const prepare = () => prepareQrMessageAction({ customerId, body, requestKey: requestKey.current });
 
   async function send() {

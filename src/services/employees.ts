@@ -4,6 +4,8 @@ import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { hashPassword } from "@/lib/security/password";
 import type { AuthContext } from "@/lib/auth/types";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const password = z.string().min(12).max(128).refine(v => !/[\r\n]/.test(v));
 const inputSchema = z.discriminatedUnion("mode", [
@@ -13,13 +15,13 @@ const inputSchema = z.discriminatedUnion("mode", [
 ]);
 const conflict = () => new AppError("EMPLOYEE_CHANGED", "La cuenta cambió. Recarga Empleados antes de continuar.",409);
 export async function saveEmployee(ctx:AuthContext,input:unknown) {
-  if(ctx.user.role!=="ADMIN")throw new AppError("FORBIDDEN","Solo ADMIN administra empleados.",403);
+  assertAdmin(ctx, "Solo ADMIN administra empleados.");
   const parsed=inputSchema.safeParse(input);
   if(!parsed.success)throw new AppError("EMPLOYEE_INPUT","Revisa nombre, correo, rol y contraseña (12–128 caracteres, sin saltos de línea).",400);
   const d=parsed.data;
   const passwordHash=d.mode!=="edit"?await hashPassword(d.password):undefined;
   return getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const actor=await tx.user.findFirst({where:{id:ctx.user.id,gymId:ctx.gym.id,isActive:true,role:"ADMIN",gym:{isActive:true}}});
     if(!actor)throw new AppError("FORBIDDEN","Tu cuenta ya no tiene permisos administrativos.",403);
     if(d.mode==="create") {

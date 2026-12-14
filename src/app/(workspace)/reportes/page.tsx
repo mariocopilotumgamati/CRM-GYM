@@ -7,7 +7,7 @@ import { AppError } from "@/lib/errors";
 import { reportFilters, REPORT_PAGE_SIZE } from "@/lib/report-filters";
 import { getDb } from "@/lib/db";
 import { PrintButton } from "@/components/print-button";
-import { ReportsDashboardChart } from "@/components/reports-dashboard-chart";
+import { ReportsDashboardChart } from "@/components/reports-dashboard-chart-lazy";
 import { FinancialSummary } from "@/components/financial-summary";
 import { MetricCard, MetricRow } from "@/components/metric-card";
 import { Pill } from "@/components/status-pill";

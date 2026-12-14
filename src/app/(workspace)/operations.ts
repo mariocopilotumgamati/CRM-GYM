@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import { requireSession } from "@/lib/auth/session";
 import { assertSameOrigin } from "@/lib/security/origin";
 import { publicError } from "@/lib/errors";
+import { affectedRoutes, formItems } from "@/lib/form-operations";
 import { saveCustomer,archiveCustomer,savePlan,requestMembership,cancelMembership } from "@/services/customers";
 import { changeQr } from "@/services/access";
 import { saveProduct, adjustStock, createSale, decideSalePayment } from "@/services/inventory";
@@ -16,6 +17,7 @@ import { compensatePayment } from "@/services/compensations";
 import { getDb } from "@/lib/db";
 import { correctCashClosing } from "@/services/cash-corrections";
 import { z } from "zod";
+import { WHATSAPP_HINT } from "@/lib/membership-rules";
 import { changeMembershipState,saveCustomerPhoto } from "@/services/customer-care";
 import {queueOfficialMessage} from "@/services/official-messages";
 import { saveGymBrand } from "@/services/gym-brand";
@@ -52,7 +54,7 @@ export async function operationAction(_state:{error?:string;code?:string},form:F
         destination=`/clientes/${await saveCustomerPhoto(ctx,{...data,remove:data.remove==="on"},file instanceof File&&file.size?{bytes:new Uint8Array(await file.arrayBuffer()),mimeType:file.type}:undefined)}`;break;
       }
       case "compensation": {
-        const compensationId=await compensatePayment(ctx,{...data,acknowledged:data.acknowledged==="on",restock:data.restock==="on",items:JSON.parse(String(data.items??"[]"))});
+        const compensationId=await compensatePayment(ctx,{...data,acknowledged:data.acknowledged==="on",restock:data.restock==="on",items:formItems(data.items)});
         const entry=await getDb().compensation.findFirstOrThrow({where:{id:compensationId,gymId:ctx.gym.id},select:{paymentId:true,salePayment:{select:{saleId:true}}}});
         destination=entry.paymentId?`/pagos/${entry.paymentId}`:`/ventas/${entry.salePayment!.saleId}`;
         revalidatePath("/clientes","layout");
@@ -77,13 +79,13 @@ export async function operationAction(_state:{error?:string;code?:string},form:F
         const file=form.get("evidence");
         if(file instanceof File && file.size>2*1024*1024)return {error:"El comprobante debe pesar como máximo 2 MB."};
         const evidence=file instanceof File && file.size ? {bytes:new Uint8Array(await file.arrayBuffer()),mimeType:file.type}:undefined;
-        destination=`/ventas/${await createSale(ctx,{requestKey:data.requestKey,received:data.received==="on",method:data.method,reference:data.reference,expectedTotal:data.expectedTotal,expectedPromotionId:data.expectedPromotionId,items:JSON.parse(String(data.items))},evidence)}`;break;
+        destination=`/ventas/${await createSale(ctx,{requestKey:data.requestKey,received:data.received==="on",method:data.method,reference:data.reference,expectedTotal:data.expectedTotal,expectedPromotionId:data.expectedPromotionId,items:formItems(data.items,"")},evidence)}`;break;
       }
       case "qr": await changeQr(ctx,id,z.coerce.number().int().min(0).parse(data.qrVersion),z.enum(["ISSUE","ROTATE","REVOKE"]).parse(data.qrOperation));destination=`/clientes/${id}`;break;
       case "customer": destination=`/clientes/${await saveCustomer(ctx,{...data,id:id||undefined,communicationConsent:data.communicationConsent==="on",allowDuplicate:data.allowDuplicate==="on"})}`;break;
       case "archive": await archiveCustomer(ctx,id,Number(data.version)); break;
       case "plan": await savePlan(ctx,{...data,id:id||undefined,isActive:data.isActive==="on"});destination="/planes";break;
-      case "promotion": if(!legacyModulesEnabled())return {error:MODULE_DISABLED};await savePromotion(ctx,{...data,id:id||undefined,isActive:data.isActive==="on",items:JSON.parse(String(data.items??"[]"))});destination="/promociones";break;
+      case "promotion": if(!legacyModulesEnabled())return {error:MODULE_DISABLED};await savePromotion(ctx,{...data,id:id||undefined,isActive:data.isActive==="on",items:formItems(data.items)});destination="/promociones";break;
       case "enroll": {
         const file=form.get("evidence");
         if(file instanceof File && file.size>2*1024*1024)return {error:"El comprobante debe pesar como máximo 2 MB."};
@@ -101,12 +103,15 @@ export async function operationAction(_state:{error?:string;code?:string},form:F
       default:return {error:"Operación desconocida."};
     }
   }catch(error){
-    if(error instanceof ZodError)return {error:"Revisa los campos obligatorios, cantidades, confirmación y precios con hasta dos decimales."};
+    if(error instanceof ZodError){
+      if(error.issues.some(issue=>issue.path[0]==="whatsapp"))return {error:WHATSAPP_HINT};
+      return {error:"Revisa los campos obligatorios, cantidades, confirmación y precios con hasta dos decimales."};
+    }
     if(typeof error==="object"&&error!==null&&"code" in error&&error.code==="P2002")return {error:"Ya existe un registro con ese nombre o código."};
     const shown=publicError(error);
     return {error:shown.error,code:shown.code};
   }
-  for(const path of ["/clientes","/planes","/membresias","/dashboard","/inventario","/ventas","/caja","/reportes","/mensajes","/empleados","/configuracion","/notificaciones","/pagos","/acceso","/promociones"])revalidatePath(path);
+  for(const path of affectedRoutes(String(form.get("operation"))))revalidatePath(path);
   revalidatePath(destination.split("?")[0]);
   redirect(destination);
 }

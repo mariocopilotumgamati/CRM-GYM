@@ -231,7 +231,7 @@ async function verify() {
     await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/official-messages.integration.ts", "tests/whatsapp-qr.integration.ts"], env);
     return;
   }
-  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/customer-care.integration.ts"], env);
+  await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/customer-care.integration.ts", "tests/customer-directory.integration.ts", "tests/concurrency.integration.ts"], env);
   if(careOnly)return;
   await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/account-security.integration.ts"], env);
   await run(process.execPath, ["--conditions=react-server", "--import", "tsx", "--test", "tests/passkeys.integration.ts", "tests/official-messages.integration.ts", "tests/licensing.integration.ts"], env);

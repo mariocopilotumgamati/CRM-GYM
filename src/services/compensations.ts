@@ -6,6 +6,8 @@ import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import type { AuthContext } from "@/lib/auth/types";
 import { cashTotals, expectedCash } from "@/services/cash";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const inputSchema = z.object({
   source: z.enum(["MEMBERSHIP", "SALE"]), sourceId: z.string().min(1),
@@ -19,7 +21,7 @@ const inputSchema = z.object({
 const conflict = () => new AppError("COMPENSATION_CONFLICT", "El cobro ya fue compensado o cambió. Recarga y revisa el saldo y las unidades.", 409);
 
 export async function compensatePayment(ctx: AuthContext, input: unknown) {
-  if (ctx.user.role !== "ADMIN") throw new AppError("FORBIDDEN", "Solo ADMIN puede anular o devolver cobros.", 403);
+  assertAdmin(ctx, "Solo ADMIN puede anular o devolver cobros.");
   const d = inputSchema.parse(input);
   d.items.sort((a, b) => a.saleItemId.localeCompare(b.saleItemId));
   if (new Set(d.items.map(i => i.saleItemId)).size !== d.items.length) throw conflict();
@@ -27,7 +29,7 @@ export async function compensatePayment(ctx: AuthContext, input: unknown) {
   const fingerprint = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
   return getDb().$transaction(async tx => {
     // Same lock as receipts, access, stock, withdrawals and closing shifts.
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const old = await tx.compensation.findUnique({ where: { requestKey } });
     if (old) {
       if (old.gymId !== ctx.gym.id || old.actorId !== ctx.user.id || old.fingerprint !== fingerprint) throw conflict();

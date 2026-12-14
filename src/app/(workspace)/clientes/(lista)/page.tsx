@@ -7,17 +7,23 @@ import { todayGuatemala } from "@/lib/membership-rules";
 import { loadEnrollmentOptions } from "@/services/enrollment-options";
 import { CustomerDirectory, type DirectoryRow } from "@/components/customer-directory";
 import { CustomerDrawer } from "@/components/customer-drawer";
+import type { Prisma } from "@/generated/prisma/client";
+import { DIRECTORY_FILTERS, DIRECTORY_PAGE_SIZE, filterWhere, parseDirectoryParams, searchWhere, type DirectoryFilter } from "@/services/customer-directory";
 
-export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
+export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; filter?: string; view?: string; page?: string }> }) {
   const ctx = await requireSession();
   const params = await searchParams;
-  const q = (params.q ?? "").trim().slice(0, 100);
+  const { q, archived, filter, view, page } = parseDirectoryParams(params);
   const today = todayGuatemala();
-  const [options, customers] = await Promise.all([
+  const db = getDb();
+  // Filtros, búsqueda y conteos se resuelven en la base: los números reflejan todo el directorio, no solo una página.
+  const base: Prisma.CustomerWhereInput = { gymId: ctx.gym.id, isActive: !archived, ...searchWhere(q) };
+  const [options, counts, customers] = await Promise.all([
     loadEnrollmentOptions(ctx),
-    getDb().customer.findMany({
-      where: { gymId: ctx.gym.id, isActive: params.status !== "archived", ...(q ? { OR: ["firstName", "lastName", "phone", "code"].map(key => ({ [key]: { contains: q, mode: "insensitive" as const } })) } : {}) },
-      orderBy: { createdAt: "desc" }, take: 100,
+    Promise.all(DIRECTORY_FILTERS.map(key => db.customer.count({ where: { AND: [base, filterWhere(key, today)] } }))).then(values => Object.fromEntries(DIRECTORY_FILTERS.map((key, index) => [key, values[index]!])) as Record<DirectoryFilter, number>),
+    db.customer.findMany({
+      where: { AND: [base, filterWhere(filter, today)] },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }], skip: (page - 1) * DIRECTORY_PAGE_SIZE, take: DIRECTORY_PAGE_SIZE,
       include: {
         memberships: { where: { status: { not: "CANCELLED" } }, orderBy: { endDate: "desc" }, take: 5, select: { id: true, status: true, planName: true, startDate: true, endDate: true, appliedPrice: true } },
         attendance: { orderBy: { createdAt: "desc" }, take: 3, select: { createdAt: true } },
@@ -53,8 +59,8 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
 
   return <>
     <div className="page-heading"><div><h1>Clientes</h1><p>Directorio de tu gimnasio</p></div>
-      <div className="page-actions">{ctx.user.role === "ADMIN" && <ExportButton kind="customers" query={`?${new URLSearchParams({ status: params.status === "archived" ? "archived" : "active", ...(q ? { q } : {}) })}`} />}{ctx.user.role === "ADMIN" && <Link className="button button-outline button-default" href="/clientes/importar"><FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> Importar</Link>}<CustomerDrawer {...options} startDate={today} /></div>
+      <div className="page-actions">{ctx.user.role === "ADMIN" && <ExportButton kind="customers" query={`?${new URLSearchParams({ status: archived ? "archived" : "active", ...(q ? { q } : {}) })}`} />}{ctx.user.role === "ADMIN" && <Link className="button button-outline button-default" href="/clientes/importar"><FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> Importar</Link>}<CustomerDrawer {...options} startDate={today} /></div>
     </div>
-    <CustomerDirectory rows={rows} query={q} archived={params.status === "archived"} gym={ctx.gym.name} today={today} admin={ctx.user.role === "ADMIN"} />
+    <CustomerDirectory rows={rows} query={q} archived={archived} filter={filter} view={view} counts={counts} page={page} pageSize={DIRECTORY_PAGE_SIZE} gym={ctx.gym.name} today={today} admin={ctx.user.role === "ADMIN"} />
   </>;
 }

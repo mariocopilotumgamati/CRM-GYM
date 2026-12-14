@@ -6,16 +6,18 @@ import { authenticate, revokeSession } from "@/lib/auth/service";
 import { SESSION_COOKIE, isSessionToken } from "@/lib/auth/tokens";
 import { publicError } from "@/lib/errors";
 import { applicationOrigin, assertSameOrigin } from "@/lib/security/origin";
+import { clientIp } from "@/lib/security/client-ip";
 
 export type LoginState = { error?: string };
 
 export async function loginAction(_previousState: LoginState, formData: FormData): Promise<LoginState> {
   try {
-    assertSameOrigin((await headers()).get("origin"));
+    const requestHeaders = await headers();
+    assertSameOrigin(requestHeaders.get("origin"));
     const result = await authenticate({
       email: String(formData.get("email") ?? ""),
       password: String(formData.get("password") ?? ""),
-    });
+    }, clientIp(requestHeaders));
     (await cookies()).set(SESSION_COOKIE, result.token, {
       httpOnly: true,
       secure: applicationOrigin().startsWith("https://"),

@@ -6,6 +6,8 @@ import type { AuthContext } from "@/lib/auth/types";
 import type { Prisma } from "@/generated/prisma/client";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { enqueuePaidQr } from "./whatsapp-qr";
+import { lockGym } from "@/lib/tenant-lock";
+import { assertAdmin } from "@/lib/auth/roles";
 
 const inputSchema=z.object({membershipId:z.string().min(1),method:z.enum(["CASH","TRANSFER"]),reference:z.string().trim().max(120).default(""),requestKey:z.string().uuid()}).refine(v=>v.method!=="TRANSFER"||v.reference.length>=3,"Referencia requerida");
 const conflict=()=>new AppError("CONFLICT","El pago o la membresía cambió. Recarga para revisar su estado.",409);
@@ -27,7 +29,7 @@ export async function recordPayment(ctx:AuthContext,input:unknown,evidence?:{byt
   const data=inputSchema.parse(input);
   if(data.method==="TRANSFER"){if(!evidence)throw new AppError("EVIDENCE_REQUIRED","Adjunta el comprobante de transferencia.",400);validateEvidence(evidence.bytes,evidence.mimeType);}
   return getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const existing=await tx.payment.findUnique({where:{requestKey:data.requestKey}});
     if(existing){if(existing.gymId!==ctx.gym.id||existing.membershipId!==data.membershipId||existing.method!==data.method||existing.recordedById!==ctx.user.id||existing.reference!==(data.reference||null))throw conflict();return existing.id;}
     const membership=await tx.membership.findFirst({where:{id:data.membershipId,gymId:ctx.gym.id,status:"PENDING",customer:{isActive:true}}});
@@ -44,10 +46,10 @@ export async function recordPayment(ctx:AuthContext,input:unknown,evidence?:{byt
   });
 }
 export async function decidePayment(ctx:AuthContext,input:unknown){
-  if(ctx.user.role!=="ADMIN")throw new AppError("FORBIDDEN","Solo ADMIN puede aprobar o rechazar transferencias.",403);
+  assertAdmin(ctx, "Solo ADMIN puede aprobar o rechazar transferencias.");
   const data=z.object({id:z.string().min(1),decision:z.enum(["CONFIRMED","REJECTED"]),reason:z.string().trim().max(500).default("")}).refine(v=>v.decision!=="REJECTED"||v.reason.length>=10,"Explica el rechazo con al menos 10 caracteres").parse(input);
   return getDb().$transaction(async tx=>{
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id},0))`;
+    await lockGym(tx, ctx.gym.id);
     const payment=await tx.payment.findFirst({where:{id:data.id,gymId:ctx.gym.id,method:"TRANSFER"}});
     if(!payment)throw conflict();
     if(payment.status===data.decision)return payment.id;
