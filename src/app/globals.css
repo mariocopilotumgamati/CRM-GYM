@@ -1618,3 +1618,5 @@ dialog.command-palette[open] { display: flex; animation: command-in .15s ease-ou
 .timeline li > div { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .75rem; padding-top: .1875rem; }
 .timeline time { color: var(--muted); font-size: .75rem; white-space: nowrap; }
 @media (max-width: 767px) { .bulk-bar { bottom: 5.25rem; gap: .375rem; } .board-column { flex-basis: 82%; } }
+/* Tabla de clientes: acciones en una sola línea; solo WhatsApp conserva el texto. */
+@media (min-width: 768px) { .directory-table .row-actions { flex-wrap: nowrap; min-width: 0; } .directory-table .row-actions .row-action:not(.row-action-wa) { width: 2rem; justify-content: center; padding: 0; } .directory-table .row-actions .row-action:not(.row-action-wa) span { display: none; } }

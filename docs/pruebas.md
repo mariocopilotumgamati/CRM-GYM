@@ -1,5 +1,13 @@
 # Pruebas
 
+## Revisión general tras los tres pasos — 14 de diciembre de 2026
+
+- `db:validate`, `typecheck`, `lint`, `npm test` (44), `build`, suite completa (26 aprobadas, 19 omitidas) y `--simple-ui` (20) aprobados. Capturas ADMIN claro, oscuro y móvil revisadas.
+- Corregido: las pruebas de contraste y móvil revisaban el esqueleto de carga en Inicio y Reportes; ahora esperan el contenido.
+- Corregido: en la tabla de Clientes los botones se partían en varias líneas; quedan en una (solo WhatsApp con texto).
+- Añadido: la cifra del periodo anterior del Inicio se comprueba contra la base, incluida la separación entre gimnasios.
+- Vercel: el despliegue de producción de `a0344d9` está en estado READY (no se navegó el sitio publicado).
+
 ## Rendimiento y limpieza (paso 3) — 14 de diciembre de 2026
 
 - Espera de 250 ms (`useDebounced`) en los filtros de Clientes, Cobranza y Vender (Enter en Vender sigue siendo inmediato); la paleta ya la tenía. Filas y tarjetas del directorio memorizadas.

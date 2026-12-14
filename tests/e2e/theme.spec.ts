@@ -64,6 +64,7 @@ for (const role of ["ADMIN", "STAFF"] as const) {
       for (const route of routes[role]) {
         await page.setViewportSize({ width: 1440, height: 1000 });
         expect((await page.goto(route))?.status(), route).toBe(200);
+        await expect(page.locator(".skeleton-page"), route).toHaveCount(0); // revisar el contenido, no la pantalla de carga
         await page.locator("details > summary").evaluateAll(list => list.forEach(s => { (s.parentElement as HTMLDetailsElement).open = true; }));
         problems.push(...(await unreadable(page)).map(p => `${theme} ${route} ${p}`));
         const name = route.split("?")[0].replace(customerId, "detalle").replaceAll("/", "-");

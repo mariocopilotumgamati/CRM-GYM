@@ -29,6 +29,7 @@ for (const role of ["ADMIN", "STAFF"] as const) {
     const routes = role === "ADMIN" ? ["/dashboard", "/clientes", `/clientes/${id}`, "/clientes/nuevo", "/cobranza", "/pagos", "/inventario", "/ventas", "/caja", "/gastos", "/reportes", "/empleados", "/planes", "/configuracion", "/membresias", "/mensajes", "/cuenta"] : ["/dashboard", "/acceso", "/ventas", "/clientes", `/clientes/nuevo?customer=${id}`, "/cobranza", "/caja", "/cuenta"];
     for (const route of routes) {
       await page.goto(route);
+      await expect(page.locator(".skeleton-page"), route).toHaveCount(0);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${route} desborda ${overflow}px`).toBeLessThanOrEqual(1);
       await page.screenshot({ path: path.resolve(`test-results/mobile-${role}${route.split("?")[0].replace(id, "detalle").replaceAll("/", "-")}.png`), fullPage: false, animations: "disabled" });

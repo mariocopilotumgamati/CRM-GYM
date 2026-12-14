@@ -29,7 +29,16 @@ test("home overview: ADMIN only, tenant isolation, Guatemala days and unique mem
   await membership(renewed.id, 4, 33);
   await createExpense(ctx, { category: "Servicios", description: "Gasto de prueba", amount: "0.30", method: "CASH", paidAt: today, requestKey: randomUUID() });
 
+  // Periodo anterior: primer día del mes pasado; otro gimnasio no debe sumar.
+  const lastMonth = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 2, 1)).toISOString().slice(0, 10);
+  await createExpense(ctx, { category: "Servicios", description: "Gasto del mes pasado", amount: "0.20", method: "CASH", paidAt: lastMonth, requestKey: randomUUID() });
+  await createExpense(other, { category: "Servicios", description: "Ajeno", amount: "9.00", method: "CASH", paidAt: lastMonth, requestKey: randomUUID() });
+
   const data = await getHomeOverview(ctx);
+  assert.equal(data.previous.from, lastMonth);
+  assert.equal(data.previous.expenses, "0.20");
+  assert.equal(data.previous.profit, "-0.20");
+  assert.equal(data.previous.income, "0.00");
   assert.equal(data.active.length, 2);
   assert.deepEqual(data.expiring.map(p => p.id), [expiring.id]);
   assert.equal(data.newCustomers.length, 2);
@@ -39,5 +48,6 @@ test("home overview: ADMIN only, tenant isolation, Guatemala days and unique mem
   const foreign = await getHomeOverview(other);
   assert.equal(foreign.active.length + foreign.newCustomers.length, 0);
   assert.equal(foreign.expenses, "0.00");
+  assert.equal(foreign.previous.expenses, "9.00");
   await assert.rejects(getHomeOverview({ ...ctx, user: { ...ctx.user, role: "STAFF" } }), { code: "FORBIDDEN" });
 });
