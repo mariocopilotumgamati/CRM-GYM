@@ -1,5 +1,13 @@
 # Pruebas
 
+## Tablero por estado, acciones en lote y actividad (paso 2) — 14 de diciembre de 2026
+
+- Clientes: tercera vista «Tablero» por estado (pendiente, vigente, por vencer, vencido, congelado, sin membresía) con conteo y suma de precios. Sin arrastrar: el estado sale de pagos y fechas; cada tarjeta ofrece cobrar, renovar/inscribir o avisar.
+- Filtros nuevos «Nuevos hoy» y «Sin visitas 14 días». Selección (solo ADMIN, tabla y tarjetas): exportar CSV de lo seleccionado (`ids`, mismo control y auditoría) y archivar en lote (todo o nada, hasta 100, con confirmación y auditoría por socio).
+- Actividad del socio en el resumen lateral (`GET /api/customers/[id]/timeline`, carga al abrir) y en la ficha: alta, membresías, pagos, WhatsApp preparado/declarado, congelaciones y visitas. STAFF ve solo sus cobros y mensajes. Las notas no tienen fecha y las ventas no se asocian a un socio: no aparecen.
+- Corregido: en móvil el selector de vista estaba oculto y no se podía abrir el tablero.
+- `npm test`, `build`, suite completa y `--simple-ui` (20, prueba nueva en 1440 y 390 px) aprobados; capturas revisadas.
+
 ## Acabado premium, tendencias y paleta Ctrl+K (paso 1) — 14 de diciembre de 2026
 
 - Superficies claro/oscuro con borde fino y sombra suave; cabecera fija con efecto cristal.

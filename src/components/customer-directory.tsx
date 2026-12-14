@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { CustomerActivity } from "@/components/customer-activity";
+import { CustomerBoard } from "@/components/customer-board";
+import { archiveCustomersAction } from "@/app/(workspace)/clientes/(lista)/actions";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
-import { HeartPulse, LayoutGrid, Users, MessageCircle, Phone, QrCode, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
+import { Archive, Columns3, Download, HeartPulse, LayoutGrid, Users, MessageCircle, Phone, QrCode, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
 import { WhatsAppQuickSend } from "@/components/whatsapp-quick-send";
@@ -14,14 +19,15 @@ export type DirectoryRow = {
   id: string; code: string; name: string; initials: string; phone: string; whatsapp: string; emergencyName: string; emergencyPhone: string; consent: boolean; active: boolean;
   stateKey: "active" | "expiring" | "pending" | "frozen" | "none" | "expired"; stateLabel: string; tone: "ok" | "warn" | "off";
   endDate: string | null; daysLeft: number | null; plan: string | null; createdAt: string;
+  version: number; membershipId: string | null; priceCents: number; createdToday: boolean; noVisit: boolean;
   history: { plan: string; start: string; end: string; status: string }[]; visits: string[];
 };
-const filters = [["all", "Todos"], ["active", "Vigentes"], ["expiring", "Por vencer"], ["pending", "Pendientes de pago"], ["inactive", "Sin vigencia"]] as const;
+const filters = [["all", "Todos"], ["today", "Nuevos hoy"], ["novisit", "Sin visitas 14 días"], ["active", "Vigentes"], ["expiring", "Por vencer"], ["pending", "Pendientes de pago"], ["inactive", "Sin vigencia"]] as const;
 const statusLabel: Record<string, string> = { ACTIVE: "Activa", PENDING: "Pendiente", EXPIRED: "Vencida", FROZEN: "Congelada", CANCELLED: "Cancelada" };
 const hue = (id: string) => [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 6;
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-GT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const when = (iso: string) => new Date(iso).toLocaleString("es-GT", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guatemala" });
-const matches = (row: DirectoryRow, key: string) => key === "all" || (key === "inactive" ? ["none", "expired", "frozen"].includes(row.stateKey) : key === "active" ? ["active", "expiring"].includes(row.stateKey) : row.stateKey === key);
+const matches = (row: DirectoryRow, key: string) => key === "all" || (key === "today" ? row.createdToday : key === "novisit" ? row.noVisit : key === "inactive" ? ["none", "expired", "frozen"].includes(row.stateKey) : key === "active" ? ["active", "expiring"].includes(row.stateKey) : row.stateKey === key);
 
 function Avatar({ row }: { row: DirectoryRow }) { return <i className={`avatar avatar-${hue(row.id)}`} aria-hidden="true">{row.initials}</i>; }
 const templateFor = (row: DirectoryRow): MessageTemplateKey => row.stateKey === "expiring" || row.stateKey === "expired" ? "renewal" : row.stateKey === "pending" ? "payment" : "greeting";
@@ -38,17 +44,32 @@ function Actions({ row, open, message }: { row: DirectoryRow; open: () => void; 
   </span>;
 }
 
-export function CustomerDirectory({ rows, query, archived, gym, today }: { rows: DirectoryRow[]; query: string; archived: boolean; gym: string; today: string }) {
+export function CustomerDirectory({ rows, query, archived, gym, today, admin }: { rows: DirectoryRow[]; query: string; archived: boolean; gym: string; today: string; admin: boolean }) {
   const [sendTo, setSendTo] = useState<DirectoryRow | null>(null);
   const [text, setText] = useState(query);
   const [filter, setFilter] = useState("all");
-  const [view, setView] = useState<"table" | "cards">("table");
+  const [view, setView] = useState<"table" | "cards" | "board">("table");
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [busy, startArchive] = useTransition();
+  const confirm = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
   const [selected, setSelected] = useState<DirectoryRow | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
   const visible = useMemo(() => {
     const term = text.trim().toLowerCase();
     return rows.filter(row => matches(row, filter) && (!term || [row.name, row.phone, row.code].some(v => v.toLowerCase().includes(term))));
   }, [rows, text, filter]);
+  // Las acciones en lote solo tocan lo seleccionado que sigue a la vista.
+  const chosen = admin && view !== "board" ? visible.filter(row => picked.has(row.id)) : [];
+  const allPicked = !!visible.length && visible.every(row => picked.has(row.id));
+  const toggle = (id: string) => setPicked(current => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
+  const archive = () => startArchive(async () => {
+    const result = await archiveCustomersAction(chosen.map(row => ({ id: row.id, version: row.version })));
+    confirm.current?.close();
+    if (result.error) { toast.error(result.error); return; }
+    toast.success(`${result.archived} ${result.archived === 1 ? "socio archivado" : "socios archivados"}.`);
+    setPicked(new Set()); router.refresh();
+  });
   const open = (row: DirectoryRow) => { setSelected(row); panel.current?.showModal(); };
   const link = (status: "active" | "archived") => `/clientes?${new URLSearchParams({ ...(text.trim() ? { q: text.trim() } : {}), ...(status === "archived" ? { status } : {}) })}`;
 
@@ -67,6 +88,7 @@ export function CustomerDirectory({ rows, query, archived, gym, today }: { rows:
       <div className="segmented view-toggle" role="group" aria-label="Vista">
         <button type="button" className="segment" aria-pressed={view === "table"} onClick={() => setView("table")} aria-label="Vista de tabla" title="Tabla"><Rows3 size={16} aria-hidden="true" /></button>
         <button type="button" className="segment" aria-pressed={view === "cards"} onClick={() => setView("cards")} aria-label="Vista de tarjetas" title="Tarjetas"><LayoutGrid size={16} aria-hidden="true" /></button>
+        <button type="button" className="segment" aria-pressed={view === "board"} onClick={() => setView("board")} aria-label="Vista de tablero" title="Tablero por estado"><Columns3 size={16} aria-hidden="true" /></button>
       </div>
     </div>
     <div className="chips" role="group" aria-label="Filtrar por membresía">
@@ -74,15 +96,17 @@ export function CustomerDirectory({ rows, query, archived, gym, today }: { rows:
     </div>
 
     {!visible.length && <EmptyState icon={Users} title="No se encontraron clientes" hint="Cambia la búsqueda o los filtros, o registra un socio nuevo con «Inscribir socio»." />}
-    {!!visible.length && <div className="directory-views" data-view={view}><DataTable label="Directorio de clientes" card className="directory-table"><thead><tr><th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
-      <tbody>{visible.map(row => <tr key={row.id} className="is-clickable" onClick={() => open(row)}>
+    {!!visible.length && view === "board" && <CustomerBoard rows={visible} open={open} message={setSendTo} />}
+    {!!visible.length && view !== "board" && <div className="directory-views" data-view={view}><DataTable label="Directorio de clientes" card className="directory-table"><thead><tr>{admin && <th className="select-cell"><input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(visible.map(row => row.id)))} aria-label="Seleccionar todos los visibles" /></th>}<th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+      <tbody>{visible.map(row => <tr key={row.id} className="is-clickable" onClick={() => open(row)} data-selected={picked.has(row.id) || undefined}>
+        {admin && <td className="select-cell" onClick={event => event.stopPropagation()}><input type="checkbox" checked={picked.has(row.id)} onChange={() => toggle(row.id)} aria-label={`Seleccionar a ${row.name}`} /></td>}
         <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" title={row.name} onClick={() => open(row)}>{row.name}</button></span></span></td>
         <td><span className="code-chip">{row.code}</span></td><td><span className="contact-cell"><Phone size={14} strokeWidth={1.75} aria-hidden="true" /><a className="record-link" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} onClick={event => event.stopPropagation()}>{row.phone}</a><CopyButton value={row.phone} label="teléfono" /></span></td>
         <td><Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill></td>
         <td className="actions-cell"><Actions row={row} open={() => open(row)} message={() => setSendTo(row)} /></td>
       </tr>)}</tbody></DataTable>
     <div className="customer-cards">{visible.map(row => <article key={row.id} className="card customer-card is-clickable" onClick={() => open(row)}>
-      <div className="customer-card-head"><Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small><span className="code-chip">{row.code}</span></small></div></div>
+      <div className="customer-card-head">{admin && <span className="select-cell" onClick={event => event.stopPropagation()}><input type="checkbox" checked={picked.has(row.id)} onChange={() => toggle(row.id)} aria-label={`Elegir a ${row.name}`} /></span>}<Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small><span className="code-chip">{row.code}</span></small></div></div>
       <Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill>
       <p className="customer-card-meta"><Phone size={14} aria-hidden="true" />{row.phone}</p>
       <Actions row={row} open={() => open(row)} message={() => setSendTo(row)} />
@@ -105,6 +129,7 @@ export function CustomerDirectory({ rows, query, archived, gym, today }: { rows:
           {(selected.emergencyName || selected.emergencyPhone) && <section><h3>Contacto de emergencia</h3>
             <p><HeartPulse size={14} aria-hidden="true" /> {selected.emergencyName || "Sin nombre"}{selected.emergencyPhone && <> · <a className="record-link" href={`tel:${selected.emergencyPhone.replace(/[^\d+]/g, "")}`}>{selected.emergencyPhone}</a><CopyButton value={selected.emergencyPhone} label="teléfono de emergencia" /></>}</p>
           </section>}
+          <section><h3>Actividad</h3><CustomerActivity key={selected.id} id={selected.id} /></section>
           <section><h3>Historial de membresías</h3>
             {selected.history.length ? <ul className="detail-list">{selected.history.map((h, index) => <li key={index}><strong>{h.plan}</strong><span>{day(h.start)} – {day(h.end)} · {statusLabel[h.status] ?? h.status}</span></li>)}</ul> : <p className="home-empty">Sin membresías registradas.</p>}
           </section>
@@ -119,6 +144,17 @@ export function CustomerDirectory({ rows, query, archived, gym, today }: { rows:
           {selected.active && <Link className="button button-primary button-default" href={`/clientes/nuevo?customer=${selected.id}`}>Renovar y cobrar</Link>}
         </footer>
       </div>}
+    </dialog>
+    {!!chosen.length && <div className="bulk-bar" role="toolbar" aria-label="Acciones en lote">
+      <strong>{chosen.length} {chosen.length === 1 ? "seleccionado" : "seleccionados"}</strong>
+      <a className="button button-outline button-default" href={`/api/export/customers?${new URLSearchParams({ status: archived ? "archived" : "active", ids: chosen.map(row => row.id).join(",") })}`} download><Download size={15} aria-hidden="true" /> Exportar CSV</a>
+      {!archived && <button type="button" className="button button-outline button-default" onClick={() => confirm.current?.showModal()}><Archive size={15} aria-hidden="true" /> Archivar</button>}
+      <button type="button" className="drawer-close" onClick={() => setPicked(new Set())} aria-label="Quitar selección"><X size={16} aria-hidden="true" /></button>
+    </div>}
+    <dialog ref={confirm} className="confirm-dialog" aria-label="Confirmar archivado">
+      <h2>Archivar {chosen.length} {chosen.length === 1 ? "socio" : "socios"}</h2>
+      <p>Conservan su historial y dejan de aparecer como activos. Desde la app no se pueden reactivar.</p>
+      <div><button type="button" className="button button-outline button-default" onClick={() => confirm.current?.close()}>Cancelar</button><button type="button" className="button button-primary button-default" onClick={archive} disabled={busy}>{busy ? "Archivando…" : "Archivar"}</button></div>
     </dialog>
     {sendTo && <WhatsAppQuickSend key={sendTo.id} target={{ id: sendTo.id, name: sendTo.name, whatsapp: sendTo.whatsapp, endDate: sendTo.endDate, template: templateFor(sendTo) }} gym={gym} today={today} onClose={() => setSendTo(null)} />}
   </>;

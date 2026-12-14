@@ -39,6 +39,20 @@ export async function archiveCustomer(ctx:AuthContext,id:string,version:number){
     await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"CUSTOMER_ARCHIVED",entity:"Customer",entityId:id}});
   });
 }
+/** Archivado en lote: todo o nada, con la misma regla y auditoría que el individual. */
+export async function archiveCustomers(ctx:AuthContext,input:unknown){
+  if(ctx.user.role!=="ADMIN")throw denied();
+  const items=z.array(z.object({id:z.string().min(1).max(60),version:z.number().int().positive()})).min(1).max(100).parse(input);
+  await getDb().$transaction(async tx=>{
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${ctx.gym.id}, 0))`;
+    for(const item of items){
+      const result=await tx.customer.updateMany({where:{id:item.id,gymId:ctx.gym.id,version:item.version,isActive:true},data:{isActive:false,version:{increment:1}}});
+      if(!result.count)throw conflict();
+      await tx.auditLog.create({data:{gymId:ctx.gym.id,actorId:ctx.user.id,action:"CUSTOMER_ARCHIVED",entity:"Customer",entityId:item.id}});
+    }
+  });
+  return items.length;
+}
 export async function savePlan(ctx:AuthContext,input:unknown){
   if(ctx.user.role!=="ADMIN")throw denied();
   const {id,version,...data}=planSchema.parse(input);

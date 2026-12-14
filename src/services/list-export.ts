@@ -25,6 +25,8 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
   const pay = { status: z.enum(["PENDING", "CONFIRMED", "REJECTED"]).safeParse(params.get("status")).data, method: z.enum(["CASH", "TRANSFER"]).safeParse(params.get("method")).data };
   const stockFilter = z.enum(["all", "active", "inactive", "low"]).catch("all").parse(params.get("f") ?? "all");
   const cat = (params.get("cat") ?? "").trim().slice(0, 80);
+  // Selección en pantalla: solo esos socios, siempre dentro del gimnasio de la sesión.
+  const ids = (params.get("ids") ?? "").split(",").filter(Boolean).slice(0, 100);
   let cursor: string | undefined, total = 0;
   yield "\uFEFF";
   if (type === "customers") yield line(["Código", "Nombre", "Teléfono", "WhatsApp", "Contacto de emergencia", "Teléfono de emergencia", "Estado", "Membresía", "Vence", "Alta"]);
@@ -36,7 +38,7 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
     let rows: { id: string; cells: string[] }[] = [];
     let fetched: string[] = [];
     if (type === "customers") {
-      const found = await db.customer.findMany({ ...page, where: { gymId: ctx.gym.id, ...(params.get("status") === "archived" ? { isActive: false } : params.get("status") === "active" ? { isActive: true } : {}), ...(q ? { OR: [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }, { phone: { contains: q } }, { code: { contains: q, mode: "insensitive" } }] } : {}) }, include: { memberships: { where: { status: { not: "CANCELLED" } }, orderBy: { endDate: "desc" }, take: 1, select: { status: true, planName: true, endDate: true } } } });
+      const found = await db.customer.findMany({ ...page, where: { gymId: ctx.gym.id, ...(ids.length ? { id: { in: ids } } : {}), ...(params.get("status") === "archived" ? { isActive: false } : params.get("status") === "active" ? { isActive: true } : {}), ...(q ? { OR: [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }, { phone: { contains: q } }, { code: { contains: q, mode: "insensitive" } }] } : {}) }, include: { memberships: { where: { status: { not: "CANCELLED" } }, orderBy: { endDate: "desc" }, take: 1, select: { status: true, planName: true, endDate: true } } } });
       fetched = found.map(c => c.id);
       rows = found.map(c => { const m = c.memberships[0]; return { id: c.id, cells: [c.code, `${c.firstName} ${c.lastName}`, c.phone, c.whatsapp, c.emergencyContactName, c.emergencyContactPhone, c.isActive ? "Activo" : "Archivado", m ? `${m.planName} (${membershipLabels[effectiveStatus(m.status, m.endDate)]})` : "Sin membresía", m ? day(m.endDate) : "", gt(c.createdAt)] }; });
     } else if (type === "products") {

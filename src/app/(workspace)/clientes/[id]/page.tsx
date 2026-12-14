@@ -19,6 +19,8 @@ import { getAvailablePromotions } from "@/services/promotions";
 import { MembershipRequestForm } from "@/components/membership-request-form";
 import { QrWhatsappShare } from "@/components/qr-whatsapp-share";
 import { qrShareState } from "@/services/qr-share";
+import { Timeline } from "@/components/timeline";
+import { customerTimeline } from "@/services/customer-timeline";
 import { DataTable } from "@/components/data-table";
 export default async function CustomerProfile({params}:{params:Promise<{id:string}>}){
  const ctx=await requireSession();const {id}=await params;const db=getDb();
@@ -35,6 +37,7 @@ export default async function CustomerProfile({params}:{params:Promise<{id:strin
  const latest=customer.memberships.filter(m=>["PENDING","ACTIVE","FROZEN"].includes(m.status)).sort((a,b)=>b.endDate.getTime()-a.endDate.getTime())[0];
  const next=latest?new Date(latest.endDate.getTime()+86400000).toISOString().slice(0,10):todayGuatemala();
  const share=await qrShareState(ctx,id);
+ const activity=await customerTimeline(ctx,id);
  const visits=await db.attendance.findMany({where:{gymId:ctx.gym.id,customerId:id},orderBy:{createdAt:"desc"},take:30,include:{actor:{select:{name:true}}}});
  const payments=await db.payment.findMany({where:{gymId:ctx.gym.id,membership:{customerId:id},...(ctx.user.role==="STAFF"?{recordedById:ctx.user.id}:{})},select:{id:true,amount:true,status:true,createdAt:true},orderBy:{createdAt:"desc"},take:30});
  return <><div className="page-heading"><div><h1>{customer.firstName} {customer.lastName}</h1><p><span className="code-chip">{customer.code}</span> · {customer.isActive?"Activo":"Archivado"} · Registro {customer.createdAt.toLocaleDateString("es-GT",{timeZone:"America/Guatemala"})}</p></div></div>
@@ -49,6 +52,7 @@ export default async function CustomerProfile({params}:{params:Promise<{id:strin
  {customer.isActive&&<CardCredentialCard id={id} version={customer.cardVersion} available={!!customer.cardTokenHash} admin={ctx.user.role==="ADMIN"}/>}
  {legacyModulesEnabled()&&<MemberPortalAccountCard customerId={id} available={customer.isActive} account={portalAccount}/>}
  <section className="card record-card"><h2>{ctx.user.role==="ADMIN"?"Últimos 30 pagos":"Mis últimos 30 cobros de este cliente"}</h2>{payments.map(p=><p key={p.id} className="record-help"><Link className="record-link" href={`/pagos/${p.id}`}>Q {p.amount.toFixed(2)} · {({CONFIRMED:"Confirmado",PENDING:"Pendiente",REJECTED:"Rechazado"})[p.status]}</Link> · {p.createdAt.toLocaleDateString("es-GT",{timeZone:"America/Guatemala"})}</p>)}{!payments.length&&<p className="record-help">Sin pagos para mostrar.</p>}<Link className="record-link" href="/pagos">Gestionar cobros</Link></section>
+ <section className="card record-card"><h2>Actividad</h2><Timeline events={activity}/></section>
  <div className="card record-card"><h2>Historial de membresías</h2><DataTable label="Historial de membresías"><thead><tr><th>Plan</th><th>Inicio</th><th>Último día</th><th>Precio GTQ</th><th>Estado</th></tr></thead><tbody>{customer.memberships.map(m=><tr key={m.id}><td>{m.planName}{m.promotion&&<small className="record-help">Promoción: {m.promotion.name}</small>}</td><td>{m.startDate.toISOString().slice(0,10)}</td><td>{m.endDate.toISOString().slice(0,10)}</td><td>Q {m.appliedPrice.toFixed(2)}</td><td><StatusPill status={effectiveStatus(m.status,m.endDate)} label={membershipLabels[effectiveStatus(m.status,m.endDate)]}/></td></tr>)}</tbody></DataTable>{!customer.memberships.length&&<p className="record-help">Todavía no hay membresías registradas.</p>}</div>
  {customer.isActive&&<div className="card record-card"><h2>Solicitar membresía o renovación</h2><p><Link className="record-link" href={`/clientes/nuevo?customer=${id}`}>Renovar y cobrar en una sola pantalla</Link></p><p className="record-help">La solicitud queda pendiente de pago; solo un cobro confirmado activa la membresía.</p>{plans.length?<MembershipRequestForm customerId={id} requestKey={randomUUID()} startDate={next>todayGuatemala()?next:todayGuatemala()} plans={serializedPlans} promotions={serializedPromotions}/>:<p>El administrador debe crear un plan activo en Membresías → Planes.</p>}</div>}
  <section className="card record-card"><h2>Últimas 30 visitas</h2><DataTable label="Últimas 30 visitas"><thead><tr><th>Fecha y hora</th><th>Registró</th><th>Ingreso</th></tr></thead><tbody>{visits.map(v=><tr key={v.id}><td>{v.createdAt.toLocaleString("es-GT",{timeZone:"America/Guatemala"})}</td><td>{v.actor.name}</td><td>{v.isException?`Excepción: ${v.reason}`:"Membresía vigente"}</td></tr>)}</tbody></DataTable>{!visits.length&&<p className="record-help">Sin visitas autorizadas registradas.</p>}</section>
