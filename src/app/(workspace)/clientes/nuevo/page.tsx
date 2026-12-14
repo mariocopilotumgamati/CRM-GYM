@@ -24,8 +24,7 @@ export default async function NewCustomer({ searchParams }: { searchParams: Prom
   return <>
     <div className="page-heading"><div><h1>{customer ? `Renovar: ${name}` : "Inscribir socio"}<span className="heading-dot">.</span></h1><p>{customer ? (last ? `Tiene ${last.planName} hasta ${last.endDate.toISOString().slice(0, 10)}.` : "No tiene una membresía vigente.") : "Registra, elige el plan y cobra en una sola pantalla."}</p></div></div>
     {params.aviso === "cobro" && <p className="form-error" role="alert">El cliente quedó guardado, pero el cobro no se completó. Revisa abajo antes de repetirlo.</p>}
-    {!options.shiftOpen && <p className="record-help">No tienes un turno de caja abierto. <Link className="record-link" href="/caja">Abrir caja</Link> antes de cobrar en efectivo.</p>}
     {unpaid.map(m => <p className="card record-card" key={m.id}>Hay una solicitud sin cobrar: {m.planName}. <Link className="record-link" href={`/pagos/nuevo?membership=${m.id}`}>Cobrar solicitud pendiente</Link></p>)}
-    <QuickCustomerForm key={customer?.id ?? "new"} customer={customer ? { id: customer.id, name } : undefined} startDate={startDate} requestKey={options.requestKey} paymentKey={options.paymentKey} plans={options.plans} promotions={options.promotions} />
+    <QuickCustomerForm key={customer?.id ?? "new"} customer={customer ? { id: customer.id, name } : undefined} startDate={startDate} requestKey={options.requestKey} paymentKey={options.paymentKey} plans={options.plans} promotions={options.promotions} shiftOpen={options.shiftOpen} />
   </>;
 }

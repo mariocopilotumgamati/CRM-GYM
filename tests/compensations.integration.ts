@@ -62,7 +62,8 @@ test("compensaciones: límites, duplicados y efectos transaccionales", async t =
     await assert.rejects(compensatePayment(f.ctx, request(id)));
     await decidePayment(f.ctx, { id, decision: "REJECTED", reason: "Banco no acredita transferencia" });
     await assert.rejects(compensatePayment(f.ctx, request(id)));
-    const other = await fixture(), paid = await payment(other);
+    const other = await fixture(); await openCash(other.ctx, { opening: "0", requestKey: randomUUID() });
+    const paid = await payment(other);
     await assert.rejects(compensatePayment(f.ctx, request(paid)));
     await assert.rejects(compensatePayment({ ...other.ctx, user: { ...other.ctx.user, role: "STAFF" } }, request(paid)), { code: "FORBIDDEN" });
     for (const amount of ["-1", "0", "0.001", "NaN", "1e2", "10.01", "100000000000"]) await assert.rejects(compensatePayment(other.ctx, request(paid, amount)));

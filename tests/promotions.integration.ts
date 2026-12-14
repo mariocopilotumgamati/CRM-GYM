@@ -21,6 +21,8 @@ test("promotions: server pricing, tenant-scoped administration, membership payme
   const otherGym = await db.gym.create({ data: { slug: randomUUID(), name: "Foreign promotions" } });
   const adminUser = await db.user.create({ data: { gymId: gym.id, name: "Admin", email: "admin@example.test", role: "ADMIN", passwordHash: "disabled-test-account" } });
   const staffUser = await db.user.create({ data: { gymId: gym.id, name: "Reception", email: "staff@example.test", role: "STAFF", passwordHash: "disabled-test-account" } });
+  // Desde el 14/12/2026 el efectivo exige turno abierto de quien cobra.
+  await db.cashShift.create({data:{gymId:gym.id,actorId:staffUser.id,opening:"0.00",requestKey:randomUUID()}});
   const foreignAdmin = await db.user.create({ data: { gymId: otherGym.id, name: "Foreign admin", email: "foreign@example.test", role: "ADMIN", passwordHash: "disabled-test-account" } });
   const admin = { gym, user: adminUser, sessionId: "test" };
   const staff = { gym, user: staffUser, sessionId: "test" };

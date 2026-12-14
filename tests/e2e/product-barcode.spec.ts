@@ -12,6 +12,8 @@ test("product barcode USB scans beyond 500, exact lookup, admin labels and stock
     const gymId=existingGym??randomUUID(),userId=randomUUID();
     if(!existingGym){gymIds.push(gymId);await db.query('INSERT INTO "Gym" (id,slug,name,"updatedAt") VALUES ($1,$2,$3,now())',[gymId,gymId,"Barcode gym"]);}
     await db.query('INSERT INTO "User" (id,"gymId",email,name,role,"passwordHash","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,now())',[userId,gymId,`${userId}@example.test`,role,role,"disabled-test"]);
+    // El efectivo exige turno abierto de quien cobra.
+    await db.query('INSERT INTO "CashShift" (id,"gymId","actorId","requestKey",opening) VALUES ($1,$2,$3,$4,0)',[randomUUID(),gymId,userId,randomUUID()]);
     const session=createSessionToken();await db.query('INSERT INTO "Session" (id,"gymId","userId","tokenHash","expiresAt") VALUES ($1,$2,$3,$4,now()+interval \'1 hour\')',[randomUUID(),gymId,userId,session.tokenHash]);
     return {gymId,cookie:{name:SESSION_COOKIE,value:session.token,url:baseURL!,httpOnly:true,sameSite:"Lax" as const}};
   }
@@ -63,7 +65,7 @@ test("product barcode USB scans beyond 500, exact lookup, admin labels and stock
     expect((await db.query('SELECT count(*)::int AS n FROM "InventoryMovement" WHERE "productId"=$1',[target])).rows[0].n).toBe(1);
   }finally{
     for(const context of contexts)await context.close();
-    for(const table of ["InventoryMovement","SalePayment","SaleItem","Sale","Product","AuditLog","Session","User"])await db.query(`DELETE FROM "${table}" WHERE "gymId"=ANY($1::text[])`,[gymIds]);
+    for(const table of ["InventoryMovement","SalePayment","SaleItem","Sale","CashShift","Product","AuditLog","Session","User"])await db.query(`DELETE FROM "${table}" WHERE "gymId"=ANY($1::text[])`,[gymIds]);
     await db.query('DELETE FROM "Gym" WHERE id=ANY($1::text[])',[gymIds]);await db.end();
   }
 });

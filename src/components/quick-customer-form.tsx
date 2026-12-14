@@ -6,15 +6,18 @@ import { Button } from "@/components/ui/button";
 import { MessageCircle, Phone, UserRound } from "lucide-react";
 import { bestPromotionQuote, type PromotionOffer } from "@/lib/promotion-rules";
 import { ActionError } from "@/components/action-error";
+import { CashShiftNotice } from "@/components/cash-shift-notice";
 
 type Plan = { id: string; name: string; durationDays: number; price: string };
 type Props = {
   plans: Plan[]; promotions: PromotionOffer[]; startDate: string; requestKey: string; paymentKey: string;
   customer?: { id: string; name: string };
+  /** Sin turno abierto no se puede cobrar en efectivo. */
+  shiftOpen?: boolean;
 };
 
 /** Alta o renovación con cobro en una sola pantalla. Sin plan, solo registra al cliente. */
-export function QuickCustomerForm({ plans, promotions, startDate, requestKey, paymentKey, customer }: Props) {
+export function QuickCustomerForm({ plans, promotions, startDate, requestKey, paymentKey, customer, shiftOpen = true }: Props) {
   const [state, action, pending] = useActionState(operationAction, {});
   const [planId, setPlanId] = useState(customer ? plans[0]?.id ?? "" : "");
   const [method, setMethod] = useState<"CASH" | "TRANSFER">("CASH");
@@ -68,6 +71,7 @@ export function QuickCustomerForm({ plans, promotions, startDate, requestKey, pa
       </>}
     </>}
     <ActionError state={state} />
-    <Button className="quick-entry-submit" disabled={pending || (!!customer && !plan)} type="submit">{pending ? "Guardando…" : !plan ? "Agregar cliente" : customer ? "Renovar y cobrar" : "Inscribir y cobrar"}</Button>
+    {plan && method === "CASH" && !shiftOpen && <CashShiftNotice />}
+    <Button className="quick-entry-submit" disabled={pending || (!!customer && !plan) || (!!plan && method === "CASH" && !shiftOpen)} type="submit">{pending ? "Guardando…" : !plan ? "Agregar cliente" : customer ? "Renovar y cobrar" : "Inscribir y cobrar"}</Button>
   </form>;
 }

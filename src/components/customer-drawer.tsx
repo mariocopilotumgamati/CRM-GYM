@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef } from "react";
-import Link from "next/link";
 import { UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QuickCustomerForm } from "@/components/quick-customer-form";
@@ -23,8 +22,7 @@ export function CustomerDrawer({ shiftOpen, ...form }: Props) {
           <button type="button" className="drawer-close" onClick={() => dialog.current?.close()} aria-label="Cerrar panel"><X size={18} aria-hidden="true" /></button>
         </header>
         <div className="drawer-scroll">
-          {!shiftOpen && <p className="record-help">No tienes un turno de caja abierto. <Link className="record-link" href="/caja">Abrir caja</Link> antes de cobrar en efectivo.</p>}
-          <QuickCustomerForm {...form} />
+          <QuickCustomerForm {...form} shiftOpen={shiftOpen} />
         </div>
       </div>
     </dialog>

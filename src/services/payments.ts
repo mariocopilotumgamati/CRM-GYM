@@ -8,6 +8,7 @@ import { todayGuatemala } from "@/lib/membership-rules";
 import { enqueuePaidQr } from "./whatsapp-qr";
 import { lockGym } from "@/lib/tenant-lock";
 import { assertAdmin } from "@/lib/auth/roles";
+import { cashShiftRequired, openShiftOf } from "@/lib/cash-shift";
 
 const inputSchema=z.object({membershipId:z.string().min(1),method:z.enum(["CASH","TRANSFER"]),reference:z.string().trim().max(120).default(""),requestKey:z.string().uuid()}).refine(v=>v.method!=="TRANSFER"||v.reference.length>=3,"Referencia requerida");
 const conflict=()=>new AppError("CONFLICT","El pago o la membresía cambió. Recarga para revisar su estado.",409);
@@ -36,7 +37,8 @@ export async function recordPayment(ctx:AuthContext,input:unknown,evidence?:{byt
     if(!membership||membership.endDate.toISOString().slice(0,10)<todayGuatemala())throw conflict();
     if(await tx.payment.findFirst({where:{gymId:ctx.gym.id,membershipId:membership.id,status:{in:["PENDING","CONFIRMED"]}}}))throw new AppError("DUPLICATE_PAYMENT","Esta membresía ya tiene un pago confirmado o pendiente.",409);
     const cash=data.method==="CASH";
-    const shift=cash?await tx.cashShift.findFirst({where:{gymId:ctx.gym.id,actorId:ctx.user.id,closedAt:null}}):null;
+    const shift=cash?await openShiftOf(tx,ctx.gym.id,ctx.user.id):null;
+    if(cash&&!shift)throw cashShiftRequired();
     if(cash)await activate(tx,ctx.gym.id,membership.id);
     const payment=await tx.payment.create({data:{gymId:ctx.gym.id,membershipId:membership.id,amount:membership.appliedPrice,cashShiftId:shift?.id,method:data.method,reference:data.reference||null,requestKey:data.requestKey,recordedById:ctx.user.id,status:cash?"CONFIRMED":"PENDING",decidedById:cash?ctx.user.id:null,decidedAt:cash?new Date():null}});
     if(data.method==="TRANSFER"&&evidence)await tx.paymentEvidence.create({data:{gymId:ctx.gym.id,paymentId:payment.id,bytes:new Uint8Array(evidence.bytes),mimeType:evidence.mimeType}});

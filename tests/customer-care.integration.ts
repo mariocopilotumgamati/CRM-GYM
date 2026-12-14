@@ -8,7 +8,7 @@ test("customer care: paid freeze, revocation, isolation and private photo",async
  const {recordPayment}=await import("../src/services/payments");const {registerAccess}=await import("../src/services/access");
  const {todayGuatemala}=await import("../src/lib/membership-rules");
  const gym=await db.gym.create({data:{slug:randomUUID(),name:"Care test"}});
- const user=await db.user.create({data:{gymId:gym.id,name:"Test",email:"test@example.test",role:"ADMIN",passwordHash:"disabled"}});const ctx={gym,user,sessionId:"test"};
+ const user=await db.user.create({data:{gymId:gym.id,name:"Test",email:"test@example.test",role:"ADMIN",passwordHash:"disabled"}});const ctx={gym,user,sessionId:"test"};await db.cashShift.create({data:{gymId:gym.id,actorId:user.id,opening:"0.00",requestKey:randomUUID()}});
  const customer=await db.customer.create({data:{gymId:gym.id,code:randomUUID().slice(0,20).toUpperCase(),firstName:"Test",lastName:"Customer",phone:"55555555"}});
  const plan=await db.membershipPlan.create({data:{gymId:gym.id,name:"Test",price:"10",durationDays:30}});
  const membership=await db.membership.create({data:{gymId:gym.id,customerId:customer.id,planId:plan.id,planName:plan.name,appliedPrice:"10",startDate:new Date(todayGuatemala()),endDate:new Date(new Date(todayGuatemala()).getTime()+29*86400000),requestKey:randomUUID()}});

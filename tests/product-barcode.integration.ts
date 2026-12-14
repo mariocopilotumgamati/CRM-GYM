@@ -8,9 +8,9 @@ test("product barcodes: exact server lookup, tenant isolation and unchanged stoc
   const {saveProduct,lookupProduct,getProductLabel,createSale,adjustStock}=await import("../src/services/inventory");
   const gymIds:string[]=[];
   t.after(async()=>{try{const where={gymId:{in:gymIds}};
-    await db.inventoryMovement.deleteMany({where});await db.salePayment.deleteMany({where});await db.saleItem.deleteMany({where});await db.sale.deleteMany({where});await db.product.deleteMany({where});await db.auditLog.deleteMany({where});await db.user.deleteMany({where});await db.gym.deleteMany({where:{id:{in:gymIds}}});
+    await db.inventoryMovement.deleteMany({where});await db.salePayment.deleteMany({where});await db.cashShift.deleteMany({where});await db.saleItem.deleteMany({where});await db.sale.deleteMany({where});await db.product.deleteMany({where});await db.auditLog.deleteMany({where});await db.user.deleteMany({where});await db.gym.deleteMany({where:{id:{in:gymIds}}});
   }finally{await db.$disconnect();}});
-  async function fixture(){const gym=await db.gym.create({data:{slug:randomUUID(),name:"Barcode test"}});gymIds.push(gym.id);const user=await db.user.create({data:{gymId:gym.id,name:"Admin",email:"admin@example.test",role:"ADMIN",passwordHash:"disabled-test"}});return {gym,user,sessionId:"test"};}
+  async function fixture(){const gym=await db.gym.create({data:{slug:randomUUID(),name:"Barcode test"}});gymIds.push(gym.id);const user=await db.user.create({data:{gymId:gym.id,name:"Admin",email:"admin@example.test",role:"ADMIN",passwordHash:"disabled-test"}});await db.cashShift.create({data:{gymId:gym.id,actorId:user.id,opening:"0.00",requestKey:randomUUID()}});return {gym,user,sessionId:"test"};}
   const a=await fixture(),b=await fixture(),staff={...a,user:{...a.user,role:"STAFF" as const}};
   const fields={name:"ZZZ Target",sku:"Case-SKU",barcode:"00012345",category:"Test",cost:"0.10",price:"0.30",initialStock:5};
   const id=await saveProduct(a,fields);

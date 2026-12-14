@@ -12,6 +12,7 @@ import { barcodeSchema, type ScannedProduct } from "@/lib/product-barcode";
 import { bestPromotionQuote, discountedUnitPrices } from "@/lib/promotion-rules";
 import { lockGym } from "@/lib/tenant-lock";
 import { assertAdmin } from "@/lib/auth/roles";
+import { cashShiftRequired, openShiftOf } from "@/lib/cash-shift";
 
 const money = z.string().regex(/^\d{1,8}(\.\d{1,2})?$/);
 const conflict = () => new AppError("CONFLICT", "El registro cambió o no está disponible. Recarga y revisa el stock.", 409);
@@ -156,7 +157,8 @@ export async function createSale(ctx: AuthContext, input: unknown, evidence?: { 
       ];
       return lines.map(line => ({ ...item, quantity: line.quantity, basePrice: item.price, price: new Prisma.Decimal(line.unitPrice) }));
     });
-    const shift = cash ? await tx.cashShift.findFirst({where:{gymId:ctx.gym.id,actorId:ctx.user.id,closedAt:null}}) : null;
+    const shift = cash ? await openShiftOf(tx, ctx.gym.id, ctx.user.id) : null;
+    if (cash && !shift) throw cashShiftRequired();
     if (new Prisma.Decimal(quote.baseTotal).greaterThan("9999999999.99") || new Prisma.Decimal(quote.discountAmount).greaterThan("9999999999.99")) throw conflict();
     const sale = await tx.sale.create({ data: { gymId: ctx.gym.id, actorId: ctx.user.id, requestKey: d.requestKey, total, discountAmount: new Prisma.Decimal(quote.discountAmount), promotionId: quote.promotionId ?? null, items: { create: saleItems }, payment: { create: { amount: total, cashShiftId: shift?.id, method: d.method, status: cash ? "CONFIRMED" : "PENDING", reference: d.reference || null, ...(!cash && evidence ? { evidenceBytes: new Uint8Array(evidence.bytes), evidenceMimeType: evidence.mimeType } : {}) } } } });
     for (const i of items) {

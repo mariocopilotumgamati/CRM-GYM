@@ -41,6 +41,19 @@ test.beforeAll(async () => {
   await db.query('INSERT INTO "User" (id, "gymId", email, name, role, "passwordHash", "updatedAt") SELECT $1, $2, $3, $4, \'ADMIN\', "passwordHash", now() FROM "User" WHERE email = $5 LIMIT 1', [otherGymId, otherGymId, "externo@example.test", "Usuario externo privado", process.env.SEED_ADMIN_EMAIL]);
 });
 
+// Cobrar en efectivo exige turno abierto. Se abre directo en la base y se cierra al terminar la prueba,
+// porque otras pruebas abren su propio turno desde la interfaz.
+const openedShifts: string[] = [];
+async function openShift(role: "ADMIN" | "STAFF") {
+  const id = `e2e-shift-${randomBytes(6).toString("hex")}`;
+  await db.query('INSERT INTO "CashShift" (id,"gymId","actorId","requestKey",opening) SELECT $1,u."gymId",u.id,gen_random_uuid(),0 FROM "User" u JOIN "Gym" g ON g.id=u."gymId" WHERE u.email=$2 AND g.slug=\'master-gym\'', [id, process.env[`SEED_${role}_EMAIL`]]);
+  openedShifts.push(id);
+}
+test.afterEach(async () => {
+  if (!db || !openedShifts.length) return;
+  await db.query('UPDATE "CashShift" SET "closedAt"=now(),expected=opening,counted=opening,difference=0 WHERE id=ANY($1::text[]) AND "closedAt" IS NULL', [openedShifts.splice(0)]);
+});
+
 test.afterAll(async () => {
   if (!db) return;
   await db.query('DELETE FROM "Customer" WHERE "gymId" = $1', [otherGymId]);
@@ -280,6 +293,7 @@ test("STAFF enrolls and charges on one screen; only confirmed cash grants access
  const gym=(await db.query('SELECT id FROM "Gym" WHERE slug=$1',["master-gym"])).rows[0].id;
  const suffix=randomBytes(4).toString("hex");
  await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1,$2,$3,30,125.50,now())',[`flow-${suffix}`,gym,`flow-${suffix}`]);
+ await openShift("STAFF");
  await login(page,"STAFF");
  await page.goto("/clientes/nuevo");
  await page.getByLabel("Primer nombre",{exact:true}).fill("Flujo");
@@ -402,6 +416,7 @@ test("cash receipt and private transfer approval work through the browser",async
  await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"updatedAt") VALUES ($1::text,$2,$1::text,\'Cobro\',\'Fixture\',\'55550077\',now())',[id,gym]);
  await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1::text,$2,$1::text,1,125.25,now())',[id,gym]);
  for(const offset of [0,1])await db.query('INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1,$2,$3,$3,\'Cobro prueba\',(now() AT TIME ZONE \'America/Guatemala\')::date+$4::int,(now() AT TIME ZONE \'America/Guatemala\')::date+$4::int,125.25,\'PENDING\',$5)',[id+offset,gym,id,offset,crypto.randomUUID()]);
+ await openShift("STAFF");
  await login(page,"STAFF");await page.goto(`/pagos/nuevo?membership=${id}0`);
  await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Registrar pago"}).click();
  await expect(page.getByRole("heading",{name:"Recibo interno"})).toBeVisible();
@@ -445,6 +460,7 @@ test("inventory product entry and cash sale persist through the browser", async 
  await product.getByRole("button",{name:"Registrar movimiento"}).click();
  await expect(product.locator("summary")).toContainText("Stock físico: 10");
  await page.getByRole("button",{name:"Cerrar sesión",exact:true}).click();await expect(page).toHaveURL(/\/login/);
+ await openShift("STAFF");
  await login(page,"STAFF");await page.goto("/ventas");
  const tile=page.getByRole("button",{name:`Agregar ${name}`,exact:true});
  const source=await tile.locator("img").getAttribute("src");
@@ -506,6 +522,7 @@ test("audited compensation forms preserve receipts and update membership stock c
  await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1::text,$2,$1::text,1,10,now())',[id,gym]);
  await db.query('INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1::text,$2,$1::text,$1::text,\'Refund test\',(now() AT TIME ZONE \'America/Guatemala\')::date,(now() AT TIME ZONE \'America/Guatemala\')::date,10,\'PENDING\',$3)',[id,gym,crypto.randomUUID()]);
  await db.query('INSERT INTO "Product" (id,"gymId",sku,name,category,cost,price,stock) VALUES ($1::text,$2,$1::text,$1::text,\'Test\',0.10,2.50,10)',[id,gym]);
+ await openShift("STAFF");
  await login(page,"STAFF");await page.goto(`/pagos/nuevo?membership=${id}`);
  await page.getByRole("checkbox").check();await page.getByRole("button",{name:"Registrar pago"}).click();
  await expect(page.getByRole("heading",{name:"Recibo interno"})).toBeVisible();

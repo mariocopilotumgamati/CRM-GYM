@@ -11,8 +11,9 @@ import type { ScannedProduct } from "@/lib/product-barcode";
 import { bestPromotionQuote, type PromotionOffer } from "@/lib/promotion-rules";
 import { ActionError } from "@/components/action-error";
 import { Pill } from "@/components/status-pill";
+import { CashShiftNotice } from "@/components/cash-shift-notice";
 type Product = { id: string; sku: string; name: string; category?: string; minimumStock?: number; price: string; stock: number; version: number; image?: string | null };
-export function SaleForm({ products, promotions, requestKey }: { products: Product[]; promotions: PromotionOffer[]; requestKey: string }) {
+export function SaleForm({ products, promotions, requestKey, shiftOpen = true }: { products: Product[]; promotions: PromotionOffer[]; requestKey: string; shiftOpen?: boolean }) {
   const [state, action, pending] = useActionState(operationAction, {});
   const [method, setMethod] = useState("CASH");
   const [query, setQuery] = useState("");
@@ -99,8 +100,9 @@ export function SaleForm({ products, promotions, requestKey }: { products: Produ
         <label className="form-field"><span>Referencia</span><input className="input" name="reference" required minLength={3} maxLength={120} disabled={pending} /></label>
         <label className="form-field"><span>Comprobante PNG/JPEG (máximo 2 MB)</span><input className="input" name="evidence" type="file" accept="image/png,image/jpeg" required disabled={pending} /></label>
       </>}
+      {method === "CASH" && !shiftOpen && <CashShiftNotice />}
       <ActionError state={state} />
-      <Button className="pos-submit" disabled={busy || !items.length}>{pending ? "Registrando…" : method === "CASH" ? "Confirmar venta" : "Registrar transferencia pendiente"}</Button>
+      <Button className="pos-submit" disabled={busy || !items.length || (method === "CASH" && !shiftOpen)}>{pending ? "Registrando…" : method === "CASH" ? "Confirmar venta" : "Registrar transferencia pendiente"}</Button>
     </div>
   </form>;
 }

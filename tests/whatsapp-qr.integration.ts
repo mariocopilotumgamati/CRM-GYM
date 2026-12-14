@@ -19,6 +19,7 @@ test("WhatsApp QR: automatic outbox, private media, bounded retries and manual f
   const gym = await db.gym.create({ data: { slug: randomUUID(), name: "Isolated QR WhatsApp" } });
   const user = await db.user.create({ data: { gymId: gym.id, name: "Reception", email: "test@example.test", role: "STAFF", passwordHash: "disabled" } });
   const ctx = { gym, user, sessionId: "test" };
+  await db.cashShift.create({data:{gymId:gym.id,actorId:user.id,opening:"0.00",requestKey:randomUUID()}});
   const plan = await db.membershipPlan.create({ data: { gymId: gym.id, name: "Mensual", durationDays: 30, price: "100.00" } });
   const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
   const day = (offset: number) => new Date(new Date(`${todayGuatemala()}T00:00:00Z`).getTime() + offset * 86400000).toISOString().slice(0, 10);

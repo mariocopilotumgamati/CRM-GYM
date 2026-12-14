@@ -6,6 +6,11 @@
 - Aprobados: `typecheck`, `lint`, `npm test` (49 aprobadas, 1 omitida), `build` y `test:integration -- --simple-ui` (22, incluida `theme.spec`: contraste ≥ 3:1, consola y desborde a 390 px). Capturas revisadas: Inicio claro/oscuro, Inicio 390 px, Ajustes claro, Clientes 390 px y acceso oscuro.
 - No verificado visualmente: la captura de marca propia en oscuro muestra el esqueleto de carga (la prueba de contraste de esa pantalla sí aprobó); suite completa sin `--simple-ui` no ejecutada.
 
+## Cobro en efectivo con turno obligatorio (P1‑9) — 14 de diciembre de 2026
+
+- `src/lib/cash-shift.ts`: `CASH_SHIFT_REQUIRED` en cobro de membresía, venta e inscripción (antes de crear el socio); las pantallas avisan y bloquean el botón. Sustituye la regla anterior que permitía «efectivo sin turno» (ver más abajo). Sin migraciones; los registros históricos no cambian.
+- Aprobados: `typecheck`, `lint`, `npm test` (52), `build`, `test:integration` completo (28 E2E, 19 omitidas, respaldo/restauración incluidos) y `--simple-ui` (22). Las pruebas que cobraban en efectivo ahora abren turno; la integración verifica el rechazo sin turno sin tocar stock ni membresía.
+
 ## Auditoría, lote G: mantenibilidad — 14 de diciembre de 2026
 
 - `assertAdmin` (17 servicios), `evidenceResponse` (comprobantes de pagos y ventas), configuración de WhatsApp memorizada, `todayGuatemala` con `Intl`. Sin cambio de comportamiento ni migraciones.

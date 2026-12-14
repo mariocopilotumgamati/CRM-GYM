@@ -5,6 +5,7 @@ import { AppError, publicError } from "@/lib/errors";
 import type { AuthContext } from "@/lib/auth/types";
 import { requestMembership, saveCustomer } from "./customers";
 import { recordPayment, validateEvidence } from "./payments";
+import { cashShiftRequired, openShiftOf } from "@/lib/cash-shift";
 
 /** El cliente quedó guardado, pero falta completar el cobro. */
 export class EnrollmentIncomplete extends Error {
@@ -32,6 +33,8 @@ export async function enrollAndCharge(ctx: AuthContext, input: Record<string, un
   const d = schema.parse(input);
   // Lo que puede revisarse del cobro se revisa antes de guardar nada.
   if (d.method === "CASH" && !d.received) throw new AppError("CASH_REQUIRED", "Confirma el efectivo recibido.", 400);
+  // Sin turno abierto no se inscribe a medias: se avisa antes de crear socio o membresía.
+  if (d.method === "CASH" && !await openShiftOf(getDb(), ctx.gym.id, ctx.user.id)) throw cashShiftRequired();
   if (d.method === "TRANSFER") {
     if (d.reference.length < 3 || !evidence) throw new AppError("EVIDENCE_REQUIRED", "Adjunta comprobante y referencia de transferencia.", 400);
     validateEvidence(evidence.bytes, evidence.mimeType);

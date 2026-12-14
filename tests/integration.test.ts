@@ -80,9 +80,11 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
       await Promise.all([closeCash(clerk,{id:shifts[0],counted:"121.25",note:""}),closeCash(clerk,{id:shifts[0],counted:"121.25",note:""})]);
       const closed=await db.cashShift.findUniqueOrThrow({where:{id:shifts[0]}});assert.equal(closed.expected?.toFixed(2),"121.25");assert.equal(closed.difference?.toFixed(2),"0.00");
       assert.equal(await db.auditLog.count({where:{entityId:closed.id,action:"CASH_CLOSED"}}),1);
-      await createSale(clerk,{received:true,requestKey:randomUUID(),items:[{productId,quantity:1,version:3}]});
+      // P1‑9: con el turno cerrado ya no hay «efectivo sin turno»; la venta se rechaza sin tocar stock.
+      await assert.rejects(createSale(clerk,{received:true,requestKey:randomUUID(),items:[{productId,quantity:1,version:3}]}),{code:"CASH_SHIFT_REQUIRED"});
+      assert.equal((await db.product.findUniqueOrThrow({where:{id:productId}})).stock,7);
       assert.equal((await db.cashShift.findUniqueOrThrow({where:{id:closed.id}})).expected?.toFixed(2),"121.25");
-      const report=await getCommercialReport(ctx);assert.equal(report.total,"21.45");assert.equal(report.transfer,"0.00");assert.equal(report.unassigned,"0.30");assert.equal(report.pending,1);
+      const report=await getCommercialReport(ctx);assert.equal(report.total,"21.15");assert.equal(report.transfer,"0.00");assert.equal(report.unassigned,"0.00");assert.equal(report.pending,1);
       assert.equal((await getCommercialReport(clerk)).pending,0);
       assert.equal((await getCommercialReport({...ctx,gym:{...ctx.gym,id:gymB.id}})).total,"0.00");
       assert.equal(reportRange("2026-11-24","2026-11-24").gte.toISOString(),"2026-11-24T06:00:00.000Z");assert.throws(()=>reportRange("2026-11-25","2026-11-24"));
@@ -106,6 +108,7 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
       await assert.rejects(adjustStock(foreign,{...adjustment,requestKey:randomUUID()}));
       await assert.rejects(adjustStock(ctx,{...adjustment,delta:-6,requestKey:randomUUID()}));
       const request={received:true,requestKey:randomUUID(),items:[{productId,quantity:3,version:2}]};
+      const shift=await db.cashShift.create({data:{gymId:gymA.id,actorId:localStaff.id,opening:"0.00",requestKey:randomUUID()}});
       await assert.rejects(createSale(foreign,request));
       await assert.rejects(createSale(clerk,{...request,received:false}));
       const ids=await Promise.all([createSale(clerk,request),createSale(clerk,request)]);
@@ -123,6 +126,7 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
       await assert.rejects(db.product.update({where:{id:productId},data:{stock:-1}}));
       await db.inventoryMovement.deleteMany({where:{gymId:gymA.id}});
       await db.salePayment.deleteMany({where:{gymId:gymA.id}});
+      await db.cashShift.delete({where:{id:shift.id}});
       await db.saleItem.deleteMany({where:{gymId:gymA.id}});
       await db.sale.deleteMany({where:{gymId:gymA.id}});
       await db.product.deleteMany({where:{gymId:gymA.id}});
@@ -261,6 +265,10 @@ test("PostgreSQL: persisted authentication, tenant integrity and throttling", { 
       const date=new Date(`${todayGuatemala()}T00:00:00Z`);
       const create=async(offset:number)=>{const day=new Date(date.getTime()+offset*86400000);return db.membership.create({data:{gymId:gymA.id,customerId:customer.id,planId:plan.id,planName:plan.name,appliedPrice:"123.45",startDate:day,endDate:day,requestKey:randomUUID()}});};
       const cash=await create(0);const cashInput={membershipId:cash.id,method:"CASH",requestKey:randomUUID()};
+      // Sin turno abierto el efectivo se rechaza y la membresía sigue pendiente.
+      await assert.rejects(recordPayment(reception,cashInput),{code:"CASH_SHIFT_REQUIRED"});
+      assert.equal((await db.membership.findUniqueOrThrow({where:{id:cash.id}})).status,"PENDING");
+      const {openCash}=await import("../src/services/cash");await openCash(reception,{opening:"0.00",requestKey:randomUUID()});
       await assert.rejects(recordPayment(foreign,cashInput));
       const paid=await Promise.all([recordPayment(reception,cashInput),recordPayment(reception,cashInput)]);
       assert.equal(paid[0],paid[1]);assert.equal((await db.membership.findUniqueOrThrow({where:{id:cash.id}})).status,"ACTIVE");
