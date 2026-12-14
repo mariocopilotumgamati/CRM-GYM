@@ -1,5 +1,13 @@
 # Pruebas
 
+## Acabado premium, tendencias y paleta Ctrl+K (paso 1) — 14 de diciembre de 2026
+
+- Superficies claro/oscuro con borde fino y sombra suave; cabecera fija con efecto cristal.
+- Inicio ADMIN: variación contra el periodo anterior (mismos días del mes anterior; mes completo en meses pasados) y mini gráfica en clientes nuevos, ingresos, gastos y utilidad. Sin base anterior no se muestra porcentaje; socios activos y por vencer no tienen tendencia porque no se guarda su historial.
+- Paleta `Ctrl+K`/`⌘K` (también el buscador de la cabecera): socios y productos (`GET /api/search`, solo lectura, sesión y gimnasio), acciones y pantallas según rol; búsqueda con espera de 250 ms. «Enviar WhatsApp» solo abre la ficha; no envía.
+- `npm test` (43), `build`, suite completa y `--simple-ui` (19, con prueba nueva de la paleta en 1440 y 390 px) aprobados; capturas claro/oscuro/móvil revisadas.
+- **No verificado**: `⌘K` en un Mac real ni el efecto cristal en Safari.
+
 ## Pulido visual global — 11 de diciembre de 2026
 
 - Envío rápido y acciones de socios (13/12/2026): el pedido citaba `UI_HANDOFF.md` y un backend de leads/órdenes/bandeja/Evolution/demo que no existen; por decisión del usuario solo se pulió lo existente. Botón «WhatsApp» en filas y tarjetas de Clientes, en su resumen y en «Vencen hoy o vencidos» de Inicio (solo con consentimiento, número y socio activo), con panel de 4 plantillas fijas editables; usa la preparación ya existente (PREPARED en Mensajes) y no envía solo. «Llamar» en Inicio; acciones de recepción con Cobranza y cuadrícula 2×2 en celular; guía de primer uso plegable; etiqueta de vencimiento corregida (antes decía «Vence hoy» para cualquier fecha dentro de 7 días); acciones de la tabla en dos filas (se recortaban: 0 px de desborde a 1440 y 1280). La barra inferior móvil ya existía. Único cambio fuera de UI: la consulta de Inicio lee además `communicationConsent` e `isActive`. Sin esquema, migraciones ni proveedores nuevos. Prueba temporal en base aislada con `window.open` simulado: celular, escritorio, oscuro y STAFF, sin errores de página. Lint, typecheck, unitarias 40/40, build, suite completa 24 aprobadas/0 fallas/19 omitidas por bandera, interfaz 18/18.

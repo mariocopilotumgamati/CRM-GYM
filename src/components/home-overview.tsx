@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { AlarmClock, Receipt, TrendingUp, UserPlus, UsersRound, Wallet } from "lucide-react";
 import { MetricCard, type MetricTone } from "@/components/metric-card";
-import { shiftMonth, type HomeOverview as Overview, type Person } from "@/lib/home-month";
+import { delta } from "@/lib/trend";
+import { monthDays, shiftMonth, type HomeOverview as Overview, type Person } from "@/lib/home-month";
 
 type CardKey = "active" | "expiring" | "new" | "income" | "expenses" | "profit";
 
@@ -28,13 +29,17 @@ export function HomeOverview({ data }: { data: Overview }) {
   // Proporciones calculadas con los mismos totales del mes; sin ingresos no se muestra porcentaje.
   const share = (amount: string) => Number(data.income) > 0 ? Math.round(Number(amount) / Number(data.income) * 100) : null;
   const spentShare = share(data.expenses), margin = share(data.profit);
-  const cards: { key: CardKey; label: string; value: string | number; badge?: string }[] = [
+  // Solo cifras reales: se compara con el mismo tramo del mes anterior y la serie llega hasta hoy.
+  const versus = `vs ${data.previous.to.slice(8) === String(monthDays(data.previous.from.slice(0, 7)).length) ? "" : "mismos días de "}${monthName(data.previous.from.slice(0, 7)).split(" ")[0]}`;
+  const change = (now: number, before: number, upIsGood: boolean) => { const d = delta(now, before); return d ? { ...d, versus, good: d.direction === "flat" ? null : (d.direction === "up") === upIsGood } : undefined; };
+  const elapsed = data.days.filter(d => d.date <= data.today);
+  const cards: { key: CardKey; label: string; value: string | number; badge?: string; change?: ReturnType<typeof change>; spark?: number[] }[] = [
     { key: "active", label: "Socios activos", value: data.active.length },
     { key: "expiring", label: "Vencen en 7 días", value: data.expiring.length },
-    { key: "new", label: "Clientes nuevos del mes", value: data.newCustomers.length },
-    { key: "income", label: "Ingresos netos del mes", value: `Q ${data.income}` },
-    { key: "expenses", label: "Gastos del mes", value: `Q ${data.expenses}`, badge: spentShare === null ? undefined : `${spentShare}% de los ingresos` },
-    { key: "profit", label: "Utilidad del mes", value: `Q ${data.profit}`, badge: margin === null ? undefined : `Margen ${margin}%` },
+    { key: "new", label: "Clientes nuevos del mes", value: data.newCustomers.length, change: change(data.newCustomers.length, data.previous.newCustomers, true), spark: elapsed.map(d => d.newCustomers.length) },
+    { key: "income", label: "Ingresos netos del mes", value: `Q ${data.income}`, change: change(Number(data.income), Number(data.previous.income), true), spark: elapsed.map(d => Number(d.income)) },
+    { key: "expenses", label: "Gastos del mes", value: `Q ${data.expenses}`, badge: spentShare === null ? undefined : `${spentShare}% de los ingresos`, change: change(Number(data.expenses), Number(data.previous.expenses), false), spark: elapsed.map(d => Number(d.expenses)) },
+    { key: "profit", label: "Utilidad del mes", value: `Q ${data.profit}`, badge: margin === null ? undefined : `Margen ${margin}%`, change: change(Number(data.profit), Number(data.previous.profit), true), spark: elapsed.map(d => Number(d.income) - Number(d.expenses)) },
   ];
   const isCurrent = data.month === data.today.slice(0, 7);
 
@@ -46,7 +51,7 @@ export function HomeOverview({ data }: { data: Overview }) {
     </div>
 
     <div className="home-cards">
-      {cards.map(c => <MetricCard key={c.key} icon={icons[c.key]} tone={tones[c.key]} label={c.label} value={c.value} badge={c.badge} pressed={card === c.key} onSelect={() => setCard(c.key)} className={c.key === "expenses" || c.key === "profit" ? "metric-wide" : undefined} />)}
+      {cards.map(c => <MetricCard key={c.key} icon={icons[c.key]} tone={tones[c.key]} label={c.label} value={c.value} badge={c.badge} change={c.change} spark={c.spark} pressed={card === c.key} onSelect={() => setCard(c.key)} className={c.key === "expenses" || c.key === "profit" ? "metric-wide" : undefined} />)}
     </div>
 
     <section className="card home-panel" aria-label="Detalle de la tarjeta" aria-live="polite">

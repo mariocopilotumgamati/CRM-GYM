@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { Sparkline } from "@/components/sparkline";
+import type { Delta } from "@/lib/trend";
 
 export type MetricTone = "info" | "ok" | "warn" | "bad" | "accent" | "neutral" | "cyan" | "violet";
 
@@ -24,12 +27,17 @@ type Props = {
   onSelect?: () => void;
   pressed?: boolean;
   className?: string;
+  /** Variación contra el periodo anterior; `good` decide el color (subir gastos es malo). */
+  change?: Delta & { good: boolean | null; versus: string };
+  /** Serie para la mini gráfica decorativa. */
+  spark?: number[];
   /** Filas adicionales (desgloses) entre la cifra y el pie. */
   children?: ReactNode;
 };
 
 /** Tarjeta de cifra reutilizable: icono con tono, etiqueta, cifra con números tabulares y nota. Solo presenta datos ya calculados. */
-export function MetricCard({ icon: Icon, label, value, caption, badge, tone = "info", trend, heading = false, href, onSelect, pressed, className = "", children }: Props) {
+export function MetricCard({ icon: Icon, label, value, caption, badge, tone = "info", trend, heading = false, href, onSelect, pressed, className = "", change, spark, children }: Props) {
+  const Arrow = change?.direction === "up" ? ArrowUpRight : change?.direction === "down" ? ArrowDownRight : Minus;
   const interactive = !!(href || onSelect);
   const Title = heading && !interactive ? "h2" : "span";
   const classes = `metric-card${trend ? ` metric-${trend}` : ""}${interactive ? " metric-interactive" : ""}${className ? ` ${className}` : ""}`;
@@ -40,6 +48,8 @@ export function MetricCard({ icon: Icon, label, value, caption, badge, tone = "i
       {value !== undefined && <> <span className="metric-value">{value}</span></>}
     </Title>
     {badge && <span className={`metric-badge tone-${tone}`}>{badge}</span>}
+    {change && <span className="metric-change"><span className={`metric-delta ${change.good === null ? "tone-neutral" : change.good ? "tone-ok" : "tone-bad"}`}><Arrow size={13} aria-hidden="true" />{change.text}</span><small>{change.versus}</small></span>}
+    {spark && <Sparkline values={spark} />}
     {children}
     {caption && <span className="metric-caption">{caption}</span>}
   </>;

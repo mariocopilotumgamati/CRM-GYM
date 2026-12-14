@@ -4,7 +4,7 @@ import type { AuthContext } from "@/lib/auth/types";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { todayGuatemala } from "@/lib/membership-rules";
-import { monthDays, resolveMonth, type HomeOverview, type Person } from "@/lib/home-month";
+import { monthDays, previousPeriod, resolveMonth, type HomeOverview, type Person } from "@/lib/home-month";
 import { reportRange } from "./reports";
 import { reportScope } from "./report-scope";
 
@@ -25,7 +25,10 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
   const scope = reportScope(ctx, range);
   const gymId = ctx.gym.id;
   const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
-  const [payments, sales, refunds, expenses, customers, endings, visits, current] = await getDb().$transaction(async tx => Promise.all([
+  const before = previousPeriod(month, today);
+  const beforeRange = reportRange(before.from, before.to);
+  const beforeScope = reportScope(ctx, beforeRange);
+  const [payments, sales, refunds, expenses, customers, endings, visits, current, oldPayments, oldSales, oldRefunds, oldExpenses, oldCustomers] = await getDb().$transaction(async tx => Promise.all([
     tx.payment.findMany({ where: scope.confirmedPayment, select: { amount: true, decidedAt: true } }),
     tx.salePayment.findMany({ where: scope.confirmedSale, select: { amount: true, method: true, createdAt: true, decidedAt: true } }),
     tx.compensation.findMany({ where: scope.compensation, select: { amount: true, createdAt: true } }),
@@ -34,6 +37,11 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
     tx.membership.findMany({ where: { gymId, status: { in: ["ACTIVE", "EXPIRED"] }, endDate: { gte: asDate(dates[0]), lte: asDate(dates[dates.length - 1]) } }, select: { endDate: true, planName: true, customer: customerSelect }, orderBy: { endDate: "asc" } }),
     tx.attendance.findMany({ where: { gymId, createdAt: range }, select: { createdAt: true } }),
     tx.membership.findMany({ where: { gymId, status: "ACTIVE", endDate: { gte: asDate(today) }, customer: { isActive: true } }, select: { startDate: true, endDate: true, planName: true, customer: customerSelect }, orderBy: { endDate: "asc" } }),
+    tx.payment.aggregate({ where: beforeScope.confirmedPayment, _sum: { amount: true } }),
+    tx.salePayment.aggregate({ where: beforeScope.confirmedSale, _sum: { amount: true } }),
+    tx.compensation.aggregate({ where: beforeScope.compensation, _sum: { amount: true } }),
+    tx.expense.aggregate({ where: { gymId, paidAt: beforeRange, voidedAt: null }, _sum: { amount: true } }),
+    tx.customer.count({ where: { gymId, createdAt: beforeRange } }),
   ]), { isolationLevel: "RepeatableRead" });
 
   const zero = () => new Prisma.Decimal(0);
@@ -63,8 +71,12 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
   const total = (key: "income" | "expenses") => [...days.values()].reduce((sum, d) => sum.plus(d[key]), zero());
   const income = total("income"), spent = total("expenses");
 
+  const oldIncome = (oldPayments._sum.amount ?? zero()).plus(oldSales._sum.amount ?? zero()).minus(oldRefunds._sum.amount ?? zero());
+  const oldSpent = oldExpenses._sum.amount ?? zero();
+
   return {
     month, today,
+    previous: { income: oldIncome.toFixed(2), expenses: oldSpent.toFixed(2), profit: oldIncome.minus(oldSpent).toFixed(2), newCustomers: oldCustomers, ...before },
     income: income.toFixed(2), expenses: spent.toFixed(2), profit: income.minus(spent).toFixed(2),
     visits: visits.length,
     active: active.map(m => person(m.last.customer, `Hasta ${shortDay(civilDay(m.last.endDate))}`)),

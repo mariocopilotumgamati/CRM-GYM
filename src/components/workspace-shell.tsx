@@ -6,9 +6,10 @@ import type { CSSProperties } from "react";
 import { brandForeground, type GymBrand } from "@/lib/gym-brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, UsersRound, ScanLine, ShoppingBag, Banknote, UserRoundCog, Settings2, LogOut, Menu, X, ShieldCheck, ChevronRight, PanelLeftClose, Package, Receipt, Search, Bell, HandCoins, Wallet, BarChart3 } from "lucide-react";
+import { LayoutDashboard, UsersRound, ScanLine, ShoppingBag, Banknote, UserRoundCog, Settings2, LogOut, Menu, X, ShieldCheck, ChevronRight, PanelLeftClose, Package, Receipt, Bell, HandCoins, Wallet, BarChart3 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { CommandPalette } from "@/components/command-palette";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/app/login/actions";
 
@@ -47,6 +48,8 @@ const navigation: Record<"ADMIN" | "STAFF", { caption: string; items: NavItem[] 
     ] },
   ],
 };
+
+const commandPages = { ADMIN: navigation.ADMIN.flatMap(group => group.items), STAFF: navigation.STAFF.flatMap(group => group.items) };
 
 export function WorkspaceShell({ children, user, gymName, branding }: { children: React.ReactNode; user: ShellUser; gymName: string; branding?: GymBrand }) {
   const pathname = usePathname();
@@ -121,7 +124,7 @@ export function WorkspaceShell({ children, user, gymName, branding }: { children
     <div className="workspace-body">
       <header className="topbar">
         <div className="topbar-left"><Button variant="ghost" size="icon" className="mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Abrir menú" aria-expanded={mobileOpen} aria-controls="main-navigation"><Menu size={21} /></Button><span className="breadcrumb-root">Mi gimnasio</span><ChevronRight size={14} aria-hidden="true" /><span className="topbar-crumb">{pathname.startsWith("/clases") ? "Clases grupales" : pathname === "/rutinas" ? "Rutinas" : pathname === "/empleados" ? "Empleados" : pathname.startsWith("/mensajes") ? "WhatsApp asistido" : pathname === "/cuenta" ? "Mi cuenta" : pathname === "/cobranza" ? "Cobranza" : pathname === "/caja" ? "Caja" : pathname === "/gastos" ? "Gastos" : pathname === "/reportes" ? "Reportes" : pathname === "/promociones" ? "Promociones" : pathname.startsWith("/ventas") ? "Ventas" : pathname === "/inventario" ? "Inventario" : pathname.startsWith("/pagos") ? "Pagos" : pathname === "/notificaciones" ? "Notificaciones" : pathname === "/acceso" ? "Control de acceso" : pathname.startsWith("/clientes") ? "Clientes" : pathname === "/planes" ? "Planes" : pathname === "/membresias" ? "Membresías" : pathname === "/configuracion" ? "Configuración" : "Dashboard"}</span></div>
-        <form className="topbar-search" action="/clientes" role="search"><Search size={16} aria-hidden="true" /><input name="q" type="search" maxLength={100} placeholder="Buscar socio…" aria-label="Buscar socio" /></form>
+        <CommandPalette pages={commandPages[user.role]} />
         <div className="topbar-right"><ThemeToggle /><span className="environment-label">Entorno local</span><span className="topbar-divider" /><span className="topbar-role"><ShieldCheck size={16} aria-hidden="true" />{user.role === "ADMIN" ? "Administrador" : "Recepción"}</span>{user.role === "ADMIN" && <Link href="/notificaciones" className="topbar-icon" aria-label="Notificaciones" title="Notificaciones"><Bell size={18} strokeWidth={1.75} aria-hidden="true" /></Link>}<Link href="/cuenta" className="topbar-avatar" aria-label="Mi cuenta" title="Mi cuenta">{initials}</Link></div>
       </header>
       <main id="main-content" className="main-content">{children}</main>
