@@ -1,19 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, useTransition } from "react";
+import dynamic from "next/dynamic";
+import { memo, useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CustomerActivity } from "@/components/customer-activity";
-import { CustomerBoard } from "@/components/customer-board";
+import { useDebounced } from "@/lib/use-debounced";
 import { archiveCustomersAction } from "@/app/(workspace)/clientes/(lista)/actions";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
 import { Archive, Columns3, Download, HeartPulse, LayoutGrid, Users, MessageCircle, Phone, QrCode, RefreshCw, Rows3, Search, UserRound, X } from "lucide-react";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
-import { WhatsAppQuickSend } from "@/components/whatsapp-quick-send";
 import type { MessageTemplateKey } from "@/lib/message-templates";
+
+// Se descargan solo cuando se usan: tablero, envío por WhatsApp y actividad del resumen.
+const CustomerBoard = dynamic(() => import("@/components/customer-board").then(m => m.CustomerBoard), { loading: () => <i className="skeleton skeleton-card" role="status" aria-label="Cargando tablero" /> });
+const WhatsAppQuickSend = dynamic(() => import("@/components/whatsapp-quick-send").then(m => m.WhatsAppQuickSend));
+const CustomerActivity = dynamic(() => import("@/components/customer-activity").then(m => m.CustomerActivity), { loading: () => <i className="skeleton skeleton-line" role="status" aria-label="Cargando actividad" /> });
 
 export type DirectoryRow = {
   id: string; code: string; name: string; initials: string; phone: string; whatsapp: string; emergencyName: string; emergencyPhone: string; consent: boolean; active: boolean;
@@ -44,6 +48,28 @@ function Actions({ row, open, message }: { row: DirectoryRow; open: () => void; 
   </span>;
 }
 
+type RowProps = { row: DirectoryRow; admin: boolean; picked: boolean; open: (row: DirectoryRow) => void; toggle: (id: string) => void; message: (row: DirectoryRow) => void };
+const toneOf = (row: DirectoryRow) => row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok";
+
+// Memorizadas: al escribir o seleccionar solo se vuelve a dibujar la fila que cambia.
+const TableRow = memo(function TableRow({ row, admin, picked, open, toggle, message }: RowProps) {
+  return <tr className="is-clickable" onClick={() => open(row)} data-selected={picked || undefined}>
+    {admin && <td className="select-cell" onClick={event => event.stopPropagation()}><input type="checkbox" checked={picked} onChange={() => toggle(row.id)} aria-label={`Seleccionar a ${row.name}`} /></td>}
+    <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" title={row.name} onClick={() => open(row)}>{row.name}</button></span></span></td>
+    <td><span className="code-chip">{row.code}</span></td><td><span className="contact-cell"><Phone size={14} strokeWidth={1.75} aria-hidden="true" /><a className="record-link" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} onClick={event => event.stopPropagation()}>{row.phone}</a><CopyButton value={row.phone} label="teléfono" /></span></td>
+    <td><Pill tone={toneOf(row)}>{row.stateLabel}</Pill></td>
+    <td className="actions-cell"><Actions row={row} open={() => open(row)} message={() => message(row)} /></td>
+  </tr>;
+});
+const CardRow = memo(function CardRow({ row, admin, picked, open, toggle, message }: RowProps) {
+  return <article className="card customer-card is-clickable" onClick={() => open(row)}>
+    <div className="customer-card-head">{admin && <span className="select-cell" onClick={event => event.stopPropagation()}><input type="checkbox" checked={picked} onChange={() => toggle(row.id)} aria-label={`Elegir a ${row.name}`} /></span>}<Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small><span className="code-chip">{row.code}</span></small></div></div>
+    <Pill tone={toneOf(row)}>{row.stateLabel}</Pill>
+    <p className="customer-card-meta"><Phone size={14} aria-hidden="true" />{row.phone}</p>
+    <Actions row={row} open={() => open(row)} message={() => message(row)} />
+  </article>;
+});
+
 export function CustomerDirectory({ rows, query, archived, gym, today, admin }: { rows: DirectoryRow[]; query: string; archived: boolean; gym: string; today: string; admin: boolean }) {
   const [sendTo, setSendTo] = useState<DirectoryRow | null>(null);
   const [text, setText] = useState(query);
@@ -55,14 +81,15 @@ export function CustomerDirectory({ rows, query, archived, gym, today, admin }: 
   const router = useRouter();
   const [selected, setSelected] = useState<DirectoryRow | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
+  const search = useDebounced(text);
   const visible = useMemo(() => {
-    const term = text.trim().toLowerCase();
+    const term = search.trim().toLowerCase();
     return rows.filter(row => matches(row, filter) && (!term || [row.name, row.phone, row.code].some(v => v.toLowerCase().includes(term))));
-  }, [rows, text, filter]);
+  }, [rows, search, filter]);
   // Las acciones en lote solo tocan lo seleccionado que sigue a la vista.
   const chosen = admin && view !== "board" ? visible.filter(row => picked.has(row.id)) : [];
   const allPicked = !!visible.length && visible.every(row => picked.has(row.id));
-  const toggle = (id: string) => setPicked(current => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; });
+  const toggle = useCallback((id: string) => setPicked(current => { const next = new Set(current); if (!next.delete(id)) next.add(id); return next; }), []);
   const archive = () => startArchive(async () => {
     const result = await archiveCustomersAction(chosen.map(row => ({ id: row.id, version: row.version })));
     confirm.current?.close();
@@ -70,7 +97,7 @@ export function CustomerDirectory({ rows, query, archived, gym, today, admin }: 
     toast.success(`${result.archived} ${result.archived === 1 ? "socio archivado" : "socios archivados"}.`);
     setPicked(new Set()); router.refresh();
   });
-  const open = (row: DirectoryRow) => { setSelected(row); panel.current?.showModal(); };
+  const open = useCallback((row: DirectoryRow) => { setSelected(row); panel.current?.showModal(); }, []);
   const link = (status: "active" | "archived") => `/clientes?${new URLSearchParams({ ...(text.trim() ? { q: text.trim() } : {}), ...(status === "archived" ? { status } : {}) })}`;
 
   return <>
@@ -98,19 +125,8 @@ export function CustomerDirectory({ rows, query, archived, gym, today, admin }: 
     {!visible.length && <EmptyState icon={Users} title="No se encontraron clientes" hint="Cambia la búsqueda o los filtros, o registra un socio nuevo con «Inscribir socio»." />}
     {!!visible.length && view === "board" && <CustomerBoard rows={visible} open={open} message={setSendTo} />}
     {!!visible.length && view !== "board" && <div className="directory-views" data-view={view}><DataTable label="Directorio de clientes" card className="directory-table"><thead><tr>{admin && <th className="select-cell"><input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(visible.map(row => row.id)))} aria-label="Seleccionar todos los visibles" /></th>}<th>Cliente</th><th>Código</th><th>Teléfono</th><th>Membresía</th><th><span className="sr-only">Acciones</span></th></tr></thead>
-      <tbody>{visible.map(row => <tr key={row.id} className="is-clickable" onClick={() => open(row)} data-selected={picked.has(row.id) || undefined}>
-        {admin && <td className="select-cell" onClick={event => event.stopPropagation()}><input type="checkbox" checked={picked.has(row.id)} onChange={() => toggle(row.id)} aria-label={`Seleccionar a ${row.name}`} /></td>}
-        <td><span className="person-cell"><Avatar row={row} /><span><button type="button" className="name-button" title={row.name} onClick={() => open(row)}>{row.name}</button></span></span></td>
-        <td><span className="code-chip">{row.code}</span></td><td><span className="contact-cell"><Phone size={14} strokeWidth={1.75} aria-hidden="true" /><a className="record-link" href={`tel:${row.phone.replace(/[^\d+]/g, "")}`} onClick={event => event.stopPropagation()}>{row.phone}</a><CopyButton value={row.phone} label="teléfono" /></span></td>
-        <td><Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill></td>
-        <td className="actions-cell"><Actions row={row} open={() => open(row)} message={() => setSendTo(row)} /></td>
-      </tr>)}</tbody></DataTable>
-    <div className="customer-cards">{visible.map(row => <article key={row.id} className="card customer-card is-clickable" onClick={() => open(row)}>
-      <div className="customer-card-head">{admin && <span className="select-cell" onClick={event => event.stopPropagation()}><input type="checkbox" checked={picked.has(row.id)} onChange={() => toggle(row.id)} aria-label={`Elegir a ${row.name}`} /></span>}<Avatar row={row} /><div><button type="button" className="name-button" onClick={() => open(row)}>{row.name}</button><small><span className="code-chip">{row.code}</span></small></div></div>
-      <Pill tone={row.tone === "off" ? "neutral" : row.tone === "warn" ? "warn" : "ok"}>{row.stateLabel}</Pill>
-      <p className="customer-card-meta"><Phone size={14} aria-hidden="true" />{row.phone}</p>
-      <Actions row={row} open={() => open(row)} message={() => setSendTo(row)} />
-    </article>)}</div></div>}
+      <tbody>{visible.map(row => <TableRow key={row.id} row={row} admin={admin} picked={picked.has(row.id)} open={open} toggle={toggle} message={setSendTo} />)}</tbody></DataTable>
+    <div className="customer-cards">{visible.map(row => <CardRow key={row.id} row={row} admin={admin} picked={picked.has(row.id)} open={open} toggle={toggle} message={setSendTo} />)}</div></div>}
     <p className="record-help" aria-live="polite">Mostrando {visible.length} de {rows.length} cargados (hasta 100). Pulsa Enter en el buscador para buscar en todo el directorio.</p>
 
     <dialog ref={panel} className="drawer drawer-narrow" aria-label="Resumen del cliente" onClick={event => { if (event.target === panel.current) panel.current?.close(); }}>

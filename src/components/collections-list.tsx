@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useDebounced } from "@/lib/use-debounced";
 import { AlertCircle, CalendarClock, Clock, MessageCircle, Phone, RefreshCw, Search, Wallet } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
@@ -34,10 +35,11 @@ export function CollectionsList({ rows, pendingTransfers }: { rows: CollectionRo
   const [filter, setFilter] = useState<string>("all");
   const [text, setText] = useState("");
   const count = (key: string) => key === "all" ? rows.length : rows.filter(r => r.kind === key).length;
+  const search = useDebounced(text);
   const visible = useMemo(() => {
-    const term = text.trim().toLowerCase();
+    const term = search.trim().toLowerCase();
     return rows.filter(r => (filter === "all" || r.kind === filter) && (!term || [r.name, r.code, r.phone].some(v => v.toLowerCase().includes(term))));
-  }, [rows, filter, text]);
+  }, [rows, filter, search]);
   const owed = rows.filter(r => r.kind === "pending").reduce((sum, r) => sum + Number(r.price), 0);
 
   return <>

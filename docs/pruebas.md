@@ -1,5 +1,13 @@
 # Pruebas
 
+## Rendimiento y limpieza (paso 3) — 14 de diciembre de 2026
+
+- Espera de 250 ms (`useDebounced`) en los filtros de Clientes, Cobranza y Vender (Enter en Vender sigue siendo inmediato); la paleta ya la tenía. Filas y tarjetas del directorio memorizadas.
+- Tablero, envío por WhatsApp y actividad del socio se descargan al usarlos. Medido en Clientes: JavaScript inicial 729 → 726 KB; la mejora es mínima porque casi todo es la base de React y Next.
+- Auditoría: sin imports ni variables muertas (`tsc --noUnusedLocals`), sin archivos huérfanos; se quitó la única clase CSS sin uso (`.topbar-search`). La pantalla de error ya tenía «Volver a intentar».
+- `npm test` (44), `build`, suite completa y `--simple-ui` (20, sin desbordes en 390 y 1440 px) aprobados.
+- **No medido**: tiempos de respuesta con miles de socios ni Core Web Vitals. Los skeletons siguen en las rutas sin `notFound()`; no son de dimensiones exactas en cada pantalla.
+
 ## Tablero por estado, acciones en lote y actividad (paso 2) — 14 de diciembre de 2026
 
 - Clientes: tercera vista «Tablero» por estado (pendiente, vigente, por vencer, vencido, congelado, sin membresía) con conteo y suma de precios. Sin arrastrar: el estado sale de pagos y fechas; cada tarjeta ofrece cobrar, renovar/inscribir o avisar.

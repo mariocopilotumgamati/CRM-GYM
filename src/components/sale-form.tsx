@@ -3,6 +3,7 @@ import { Banknote, Landmark, PackageSearch, Search, ShoppingCart, Trash2 } from 
 import { EmptyState } from "@/components/empty-state";
 import Image from "next/image";
 import { useActionState, useRef, useState } from "react";
+import { useDebounced } from "@/lib/use-debounced";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
 import { ProductScanner } from "@/components/product-scanner";
@@ -51,7 +52,8 @@ export function SaleForm({ products, promotions, requestKey }: { products: Produ
     setQuery("");
   }
   const categories = [...new Set(catalog.map(p => p.category).filter((c): c is string => !!c))].sort((a, b) => a.localeCompare(b, "es"));
-  const shown = catalog.filter(p => (!category || p.category === category) && `${p.name} ${p.sku}`.toLowerCase().includes(query.toLowerCase()));
+  const search = useDebounced(query);
+  const shown = catalog.filter(p => (!category || p.category === category) && `${p.name} ${p.sku}`.toLowerCase().includes(search.toLowerCase()));
   const units = Object.values(cart).reduce((sum, q) => sum + (q > 0 ? q : 0), 0);
   const inCart = catalog.filter(p => cart[p.id] > 0);
   // Solo ayuda para calcular el vuelto; el servidor confirma el total.
