@@ -42,7 +42,8 @@ Relacionados: [[arquitectura]], [[roadmap]], [[pruebas]].
 - Se conserva el candado transaccional por gimnasio en dinero, stock, credenciales y membresías: es la garantía de saldo de caja, reservas y anulaciones. Las 34 llamadas pasan por `lockGym` (`src/lib/tenant-lock.ts`).
 - `lockGym` fija `lock_timeout = 4s` solo para esa transacción: si otra operación del mismo gimnasio tarda, la nueva se rechaza con «BUSY» (503) en lugar de retener conexiones hasta agotar el pool. Nada se escribe; reintentar con la misma clave de solicitud no duplica.
 - Pool por proceso con `DATABASE_POOL_MAX` (2–30; por omisión 10, o 5 en Vercel).
-- No se hizo: candados por recurso (cliente, producto, turno). Cambiarían el orden garantizado entre escaneos, cobros y cambios de membresía; requiere una prueba de carga y revisar cada invariante antes de aplicarlo.
+- Entrada (16/12/2026): `registerAccess` ya no usa `lockGym` sino `lockCheckIn` (clave de solicitud, fila del socio `FOR NO KEY UPDATE`, membresías `FOR SHARE`, mismo `lock_timeout`). Cambios en curso sobre ese socio se esperan; el resto del gimnasio no detiene la puerta. Un cambio futuro que afecte el acceso debe escribir en `Customer` o `Membership` para conservar esa garantía.
+- Dinero, stock, caja y el resto de cambios siguen con `lockGym`: es deliberado mientras los saldos y reservas dependan de él.
 
 ## Límite de intentos y cabeceras de seguridad (14/12/2026)
 

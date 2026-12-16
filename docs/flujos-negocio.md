@@ -10,7 +10,7 @@ La clave de solicitud y el índice parcial previenen doble cobro. Aprobar dos ve
 
 El QR se interpreta únicamente dentro de la sesión del gimnasio. Se rechazan códigos inválidos/revocados/de otro gimnasio y clientes archivados. Solo ACTIVE con inicio ≤ hoy ≤ vencimiento en Guatemala permite acceso normal. Pendientes, congeladas, canceladas, futuras y vencidas no conceden acceso.
 
-El registro de visita y su auditoría se confirman en la misma transacción. Una clave de solicitud evita reintentos duplicados y una ventana de 60 segundos evita reescaneos accidentales, incluso concurrentes. Un bloqueo por gimnasio coordina solicitudes, archivo de clientes y rotación QR. Las excepciones administrativas registran responsable, motivo y fecha; no modifican la membresía. Los rechazos identificables quedan en auditoría, sin crear visita autorizada.
+El registro de visita y su auditoría se confirman en la misma transacción. Una clave de solicitud evita reintentos duplicados y una ventana de 60 segundos evita reescaneos accidentales, incluso concurrentes. La entrada bloquea solo al socio y sus membresías (no al gimnasio): espera a quien esté archivándolo, rotando su credencial o cambiando su membresía, pero no a ventas ni cierres. Las excepciones administrativas registran responsable, motivo y fecha; no modifican la membresía. Los rechazos identificables quedan en auditoría, sin crear visita autorizada.
 
 La cámara se inicia solo a petición del operador y se detiene tras leer, al cancelar o al salir. El video se decodifica localmente y no se sube al servidor.
 

@@ -6,7 +6,8 @@ import { AppError } from "@/lib/errors";
 import { accessInput, cardPayload, qrPayload, type AccessResult } from "@/lib/access";
 import { effectiveStatus, todayGuatemala } from "@/lib/membership-rules";
 import { z } from "zod";
-import { lockGym } from "@/lib/tenant-lock";
+import { lockCheckIn, lockGym } from "@/lib/tenant-lock";
+import { Prisma } from "@/generated/prisma/client";
 
 const cardCredentialInput = z.object({
   customerId: z.string().min(1),
@@ -101,20 +102,20 @@ export async function registerAccess(ctx: AuthContext, input: unknown): Promise<
   const token = data.source === "QR" ? qrPayload.parse(data.value).slice(4) : undefined;
   const cardHash = data.source === "CARD" ? hashCardCredential(cardPayload.parse(data.value)) : undefined;
   return getDb().$transaction(async (tx) => {
-    // Shared tenant lock serializes credential changes, archival, membership changes and scans.
-    await lockGym(tx, ctx.gym.id);
-    const customer = await tx.customer.findFirst({
-      include: { photo: { select: { customerId: true } } },
-      where: {
-        gymId: ctx.gym.id,
-        isActive: true,
-        ...(data.source === "QR"
-          ? { qrToken: token }
-          : data.source === "CARD"
-            ? { cardTokenHash: cardHash }
-            : { code: data.value.toUpperCase() }),
-      },
-    });
+    // Candados del socio, no del gimnasio: ver lockCheckIn.
+    const match =
+      data.source === "QR"
+        ? Prisma.sql`"qrToken" = ${token}`
+        : data.source === "CARD"
+          ? Prisma.sql`"cardTokenHash" = ${cardHash}`
+          : Prisma.sql`code = ${data.value.toUpperCase()}`;
+    const customerId = await lockCheckIn(tx, ctx.gym.id, data.requestKey, match);
+    const customer = customerId
+      ? await tx.customer.findFirst({
+          include: { photo: { select: { customerId: true } } },
+          where: { id: customerId, gymId: ctx.gym.id },
+        })
+      : null;
     if (!customer)
       throw new AppError("INVALID_ACCESS", "Código inválido, revocado o cliente no disponible en este gimnasio.", 404);
     const today = new Date(`${todayGuatemala()}T00:00:00Z`);

@@ -1,5 +1,12 @@
 # Pruebas
 
+## Candados de la entrada (auditoría P1‑1) — 16 de diciembre de 2026
+
+- `lockCheckIn` sustituye al candado del gimnasio solo en `registerAccess`. `tests/concurrency.integration.ts` añade una medición (20 socios simultáneos; en base local aislada, no es la nube) y una prueba de carreras.
+- Medición p95: sin contención 232 ms antes y 165–167 ms después; con otra operación reteniendo el candado 2 s, 1 843 ms antes y 45–62 ms después.
+- Carreras: una entrada lanzada mientras se cancela la membresía, se rota el QR o se archiva al socio espera la confirmación y se rechaza; no se crea ninguna visita.
+- Aprobados: `format:check`, `typecheck`, `lint`, `npm test` (52, 1 omitida), `build` y `test:integration` completo sin fallos (28 E2E, 19 omitidos, respaldo/restauración).
+
 ## Reportes e Inicio agregados en SQL (auditoría P1‑2) — 16 de diciembre de 2026
 
 - `src/services/reports.ts`: `reportMovements` arma en SQL los movimientos (cobros confirmados de membresías y productos, compensaciones en negativo) con los mismos filtros que `reportScope`. Totales, efectivo/transferencia, sin turno, reintegros, descuentos, turnos, empleados, días y los 10 productos se suman en PostgreSQL. Solo viaja la página visible (25 filas, orden por fecha y luego por id). `home-overview.ts` suma ingresos (mismos movimientos) y gastos por día y categoría en SQL. CSV, contratos de la pantalla y permisos sin cambios.
