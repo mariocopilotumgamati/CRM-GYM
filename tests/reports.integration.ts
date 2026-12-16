@@ -224,4 +224,164 @@ test("reportes: filtros, atención, paginación y CSV por lotes", async (t) => {
     assert.ok(csv.includes("Reconteo de prueba aislada"));
     await assert.rejects(closingCsv(staff, "2020-01-01", "2020-01-01").next(), { code: "FORBIDDEN" });
   });
+  await t.test("SQL aggregation equals the previous in-memory report for every filter", async () => {
+    const { legacyCommercialReport } = await import("./reports-legacy");
+    const { openCash } = await import("../src/services/cash");
+    const { requestMembership } = await import("../src/services/customers");
+    const { recordPayment, decidePayment } = await import("../src/services/payments");
+    const { createSale, decideSalePayment } = await import("../src/services/inventory");
+    const { compensatePayment } = await import("../src/services/compensations");
+    const { todayGuatemala } = await import("../src/lib/membership-rules");
+    const today = todayGuatemala();
+    const png = { bytes: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), mimeType: "image/png" };
+    const gym2 = await db.gym.create({ data: { slug: randomUUID(), name: "Report equivalence" } });
+    const person = (name: string, role: "ADMIN" | "STAFF") =>
+      db.user.create({
+        data: {
+          gymId: gym2.id,
+          name,
+          email: `${randomUUID()}@example.test`,
+          role,
+          passwordHash: "disabled-test-account",
+        },
+      });
+    const admin = { gym: gym2, user: await person("Ana Admin", "ADMIN"), sessionId: "test" };
+    const desk = { gym: gym2, user: await person("Beto Recepción", "STAFF"), sessionId: "test" };
+    const adminShift = await openCash(admin, { opening: "500", requestKey: randomUUID() });
+    await openCash(desk, { opening: "0", requestKey: randomUUID() });
+    const plan = await db.membershipPlan.create({
+      data: { gymId: gym2.id, name: "Mensual", durationDays: 30, price: "100.00" },
+    });
+    const membership = async (code: string, basePrice: string | null) => {
+      const customer = await db.customer.create({
+        data: { gymId: gym2.id, code, firstName: "Socio", lastName: code, phone: "55555555" },
+      });
+      const id = await requestMembership(admin, {
+        customerId: customer.id,
+        planId: plan.id,
+        startDate: today,
+        requestKey: randomUUID(),
+      });
+      await db.membership.update({ where: { id }, data: { basePrice } });
+      return id;
+    };
+    const pay = (ctx: typeof admin, membershipId: string, method: "CASH" | "TRANSFER") =>
+      recordPayment(
+        ctx,
+        { membershipId, method, reference: method === "CASH" ? "" : "bank-ref", requestKey: randomUUID() },
+        method === "CASH" ? undefined : png,
+      );
+    // Membresías: descuento de 20, sin precio base (cuenta 0) y una que se anula.
+    await pay(admin, await membership("M1", "120.00"), "CASH");
+    await decidePayment(admin, {
+      id: await pay(desk, await membership("M2", null), "TRANSFER"),
+      decision: "CONFIRMED",
+    });
+    const voided = await pay(desk, await membership("M3", "100.00"), "CASH");
+    await pay(desk, await membership("M4", "100.00"), "TRANSFER"); // pendiente: fuera de los totales
+    const product = (sku: string, price: string) =>
+      db.product.create({
+        data: { gymId: gym2.id, sku, name: `Producto ${sku}`, category: "Test", cost: "0.10", price, stock: 50 },
+      });
+    const water = await product("AGUA", "2.50"),
+      bar = await product("BARRA", "7.00");
+    const sell = async (ctx: typeof admin, method: "CASH" | "TRANSFER", items: { id: string; quantity: number }[]) => {
+      const current = await db.product.findMany({ where: { id: { in: items.map((i) => i.id) } } });
+      return createSale(
+        ctx,
+        {
+          method,
+          received: method === "CASH",
+          reference: method === "CASH" ? "" : "bank-sale",
+          requestKey: randomUUID(),
+          items: items.map((i) => ({ ...i, productId: i.id, version: current.find((p) => p.id === i.id)!.version })),
+        },
+        method === "CASH" ? undefined : png,
+      );
+    };
+    const cashSale = await sell(desk, "CASH", [
+      { id: water.id, quantity: 3 },
+      { id: bar.id, quantity: 1 },
+    ]);
+    await decideSalePayment(admin, {
+      id: await sell(admin, "TRANSFER", [{ id: bar.id, quantity: 2 }]),
+      decision: "CONFIRMED",
+    });
+    await sell(desk, "TRANSFER", [{ id: water.id, quantity: 1 }]); // pendiente
+    const salePayment = await db.salePayment.findUniqueOrThrow({
+      where: { saleId: cashSale },
+      include: { sale: { include: { items: true } } },
+    });
+    const waterLine = salePayment.sale.items.find((i) => i.productId === water.id)!;
+    const compensation = (
+      source: "MEMBERSHIP" | "SALE",
+      sourceId: string,
+      kind: "VOID" | "REFUND",
+      amount: string,
+    ) => ({
+      source,
+      sourceId,
+      kind,
+      amount,
+      revision: 0,
+      requestKey: randomUUID(),
+      acknowledged: true as const,
+      reason: "Reintegro de prueba de equivalencia",
+    });
+    await compensatePayment(admin, {
+      ...compensation("SALE", salePayment.id, "REFUND", "2.50"),
+      items: [{ saleItemId: waterLine.id, quantity: 1 }],
+      restock: true,
+    });
+    await compensatePayment(admin, compensation("MEMBERSHIP", voided, "VOID", "100.00"));
+
+    const sorted = <T>(list: T[], key: (item: T) => string) => [...list].sort((a, b) => key(a).localeCompare(key(b)));
+    const normalize = (report: Awaited<ReturnType<typeof getCommercialReport>>) => ({
+      ...report,
+      shifts: sorted(report.shifts, (s) => s.id),
+      employees: sorted(report.employees, (e) => e.name),
+      products: sorted(report.products, (p) => p.name),
+    });
+    const filters = [
+      {},
+      { method: "CASH" },
+      { method: "TRANSFER" },
+      { employee: desk.user.id },
+      { employee: "foreign" },
+      { q: "Beto" },
+      { q: "beto recep" },
+      { q: adminShift.slice(0, 12) },
+      { q: salePayment.id },
+      { q: "%" },
+      { q: "_" },
+      { page: 2 },
+    ];
+    const fresh = await getCommercialReport(admin, today, today);
+    assert.equal(fresh.rowCount, 7);
+    assert.equal(fresh.discounts, "20.00");
+    assert.equal(fresh.refunds, "102.50");
+    assert.ok(fresh.products.some((p) => p.name === "Producto AGUA" && p.quantity === 2));
+    // Inicio suma ingresos por día con los mismos movimientos que Reportes.
+    const { getHomeOverview } = await import("../src/services/home-overview");
+    const home = await getHomeOverview(admin);
+    assert.equal(home.income, fresh.total);
+    assert.equal(home.days.find((d) => d.date === today)?.income, fresh.total);
+    for (const input of filters)
+      assert.deepEqual(
+        normalize(await getCommercialReport(admin, today, today, input)),
+        normalize(await legacyCommercialReport(admin, today, today, input)),
+        JSON.stringify(input),
+      );
+    assert.deepEqual(
+      normalize(await getCommercialReport(desk, today, today)),
+      normalize(await legacyCommercialReport(desk, today, today)),
+      "STAFF",
+    );
+    // Página 1 contra el reporte con 503 filas del primer gimnasio: mismo orden estable.
+    for (const page of [1, 2, 21])
+      assert.deepEqual(
+        normalize(await getCommercialReport(ctx, "2020-01-01", "2020-01-01", { page })),
+        normalize(await legacyCommercialReport(ctx, "2020-01-01", "2020-01-01", { page })),
+      );
+  });
 });

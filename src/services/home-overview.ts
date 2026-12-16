@@ -4,7 +4,7 @@ import type { AuthContext } from "@/lib/auth/types";
 import { getDb } from "@/lib/db";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { monthDays, previousPeriod, resolveMonth, type HomeOverview, type Person } from "@/lib/home-month";
-import { reportRange } from "./reports";
+import { reportMovements, reportRange } from "./reports";
 import { reportScope } from "./report-scope";
 import { assertAdmin } from "@/lib/auth/roles";
 
@@ -32,17 +32,16 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
   const month = resolveMonth(requestedMonth, today);
   const dates = monthDays(month);
   const range = reportRange(dates[0], dates[dates.length - 1]);
-  const scope = reportScope(ctx, range);
   const gymId = ctx.gym.id;
+  const instants = (column: Prisma.Sql) =>
+    Prisma.sql`${column} >= ${range.gte.toISOString()}::timestamptz AND ${column} < ${range.lt.toISOString()}::timestamptz`;
   const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
   const before = previousPeriod(month, today);
   const beforeRange = reportRange(before.from, before.to);
   const beforeScope = reportScope(ctx, beforeRange);
   const [
-    payments,
-    sales,
-    refunds,
-    expenses,
+    incomeByDay,
+    expensesByDay,
     customers,
     endings,
     visits,
@@ -55,16 +54,13 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
   ] = await getDb().$transaction(
     async (tx) =>
       Promise.all([
-        tx.payment.findMany({ where: scope.confirmedPayment, select: { amount: true, decidedAt: true } }),
-        tx.salePayment.findMany({
-          where: scope.confirmedSale,
-          select: { amount: true, method: true, createdAt: true, decidedAt: true },
-        }),
-        tx.compensation.findMany({ where: scope.compensation, select: { amount: true, createdAt: true } }),
-        tx.expense.findMany({
-          where: { gymId, paidAt: range, voidedAt: null },
-          select: { amount: true, paidAt: true, category: true },
-        }),
+        // Ingresos netos y gastos sumados por día de Guatemala en SQL, con los mismos movimientos que Reportes.
+        tx.$queryRaw<{ day: string; amount: Prisma.Decimal }[]>(
+          Prisma.sql`WITH m AS (${reportMovements(gymId, range, "", "", "")}) SELECT to_char(at AT TIME ZONE 'America/Guatemala', 'YYYY-MM-DD') AS day, sum(amount) AS amount FROM m GROUP BY 1`,
+        ),
+        tx.$queryRaw<{ day: string; category: string; amount: Prisma.Decimal }[]>(
+          Prisma.sql`SELECT to_char("paidAt" AT TIME ZONE 'America/Guatemala', 'YYYY-MM-DD') AS day, category, sum(amount) AS amount FROM "Expense" WHERE "gymId" = ${gymId} AND ${instants(Prisma.sql`"paidAt"`)} AND "voidedAt" IS NULL GROUP BY 1, 2`,
+        ),
         tx.customer.findMany({
           where: { gymId, createdAt: range },
           select: { id: true, firstName: true, lastName: true, createdAt: true },
@@ -105,15 +101,12 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
     ]),
   );
   const categories = new Map<string, Prisma.Decimal>();
-  const addIncome = (instant: Date, amount: Prisma.Decimal) => {
-    const day = days.get(localDay(instant));
-    if (day) day.income = day.income.plus(amount);
-  };
-  for (const p of payments) addIncome(p.decidedAt!, p.amount);
-  for (const s of sales) addIncome(s.method === "CASH" ? s.createdAt : s.decidedAt!, s.amount);
-  for (const r of refunds) addIncome(r.createdAt, r.amount.negated());
-  for (const e of expenses) {
-    const day = days.get(localDay(e.paidAt));
+  for (const income of incomeByDay) {
+    const day = days.get(income.day);
+    if (day) day.income = day.income.plus(income.amount);
+  }
+  for (const e of expensesByDay) {
+    const day = days.get(e.day);
     if (day) day.expenses = day.expenses.plus(e.amount);
     categories.set(e.category, (categories.get(e.category) ?? zero()).plus(e.amount));
   }

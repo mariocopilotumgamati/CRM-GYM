@@ -1,5 +1,12 @@
 # Pruebas
 
+## Reportes e Inicio agregados en SQL (auditoría P1‑2) — 16 de diciembre de 2026
+
+- `src/services/reports.ts`: `reportMovements` arma en SQL los movimientos (cobros confirmados de membresías y productos, compensaciones en negativo) con los mismos filtros que `reportScope`. Totales, efectivo/transferencia, sin turno, reintegros, descuentos, turnos, empleados, días y los 10 productos se suman en PostgreSQL. Solo viaja la página visible (25 filas, orden por fecha y luego por id). `home-overview.ts` suma ingresos (mismos movimientos) y gastos por día y categoría en SQL. CSV, contratos de la pantalla y permisos sin cambios.
+- Equivalencia: `tests/reports-legacy.ts` conserva la versión anterior solo como referencia. La prueba compara ambas en un gimnasio propio (membresías con y sin descuento, transferencia aprobada y pendiente, venta en efectivo y por transferencia, devolución parcial con artículos, anulación, dos turnos y dos empleados) con 12 filtros y la vista STAFF, y la paginación sobre 503 filas: idénticas. Inicio suma lo mismo que Reportes.
+- Hallazgo: `contains` de Prisma no escapa `%` ni `_`. Se mantiene ese comportamiento para que pantalla y CSV coincidan.
+- Aprobados: `format:check`, `typecheck`, `lint`, `npm test` (52, 1 omitida), `build` y `test:integration` completo, sin fallos: 28 E2E aprobados y 19 omitidos, más respaldo/restauración. La prueba intermitente del escáner pasó en ambas ejecuciones completas.
+
 ## Formateo con Prettier (auditoría G) — 16 de diciembre de 2026
 
 - `prettier` 3.10.3 (desarrollo, versión exacta); `.prettierrc.json` (ancho 120, fin de línea automático) y `.prettierignore`. Scripts `format` y `format:check` solo para `ts/tsx/mjs`; fuera quedan Markdown, CSS, migraciones y `src/generated`. 283 archivos reformateados; líneas de más de 300 caracteres: de 194 a 5 (textos y plantillas que Prettier no parte). `tests/e2e/auth.spec.ts` necesitó una segunda pasada para estabilizarse.
