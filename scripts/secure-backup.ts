@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile, appendFile, stat, readdir, rm, cp, lstat, m
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
-import { backupDatabase, restoreNewDatabase } from "./backup-database";
+import { backupDatabase, restoreNewDatabase, type BackupOptions } from "./backup-database";
 
 export async function encryptFile(source: string, target: string, key: Buffer) {
   if (key.length !== 32) throw Error("Clave de respaldo inválida.");
@@ -70,6 +70,7 @@ export async function secureBackup(
   second: string,
   key: Buffer,
   uploads = path.resolve("uploads"),
+  options: BackupOptions = {},
 ) {
   const base = path.resolve(root),
     copy = path.resolve(second);
@@ -82,7 +83,7 @@ export async function secureBackup(
   const bundle = within(base, path.join(base, name));
   await mkdir(bundle);
   try {
-    const dump = await backupDatabase(url, temp);
+    const dump = await backupDatabase(url, temp, options);
     const files = [
       { source: dump, name: "database.dump" },
       { source: dump + ".json", name: "database.dump.json" },
@@ -171,26 +172,33 @@ export async function retainBackups(root: string, days: number) {
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  await import("dotenv/config");
-  const root = path.resolve("backups");
+  const mode = process.argv[2];
+  const { config } = await import("dotenv");
+  // La nube usa su propio archivo privado; restaurar puede tomar de él la clave sin tocar DATABASE_URL.
+  if (mode !== "cloud") config({ quiet: true });
+  if (mode === "cloud" || mode === "restore") config({ path: ".env.backup", quiet: true });
+  const cloud = mode === "cloud";
+  const root = path.resolve("backups", cloud ? "cloud" : ".");
   await mkdir(root, { recursive: true });
   try {
-    const url = process.env.DATABASE_URL,
+    const url = cloud ? process.env.BACKUP_DATABASE_URL : process.env.DATABASE_URL,
       keyFile = process.env.BACKUP_KEY_FILE,
       second = process.env.BACKUP_SECONDARY_DIR;
     if (!url || !keyFile) throw Error();
     const key = Buffer.from((await readFile(keyFile, "utf8")).trim(), "hex");
     if (key.length !== 32) throw Error();
-    if (process.argv[2] === "restore") {
+    if (mode === "restore") {
       if (!process.argv[3] || !process.argv[4]) throw Error();
       await restoreSecure(url, path.resolve(process.argv[3]), process.argv[4], key, path.join(root, "restored"));
       console.log("Restauración en base nueva completada; archivos externos separados en backups/restored.");
     } else {
       if (!second) throw Error();
-      await secureBackup(url, root, second, key);
+      const copy = cloud ? path.join(second, "cloud") : second;
+      // En la nube todo vive en la base: la carpeta local uploads pertenece a otra instalación.
+      await secureBackup(url, root, copy, key, cloud ? path.join(root, "sin-archivos") : undefined, { cloud });
       const days = Number(process.env.BACKUP_RETENTION_DAYS ?? 14);
       await retainBackups(root, days);
-      await retainBackups(second, days);
+      await retainBackups(copy, days);
       await writeFile(path.join(root, "status.json"), JSON.stringify({ ok: true, at: new Date().toISOString() }));
       console.log("Respaldo cifrado y segunda copia verificados.");
     }

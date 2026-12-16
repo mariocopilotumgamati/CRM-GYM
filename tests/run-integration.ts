@@ -132,6 +132,23 @@ async function verifyCashBackup(databaseUrl: string, env: NodeJS.ProcessEnv) {
   } finally {
     await Promise.all([original.end(), restored.end()]);
   }
+  // Modo nube (solo el esquema public): debe restaurarse en una base nueva vacía con los mismos datos.
+  const publicOnly = await backupDatabase(databaseUrl, temporaryDir, { cloud: true });
+  await restoreNewDatabase(databaseUrl, publicOnly, "mastergym_restore_public");
+  const restoredPublic = new Client({
+    connectionString: databaseUrl.replace(/mastergym_test$/, "mastergym_restore_public"),
+  });
+  const source = new Client({ connectionString: databaseUrl });
+  await Promise.all([restoredPublic.connect(), source.connect()]);
+  try {
+    for (const table of tables) {
+      const sql = `SELECT count(*)::int AS count FROM "${table}"`;
+      assert.deepEqual((await restoredPublic.query(sql)).rows, (await source.query(sql)).rows, table);
+    }
+  } finally {
+    await Promise.all([restoredPublic.end(), source.end()]);
+  }
+  console.log("PASS: respaldo del esquema public restaurado en base nueva.");
   console.log(
     `PASS: respaldo/restauración compara ${tables.length} tablas, incluido CashMovement no vacío; destino nuevo sin sesiones y sobrescritura rechazada.`,
   );

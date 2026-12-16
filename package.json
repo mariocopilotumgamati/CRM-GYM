@@ -31,6 +31,7 @@
     "db:backup": "tsx scripts/backup-database.ts backup",
     "db:restore": "tsx scripts/backup-database.ts restore",
     "backup:secure": "tsx scripts/secure-backup.ts",
+    "backup:cloud": "tsx scripts/secure-backup.ts cloud",
     "backup:restore": "tsx scripts/secure-backup.ts restore",
     "whatsapp:worker": "node --conditions=react-server --import tsx scripts/whatsapp-worker.ts",
     "gym:manage": "node --conditions=react-server --import tsx scripts/manage-gym.ts",

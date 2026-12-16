@@ -1,5 +1,12 @@
 # Pruebas
 
+## Respaldo de la base en la nube — 16 de diciembre de 2026
+
+- `backup:cloud` lee `BACKUP_DATABASE_URL` de `.env.backup` con TLS, respalda solo `public`, cifra y copia; restaurar sigue limitado a localhost. `schedule-backup.ps1 -Cloud` prepara la tarea diaria.
+- Hallazgo corregido: el volcado de solo `public` fallaba al restaurar en una base nueva (el esquema ya existía).
+- Aprobados: `typecheck`, `lint`, `npm test` (54) y `test:integration -- --cash-only` (restauración en modo nube, normal y cifrada, en clúster temporal); vista previa de la tarea; sin configuración el comando falla sin mostrar datos.
+- No ejecutado: respaldo real contra Supabase ni instalación de la tarea (faltan la conexión y la clave del propietario).
+
 ## Color de marca legible en claro y oscuro — 16 de diciembre de 2026
 
 - Causa: un color de marca blanco o muy claro se usaba tal cual como texto y relleno; nombres, teléfonos y filtros quedaban invisibles sobre fondo blanco (contraste 1.00).

@@ -6,10 +6,16 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Client } from "pg";
 
-function connection(url: string) {
+/** `cloud` solo se usa para leer (pg_dump): restaurar y crear bases sigue limitado a este equipo. */
+export type BackupOptions = { cloud?: boolean };
+
+export function connection(url: string, { cloud = false }: BackupOptions = {}) {
   const u = new URL(url);
-  if (!["postgres:", "postgresql:"].includes(u.protocol) || !["localhost", "127.0.0.1", "[::1]"].includes(u.hostname))
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname);
+  if (!["postgres:", "postgresql:"].includes(u.protocol) || (!cloud && !local))
     throw new Error("La herramienta de respaldos locales requiere PostgreSQL en localhost.");
+  if (cloud && u.port === "6543")
+    throw new Error("Para respaldar usa el pooler en modo sesión (5432), no el de transacciones (6543).");
   const database = decodeURIComponent(u.pathname.slice(1));
   if (!/^[a-zA-Z0-9_]+$/.test(database)) throw new Error("Nombre de base inválido.");
   return { u, database };
@@ -19,8 +25,13 @@ async function digest(file: string) {
   for await (const chunk of createReadStream(file)) hash.update(chunk);
   return hash.digest("hex");
 }
-function pgTool(tool: string, args: string[], url: string, database?: string) {
-  const c = connection(url);
+/** Fuera de este equipo la conexión va cifrada; con el certificado raíz además se verifica el servidor. */
+export function sslEnvironment(url: string, rootCertificate = process.env.BACKUP_SSL_ROOT_CERT) {
+  if (["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)) return {};
+  return rootCertificate ? { PGSSLMODE: "verify-full", PGSSLROOTCERT: rootCertificate } : { PGSSLMODE: "require" };
+}
+function pgTool(tool: string, args: string[], url: string, database?: string, options?: BackupOptions) {
+  const c = connection(url, options);
   const executable = path.join(
     process.env.PG_BIN ?? "C:\\Program Files\\PostgreSQL\\19\\bin",
     tool + (process.platform === "win32" ? ".exe" : ""),
@@ -37,6 +48,7 @@ function pgTool(tool: string, args: string[], url: string, database?: string) {
         PGPASSWORD: decodeURIComponent(c.u.password),
         PGDATABASE: database ?? c.database,
         PGCONNECT_TIMEOUT: "10",
+        ...sslEnvironment(url),
       },
     });
     child.on("error", () => reject(new Error(`No se pudo iniciar ${tool}. Revisa PG_BIN.`)));
@@ -51,8 +63,8 @@ function pgTool(tool: string, args: string[], url: string, database?: string) {
     );
   });
 }
-export async function backupDatabase(url: string, directory = path.resolve("backups")) {
-  connection(url);
+export async function backupDatabase(url: string, directory = path.resolve("backups"), options: BackupOptions = {}) {
+  connection(url, options);
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const file = path.resolve(
     directory,
@@ -69,9 +81,13 @@ export async function backupDatabase(url: string, directory = path.resolve("back
         '--exclude-table-data=public."Session"',
         '--exclude-table-data=public."LoginAttempt"',
         '--exclude-table-data=public."PasskeyChallenge"',
+        // En la nube solo el esquema de la aplicación: los demás (auth, storage…) son del proveedor.
+        ...(options.cloud ? ["--schema=public"] : []),
         `--file=${partial}`,
       ],
       url,
+      undefined,
+      options,
     );
     const sha256 = await digest(partial);
     await rename(partial, file);
@@ -83,6 +99,7 @@ export async function backupDatabase(url: string, directory = path.resolve("back
           createdAt: new Date().toISOString(),
           sha256,
           excludedData: ["Session", "LoginAttempt", "PasskeyChallenge"],
+          ...(options.cloud ? { schema: "public" } : {}),
         },
         null,
         2,
@@ -113,6 +130,17 @@ export async function restoreNewDatabase(url: string, file: string, target: stri
     await admin.end();
   }
   try {
+    // Un respaldo de solo `public` incluye su CREATE SCHEMA: se quita el vacío de la base recién creada.
+    if (manifest.schema === "public") {
+      u.pathname = `/${target}`;
+      const created = new Client({ connectionString: u.toString() });
+      await created.connect();
+      try {
+        await created.query("DROP SCHEMA public");
+      } finally {
+        await created.end();
+      }
+    }
     await pgTool(
       "pg_restore",
       [
