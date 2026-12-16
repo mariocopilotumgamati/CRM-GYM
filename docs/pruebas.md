@@ -1,5 +1,10 @@
 # Pruebas
 
+## División de `operations.ts` (auditoría G) — 16 de diciembre de 2026
+
+- `operations.ts` solo despacha: sesión, origen, manejador por nombre (`Map`, sin propiedades heredadas), errores públicos, revalidación y redirección. Las 28 operaciones pasan a `src/app/(workspace)/operation-handlers/` (`customers`, `money`, `inventory`, `settings`, ayudas de archivos en `shared`). Sin cambios en servicios, contratos de formularios, destinos ni rutas revalidadas.
+- Aprobados: `typecheck`, `lint`, `npm test` (52, 1 omitida), `build` y `test:integration` completo (migración, seed idempotente, integración de base, persistencia tras reiniciar PostgreSQL, E2E de navegador, caja 14/14 y respaldo/restauración).
+
 ## Paleta de alto contraste (solo capa visual) — 16 de diciembre de 2026
 
 - Capa final en `globals.css`: menú lateral verde bosque en ambos temas, canvas `#F4F5F7`/`#090B0E`, tarjetas radio 16 px, cabecera blanca, botón primario `#0E9F6E`, iconos de indicadores con tono semántico, tablas y entradas con los mismos tokens. Inicio: mini gráficas solo en Ingresos y Utilidad; «Vencen en 7 días» del panel pasa a tabla (Nombre, Vence, Monto = precio del contrato que vence, WhatsApp, Registrar pago → ficha del cliente). Sin cambios de consultas, rutas ni acciones.
