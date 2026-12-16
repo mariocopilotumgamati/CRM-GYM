@@ -1840,3 +1840,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover { background:
 .workspace .button-outline:hover { border-color: var(--line-strong); background: var(--soft); }
 .workspace .input, .workspace select, .workspace textarea { border-color: var(--line); background: var(--panel); }
 .workspace .input:focus, .workspace select:focus, .workspace textarea:focus { border-color: var(--accent-strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-strong) 18%, transparent); outline: none; }
+
+/* Marca propia sobre el menú verde bosque: el ítem activo y el nombre conservan texto claro. */
+.workspace[data-custom-brand] .sidebar :is(.nav-item-active, a.nav-item-active:hover) { background: var(--accent-strong); color: var(--accent-foreground); box-shadow: none; }
+.workspace[data-custom-brand] .sidebar .brand-wordmark strong { color: #ffffff; }

@@ -223,3 +223,64 @@ test("marca propia oscura: el color de la marca se aclara en texto e iconos y no
     await page.evaluate(() => localStorage.clear());
   }
 });
+
+test("marca blanca o clara: nada queda invisible al seleccionar o pasar el cursor, en claro y oscuro", async ({
+  page,
+}) => {
+  test.setTimeout(240000);
+  const original = (await db.query('SELECT "primaryColor" AS c FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].c;
+  const settle = () =>
+    page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+  const problems: string[] = [];
+  try {
+    await page.goto("/login");
+    await page.getByLabel("Correo electrónico").fill(process.env.SEED_ADMIN_EMAIL!);
+    await page.getByLabel("Contraseña", { exact: true }).fill(process.env.SEED_ADMIN_PASSWORD!);
+    await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
+    await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
+    for (const [name, color] of [
+      ["blanca", "#FFFFFF"],
+      ["amarilla", "#FFFF00"],
+      ["sin-marca", null],
+    ] as const) {
+      await db.query('UPDATE "Gym" SET "primaryColor"=$1 WHERE slug=$2', [color, "master-gym"]);
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((value) => localStorage.setItem("theme", value), theme);
+        for (const route of ["/clientes", "/dashboard", "/cobranza", "/inventario", "/ventas", "/configuracion"]) {
+          await page.goto(route);
+          await expect(page.locator(".skeleton-page"), route).toHaveCount(0);
+          await settle();
+          const check = async (state: string) =>
+            problems.push(...(await unreadable(page)).map((p) => `${name} ${theme} ${route} ${state} ${p}`));
+          await check("reposo");
+          // Un objetivo de cada tipo: filas, enlaces, filtros, botones y menú.
+          for (const selector of [
+            ".data-table tbody tr:visible a",
+            ".data-table tbody tr:visible td",
+            ".chip",
+            ".button-primary",
+            ".button-outline",
+            ".sidebar a.nav-item-active",
+            ".sidebar a.nav-item:not(.nav-item-active)",
+            ".record-link",
+          ]) {
+            const target = page.locator(selector).filter({ visible: true }).first();
+            if (!(await target.count())) continue;
+            await target.hover();
+            await settle();
+            await check(`cursor en ${selector}`);
+          }
+          if (route === "/clientes") {
+            await page.locator(".data-table tbody tr:visible a").first().hover();
+            await settle();
+            await page.screenshot({ path: path.resolve(`test-results/marca-${name}-${theme}-clientes.png`) });
+          }
+        }
+      }
+    }
+    expect([...new Set(problems)]).toEqual([]);
+  } finally {
+    await db.query('UPDATE "Gym" SET "primaryColor"=$1 WHERE slug=$2', [original, "master-gym"]);
+    await page.evaluate(() => localStorage.clear());
+  }
+});

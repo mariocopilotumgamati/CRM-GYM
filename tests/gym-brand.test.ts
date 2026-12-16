@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import sharp from "sharp";
-import { brandSchema, brandForeground, MAX_LOGO_BYTES } from "../src/lib/gym-brand";
+import {
+  brandForeground,
+  brandSchema,
+  brandVariables,
+  contrastOnWhite,
+  MAX_LOGO_BYTES,
+  readableBrand,
+} from "../src/lib/gym-brand";
 import { validateLogo } from "../src/lib/security/logo";
 
 test("brand validates name, hex color, version and request key", () => {
@@ -51,4 +58,18 @@ test("logo decodes PNG/JPEG/WebP and rejects spoofed, corrupt, oversized or empt
     .png()
     .toBuffer();
   await assert.rejects(validateLogo({ bytes: huge, mimeType: "image/png" }), { code: "FILE_TYPE" });
+});
+
+test("brand colour stays readable on light surfaces", () => {
+  for (const unusable of ["#FFFFFF", "#F4F5F7", "#E0E0E0"]) {
+    assert.equal(readableBrand(unusable), null);
+    assert.equal(brandVariables(unusable), null);
+  }
+  assert.equal(readableBrand("#1d4ed8"), "#1D4ED8");
+  for (const pale of ["#FFFF00", "#7DD3FC", "#F9A8D4", "#10B981", "#C0C040", "#999999"]) {
+    const shade = readableBrand(pale)!;
+    assert.ok(contrastOnWhite(shade) >= 4.8, `${pale} -> ${shade}`);
+  }
+  assert.equal(brandVariables("#FFFF00")!["--accent"], `light-dark(${readableBrand("#FFFF00")}, #FFFF00)`);
+  assert.equal(brandVariables(null), null);
 });

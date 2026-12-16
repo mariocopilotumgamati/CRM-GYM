@@ -1,5 +1,12 @@
 # Pruebas
 
+## Color de marca legible en claro y oscuro — 16 de diciembre de 2026
+
+- Causa: un color de marca blanco o muy claro se usaba tal cual como texto y relleno; nombres, teléfonos y filtros quedaban invisibles sobre fondo blanco (contraste 1.00).
+- Regla (`brandVariables`, `src/lib/gym-brand.ts`): en claro, el color se respeta si contrasta; si es claro con tono, se oscurece conservando el tono; si es casi blanco o gris muy claro, se ignora y se usa el verde de la paleta. En oscuro se usa el color original. El valor guardado no cambia.
+- `tests/e2e/theme.spec.ts`: marca blanca, amarilla y sin marca, en claro y oscuro, pasando el cursor por filas, filtros, botones y menú en 6 pantallas. Contra el componente anterior falla con los textos invisibles.
+- Aprobados: `format:check`, `typecheck`, `lint`, `npm test` (53), `build` y `test:integration -- --simple-ui` (23 E2E). No se ejecutó la suite completa ni se revisó en producción.
+
 ## Candados de la entrada (auditoría P1‑1) — 16 de diciembre de 2026
 
 - `lockCheckIn` sustituye al candado del gimnasio solo en `registerAccess`. `tests/concurrency.integration.ts` añade una medición (20 socios simultáneos; en base local aislada, no es la nube) y una prueba de carreras.

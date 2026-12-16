@@ -3,7 +3,7 @@ import { PRODUCT_NAME } from "@/lib/product";
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { brandForeground, type GymBrand } from "@/lib/gym-brand";
+import { brandVariables, type GymBrand } from "@/lib/gym-brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -160,20 +160,14 @@ export function WorkspaceShell({
     .join("")
     .toUpperCase();
 
+  // Color de marca ajustado para que se lea en ambos temas (ver brandVariables).
+  const brand = brandVariables(branding?.primaryColor);
+
   return (
     <div
       className="workspace"
-      data-custom-brand={branding?.primaryColor ? "true" : undefined}
-      style={
-        branding?.primaryColor
-          ? ({
-              "--accent": branding.primaryColor,
-              "--brand": branding.primaryColor,
-              "--accent-soft": `${branding.primaryColor}18`,
-              "--brand-foreground": brandForeground(branding.primaryColor),
-            } as CSSProperties)
-          : undefined
-      }
+      data-custom-brand={brand ? "true" : undefined}
+      style={(brand ?? undefined) as CSSProperties | undefined}
     >
       <a className="skip-link" href="#main-content">
         Saltar al contenido
