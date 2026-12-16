@@ -14,10 +14,13 @@ export async function loginAction(_previousState: LoginState, formData: FormData
   try {
     const requestHeaders = await headers();
     assertSameOrigin(requestHeaders.get("origin"));
-    const result = await authenticate({
-      email: String(formData.get("email") ?? ""),
-      password: String(formData.get("password") ?? ""),
-    }, clientIp(requestHeaders));
+    const result = await authenticate(
+      {
+        email: String(formData.get("email") ?? ""),
+        password: String(formData.get("password") ?? ""),
+      },
+      clientIp(requestHeaders),
+    );
     (await cookies()).set(SESSION_COOKIE, result.token, {
       httpOnly: true,
       secure: applicationOrigin().startsWith("https://"),

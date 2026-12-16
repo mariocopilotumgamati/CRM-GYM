@@ -31,7 +31,9 @@ test("acceso: sin identificador visible, error claro, Enter, recuperación y amb
 
 test("cabeceras: CSP con nonce distinto por solicitud y scripts sin nonce bloqueados", async ({ page }) => {
   const violations: string[] = [];
-  page.on("console", message => { if (/Content Security Policy/i.test(message.text())) violations.push(message.text()); });
+  page.on("console", (message) => {
+    if (/Content Security Policy/i.test(message.text())) violations.push(message.text());
+  });
   const first = await page.goto("/login");
   const policy = first!.headers()["content-security-policy"] ?? "";
   const nonce = /'nonce-([^']+)'/.exec(policy)?.[1];
@@ -46,7 +48,9 @@ test("cabeceras: CSP con nonce distinto por solicitud y scripts sin nonce bloque
   await expect(page.getByRole("heading", { name: "Inicia sesión" })).toBeVisible();
   expect(violations, "la página propia no produce violaciones").toEqual([]);
   // Un manejador inyectado (XSS típico) no se ejecuta: la CSP bloquea código en línea sin nonce.
-  await page.evaluate(() => { document.body.insertAdjacentHTML("beforeend", "<img src=\"/__csp-check.png\" onerror=\"window.__injected = true\">"); });
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", '<img src="/__csp-check.png" onerror="window.__injected = true">');
+  });
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => (window as unknown as { __injected?: boolean }).__injected)).toBeUndefined();
 });

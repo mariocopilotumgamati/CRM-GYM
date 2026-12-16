@@ -11,11 +11,39 @@ export function CustomerActivity({ id }: { id: string }) {
   useEffect(() => {
     const abort = new AbortController();
     fetch(`/api/customers/${id}/timeline`, { signal: abort.signal, cache: "no-store" })
-      .then(async response => { if (!response.ok) throw new Error("timeline"); setState({ events: (await response.json() as { events: TimelineEvent[] }).events }); })
-      .catch(() => { if (!abort.signal.aborted) setState({ failed: true }); });
+      .then(async (response) => {
+        if (!response.ok) throw new Error("timeline");
+        setState({ events: ((await response.json()) as { events: TimelineEvent[] }).events });
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) setState({ failed: true });
+      });
     return () => abort.abort();
   }, [id, attempt]);
-  if (state.failed) return <p role="alert">No pudimos cargar la actividad. <button type="button" className="record-link" onClick={() => { setState({}); setAttempt(value => value + 1); }}>Reintentar</button></p>;
-  if (!state.events) return <div className="skeleton-table" role="status"><span className="sr-only">Cargando actividad…</span>{[0, 1, 2].map(i => <i key={i} className="skeleton skeleton-line" />)}</div>;
+  if (state.failed)
+    return (
+      <p role="alert">
+        No pudimos cargar la actividad.{" "}
+        <button
+          type="button"
+          className="record-link"
+          onClick={() => {
+            setState({});
+            setAttempt((value) => value + 1);
+          }}
+        >
+          Reintentar
+        </button>
+      </p>
+    );
+  if (!state.events)
+    return (
+      <div className="skeleton-table" role="status">
+        <span className="sr-only">Cargando actividad…</span>
+        {[0, 1, 2].map((i) => (
+          <i key={i} className="skeleton skeleton-line" />
+        ))}
+      </div>
+    );
   return <Timeline events={state.events} />;
 }

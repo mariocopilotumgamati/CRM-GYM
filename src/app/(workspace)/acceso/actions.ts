@@ -16,6 +16,11 @@ export async function accessAction(input: unknown): Promise<{ result?: AccessRes
     revalidatePath(`/clientes/${result.customer.id}`);
     return { result };
   } catch (error) {
-    return { error: error instanceof ZodError ? "Revisa el código o el motivo de excepción (mínimo 10 caracteres)." : publicError(error).error };
+    return {
+      error:
+        error instanceof ZodError
+          ? "Revisa el código o el motivo de excepción (mínimo 10 caracteres)."
+          : publicError(error).error,
+    };
   }
 }

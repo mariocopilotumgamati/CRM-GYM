@@ -36,9 +36,7 @@ function makeClient(url: URL) {
 }
 
 function errorCode(error: unknown): string | undefined {
-  return typeof error === "object" && error !== null && "code" in error
-    ? String(error.code)
-    : undefined;
+  return typeof error === "object" && error !== null && "code" in error ? String(error.code) : undefined;
 }
 
 async function main() {
@@ -79,7 +77,9 @@ main().catch((error: unknown) => {
   if (code === "28P01" || code === "28000") {
     console.error("PostgreSQL rechazó la autenticación. Revisa el usuario y la contraseña de DATABASE_URL.");
   } else if (code === "42501") {
-    console.error("El usuario no puede crear la base. Pide al administrador de PostgreSQL crear mastergym con propietario umg.");
+    console.error(
+      "El usuario no puede crear la base. Pide al administrador de PostgreSQL crear mastergym con propietario umg.",
+    );
   } else if (code === "ECONNREFUSED" || code === "ENOTFOUND") {
     console.error("No se pudo conectar a PostgreSQL local. Revisa el servicio, host y puerto.");
   } else if (error instanceof Error && /^(Configura|DATABASE_URL|Este asistente)/.test(error.message)) {

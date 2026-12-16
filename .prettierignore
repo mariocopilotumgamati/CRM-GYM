@@ -1,0 +1,12 @@
+# Solo se formatea código TypeScript/JavaScript (ver scripts "format" en package.json).
+node_modules/
+.next/
+src/generated/
+next-env.d.ts
+test-results/
+playwright-report/
+backups/
+uploads/
+.obsidian/
+docs/
+prisma/migrations/

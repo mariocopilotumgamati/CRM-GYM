@@ -5,26 +5,102 @@ import { Download, Receipt, TrendingDown, TrendingUp, Wallet } from "lucide-reac
 import { MetricCard } from "@/components/metric-card";
 import { Pill } from "@/components/status-pill";
 
-export async function FinancialSummary({ ctx, from, to, action }: { ctx: AuthContext; from: string; to: string; action?: string }) {
+export async function FinancialSummary({
+  ctx,
+  from,
+  to,
+  action,
+}: {
+  ctx: AuthContext;
+  from: string;
+  to: string;
+  action?: string;
+}) {
   if (ctx.user.role !== "ADMIN") return null;
   let data: Awaited<ReturnType<typeof getFinancialSummary>>;
-  try { data = await getFinancialSummary(ctx, from, to); }
-  catch (error) {
-    if (error instanceof AppError) return <p role="alert">{error.message} <a href={action ?? "/reportes"}>Restablecer fechas</a></p>;
+  try {
+    data = await getFinancialSummary(ctx, from, to);
+  } catch (error) {
+    if (error instanceof AppError)
+      return (
+        <p role="alert">
+          {error.message} <a href={action ?? "/reportes"}>Restablecer fechas</a>
+        </p>
+      );
     throw error;
   }
-  return <section className="card report-card" aria-label="Ingresos, gastos y utilidad">
-    <h2>Ingresos, gastos y utilidad</h2>
-    {action && <form method="get" action={action} className="record-fields"><label>Desde<input className="input" type="date" name="from" defaultValue={from} required /></label><label>Hasta<input className="input" type="date" name="to" defaultValue={to} required /></label><button className="button button-primary">Aplicar fechas</button></form>}
-    <p className="record-help">{from} – {to} · Todo el gimnasio; solo se aplica el rango de fechas.</p>
-    <div className="metric-grid">
-      <MetricCard icon={TrendingUp} label="Ingresos netos" value={<>Q {data.income}</>} caption={<>Membresías Q {data.memberships} · Ventas Q {data.sales}</>} />
-      <MetricCard icon={Wallet} tone="warn" label="Reintegros" value={<>Q {data.refunds}</>} caption="Anulaciones y devoluciones" />
-      <MetricCard icon={Receipt} tone="bad" label="Gastos vigentes" value={<>Q {data.expenses}</>} caption={<>{data.categories.length} categorías</>} />
-      <MetricCard icon={Number(data.profit) < 0 ? TrendingDown : TrendingUp} tone={Number(data.profit) < 0 ? "bad" : "ok"} trend={Number(data.profit) < 0 ? "loss" : "gain"} label="Utilidad" value={<>Q {data.profit}</>} caption="Ingresos − reintegros − gastos" />
-    </div>
-    {!!data.categories.length && <div className="chips" aria-label="Gastos por categoría">{data.categories.map(c => <Pill key={c.category} dot={false}>{c.category}: Q {c.amount}</Pill>)}</div>}
-    <p className="record-help">Utilidad por cobros: ingresos confirmados menos reintegros y gastos pagados vigentes. No incluye movimientos de caja ni costo de inventario no registrado como gasto. Las anulaciones excluyen el gasto de su período original.</p>
-    <a className="button button-outline button-default" href={`/api/reports?${new URLSearchParams({ view: "financial", from, to })}`}><Download size={16} strokeWidth={1.75} aria-hidden="true" /> Descargar ingresos, gastos y utilidad CSV</a>
-  </section>;
+  return (
+    <section className="card report-card" aria-label="Ingresos, gastos y utilidad">
+      <h2>Ingresos, gastos y utilidad</h2>
+      {action && (
+        <form method="get" action={action} className="record-fields">
+          <label>
+            Desde
+            <input className="input" type="date" name="from" defaultValue={from} required />
+          </label>
+          <label>
+            Hasta
+            <input className="input" type="date" name="to" defaultValue={to} required />
+          </label>
+          <button className="button button-primary">Aplicar fechas</button>
+        </form>
+      )}
+      <p className="record-help">
+        {from} – {to} · Todo el gimnasio; solo se aplica el rango de fechas.
+      </p>
+      <div className="metric-grid">
+        <MetricCard
+          icon={TrendingUp}
+          label="Ingresos netos"
+          value={<>Q {data.income}</>}
+          caption={
+            <>
+              Membresías Q {data.memberships} · Ventas Q {data.sales}
+            </>
+          }
+        />
+        <MetricCard
+          icon={Wallet}
+          tone="warn"
+          label="Reintegros"
+          value={<>Q {data.refunds}</>}
+          caption="Anulaciones y devoluciones"
+        />
+        <MetricCard
+          icon={Receipt}
+          tone="bad"
+          label="Gastos vigentes"
+          value={<>Q {data.expenses}</>}
+          caption={<>{data.categories.length} categorías</>}
+        />
+        <MetricCard
+          icon={Number(data.profit) < 0 ? TrendingDown : TrendingUp}
+          tone={Number(data.profit) < 0 ? "bad" : "ok"}
+          trend={Number(data.profit) < 0 ? "loss" : "gain"}
+          label="Utilidad"
+          value={<>Q {data.profit}</>}
+          caption="Ingresos − reintegros − gastos"
+        />
+      </div>
+      {!!data.categories.length && (
+        <div className="chips" aria-label="Gastos por categoría">
+          {data.categories.map((c) => (
+            <Pill key={c.category} dot={false}>
+              {c.category}: Q {c.amount}
+            </Pill>
+          ))}
+        </div>
+      )}
+      <p className="record-help">
+        Utilidad por cobros: ingresos confirmados menos reintegros y gastos pagados vigentes. No incluye movimientos de
+        caja ni costo de inventario no registrado como gasto. Las anulaciones excluyen el gasto de su período original.
+      </p>
+      <a
+        className="button button-outline button-default"
+        href={`/api/reports?${new URLSearchParams({ view: "financial", from, to })}`}
+      >
+        <Download size={16} strokeWidth={1.75} aria-hidden="true" /> Descargar ingresos, gastos y utilidad CSV
+      </a>
+    </section>
+  );
 }

@@ -38,7 +38,10 @@ test("login validates and normalizes tenant/email without trimming passwords", (
   const parsed = loginSchema.parse({ gymSlug: " Master-Gym ", email: " ADMIN@EXAMPLE.COM ", password: " password " });
   assert.deepEqual(parsed, { gymSlug: "master-gym", email: "admin@example.com", password: " password " });
   assert.equal(loginSchema.safeParse({ gymSlug: "../another", email: "bad", password: "x" }).success, false);
-  assert.equal(loginSchema.safeParse({ gymSlug: "gym", email: "ok@example.com", password: "x".repeat(129) }).success, false);
+  assert.equal(
+    loginSchema.safeParse({ gymSlug: "gym", email: "ok@example.com", password: "x".repeat(129) }).success,
+    false,
+  );
   assert.equal(newPasswordSchema.safeParse("short").success, false);
 });
 

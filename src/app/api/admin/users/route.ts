@@ -18,6 +18,9 @@ export async function GET() {
     return NextResponse.json({ users }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const safe = publicError(error);
-    return NextResponse.json({ error: safe.error, code: safe.code }, { status: safe.status, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(
+      { error: safe.error, code: safe.code },
+      { status: safe.status, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

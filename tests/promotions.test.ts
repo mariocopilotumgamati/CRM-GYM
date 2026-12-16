@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bestPromotionQuote, discountedUnitPrices, isPromotionCurrent, type PromotionOffer } from "../src/lib/promotion-rules";
+import {
+  bestPromotionQuote,
+  discountedUnitPrices,
+  isPromotionCurrent,
+  type PromotionOffer,
+} from "../src/lib/promotion-rules";
 
 const now = new Date("2026-12-04T12:00:00.000Z");
 function offer(overrides: Partial<PromotionOffer> = {}): PromotionOffer {
@@ -46,23 +51,37 @@ test("combo applies a fixed price to its required quantities and leaves extras u
       { productId: "p1", quantity: 2, unitPrice: "10.00" },
       { productId: "p2", quantity: 1, unitPrice: "7.50" },
     ],
-    [offer({
-      kind: "COMBO",
-      value: "12.00",
-      items: [{ productId: "p1", quantity: 1 }, { productId: "p2", quantity: 1 }],
-    })],
+    [
+      offer({
+        kind: "COMBO",
+        value: "12.00",
+        items: [
+          { productId: "p1", quantity: 1 },
+          { productId: "p2", quantity: 1 },
+        ],
+      }),
+    ],
     now,
   );
   assert.equal(result.baseTotal, "27.50");
   assert.equal(result.discountAmount, "5.50");
   assert.equal(result.appliedTotal, "22.00");
-  assert.deepEqual(result.itemDiscounts, [{ quantity: 1, amount: "3.15" }, { quantity: 1, amount: "2.35" }]);
+  assert.deepEqual(result.itemDiscounts, [
+    { quantity: 1, amount: "3.15" },
+    { quantity: 1, amount: "2.35" },
+  ]);
 });
 
 test("offers require all targets and quantities and amount discounts cannot exceed the eligible subtotal", () => {
   const promotion = offer({ kind: "AMOUNT", value: "100.00" });
-  assert.equal(bestPromotionQuote([{ productId: "other", quantity: 1, unitPrice: "25.00" }], [promotion], now).promotionId, undefined);
-  assert.equal(bestPromotionQuote([{ productId: "p1", quantity: 1, unitPrice: "25.00" }], [promotion], now).appliedTotal, "0.00");
+  assert.equal(
+    bestPromotionQuote([{ productId: "other", quantity: 1, unitPrice: "25.00" }], [promotion], now).promotionId,
+    undefined,
+  );
+  assert.equal(
+    bestPromotionQuote([{ productId: "p1", quantity: 1, unitPrice: "25.00" }], [promotion], now).appliedTotal,
+    "0.00",
+  );
 });
 
 test("unit prices split by cents so a partial return matches the exact discounted sale total", () => {

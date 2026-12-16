@@ -1,9 +1,24 @@
 export type Person = { id: string; name: string; note: string };
-export type HomeDay = { date: string; income: string; expenses: string; visits: number; newCustomers: Person[]; expirations: Person[] };
+export type HomeDay = {
+  date: string;
+  income: string;
+  expenses: string;
+  visits: number;
+  newCustomers: Person[];
+  expirations: Person[];
+};
 export type HomeOverview = {
-  month: string; today: string; income: string; expenses: string; profit: string; visits: number;
-  active: Person[]; expiring: Person[]; newCustomers: Person[];
-  categories: { category: string; amount: string }[]; days: HomeDay[];
+  month: string;
+  today: string;
+  income: string;
+  expenses: string;
+  profit: string;
+  visits: number;
+  active: Person[];
+  expiring: Person[];
+  newCustomers: Person[];
+  categories: { category: string; amount: string }[];
+  days: HomeDay[];
   previous: { income: string; expenses: string; profit: string; newCustomers: number; from: string; to: string };
 };
 

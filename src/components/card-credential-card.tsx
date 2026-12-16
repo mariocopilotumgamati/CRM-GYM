@@ -5,7 +5,12 @@ import { Button } from "@/components/ui/button";
 
 type Operation = "ISSUE" | "ROTATE" | "REVOKE";
 
-export function CardCredentialCard({ id, version: initialVersion, available: initialAvailable, admin }: {
+export function CardCredentialCard({
+  id,
+  version: initialVersion,
+  available: initialAvailable,
+  admin,
+}: {
   id: string;
   version: number;
   available: boolean;
@@ -19,9 +24,15 @@ export function CardCredentialCard({ id, version: initialVersion, available: ini
   const [copied, setCopied] = useState(false);
 
   async function change(operation: Operation) {
-    if (operation !== "ISSUE" && !window.confirm(operation === "REVOKE"
-      ? "La tarjeta dejará de permitir ingresos. ¿Deseas revocarla?"
-      : "La tarjeta actual dejará de funcionar. ¿Deseas generar otra?")) return;
+    if (
+      operation !== "ISSUE" &&
+      !window.confirm(
+        operation === "REVOKE"
+          ? "La tarjeta dejará de permitir ingresos. ¿Deseas revocarla?"
+          : "La tarjeta actual dejará de funcionar. ¿Deseas generar otra?",
+      )
+    )
+      return;
     setPending(true);
     setError("");
     setCredential("");
@@ -52,22 +63,55 @@ export function CardCredentialCard({ id, version: initialVersion, available: ini
     }
   }
 
-  return <section className="card record-card">
-    <h2>Tarjeta de acceso</h2>
-    <p className="record-help">La tarjeta usa un código aleatorio opaco. El sistema guarda solo su hash; no registres un DPI ni datos personales en la tarjeta.</p>
-    {available
-      ? <><p>Tarjeta activa. Su código no se puede volver a consultar.</p>{admin && <div className="qr-actions">
-        <Button variant="outline" type="button" disabled={pending} onClick={() => void change("ROTATE")}>Rotar tarjeta</Button>
-        <Button variant="outline" type="button" disabled={pending} onClick={() => void change("REVOKE")}>Revocar tarjeta</Button>
-      </div>}</>
-      : <>{(admin || version === 0)
-        ? <Button type="button" disabled={pending} onClick={() => void change("ISSUE")}>{pending ? "Generando…" : "Emitir tarjeta"}</Button>
-        : <p>Solicita al administrador que emita una nueva tarjeta.</p>}</>}
-    {credential && <div className="record-form">
-      <p className="record-help">Copia este código ahora y prográmalo en la tarjeta. No se volverá a mostrar.</p>
-      <label className="form-field">Código de tarjeta<input className="input" readOnly value={credential} onFocus={event => event.currentTarget.select()} /></label>
-      <Button type="button" variant="outline" onClick={() => void copyCredential()}>{copied ? "Copiado" : "Copiar código"}</Button>
-    </div>}
-    {error && <p className="form-error" role="alert">{error}</p>}
-  </section>;
+  return (
+    <section className="card record-card">
+      <h2>Tarjeta de acceso</h2>
+      <p className="record-help">
+        La tarjeta usa un código aleatorio opaco. El sistema guarda solo su hash; no registres un DPI ni datos
+        personales en la tarjeta.
+      </p>
+      {available ? (
+        <>
+          <p>Tarjeta activa. Su código no se puede volver a consultar.</p>
+          {admin && (
+            <div className="qr-actions">
+              <Button variant="outline" type="button" disabled={pending} onClick={() => void change("ROTATE")}>
+                Rotar tarjeta
+              </Button>
+              <Button variant="outline" type="button" disabled={pending} onClick={() => void change("REVOKE")}>
+                Revocar tarjeta
+              </Button>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {admin || version === 0 ? (
+            <Button type="button" disabled={pending} onClick={() => void change("ISSUE")}>
+              {pending ? "Generando…" : "Emitir tarjeta"}
+            </Button>
+          ) : (
+            <p>Solicita al administrador que emita una nueva tarjeta.</p>
+          )}
+        </>
+      )}
+      {credential && (
+        <div className="record-form">
+          <p className="record-help">Copia este código ahora y prográmalo en la tarjeta. No se volverá a mostrar.</p>
+          <label className="form-field">
+            Código de tarjeta
+            <input className="input" readOnly value={credential} onFocus={(event) => event.currentTarget.select()} />
+          </label>
+          <Button type="button" variant="outline" onClick={() => void copyCredential()}>
+            {copied ? "Copiado" : "Copiar código"}
+          </Button>
+        </div>
+      )}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
 }

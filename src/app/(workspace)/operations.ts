@@ -33,7 +33,8 @@ export async function operationAction(_state: ActionState, form: FormData): Prom
       if (error.issues.some((issue) => issue.path[0] === "whatsapp")) return { error: WHATSAPP_HINT };
       return { error: "Revisa los campos obligatorios, cantidades, confirmación y precios con hasta dos decimales." };
     }
-    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") return { error: "Ya existe un registro con ese nombre o código." };
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002")
+      return { error: "Ya existe un registro con ese nombre o código." };
     const shown = publicError(error);
     return { error: shown.error, code: shown.code };
   }

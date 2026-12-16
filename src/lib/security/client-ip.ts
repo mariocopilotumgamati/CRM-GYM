@@ -5,10 +5,15 @@ function ipv6Prefix(address: string): string | null {
   const [head, tail = ""] = address.split("::");
   const left = head ? head.split(":") : [];
   const right = tail ? tail.split(":") : [];
-  if (right.some(part => part.includes(".")) || left.some(part => part.includes("."))) return null;
-  const groups = address.includes("::") ? [...left, ...Array(8 - left.length - right.length).fill("0"), ...right] : left;
+  if (right.some((part) => part.includes(".")) || left.some((part) => part.includes("."))) return null;
+  const groups = address.includes("::")
+    ? [...left, ...Array(8 - left.length - right.length).fill("0"), ...right]
+    : left;
   if (groups.length !== 8) return null;
-  return `${groups.slice(0, 4).map(group => group.padStart(4, "0")).join(":")}::/64`;
+  return `${groups
+    .slice(0, 4)
+    .map((group) => group.padStart(4, "0"))
+    .join(":")}::/64`;
 }
 
 /**
@@ -16,11 +21,17 @@ function ipv6Prefix(address: string): string | null {
  * Vercel reescribe x-forwarded-for: se toma la primera. Con TRUSTED_IP_HEADER (proxy propio) se toma la última,
  * que es la que agrega ese proxy.
  */
-export function clientIp(headers: Headers, env: { VERCEL?: string; TRUSTED_IP_HEADER?: string; [name: string]: string | undefined } = process.env): string | null {
+export function clientIp(
+  headers: Headers,
+  env: { VERCEL?: string; TRUSTED_IP_HEADER?: string; [name: string]: string | undefined } = process.env,
+): string | null {
   const custom = env.TRUSTED_IP_HEADER?.trim().toLowerCase();
   const name = custom || (env.VERCEL === "1" ? "x-forwarded-for" : "");
   if (!name || !/^[a-z0-9-]{1,64}$/.test(name)) return null;
-  const values = (headers.get(name) ?? "").split(",").map(value => value.trim()).filter(Boolean);
+  const values = (headers.get(name) ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
   const raw = (custom ? values.at(-1) : values[0]) ?? "";
   const version = isIP(raw);
   if (version === 4) return raw;

@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { Client } from "pg";
 
-test("la migración de caja corrige el cierre y conserva movimientos históricos", async t => {
+test("la migración de caja corrige el cierre y conserva movimientos históricos", async (t) => {
   const databaseUrl = process.env.TEST_DATABASE_URL;
   assert.ok(databaseUrl, "Se requiere la base aislada del ejecutor de integración.");
   const url = new URL(databaseUrl);
@@ -14,7 +14,9 @@ test("la migración de caja corrige el cierre y conserva movimientos históricos
 
   const migrations = path.resolve("prisma", "migrations");
   const previousSql = readFileSync(path.join(migrations, "20261124000600_cash", "migration.sql"), "utf8");
-  const previousConstraint = previousSql.match(/ALTER TABLE "CashShift" ADD CONSTRAINT "cash_state" CHECK \([\s\S]*?\);/)?.[0];
+  const previousConstraint = previousSql.match(
+    /ALTER TABLE "CashShift" ADD CONSTRAINT "cash_state" CHECK \([\s\S]*?\);/,
+  )?.[0];
   assert.ok(previousConstraint, "La migración original debe definir cash_state.");
   const migrationSql = readFileSync(path.join(migrations, "20261125000100_cash_balance", "migration.sql"), "utf8");
   const sql = new Client({ connectionString: databaseUrl });
@@ -56,14 +58,18 @@ test("la migración de caja corrige el cierre y conserva movimientos históricos
         await sql.query("ROLLBACK");
         throw error;
       }
-      assert.deepEqual((await sql.query(`SELECT id, amount::text FROM "CashMovement"`)).rows, [{ id: "historico", amount: "0.00" }]);
+      assert.deepEqual((await sql.query(`SELECT id, amount::text FROM "CashMovement"`)).rows, [
+        { id: "historico", amount: "0.00" },
+      ]);
     });
 
     await t.test("permite cerrar bajo el fondo y en cero conservando las demás invariantes", async () => {
       await sql.query(closeBelowOpening);
-      assert.deepEqual((await sql.query(`SELECT opening::text, expected::text, counted::text, difference::text FROM "CashShift"`)).rows, [
-        { opening: "10.00", expected: "9.00", counted: "9.00", difference: "0.00" },
-      ]);
+      assert.deepEqual(
+        (await sql.query(`SELECT opening::text, expected::text, counted::text, difference::text FROM "CashShift"`))
+          .rows,
+        [{ opening: "10.00", expected: "9.00", counted: "9.00", difference: "0.00" }],
+      );
       for (const invalid of [
         "opening = -1",
         "expected = -1, counted = 0, difference = 1",
@@ -75,17 +81,31 @@ test("la migración de caja corrige el cierre y conserva movimientos históricos
         '"closedAt" = NULL',
         '"closedAt" = "openedAt" - interval \'1 second\'',
       ]) {
-        await assert.rejects(sql.query(`UPDATE "CashShift" SET ${invalid} WHERE id = 'turno'`), { code: "23514", constraint: "cash_state" });
+        await assert.rejects(sql.query(`UPDATE "CashShift" SET ${invalid} WHERE id = 'turno'`), {
+          code: "23514",
+          constraint: "cash_state",
+        });
       }
       await sql.query(`UPDATE "CashShift" SET expected = 0, counted = 0, difference = 0 WHERE id = 'turno'`);
-      assert.equal((await sql.query(`SELECT expected::text FROM "CashShift" WHERE id = 'turno'`)).rows[0].expected, "0.00");
-      await sql.query(`INSERT INTO "CashShift" (id, opening, "openedAt") VALUES ('abierto', 0, '2026-11-25T12:00:00Z')`);
-      await assert.rejects(sql.query(`UPDATE "CashShift" SET expected = 0 WHERE id = 'abierto'`), { code: "23514", constraint: "cash_state" });
+      assert.equal(
+        (await sql.query(`SELECT expected::text FROM "CashShift" WHERE id = 'turno'`)).rows[0].expected,
+        "0.00",
+      );
+      await sql.query(
+        `INSERT INTO "CashShift" (id, opening, "openedAt") VALUES ('abierto', 0, '2026-11-25T12:00:00Z')`,
+      );
+      await assert.rejects(sql.query(`UPDATE "CashShift" SET expected = 0 WHERE id = 'abierto'`), {
+        code: "23514",
+        constraint: "cash_state",
+      });
     });
 
     await t.test("rechaza nuevos importes no positivos y admite un centavo sin borrar históricos", async () => {
       for (const amount of ["0", "-0.01"]) {
-        await assert.rejects(sql.query(`INSERT INTO "CashMovement" (id, amount) VALUES ('nuevo', $1)`, [amount]), { code: "23514", constraint: "cash_movement_positive" });
+        await assert.rejects(sql.query(`INSERT INTO "CashMovement" (id, amount) VALUES ('nuevo', $1)`, [amount]), {
+          code: "23514",
+          constraint: "cash_movement_positive",
+        });
       }
       await sql.query(`INSERT INTO "CashMovement" (id, amount) VALUES ('nuevo', 0.01)`);
       assert.deepEqual((await sql.query(`SELECT id, amount::text FROM "CashMovement" ORDER BY id`)).rows, [

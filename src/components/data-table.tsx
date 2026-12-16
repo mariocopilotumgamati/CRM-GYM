@@ -15,8 +15,26 @@ type Props = {
 };
 
 /** Tabla única del sistema: contenedor desplazable con nombre, indicador de desplazamiento y estilos comunes. */
-export function DataTable({ label, card = false, stack = false, compact = false, hidden, className = "", children }: Props) {
-  return <div className={`table-scroll${card ? " card" : ""}${className ? ` ${className}` : ""}`} role="region" aria-label={label} tabIndex={0} hidden={hidden}>
-    <table className={`data-table${stack ? " stack-table" : ""}${compact ? " report-compact-table" : ""}`}>{children}</table>
-  </div>;
+export function DataTable({
+  label,
+  card = false,
+  stack = false,
+  compact = false,
+  hidden,
+  className = "",
+  children,
+}: Props) {
+  return (
+    <div
+      className={`table-scroll${card ? " card" : ""}${className ? ` ${className}` : ""}`}
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      hidden={hidden}
+    >
+      <table className={`data-table${stack ? " stack-table" : ""}${compact ? " report-compact-table" : ""}`}>
+        {children}
+      </table>
+    </div>
+  );
 }

@@ -20,7 +20,12 @@ export async function lockGym(tx: RawExecutor, gymId: string) {
   try {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${gymId}, 0))`;
   } catch (error) {
-    if (isLockTimeout(error)) throw new AppError("BUSY", "El gimnasio está terminando otra operación. Intenta de nuevo en unos segundos; no se duplicará.", 503);
+    if (isLockTimeout(error))
+      throw new AppError(
+        "BUSY",
+        "El gimnasio está terminando otra operación. Intenta de nuevo en unos segundos; no se duplicará.",
+        503,
+      );
     throw error;
   }
 }

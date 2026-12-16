@@ -17,21 +17,30 @@ import {
 
 export type WorkspacePortalActionState = { error?: string; success?: string; temporaryPassword?: string };
 
-export async function provisionMemberPortalAction(_state: WorkspacePortalActionState, form: FormData): Promise<WorkspacePortalActionState> {
+export async function provisionMemberPortalAction(
+  _state: WorkspacePortalActionState,
+  form: FormData,
+): Promise<WorkspacePortalActionState> {
   if (!legacyModulesEnabled()) return { error: MODULE_DISABLED };
   const context = await requireSession();
   try {
     assertSameOrigin((await headers()).get("origin"));
     const result = await provisionMemberPortalAccount(context, { customerId: form.get("customerId") });
     revalidatePath(`/clientes/${result.customerId}`);
-    return { temporaryPassword: result.temporaryPassword, success: "Entrega esta contraseña temporal al socio una sola vez." };
+    return {
+      temporaryPassword: result.temporaryPassword,
+      success: "Entrega esta contraseña temporal al socio una sola vez.",
+    };
   } catch (error) {
     if (error instanceof ZodError) return { error: "No se pudo validar la cuenta del socio." };
     return { error: publicError(error).error };
   }
 }
 
-export async function assignRoutineAction(_state: WorkspacePortalActionState, form: FormData): Promise<WorkspacePortalActionState> {
+export async function assignRoutineAction(
+  _state: WorkspacePortalActionState,
+  form: FormData,
+): Promise<WorkspacePortalActionState> {
   if (!legacyModulesEnabled()) return { error: MODULE_DISABLED };
   const context = await requireSession();
   try {
@@ -54,7 +63,10 @@ export async function assignRoutineAction(_state: WorkspacePortalActionState, fo
   }
 }
 
-export async function createGroupClassAction(_state: WorkspacePortalActionState, form: FormData): Promise<WorkspacePortalActionState> {
+export async function createGroupClassAction(
+  _state: WorkspacePortalActionState,
+  form: FormData,
+): Promise<WorkspacePortalActionState> {
   if (!legacyModulesEnabled()) return { error: MODULE_DISABLED };
   const context = await requireSession();
   try {
@@ -77,7 +89,10 @@ export async function createGroupClassAction(_state: WorkspacePortalActionState,
   }
 }
 
-export async function recordClassAttendanceAction(_state: WorkspacePortalActionState, form: FormData): Promise<WorkspacePortalActionState> {
+export async function recordClassAttendanceAction(
+  _state: WorkspacePortalActionState,
+  form: FormData,
+): Promise<WorkspacePortalActionState> {
   if (!legacyModulesEnabled()) return { error: MODULE_DISABLED };
   const context = await requireSession();
   try {

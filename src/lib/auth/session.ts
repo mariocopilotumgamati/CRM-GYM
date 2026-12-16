@@ -28,6 +28,7 @@ export async function requireRole(roles: readonly Role[]): Promise<AuthContext> 
 export async function requireApiSession(roles?: readonly Role[]): Promise<AuthContext> {
   const context = await getSession();
   if (!context) throw new AppError("UNAUTHENTICATED", "Inicia sesión para continuar.", 401);
-  if (roles && !hasRole(context, roles)) throw new AppError("FORBIDDEN", "No tienes permisos para esta operación.", 403);
+  if (roles && !hasRole(context, roles))
+    throw new AppError("FORBIDDEN", "No tienes permisos para esta operación.", 403);
   return context;
 }

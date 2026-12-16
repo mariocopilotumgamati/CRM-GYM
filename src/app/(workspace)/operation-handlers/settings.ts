@@ -16,12 +16,15 @@ export const settingsOperations: Record<string, OperationHandler> = {
     revalidatePath("/", "layout");
     return { destination: "/configuracion" };
   },
-  "employee": async (ctx, data) => {
+  employee: async (ctx, data) => {
     await saveEmployee(ctx, { ...data, isActive: checked(data, "isActive") });
     return { destination: "/empleados" };
   },
-  "contacts": async (ctx, data) => { await saveContacts(ctx, data); return { destination: "/configuracion" }; },
-  "message": async (ctx, data) => ({ destination: `/mensajes/${await prepareMessage(ctx, data)}` }),
+  contacts: async (ctx, data) => {
+    await saveContacts(ctx, data);
+    return { destination: "/configuracion" };
+  },
+  message: async (ctx, data) => ({ destination: `/mensajes/${await prepareMessage(ctx, data)}` }),
   "message-status": async (ctx, data) => ({
     destination: `/mensajes/${await updateMessage(ctx, { ...data, acknowledged: checked(data, "acknowledged") })}`,
   }),

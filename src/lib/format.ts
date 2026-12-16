@@ -17,4 +17,3 @@ export function formatTime(date: Date | string) {
     minute: "2-digit",
   }).format(new Date(date));
 }
-

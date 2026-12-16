@@ -1,5 +1,5 @@
 import "server-only";
-import {gymAvailable} from "@/lib/license";
+import { gymAvailable } from "@/lib/license";
 import { createHash } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
@@ -21,9 +21,18 @@ export type AttemptKeys = { ip: string | null; ceiling: string | null; account: 
  * Claves de límite. Sin IP de confianza se conserva la clave histórica por cuenta (5 intentos).
  * Con IP, los 5 intentos cuentan por cuenta+IP: los fallos de un tercero no bloquean al dueño desde otra red.
  */
-export function attemptKeys(scope: "login" | "recover", account: string, ip: string | null, legacy: string): AttemptKeys {
+export function attemptKeys(
+  scope: "login" | "recover",
+  account: string,
+  ip: string | null,
+  legacy: string,
+): AttemptKeys {
   if (!ip) return { ip: null, ceiling: null, account: legacy };
-  return { ip: digest(scope, "ip", ip), ceiling: digest(scope, "account", account), account: digest(scope, "account-ip", account, ip) };
+  return {
+    ip: digest(scope, "ip", ip),
+    ceiling: digest(scope, "account", account),
+    account: digest(scope, "account-ip", account, ip),
+  };
 }
 
 export async function reserveAccessAttempt(keys: AttemptKeys): Promise<boolean> {
@@ -41,19 +50,28 @@ export async function reserveLoginAttempt(key: string, max = MAX_ATTEMPTS): Prom
     // A transaction-scoped lock keeps the counter correct across concurrent processes.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
     const now = new Date();
-    await tx.loginAttempt.deleteMany({ where: { windowStartedAt: { lt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } } });
+    await tx.loginAttempt.deleteMany({
+      where: { windowStartedAt: { lt: new Date(now.getTime() - 24 * 60 * 60 * 1000) } },
+    });
     const existing = await tx.loginAttempt.findUnique({ where: { key } });
     if (existing && now.getTime() - existing.windowStartedAt.getTime() < WINDOW_MS) {
       if (existing.attempts >= max) return false;
       await tx.loginAttempt.update({ where: { key }, data: { attempts: { increment: 1 } } });
     } else {
-      await tx.loginAttempt.upsert({ where: { key }, create: { key, attempts: 1, windowStartedAt: now }, update: { attempts: 1, windowStartedAt: now } });
+      await tx.loginAttempt.upsert({
+        where: { key },
+        create: { key, attempts: 1, windowStartedAt: now },
+        update: { attempts: 1, windowStartedAt: now },
+      });
     }
     return true;
   });
 }
 
-export async function authenticate(input: LoginInput, ip: string | null = null): Promise<{ token: string; expiresAt: Date }> {
+export async function authenticate(
+  input: LoginInput,
+  ip: string | null = null,
+): Promise<{ token: string; expiresAt: Date }> {
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) throw new AppError("INVALID_CREDENTIALS", "Revisa el correo y la contraseña.", 400);
   const { gymSlug, email, password } = parsed.data;
@@ -64,11 +82,16 @@ export async function authenticate(input: LoginInput, ip: string | null = null):
   }
   const db = getDb();
   // Sin identificador, el gimnasio sale de la cuenta: la contraseña debe abrir exactamente una.
-  const candidates = await db.user.findMany({ where: { email, ...(gymSlug && { gym: { slug: gymSlug } }) }, include: { gym: true }, take: 5 });
+  const candidates = await db.user.findMany({
+    where: { email, ...(gymSlug && { gym: { slug: gymSlug } }) },
+    include: { gym: true },
+    take: 5,
+  });
   if (!candidates.length) await verifyPassword(password, DUMMY_PASSWORD_HASH);
   const matches = [];
   for (const candidate of candidates) {
-    if (await verifyPassword(password, candidate.passwordHash) && candidate.isActive && gymAvailable(candidate.gym)) matches.push(candidate);
+    if ((await verifyPassword(password, candidate.passwordHash)) && candidate.isActive && gymAvailable(candidate.gym))
+      matches.push(candidate);
   }
   const user = matches.length === 1 ? matches[0] : null;
   if (!user) {
@@ -79,14 +102,27 @@ export async function authenticate(input: LoginInput, ip: string | null = null):
   await db.$transaction(async (tx) => {
     // Re-check state and hash under a row lock to avoid issuing a session during revocation.
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} AND "gymId" = ${user.gymId} FOR UPDATE`;
-    const current = await tx.user.findUnique({ where: { id_gymId: { id: user.id, gymId: user.gymId } }, include: { gym: true } });
-    if (!current?.isActive || !gymAvailable(current.gym) || current.passwordHash !== user.passwordHash || current.email !== email) {
+    const current = await tx.user.findUnique({
+      where: { id_gymId: { id: user.id, gymId: user.gymId } },
+      include: { gym: true },
+    });
+    if (
+      !current?.isActive ||
+      !gymAvailable(current.gym) ||
+      current.passwordHash !== user.passwordHash ||
+      current.email !== email
+    ) {
       throw new AppError("INVALID_CREDENTIALS", "Revisa el correo y la contraseña.", 400);
     }
     await tx.session.deleteMany({ where: { gymId: user.gymId, userId: user.id, expiresAt: { lte: new Date() } } });
     await tx.session.create({ data: { gymId: user.gymId, userId: user.id, tokenHash, expiresAt } });
-    await tx.user.update({ where: { id_gymId: { id: user.id, gymId: user.gymId } }, data: { lastLoginAt: new Date() } });
-    await tx.auditLog.create({ data: { gymId: user.gymId, actorId: user.id, action: "AUTH_LOGIN", entity: "User", entityId: user.id } });
+    await tx.user.update({
+      where: { id_gymId: { id: user.id, gymId: user.gymId } },
+      data: { lastLoginAt: new Date() },
+    });
+    await tx.auditLog.create({
+      data: { gymId: user.gymId, actorId: user.id, action: "AUTH_LOGIN", entity: "User", entityId: user.id },
+    });
     await tx.loginAttempt.deleteMany({ where: { key: { in: clearableKeys(keys) } } });
   });
   return { token, expiresAt };
@@ -99,7 +135,15 @@ export async function revokeSession(token: string): Promise<void> {
     if (!session) return;
     const result = await tx.session.deleteMany({ where: { id: session.id, gymId: session.gymId } });
     if (result.count > 0) {
-      await tx.auditLog.create({ data: { gymId: session.gymId, actorId: session.userId, action: "AUTH_LOGOUT", entity: "User", entityId: session.userId } });
+      await tx.auditLog.create({
+        data: {
+          gymId: session.gymId,
+          actorId: session.userId,
+          action: "AUTH_LOGOUT",
+          entity: "User",
+          entityId: session.userId,
+        },
+      });
     }
   });
 }

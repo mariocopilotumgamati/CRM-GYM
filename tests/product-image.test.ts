@@ -10,5 +10,6 @@ test("product photo accepts only bounded PNG and shrinks it", async () => {
   assert.deepEqual([result.format, result.width, result.height], ["png", 600, 400]);
   await assert.rejects(preparePng(await source.clone().jpeg().toBuffer()), { code: "FILE_TYPE" });
   await assert.rejects(preparePng(Buffer.from("not an image")), { code: "FILE_TYPE" });
-  for (const bytes of [new Uint8Array(), new Uint8Array(MAX_PRODUCT_IMAGE_BYTES + 1)]) await assert.rejects(preparePng(bytes), { code: "FILE_SIZE" });
+  for (const bytes of [new Uint8Array(), new Uint8Array(MAX_PRODUCT_IMAGE_BYTES + 1)])
+    await assert.rejects(preparePng(bytes), { code: "FILE_SIZE" });
 });

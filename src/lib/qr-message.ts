@@ -4,7 +4,13 @@ export const qrMessageKinds: { value: QrMessageKind; label: string }[] = [
   { value: "welcome", label: "Bienvenida" },
   { value: "reentry", label: "Reingreso" },
 ];
-const until = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-GT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const until = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("es-GT", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 export function qrMessageText(kind: QrMessageKind, input: { name: string; gym: string; validUntil?: string | null }) {
   const vigencia = input.validUntil ? ` Tu membresía está vigente hasta el ${until(input.validUntil)}.` : "";
@@ -14,5 +20,5 @@ export function qrMessageText(kind: QrMessageKind, input: { name: string; gym: s
 }
 /** Reingreso si ya tuvo una membresía pagada que terminó antes de hoy; de lo contrario, bienvenida. */
 export function defaultQrKind(history: { endDate: Date; paid: boolean }[], today: string): QrMessageKind {
-  return history.some(m => m.paid && m.endDate.toISOString().slice(0, 10) < today) ? "reentry" : "welcome";
+  return history.some((m) => m.paid && m.endDate.toISOString().slice(0, 10) < today) ? "reentry" : "welcome";
 }

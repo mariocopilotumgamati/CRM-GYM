@@ -96,6 +96,7 @@ Ambos modos escuchan únicamente en `localhost`. `APP_URL` debe coincidir con la
 npm.cmd run db:validate
 npm.cmd run typecheck
 npm.cmd run lint
+npm.cmd run format:check
 npm.cmd test
 npm.cmd run build
 npm.cmd run test:e2e

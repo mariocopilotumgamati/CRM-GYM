@@ -11,10 +11,27 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     event.stopPropagation();
     try {
       await navigator.clipboard.writeText(value);
-      setDone(true); toast.success("Copiado"); setTimeout(() => setDone(false), 1500);
-    } catch { toast.error("No se pudo copiar"); }
+      setDone(true);
+      toast.success("Copiado");
+      setTimeout(() => setDone(false), 1500);
+    } catch {
+      toast.error("No se pudo copiar");
+    }
   };
-  return <button type="button" className="copy-button" data-done={done || undefined} onClick={copy} aria-label={`Copiar ${label}`} title={`Copiar ${label}`}>
-    {done ? <Check size={14} strokeWidth={1.75} aria-hidden="true" /> : <Copy size={14} strokeWidth={1.75} aria-hidden="true" />}
-  </button>;
+  return (
+    <button
+      type="button"
+      className="copy-button"
+      data-done={done || undefined}
+      onClick={copy}
+      aria-label={`Copiar ${label}`}
+      title={`Copiar ${label}`}
+    >
+      {done ? (
+        <Check size={14} strokeWidth={1.75} aria-hidden="true" />
+      ) : (
+        <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
+      )}
+    </button>
+  );
 }

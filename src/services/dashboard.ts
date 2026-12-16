@@ -37,9 +37,11 @@ export async function getDashboardData(context: AuthContext) {
       take: 100,
       select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true },
     }),
-    ...days.map((day) => db.auditLog.count({
-      where: { ...activityWhere, createdAt: { gte: day.start, lt: day.end } },
-    })),
+    ...days.map((day) =>
+      db.auditLog.count({
+        where: { ...activityWhere, createdAt: { gte: day.start, lt: day.end } },
+      }),
+    ),
   ]);
   const today = new Date(`${todayGuatemala()}T00:00:00Z`);
   const inSevenDays = new Date(today.getTime() + 7 * 86400000);
@@ -49,35 +51,65 @@ export async function getDashboardData(context: AuthContext) {
       include: { actor: { select: { name: true } } },
       orderBy: { openedAt: "desc" },
     });
-    const [pendingMembershipPayments, pendingSalePayments, expiring, attendance, products, attendanceRisk] = await Promise.all([
-      tx.payment.count({ where: { gymId: context.gym.id, status: "PENDING", ...(admin ? {} : { recordedById: context.user.id }) } }),
-      tx.salePayment.count({ where: { gymId: context.gym.id, status: "PENDING", ...(admin ? {} : { sale: { actorId: context.user.id } }) } }),
-      tx.membership.findMany({
-        where: {
-          gymId: context.gym.id,
-          OR: [
-            { status: "EXPIRED", endDate: { lte: inSevenDays } },
-            { status: "ACTIVE", endDate: { gte: today, lte: inSevenDays } },
-            { status: "FROZEN", endDate: { gte: today, lte: inSevenDays } },
-          ],
-        },
-        include: { customer: { select: { id: true, firstName: true, lastName: true, whatsapp: true, phone: true, communicationConsent: true, isActive: true } } },
-        orderBy: [{ endDate: "asc" }, { createdAt: "desc" }],
-        take: 8,
-      }),
-      tx.attendance.findMany({
-        where: { gymId: context.gym.id, ...(admin ? {} : { actorId: context.user.id }) },
-        include: { customer: { select: { id: true, firstName: true, lastName: true } }, actor: { select: { name: true } } },
-        orderBy: { createdAt: "desc" },
-        take: 8,
-      }),
-      tx.product.findMany({
-        where: { gymId: context.gym.id, isActive: true, stock: { gt: 0 } },
-        select: { id: true, name: true, category: true, price: true, stock: true, reservedStock: true },
-        orderBy: [{ stock: "desc" }, { name: "asc" }],
-        take: 8,
-      }),
-      tx.$queryRaw<Array<{ id: string; code: string; firstName: string; lastName: string; whatsapp: string; communicationConsent: boolean; lastVisitedAt: Date }>>`
+    const [pendingMembershipPayments, pendingSalePayments, expiring, attendance, products, attendanceRisk] =
+      await Promise.all([
+        tx.payment.count({
+          where: { gymId: context.gym.id, status: "PENDING", ...(admin ? {} : { recordedById: context.user.id }) },
+        }),
+        tx.salePayment.count({
+          where: { gymId: context.gym.id, status: "PENDING", ...(admin ? {} : { sale: { actorId: context.user.id } }) },
+        }),
+        tx.membership.findMany({
+          where: {
+            gymId: context.gym.id,
+            OR: [
+              { status: "EXPIRED", endDate: { lte: inSevenDays } },
+              { status: "ACTIVE", endDate: { gte: today, lte: inSevenDays } },
+              { status: "FROZEN", endDate: { gte: today, lte: inSevenDays } },
+            ],
+          },
+          include: {
+            customer: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                whatsapp: true,
+                phone: true,
+                communicationConsent: true,
+                isActive: true,
+              },
+            },
+          },
+          orderBy: [{ endDate: "asc" }, { createdAt: "desc" }],
+          take: 8,
+        }),
+        tx.attendance.findMany({
+          where: { gymId: context.gym.id, ...(admin ? {} : { actorId: context.user.id }) },
+          include: {
+            customer: { select: { id: true, firstName: true, lastName: true } },
+            actor: { select: { name: true } },
+          },
+          orderBy: { createdAt: "desc" },
+          take: 8,
+        }),
+        tx.product.findMany({
+          where: { gymId: context.gym.id, isActive: true, stock: { gt: 0 } },
+          select: { id: true, name: true, category: true, price: true, stock: true, reservedStock: true },
+          orderBy: [{ stock: "desc" }, { name: "asc" }],
+          take: 8,
+        }),
+        tx.$queryRaw<
+          Array<{
+            id: string;
+            code: string;
+            firstName: string;
+            lastName: string;
+            whatsapp: string;
+            communicationConsent: boolean;
+            lastVisitedAt: Date;
+          }>
+        >`
         SELECT c."id", c."code", c."firstName", c."lastName", c."whatsapp", c."communicationConsent", last_visit."createdAt" AS "lastVisitedAt"
         FROM "Customer" c
         JOIN LATERAL (
@@ -96,7 +128,7 @@ export async function getDashboardData(context: AuthContext) {
         ORDER BY last_visit."createdAt" ASC
         LIMIT 8
       `,
-    ]);
+      ]);
     let shift = null;
     if (openShift) {
       const totals = await cashTotals(tx, context.gym.id, openShift.id);
@@ -111,7 +143,14 @@ export async function getDashboardData(context: AuthContext) {
         expected: expectedCash(openShift.opening, totals).toFixed(2),
       };
     }
-    return { openShift: shift, pending: pendingMembershipPayments + pendingSalePayments, expiring, attendance, products, attendanceRisk };
+    return {
+      openShift: shift,
+      pending: pendingMembershipPayments + pendingSalePayments,
+      expiring,
+      attendance,
+      products,
+      attendanceRisk,
+    };
   });
   return {
     usersCount,

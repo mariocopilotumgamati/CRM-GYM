@@ -122,7 +122,7 @@ Cada lote es independiente, verificable y reversible. Al cerrar cada uno: `typec
 | **D. Rendimiento de lectura** ✅ 14/12/2026 (P1‑2 parcial) | P1‑2, P1‑3, P1‑4 (agregación SQL, Cobranza sin truncado, Recharts diferido) | Medio (cifras de reportes) | Integración de reportes comparando totales antes/después con los mismos datos |
 | **E. Concurrencia** ✅ 14/12/2026 (parcial: sin candados por recurso) | P1‑1 (pool configurable, candados más finos) | **Alto** (dinero y stock) | Integración de caja/ventas/compensaciones + prueba de concurrencia en base aislada |
 | **F. Errores y UX** ✅ 14/12/2026 | P1‑10, límites de error por segmento, descarga del QR, menú ADMIN, P1‑5 | Bajo | e2e móvil y tema claro/oscuro |
-| **G. Mantenibilidad** ✅ 14/12/2026 (parcial: sin Prettier; división de `operations.ts` hecha 16/12/2026) | Formateo, división de `operations.ts`, helpers de rol y evidencias | Bajo (sin cambio de comportamiento) | Suite completa; diff solo de forma |
+| **G. Mantenibilidad** ✅ 14/12/2026 (completo 16/12/2026: Prettier y división de `operations.ts`) | Formateo, división de `operations.ts`, helpers de rol y evidencias | Bajo (sin cambio de comportamiento) | Suite completa; diff solo de forma |
 | **Decisión pendiente** | P1‑9: ¿exigir turno abierto para cobros en efectivo? | — | Requiere tu respuesta antes de tocar código |
 
 Orden recomendado: **A → B → C → D → F → E → G** (E después de tener D medido, porque los candados afectan dinero; G al final para no mezclar formato con cambios de lógica).

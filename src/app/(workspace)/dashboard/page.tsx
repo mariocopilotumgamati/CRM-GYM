@@ -3,7 +3,19 @@ import { FinancialSummary } from "@/components/financial-summary";
 import Link from "next/link";
 import { HomeOverview } from "@/components/home-overview";
 import { getHomeOverview } from "@/services/home-overview";
-import { CalendarDays, ScanLine, UserPlus, ShoppingCart, Clock3, WalletCards, UsersRound, Package, HeartPulse, HandCoins, Phone } from "lucide-react";
+import {
+  CalendarDays,
+  ScanLine,
+  UserPlus,
+  ShoppingCart,
+  Clock3,
+  WalletCards,
+  UsersRound,
+  Package,
+  HeartPulse,
+  HandCoins,
+  Phone,
+} from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
 import { getDashboardData } from "@/services/dashboard";
 import { formatDate, formatTime } from "@/lib/format";
@@ -16,7 +28,11 @@ import { WhatsAppQuickSendButton } from "@/components/whatsapp-quick-send";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ error?: string; from?: string; to?: string; month?: string }> }) {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; from?: string; to?: string; month?: string }>;
+}) {
   const session = await requireSession();
   const params = await searchParams;
   const data = await getDashboardData(session);
@@ -24,110 +40,355 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const admin = session.user.role === "ADMIN";
   const overview = admin ? await getHomeOverview(session, params.month) : null;
 
-  return <>
-    {params.error === "logout" && <p className="form-error" role="alert">No pudimos cerrar tu sesión en la base de datos. Tu sesión sigue abierta; comprueba la conexión e inténtalo de nuevo.</p>}
-    <div className="page-heading dashboard-heading">
-      <div>
-        <p className="eyebrow muted-eyebrow">TU ESPACIO DE TRABAJO</p>
-        <h1>Vista general<span className="heading-dot">.</span></h1>
-        <p>Hola, {session.user.name.split(" ")[0]}. ¿Qué bueno tenerte de vuelta!</p>
+  return (
+    <>
+      {params.error === "logout" && (
+        <p className="form-error" role="alert">
+          No pudimos cerrar tu sesión en la base de datos. Tu sesión sigue abierta; comprueba la conexión e inténtalo de
+          nuevo.
+        </p>
+      )}
+      <div className="page-heading dashboard-heading">
+        <div>
+          <p className="eyebrow muted-eyebrow">TU ESPACIO DE TRABAJO</p>
+          <h1>
+            Vista general<span className="heading-dot">.</span>
+          </h1>
+          <p>Hola, {session.user.name.split(" ")[0]}. ¿Qué bueno tenerte de vuelta!</p>
+        </div>
+        <div className="date-label">
+          <CalendarDays size={17} />
+          <span>{formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" })}</span>
+        </div>
       </div>
-      <div className="date-label"><CalendarDays size={17} /><span>{formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" })}</span></div>
-    </div>
 
-    <div className="dashboard-flow">
-    {admin && <SetupGuide gymId={session.gym.id} />}
+      <div className="dashboard-flow">
+        {admin && <SetupGuide gymId={session.gym.id} />}
 
-    {overview && <HomeOverview key={overview.month} data={overview} />}
+        {overview && <HomeOverview key={overview.month} data={overview} />}
 
-    {!admin && <div className="quick-actions reference-actions" aria-label="Acciones rápidas">
-      <Button asChild className="quick-action quick-action-primary"><Link href="/acceso"><ScanLine size={18} /><span><strong>Entrada</strong><small>Escanear QR</small></span></Link></Button>
-      <Button asChild variant="outline" className="quick-action"><Link href="/clientes/nuevo"><UserPlus size={18} /><span><strong>Inscribir o renovar</strong><small>Registrar y cobrar</small></span></Link></Button>
-      <Button asChild variant="outline" className="quick-action"><Link href="/ventas"><ShoppingCart size={18} /><span><strong>Vender</strong><small>Productos</small></span></Link></Button>
-      <Button asChild variant="outline" className="quick-action"><Link href="/cobranza"><HandCoins size={18} /><span><strong>Cobranza</strong><small>Vencidos y avisos</small></span></Link></Button>
-    </div>}
+        {!admin && (
+          <div className="quick-actions reference-actions" aria-label="Acciones rápidas">
+            <Button asChild className="quick-action quick-action-primary">
+              <Link href="/acceso">
+                <ScanLine size={18} />
+                <span>
+                  <strong>Entrada</strong>
+                  <small>Escanear QR</small>
+                </span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="quick-action">
+              <Link href="/clientes/nuevo">
+                <UserPlus size={18} />
+                <span>
+                  <strong>Inscribir o renovar</strong>
+                  <small>Registrar y cobrar</small>
+                </span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="quick-action">
+              <Link href="/ventas">
+                <ShoppingCart size={18} />
+                <span>
+                  <strong>Vender</strong>
+                  <small>Productos</small>
+                </span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="quick-action">
+              <Link href="/cobranza">
+                <HandCoins size={18} />
+                <span>
+                  <strong>Cobranza</strong>
+                  <small>Vencidos y avisos</small>
+                </span>
+              </Link>
+            </Button>
+          </div>
+        )}
 
-    <Card className="expiring-card">
-      <CardHeader><div><CardTitle>Vencen en 7 días</CardTitle><CardDescription>Vencidos y por vencer que requieren seguimiento</CardDescription></div><Pill tone={data.expiring.length ? "warn" : "ok"} dot={false}>{data.expiring.length}</Pill></CardHeader>
-      {data.expiring.length ? <div className="table-scroll">
-        <table className="data-table expiring-table">
-          <thead><tr><th scope="col">Nombre</th><th scope="col">Vence</th><th scope="col" title="Precio del contrato que vence">Monto</th><th scope="col">WhatsApp</th><th scope="col" className="cell-end">Acciones</th></tr></thead>
-          <tbody>
-            {data.expiring.map((membership) => {
-              const fullName = `${membership.customer.firstName} ${membership.customer.lastName}`;
-              const end = membership.endDate.toISOString().slice(0, 10);
-              const expired = membership.status === "EXPIRED" || end < today;
-              const days = Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
-              return <tr key={membership.id}>
-                <td><span className="expiring-person"><strong>{fullName}</strong><small>{membership.planName}{membership.customer.phone ? ` · ${membership.customer.phone}` : ""}</small></span></td>
-                <td><span className={`expiring-when${expired ? " is-expired" : ""}`}>{expired ? "Vencido" : days === 0 ? "Vence hoy" : `Vence en ${days} ${days === 1 ? "día" : "días"}`}</span></td>
-                <td className="money">Q {membership.appliedPrice.toFixed(2)}</td>
-                <td>{membership.customer.whatsapp && membership.customer.communicationConsent && membership.customer.isActive
-                  ? <WhatsAppQuickSendButton className="whatsapp-mini wa-solid" label="" gym={session.gym.name} today={today} target={{ id: membership.customer.id, name: fullName, whatsapp: membership.customer.whatsapp, endDate: end, template: "renewal" }} />
-                  : membership.customer.phone ? <a className="call-mini" href={`tel:${membership.customer.phone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${fullName}`}><Phone size={16} aria-hidden="true" /></a> : <span className="muted-icon">—</span>}</td>
-                <td className="cell-end"><Link className="collect-mini" href={`/clientes/${membership.customer.id}`}>Registrar pago</Link></td>
-              </tr>;
-            })}
-          </tbody>
-        </table>
-      </div> : <div className="empty-activity"><Clock3 size={24} /><strong>Sin vencimientos cercanos</strong></div>}
-    </Card>
+        <Card className="expiring-card">
+          <CardHeader>
+            <div>
+              <CardTitle>Vencen en 7 días</CardTitle>
+              <CardDescription>Vencidos y por vencer que requieren seguimiento</CardDescription>
+            </div>
+            <Pill tone={data.expiring.length ? "warn" : "ok"} dot={false}>
+              {data.expiring.length}
+            </Pill>
+          </CardHeader>
+          {data.expiring.length ? (
+            <div className="table-scroll">
+              <table className="data-table expiring-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Vence</th>
+                    <th scope="col" title="Precio del contrato que vence">
+                      Monto
+                    </th>
+                    <th scope="col">WhatsApp</th>
+                    <th scope="col" className="cell-end">
+                      Acciones
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.expiring.map((membership) => {
+                    const fullName = `${membership.customer.firstName} ${membership.customer.lastName}`;
+                    const end = membership.endDate.toISOString().slice(0, 10);
+                    const expired = membership.status === "EXPIRED" || end < today;
+                    const days = Math.round(
+                      (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000,
+                    );
+                    return (
+                      <tr key={membership.id}>
+                        <td>
+                          <span className="expiring-person">
+                            <strong>{fullName}</strong>
+                            <small>
+                              {membership.planName}
+                              {membership.customer.phone ? ` · ${membership.customer.phone}` : ""}
+                            </small>
+                          </span>
+                        </td>
+                        <td>
+                          <span className={`expiring-when${expired ? " is-expired" : ""}`}>
+                            {expired
+                              ? "Vencido"
+                              : days === 0
+                                ? "Vence hoy"
+                                : `Vence en ${days} ${days === 1 ? "día" : "días"}`}
+                          </span>
+                        </td>
+                        <td className="money">Q {membership.appliedPrice.toFixed(2)}</td>
+                        <td>
+                          {membership.customer.whatsapp &&
+                          membership.customer.communicationConsent &&
+                          membership.customer.isActive ? (
+                            <WhatsAppQuickSendButton
+                              className="whatsapp-mini wa-solid"
+                              label=""
+                              gym={session.gym.name}
+                              today={today}
+                              target={{
+                                id: membership.customer.id,
+                                name: fullName,
+                                whatsapp: membership.customer.whatsapp,
+                                endDate: end,
+                                template: "renewal",
+                              }}
+                            />
+                          ) : membership.customer.phone ? (
+                            <a
+                              className="call-mini"
+                              href={`tel:${membership.customer.phone.replace(/[^\d+]/g, "")}`}
+                              aria-label={`Llamar a ${fullName}`}
+                            >
+                              <Phone size={16} aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <span className="muted-icon">—</span>
+                          )}
+                        </td>
+                        <td className="cell-end">
+                          <Link className="collect-mini" href={`/clientes/${membership.customer.id}`}>
+                            Registrar pago
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="empty-activity">
+              <Clock3 size={24} />
+              <strong>Sin vencimientos cercanos</strong>
+            </div>
+          )}
+        </Card>
 
-    <div className="reference-top-grid">
-      <Card className="cash-today-card">
-        <CardHeader>
-          <div><CardTitle>Caja y turno de hoy</CardTitle><CardDescription>{data.openShift ? `Caja abierta por ${data.openShift.owner}` : "No tienes un turno abierto"}</CardDescription></div>
-          <Button asChild variant={data.openShift ? "outline" : "default"} size="sm">
-            <Link href="/caja">{data.openShift ? "Cerrar caja / turno" : "Abrir caja"}</Link>
-          </Button>
-        </CardHeader>
-        {data.openShift ? <div className="cash-today-body">
-          <div className="cash-income"><span>Ingresos del turno</span><strong>Q {data.openShift.income}</strong></div>
-          <div className="cash-breakdown"><p><span>Efectivo</span><strong>Q {data.openShift.cash}</strong></p><p><span>Gastos / retiros</span><strong>Q {data.openShift.expenses}</strong></p></div>
-          <p className="cash-pending"><WalletCards size={15} /> Transferencias pendientes: Q 0.00 <small>({data.pending})</small></p>
-        </div> : <div className="cash-empty"><WalletCards size={26} /><p>Abre tu turno para registrar cobros y movimientos de efectivo.</p></div>}
-      </Card>
+        <div className="reference-top-grid">
+          <Card className="cash-today-card">
+            <CardHeader>
+              <div>
+                <CardTitle>Caja y turno de hoy</CardTitle>
+                <CardDescription>
+                  {data.openShift ? `Caja abierta por ${data.openShift.owner}` : "No tienes un turno abierto"}
+                </CardDescription>
+              </div>
+              <Button asChild variant={data.openShift ? "outline" : "default"} size="sm">
+                <Link href="/caja">{data.openShift ? "Cerrar caja / turno" : "Abrir caja"}</Link>
+              </Button>
+            </CardHeader>
+            {data.openShift ? (
+              <div className="cash-today-body">
+                <div className="cash-income">
+                  <span>Ingresos del turno</span>
+                  <strong>Q {data.openShift.income}</strong>
+                </div>
+                <div className="cash-breakdown">
+                  <p>
+                    <span>Efectivo</span>
+                    <strong>Q {data.openShift.cash}</strong>
+                  </p>
+                  <p>
+                    <span>Gastos / retiros</span>
+                    <strong>Q {data.openShift.expenses}</strong>
+                  </p>
+                </div>
+                <p className="cash-pending">
+                  <WalletCards size={15} /> Transferencias pendientes: Q 0.00 <small>({data.pending})</small>
+                </p>
+              </div>
+            ) : (
+              <div className="cash-empty">
+                <WalletCards size={26} />
+                <p>Abre tu turno para registrar cobros y movimientos de efectivo.</p>
+              </div>
+            )}
+          </Card>
 
-      <Card className="attendance-risk-card">
-      <CardHeader><div><CardTitle><HeartPulse size={18} /> Seguimiento de asistencia</CardTitle><CardDescription>Socios activos sin visitas en los últimos {data.attendanceRiskDays} días</CardDescription></div><Pill tone={data.attendanceRisk.length ? "warn" : "ok"} dot={false}>{data.attendanceRisk.length}</Pill></CardHeader>
-      {data.attendanceRisk.length ? <div className="attendance-risk-list">
-        {data.attendanceRisk.map((customer) => {
-          const name = `${customer.firstName} ${customer.lastName}`;
-          return <div className="attendance-risk-row" key={customer.id}>
-            <span className="expiring-marker expired" />
-            <span className="expiring-person"><strong>{name}</strong><small>Última visita {formatDate(customer.lastVisitedAt)} · {customer.code}</small></span>
-            <Link className="collect-mini" href={`/clientes/${customer.id}`}>{customer.communicationConsent && customer.whatsapp ? "Motivar" : "Ver perfil"}</Link>
-          </div>;
-        })}
-      </div> : <div className="empty-activity"><HeartPulse size={24} /><strong>Sin socios que requieran seguimiento</strong></div>}
-      </Card>
-    </div>
+          <Card className="attendance-risk-card">
+            <CardHeader>
+              <div>
+                <CardTitle>
+                  <HeartPulse size={18} /> Seguimiento de asistencia
+                </CardTitle>
+                <CardDescription>
+                  Socios activos sin visitas en los últimos {data.attendanceRiskDays} días
+                </CardDescription>
+              </div>
+              <Pill tone={data.attendanceRisk.length ? "warn" : "ok"} dot={false}>
+                {data.attendanceRisk.length}
+              </Pill>
+            </CardHeader>
+            {data.attendanceRisk.length ? (
+              <div className="attendance-risk-list">
+                {data.attendanceRisk.map((customer) => {
+                  const name = `${customer.firstName} ${customer.lastName}`;
+                  return (
+                    <div className="attendance-risk-row" key={customer.id}>
+                      <span className="expiring-marker expired" />
+                      <span className="expiring-person">
+                        <strong>{name}</strong>
+                        <small>
+                          Última visita {formatDate(customer.lastVisitedAt)} · {customer.code}
+                        </small>
+                      </span>
+                      <Link className="collect-mini" href={`/clientes/${customer.id}`}>
+                        {customer.communicationConsent && customer.whatsapp ? "Motivar" : "Ver perfil"}
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="empty-activity">
+                <HeartPulse size={24} />
+                <strong>Sin socios que requieran seguimiento</strong>
+              </div>
+            )}
+          </Card>
+        </div>
 
-    <div className="reference-bottom-grid">
-      <Card className="live-access-card">
-        <CardHeader><div><CardTitle><Clock3 size={18} /> Últimos accesos / Check-in en vivo</CardTitle><CardDescription>Accesos registrados recientemente</CardDescription></div><Pill dot={false}>Últimos 7 días</Pill></CardHeader>
-        {data.attendance.length ? <div className="live-access-list">
-          {data.attendance.slice(0, 5).map((attendance) => <div className="live-access-row" key={attendance.id}>
-            <span className="live-avatar">{attendance.customer.firstName.slice(0, 1)}{attendance.customer.lastName.slice(0, 1)}</span>
-            <span className="live-person"><strong>{attendance.customer.firstName} {attendance.customer.lastName}</strong><small>Registró {attendance.actor.name} · {formatTime(attendance.createdAt)}</small></span>
-            <Pill tone={attendance.isException ? "warn" : "ok"}>{attendance.isException ? "Excepción" : "Activo"}</Pill>
-          </div>)}
-        </div> : <div className="empty-activity"><UsersRound size={24} /><strong>No hay accesos registrados</strong></div>}
-      </Card>
+        <div className="reference-bottom-grid">
+          <Card className="live-access-card">
+            <CardHeader>
+              <div>
+                <CardTitle>
+                  <Clock3 size={18} /> Últimos accesos / Check-in en vivo
+                </CardTitle>
+                <CardDescription>Accesos registrados recientemente</CardDescription>
+              </div>
+              <Pill dot={false}>Últimos 7 días</Pill>
+            </CardHeader>
+            {data.attendance.length ? (
+              <div className="live-access-list">
+                {data.attendance.slice(0, 5).map((attendance) => (
+                  <div className="live-access-row" key={attendance.id}>
+                    <span className="live-avatar">
+                      {attendance.customer.firstName.slice(0, 1)}
+                      {attendance.customer.lastName.slice(0, 1)}
+                    </span>
+                    <span className="live-person">
+                      <strong>
+                        {attendance.customer.firstName} {attendance.customer.lastName}
+                      </strong>
+                      <small>
+                        Registró {attendance.actor.name} · {formatTime(attendance.createdAt)}
+                      </small>
+                    </span>
+                    <Pill tone={attendance.isException ? "warn" : "ok"}>
+                      {attendance.isException ? "Excepción" : "Activo"}
+                    </Pill>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="empty-activity">
+                <UsersRound size={24} />
+                <strong>No hay accesos registrados</strong>
+              </div>
+            )}
+          </Card>
 
-      <Card className="store-card">
-        <CardHeader><div><CardTitle><Package size={18} /> Tienda y cafetería</CardTitle><CardDescription>Productos disponibles</CardDescription></div><Link className="store-link" href="/ventas">Abrir tienda</Link></CardHeader>
-        {data.products.length ? <div className="store-list">
-          {data.products.slice(0, 5).map((product) => <div className="store-row" key={product.id}>
-            <span className="store-product-icon"><Package size={17} /></span>
-            <span className="store-person"><strong>{product.name}</strong><small>{product.category} · Stock {product.stock - product.reservedStock}</small></span>
-            <span className="store-sale"><strong>Q {product.price.toFixed(2)}</strong><Link href="/ventas">Venta en 1 clic</Link></span>
-          </div>)}
-        </div> : <div className="empty-activity"><Package size={24} /><strong>No hay productos disponibles</strong><Link className="record-link" href="/inventario">Abrir inventario</Link></div>}
-      </Card>
-    </div>
+          <Card className="store-card">
+            <CardHeader>
+              <div>
+                <CardTitle>
+                  <Package size={18} /> Tienda y cafetería
+                </CardTitle>
+                <CardDescription>Productos disponibles</CardDescription>
+              </div>
+              <Link className="store-link" href="/ventas">
+                Abrir tienda
+              </Link>
+            </CardHeader>
+            {data.products.length ? (
+              <div className="store-list">
+                {data.products.slice(0, 5).map((product) => (
+                  <div className="store-row" key={product.id}>
+                    <span className="store-product-icon">
+                      <Package size={17} />
+                    </span>
+                    <span className="store-person">
+                      <strong>{product.name}</strong>
+                      <small>
+                        {product.category} · Stock {product.stock - product.reservedStock}
+                      </small>
+                    </span>
+                    <span className="store-sale">
+                      <strong>Q {product.price.toFixed(2)}</strong>
+                      <Link href="/ventas">Venta en 1 clic</Link>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="empty-activity">
+                <Package size={24} />
+                <strong>No hay productos disponibles</strong>
+                <Link className="record-link" href="/inventario">
+                  Abrir inventario
+                </Link>
+              </div>
+            )}
+          </Card>
+        </div>
 
-    {admin && <FinancialSummary ctx={session} from={params.from ?? `${today.slice(0, 7)}-01`} to={params.to ?? today} action="/dashboard" />}
-    </div>
-  </>;
+        {admin && (
+          <FinancialSummary
+            ctx={session}
+            from={params.from ?? `${today.slice(0, 7)}-01`}
+            to={params.to ?? today}
+            action="/dashboard"
+          />
+        )}
+      </div>
+    </>
+  );
 }

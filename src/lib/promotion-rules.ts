@@ -44,30 +44,37 @@ function fromCents(value: bigint): string {
 }
 
 function matchesTarget(item: PromotionPurchaseItem, target: PromotionTarget) {
-  return target.productId
-    ? item.productId === target.productId
-    : !!target.planId && item.planId === target.planId;
+  return target.productId ? item.productId === target.productId : !!target.planId && item.planId === target.planId;
 }
 
 export function isPromotionCurrent(promotion: PromotionOffer, at = new Date()) {
   const startsAt = new Date(promotion.startsAt).getTime();
   const endsAt = new Date(promotion.endsAt).getTime();
-  return promotion.isActive && Number.isFinite(startsAt) && Number.isFinite(endsAt)
-    && startsAt <= at.getTime() && at.getTime() <= endsAt;
+  return (
+    promotion.isActive &&
+    Number.isFinite(startsAt) &&
+    Number.isFinite(endsAt) &&
+    startsAt <= at.getTime() &&
+    at.getTime() <= endsAt
+  );
 }
 
 function promotionDiscount(
   promotion: PromotionOffer,
   items: PromotionPurchaseItem[],
 ): { amount: bigint; quantities: number[] } | undefined {
-  if (!promotion.items.length || promotion.items.some(target =>
-    items.find(item => matchesTarget(item, target) && item.quantity >= target.quantity) === undefined,
-  )) return undefined;
+  if (
+    !promotion.items.length ||
+    promotion.items.some(
+      (target) => items.find((item) => matchesTarget(item, target) && item.quantity >= target.quantity) === undefined,
+    )
+  )
+    return undefined;
 
   const quantities = items.map(() => 0);
   let eligible = 0n;
   for (const target of promotion.items) {
-    const index = items.findIndex(candidate => matchesTarget(candidate, target));
+    const index = items.findIndex((candidate) => matchesTarget(candidate, target));
     const item = items[index];
     const quantity = promotion.kind === "COMBO" ? target.quantity : item.quantity;
     quantities[index] = quantity;
@@ -96,24 +103,34 @@ export function bestPromotionQuote(
   for (const promotion of promotions) {
     if (!isPromotionCurrent(promotion, at)) continue;
     const result = promotionDiscount(promotion, items);
-    if (result && result.amount > 0n && (!best || result.amount > best.discount
-      || (result.amount === best.discount && promotion.id.localeCompare(best.promotion.id) < 0))) {
+    if (
+      result &&
+      result.amount > 0n &&
+      (!best ||
+        result.amount > best.discount ||
+        (result.amount === best.discount && promotion.id.localeCompare(best.promotion.id) < 0))
+    ) {
       best = { promotion, discount: result.amount, quantities: result.quantities };
     }
   }
   const discount = best?.discount ?? 0n;
   const itemDiscounts = items.map(() => 0n);
   if (best) {
-    const eligibleTotal = best.quantities.reduce((sum, quantity, index) =>
-      sum + toCents(items[index].unitPrice) * BigInt(quantity), 0n);
+    const eligibleTotal = best.quantities.reduce(
+      (sum, quantity, index) => sum + toCents(items[index].unitPrice) * BigInt(quantity),
+      0n,
+    );
     let allocated = 0n;
-    const eligibleLines = best.quantities.map((quantity, index) => ({
-      index,
-      key: items[index].productId ?? items[index].planId ?? String(index),
-      base: toCents(items[index].unitPrice) * BigInt(quantity),
-    })).filter(line => line.base > 0n).sort((left, right) => left.key.localeCompare(right.key));
+    const eligibleLines = best.quantities
+      .map((quantity, index) => ({
+        index,
+        key: items[index].productId ?? items[index].planId ?? String(index),
+        base: toCents(items[index].unitPrice) * BigInt(quantity),
+      }))
+      .filter((line) => line.base > 0n)
+      .sort((left, right) => left.key.localeCompare(right.key));
     for (const line of eligibleLines) {
-      itemDiscounts[line.index] = discount * line.base / eligibleTotal;
+      itemDiscounts[line.index] = (discount * line.base) / eligibleTotal;
       allocated += itemDiscounts[line.index];
     }
     for (let index = 0; allocated < discount; index++, allocated++) {

@@ -10,11 +10,24 @@ test.afterAll(() => db.end());
 test("clientes: tablero por estado, actividad, exportar y archivar la selección", async ({ page }) => {
   test.setTimeout(90000);
   const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
-  const a = `brd-a-${suffix}`, b = `brd-b-${suffix}`, plan = `brd-plan-${suffix}`;
-  const seed = (id: string, first: string) => db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,whatsapp,"communicationConsent","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$6,true,now())', [id, gym, `MG-${id.toUpperCase()}`, first, `Tablero${suffix}`, "55990011"]);
-  await seed(a, "Ana"); await seed(b, "Beto");
-  await db.query('INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1,$2,$3,30,150,now())', [plan, gym, `Plan ${plan}`]);
-  await db.query(`INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1,$2,$3,$1,$4,$5::date,$6::date,150,'PENDING',$7)`, [plan, gym, a, `Plan ${plan}`, day(0), day(29), randomUUID()]);
+  const a = `brd-a-${suffix}`,
+    b = `brd-b-${suffix}`,
+    plan = `brd-plan-${suffix}`;
+  const seed = (id: string, first: string) =>
+    db.query(
+      'INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,whatsapp,"communicationConsent","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$6,true,now())',
+      [id, gym, `MG-${id.toUpperCase()}`, first, `Tablero${suffix}`, "55990011"],
+    );
+  await seed(a, "Ana");
+  await seed(b, "Beto");
+  await db.query(
+    'INSERT INTO "MembershipPlan" (id,"gymId",name,"durationDays",price,"updatedAt") VALUES ($1,$2,$3,30,150,now())',
+    [plan, gym, `Plan ${plan}`],
+  );
+  await db.query(
+    `INSERT INTO "Membership" (id,"gymId","customerId","planId","planName","startDate","endDate","appliedPrice",status,"requestKey") VALUES ($1,$2,$3,$1,$4,$5::date,$6::date,150,'PENDING',$7)`,
+    [plan, gym, a, `Plan ${plan}`, day(0), day(29), randomUUID()],
+  );
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/login");
@@ -28,7 +41,10 @@ test("clientes: tablero por estado, actividad, exportar y archivar la selección
     const pending = page.getByRole("region", { name: "Pendiente de pago" });
     await expect(pending).toContainText("Ana");
     await expect(pending).toContainText("Q 150.00");
-    await expect(pending.getByRole("link", { name: "Cobrar" })).toHaveAttribute("href", `/pagos/nuevo?membership=${plan}`);
+    await expect(pending.getByRole("link", { name: "Cobrar" })).toHaveAttribute(
+      "href",
+      `/pagos/nuevo?membership=${plan}`,
+    );
     await expect(page.getByRole("region", { name: "Sin membresía" })).toContainText("Beto");
     await page.screenshot({ path: "test-results/pro-tablero.png", animations: "disabled" });
 
@@ -49,8 +65,21 @@ test("clientes: tablero por estado, actividad, exportar y archivar la selección
     expect(rows).toHaveLength(3);
     await bar.getByRole("button", { name: "Archivar" }).click();
     await page.getByRole("dialog", { name: "Confirmar archivado" }).getByRole("button", { name: "Archivar" }).click();
-    await expect.poll(async () => (await db.query('SELECT count(*)::int AS n FROM "Customer" WHERE id = ANY($1) AND "isActive"', [[a, b]])).rows[0].n).toBe(0);
-    expect((await db.query(`SELECT count(*)::int AS n FROM "AuditLog" WHERE action='CUSTOMER_ARCHIVED' AND "entityId" = ANY($1)`, [[a, b]])).rows[0].n).toBe(2);
+    await expect
+      .poll(
+        async () =>
+          (await db.query('SELECT count(*)::int AS n FROM "Customer" WHERE id = ANY($1) AND "isActive"', [[a, b]]))
+            .rows[0].n,
+      )
+      .toBe(0);
+    expect(
+      (
+        await db.query(
+          `SELECT count(*)::int AS n FROM "AuditLog" WHERE action='CUSTOMER_ARCHIVED' AND "entityId" = ANY($1)`,
+          [[a, b]],
+        )
+      ).rows[0].n,
+    ).toBe(2);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/clientes?status=archived&q=Tablero${suffix}`);

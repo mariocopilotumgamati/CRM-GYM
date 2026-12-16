@@ -4,7 +4,12 @@ import { listCsv } from "@/services/list-export";
 import { AppError, publicError } from "@/lib/errors";
 
 export const dynamic = "force-dynamic";
-const names: Record<string, string> = { customers: "socios", products: "productos", expenses: "gastos", payments: "pagos" };
+const names: Record<string, string> = {
+  customers: "socios",
+  products: "productos",
+  expenses: "gastos",
+  payments: "pagos",
+};
 
 export async function GET(request: Request, { params }: { params: Promise<{ kind: string }> }) {
   const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -15,7 +20,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
     if (!names[kind]) throw new AppError("KIND", "Exportación inválida.", 400);
     const iterator = listCsv(ctx, kind, new URL(request.url).searchParams);
     const first = await iterator.next();
-    return new Response(csvStream(iterator, first), { headers: { ...headers, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename=${names[kind]}.csv` } });
+    return new Response(csvStream(iterator, first), {
+      headers: {
+        ...headers,
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename=${names[kind]}.csv`,
+      },
+    });
   } catch (error) {
     const safe = publicError(error);
     return Response.json({ error: safe.error }, { status: safe.status, headers });

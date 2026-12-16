@@ -24,8 +24,8 @@ export function buildReportChartData(
     throw new RangeError("El intervalo del gráfico debe abarcar entre 1 y 366 días.");
   }
 
-  const revenueByDay = new Map(daily.map(point => [point.day, Number(point.amount)]));
-  const attendanceByDay = new Map(attendance.map(point => [point.day, point]));
+  const revenueByDay = new Map(daily.map((point) => [point.day, Number(point.amount)]));
+  const attendanceByDay = new Map(attendance.map((point) => [point.day, point]));
   const firstDay = window === "all" ? 0 : Math.max(0, dayCount - window);
 
   return Array.from({ length: dayCount - firstDay }, (_, index) => {

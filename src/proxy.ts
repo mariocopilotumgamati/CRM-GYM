@@ -3,7 +3,11 @@ import { contentSecurityPolicy, HSTS } from "@/lib/security/csp";
 import { applicationOrigin } from "@/lib/security/origin";
 
 function httpsOrigin() {
-  try { return applicationOrigin().startsWith("https:"); } catch { return false; }
+  try {
+    return applicationOrigin().startsWith("https:");
+  } catch {
+    return false;
+  }
 }
 
 /** CSP con nonce por solicitud (Next.js lo aplica a sus scripts) y HSTS cuando el sistema se publica con HTTPS. */
@@ -21,8 +25,13 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [{
-    source: "/((?!api|_next/static|_next/image|favicon.ico).*)",
-    missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }],
-  }],
+  matcher: [
+    {
+      source: "/((?!api|_next/static|_next/image|favicon.ico).*)",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+  ],
 };

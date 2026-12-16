@@ -19,5 +19,15 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // Aplica el tema guardado antes de pintar para evitar el destello. Lleva el nonce de la CSP (src/proxy.ts).
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const theme = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
-  return <html lang="es-GT" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: theme }} /></head><body>{children}<Toaster position="bottom-right" richColors closeButton visibleToasts={3} /></body></html>;
+  return (
+    <html lang="es-GT" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning>
+      <head>
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: theme }} />
+      </head>
+      <body>
+        {children}
+        <Toaster position="bottom-right" richColors closeButton visibleToasts={3} />
+      </body>
+    </html>
+  );
 }

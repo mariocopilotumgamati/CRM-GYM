@@ -11,7 +11,10 @@ test("client IP is ignored unless a trusted proxy provides it", () => {
   assert.equal(clientIp(spoofed, {}), null);
   assert.equal(clientIp(spoofed, { VERCEL: "1" }), "203.0.113.9");
   // Proxy propio: cuenta la última entrada, la que agrega ese proxy; lo que envía el navegador queda delante.
-  assert.equal(clientIp(headers({ "x-forwarded-for": "1.1.1.1, 198.51.100.7" }), { TRUSTED_IP_HEADER: "X-Forwarded-For" }), "198.51.100.7");
+  assert.equal(
+    clientIp(headers({ "x-forwarded-for": "1.1.1.1, 198.51.100.7" }), { TRUSTED_IP_HEADER: "X-Forwarded-For" }),
+    "198.51.100.7",
+  );
   assert.equal(clientIp(headers({ "x-forwarded-for": "not-an-ip" }), { VERCEL: "1" }), null);
   assert.equal(clientIp(headers({ "x-real-ip": "1.1.1.1" }), { TRUSTED_IP_HEADER: "bad header!" }), null);
 });
@@ -25,14 +28,23 @@ test("IPv6 clients are grouped by /64 and IPv4-mapped addresses by IPv4", () => 
 
 test("attempt keys keep the legacy account key without IP and isolate origins with IP", () => {
   const legacy = "a".repeat(64);
-  assert.deepEqual(attemptKeys("login", "gym\0owner@example.test", null, legacy), { ip: null, ceiling: null, account: legacy });
+  assert.deepEqual(attemptKeys("login", "gym\0owner@example.test", null, legacy), {
+    ip: null,
+    ceiling: null,
+    account: legacy,
+  });
   const fromAttacker = attemptKeys("login", "gym\0owner@example.test", "203.0.113.9", legacy);
   const fromOwner = attemptKeys("login", "gym\0owner@example.test", "198.51.100.7", legacy);
   assert.notEqual(fromAttacker.account, fromOwner.account, "los fallos de otra IP no bloquean al dueño");
   assert.equal(fromAttacker.ceiling, fromOwner.ceiling, "el techo por cuenta es común a todas las IP");
   assert.notEqual(attemptKeys("recover", "gym\0owner@example.test", "203.0.113.9", legacy).ip, fromAttacker.ip);
-  for (const key of [fromAttacker.ip, fromAttacker.ceiling, fromAttacker.account]) assert.match(key ?? "", /^[a-f0-9]{64}$/);
-  assert.deepEqual(clearableKeys(fromOwner), [fromOwner.account, fromOwner.ceiling], "un acceso correcto no reinicia el contador de la IP");
+  for (const key of [fromAttacker.ip, fromAttacker.ceiling, fromAttacker.account])
+    assert.match(key ?? "", /^[a-f0-9]{64}$/);
+  assert.deepEqual(
+    clearableKeys(fromOwner),
+    [fromOwner.account, fromOwner.ceiling],
+    "un acceso correcto no reinicia el contador de la IP",
+  );
 });
 
 test("CSP requires the nonce for scripts and only upgrades requests over HTTPS", () => {
@@ -62,11 +74,13 @@ test("form operations: broken item lists are form errors and routes stay conserv
   const { formItems, affectedRoutes } = await import("../src/lib/form-operations");
   assert.deepEqual(formItems(undefined), []);
   assert.deepEqual(formItems('[{"id":"a","quantity":1}]'), [{ id: "a", quantity: 1 }]);
-  for (const broken of ["{", "", "[1,"]) assert.throws(() => formItems(broken, ""), { code: "FORM_ITEMS", status: 400 });
+  for (const broken of ["{", "", "[1,"])
+    assert.throws(() => formItems(broken, ""), { code: "FORM_ITEMS", status: 400 });
   // Dinero, stock y membresías invalidan todo; incluye Gastos y Cobranza, que antes faltaban.
   for (const operation of ["sale", "enroll", "compensation", "cash-close", "expense", "unknown"]) {
     const routes = affectedRoutes(operation);
-    for (const route of ["/caja", "/reportes", "/dashboard", "/gastos", "/cobranza", "/clientes"]) assert.ok(routes.includes(route), `${operation} → ${route}`);
+    for (const route of ["/caja", "/reportes", "/dashboard", "/gastos", "/cobranza", "/clientes"])
+      assert.ok(routes.includes(route), `${operation} → ${route}`);
   }
   assert.deepEqual(affectedRoutes("official-message"), ["/mensajes"]);
 });
@@ -77,7 +91,11 @@ test("maintenance helpers: Guatemala date from the time zone, ADMIN check and ca
   assert.equal(todayGuatemala(new Date("2026-12-15T06:00:00Z")), "2026-12-15");
   const { assertAdmin } = await import("../src/lib/auth/roles");
   assert.doesNotThrow(() => assertAdmin({ user: { role: "ADMIN" } } as never, "x"));
-  assert.throws(() => assertAdmin({ user: { role: "STAFF" } } as never, "Solo ADMIN."), { code: "FORBIDDEN", status: 403, message: "Solo ADMIN." });
+  assert.throws(() => assertAdmin({ user: { role: "STAFF" } } as never, "Solo ADMIN."), {
+    code: "FORBIDDEN",
+    status: 403,
+    message: "Solo ADMIN.",
+  });
   const { whatsappConfig } = await import("../src/services/whatsapp-config");
   const previous = process.env.WHATSAPP_CONFIG_JSON;
   try {
@@ -92,6 +110,7 @@ test("maintenance helpers: Guatemala date from the time zone, ADMIN check and ca
     process.env.WHATSAPP_CONFIG_JSON = "{";
     assert.throws(() => whatsappConfig("a"), { code: "WA_CONFIG" });
   } finally {
-    if (previous === undefined) delete process.env.WHATSAPP_CONFIG_JSON; else process.env.WHATSAPP_CONFIG_JSON = previous;
+    if (previous === undefined) delete process.env.WHATSAPP_CONFIG_JSON;
+    else process.env.WHATSAPP_CONFIG_JSON = previous;
   }
 });

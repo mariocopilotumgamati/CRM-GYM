@@ -22,7 +22,9 @@ export function tooLarge(form: FormData, field: string, maxBytes: number) {
 /** Bytes y tipo del archivo adjunto, o undefined si no se eligió ninguno. */
 export async function readUpload(form: FormData, field: string) {
   const file = form.get(field);
-  return file instanceof File && file.size ? { bytes: new Uint8Array(await file.arrayBuffer()), mimeType: file.type } : undefined;
+  return file instanceof File && file.size
+    ? { bytes: new Uint8Array(await file.arrayBuffer()), mimeType: file.type }
+    : undefined;
 }
 
 export const TWO_MB = 2 * 1024 * 1024;

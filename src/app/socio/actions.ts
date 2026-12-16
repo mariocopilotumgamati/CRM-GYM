@@ -55,7 +55,10 @@ export async function memberLogoutAction() {
   redirect("/socio/login");
 }
 
-export async function changeMemberPasswordAction(_state: PortalActionState, form: FormData): Promise<PortalActionState> {
+export async function changeMemberPasswordAction(
+  _state: PortalActionState,
+  form: FormData,
+): Promise<PortalActionState> {
   if (!legacyModulesEnabled()) return { error: MODULE_DISABLED };
   const context = await requireMemberPortalSession({ allowPasswordChange: true });
   try {

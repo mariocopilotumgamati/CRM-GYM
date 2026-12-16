@@ -9,8 +9,14 @@ test.afterAll(() => db.end());
 test("paleta Ctrl+K: busca un socio, navega con teclado, cambia tema y cabe en móvil", async ({ page }) => {
   const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
   const id = `cmd-${suffix}`;
-  await db.query('INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,whatsapp,"communicationConsent","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$6,true,now())', [id, gym, `MG-${id.toUpperCase()}`, "Paloma", "Comando", "55667788"]);
-  await db.query(`INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"communicationConsent","createdAt","updatedAt") VALUES ($1,$2,$3,'Previo','Comando','55667789',false,date_trunc('month', now()) - interval '1 month' + interval '12 hours',now())`, [`old-${suffix}`, gym, `MG-OLD-${suffix.toUpperCase()}`]);
+  await db.query(
+    'INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,whatsapp,"communicationConsent","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$6,true,now())',
+    [id, gym, `MG-${id.toUpperCase()}`, "Paloma", "Comando", "55667788"],
+  );
+  await db.query(
+    `INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"communicationConsent","createdAt","updatedAt") VALUES ($1,$2,$3,'Previo','Comando','55667789',false,date_trunc('month', now()) - interval '1 month' + interval '12 hours',now())`,
+    [`old-${suffix}`, gym, `MG-OLD-${suffix.toUpperCase()}`],
+  );
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/login");
@@ -19,7 +25,9 @@ test("paleta Ctrl+K: busca un socio, navega con teclado, cambia tema y cabe en m
     await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
     await expect(page.locator(".metric-card").first()).toBeVisible();
-    await expect(page.locator(".metric-card", { hasText: "Clientes nuevos del mes" }).locator(".metric-change")).toContainText(/%.*vs/);
+    await expect(
+      page.locator(".metric-card", { hasText: "Clientes nuevos del mes" }).locator(".metric-change"),
+    ).toContainText(/%.*vs/);
     await page.screenshot({ path: "test-results/premium-inicio-claro.png" });
 
     await page.keyboard.press("Control+k");

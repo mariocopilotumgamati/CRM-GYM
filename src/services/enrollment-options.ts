@@ -8,14 +8,31 @@ import { getAvailablePromotions } from "./promotions";
 export async function loadEnrollmentOptions(ctx: AuthContext) {
   const db = getDb();
   const [plans, promotions, shift] = await Promise.all([
-    db.membershipPlan.findMany({ where: { gymId: ctx.gym.id, isActive: true }, orderBy: { price: "asc" }, select: { id: true, name: true, durationDays: true, price: true } }),
+    db.membershipPlan.findMany({
+      where: { gymId: ctx.gym.id, isActive: true },
+      orderBy: { price: "asc" },
+      select: { id: true, name: true, durationDays: true, price: true },
+    }),
     getAvailablePromotions(ctx, "plan"),
-    db.cashShift.findFirst({ where: { gymId: ctx.gym.id, actorId: ctx.user.id, closedAt: null }, select: { id: true } }),
+    db.cashShift.findFirst({
+      where: { gymId: ctx.gym.id, actorId: ctx.user.id, closedAt: null },
+      select: { id: true },
+    }),
   ]);
   return {
     shiftOpen: !!shift,
-    requestKey: randomUUID(), paymentKey: randomUUID(),
-    plans: plans.map(p => ({ ...p, price: p.price.toFixed(2) })),
-    promotions: promotions.map(p => ({ id: p.id, name: p.name, kind: p.kind, value: p.value, startsAt: p.startsAt.toISOString(), endsAt: p.endsAt.toISOString(), isActive: p.isActive, items: p.items })),
+    requestKey: randomUUID(),
+    paymentKey: randomUUID(),
+    plans: plans.map((p) => ({ ...p, price: p.price.toFixed(2) })),
+    promotions: promotions.map((p) => ({
+      id: p.id,
+      name: p.name,
+      kind: p.kind,
+      value: p.value,
+      startsAt: p.startsAt.toISOString(),
+      endsAt: p.endsAt.toISOString(),
+      isActive: p.isActive,
+      items: p.items,
+    })),
   };
 }

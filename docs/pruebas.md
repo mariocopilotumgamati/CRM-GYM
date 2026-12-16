@@ -1,5 +1,11 @@
 # Pruebas
 
+## Formateo con Prettier (auditoría G) — 16 de diciembre de 2026
+
+- `prettier` 3.10.3 (desarrollo, versión exacta); `.prettierrc.json` (ancho 120, fin de línea automático) y `.prettierignore`. Scripts `format` y `format:check` solo para `ts/tsx/mjs`; fuera quedan Markdown, CSS, migraciones y `src/generated`. 283 archivos reformateados; líneas de más de 300 caracteres: de 194 a 5 (textos y plantillas que Prettier no parte). `tests/e2e/auth.spec.ts` necesitó una segunda pasada para estabilizarse.
+- Aprobados: `format:check`, `typecheck`, `lint`, `npm test` (52, 1 omitida), `build`. `test:integration` completo: migración, seed, integración de base, caja, persistencia, respaldo/restauración y 27 E2E aprobados, 19 omitidos y 1 fallido.
+- Fallido: `product-barcode.spec.ts` (foco del escáner al entrar a `/inventario`). Se reprodujo con `--barcode-browser` tanto con el formateo como con `HEAD` sin formatear (stash, build y misma prueba), así que no lo causa este bloque. Es la intermitencia ya registrada el 11/12; causa raíz pendiente.
+
 ## División de `operations.ts` (auditoría G) — 16 de diciembre de 2026
 
 - `operations.ts` solo despacha: sesión, origen, manejador por nombre (`Map`, sin propiedades heredadas), errores públicos, revalidación y redirección. Las 28 operaciones pasan a `src/app/(workspace)/operation-handlers/` (`customers`, `money`, `inventory`, `settings`, ayudas de archivos en `shared`). Sin cambios en servicios, contratos de formularios, destinos ni rutas revalidadas.

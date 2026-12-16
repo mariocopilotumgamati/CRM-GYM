@@ -20,13 +20,7 @@ test("report chart fills missing Guatemala days without mixing revenue and atten
 });
 
 test("report chart window limits the visualization to the latest days", () => {
-  const points = buildReportChartData(
-    [{ day: "2026-12-01", amount: "1.00" }],
-    [],
-    "2026-12-01",
-    "2026-12-10",
-    7,
-  );
+  const points = buildReportChartData([{ day: "2026-12-01", amount: "1.00" }], [], "2026-12-01", "2026-12-10", 7);
 
   assert.equal(points.length, 7);
   assert.equal(points[0].day, "2026-12-04");
@@ -35,12 +29,6 @@ test("report chart window limits the visualization to the latest days", () => {
 });
 
 test("report chart rejects intervals outside the validated report range", () => {
-  assert.throws(
-    () => buildReportChartData([], [], "2026-12-10", "2026-12-01"),
-    RangeError,
-  );
-  assert.throws(
-    () => buildReportChartData([], [], "2024-12-31", "2026-01-01"),
-    RangeError,
-  );
+  assert.throws(() => buildReportChartData([], [], "2026-12-10", "2026-12-01"), RangeError);
+  assert.throws(() => buildReportChartData([], [], "2024-12-31", "2026-01-01"), RangeError);
 });

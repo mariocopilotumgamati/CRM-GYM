@@ -11,10 +11,28 @@ async function login(page: Page, role: "ADMIN" | "STAFF") {
   await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
 }
-const shot = (page: Page, name: string) => page.screenshot({ path: path.resolve(`test-results/simple-${name}.png`), animations: "disabled" });
+const shot = (page: Page, name: string) =>
+  page.screenshot({ path: path.resolve(`test-results/simple-${name}.png`), animations: "disabled" });
 
 for (const [role, labels, pages] of [
-  ["ADMIN", ["Inicio", "Entrada", "Vender", "Clientes", "Cobranza", "Productos", "Pagos", "Caja", "Gastos", "Reportes", "Empleados", "Ajustes"], ["dashboard", "acceso", "ventas", "clientes", "inventario", "configuracion"]],
+  [
+    "ADMIN",
+    [
+      "Inicio",
+      "Entrada",
+      "Vender",
+      "Clientes",
+      "Cobranza",
+      "Productos",
+      "Pagos",
+      "Caja",
+      "Gastos",
+      "Reportes",
+      "Empleados",
+      "Ajustes",
+    ],
+    ["dashboard", "acceso", "ventas", "clientes", "inventario", "configuracion"],
+  ],
   ["STAFF", ["Inicio", "Entrada", "Vender", "Socios", "Cobranza", "Mi caja"], ["dashboard", "ventas", "acceso"]],
 ] as const) {
   test(`${role}: menú reducido y módulos bloqueados`, async ({ page }) => {
@@ -37,7 +55,11 @@ for (const [role, labels, pages] of [
       await shot(page, "admin-mobile");
       await page.setViewportSize({ width: 1440, height: 1000 });
       await page.goto("/dashboard");
-      await page.screenshot({ path: path.resolve("test-results/simple-admin-full.png"), fullPage: true, animations: "disabled" });
+      await page.screenshot({
+        path: path.resolve("test-results/simple-admin-full.png"),
+        fullPage: true,
+        animations: "disabled",
+      });
     } else {
       await expect(page.getByRole("button", { name: /Utilidad del mes/ })).toHaveCount(0);
     }
