@@ -1737,3 +1737,106 @@ dialog.drawer::backdrop, .confirm-dialog::backdrop, dialog.command-palette::back
 .board-ok header h3::before, .timeline-payment, .timeline-whatsapp { color: var(--accent); }
 .board-ok header h3::before { background: var(--accent); }
 .pos-placeholder { background: var(--icon-box); color: var(--icon-ink); }
+
+/* Paleta de alto contraste (16/12/2026): menú lateral verde bosque como ancla de marca, canvas gris frío, tarjetas blancas
+   redondeadas e iconos con tono semántico. Solo capa visual; la marca del gimnasio sigue reemplazando el acento. */
+:root {
+  --bg: light-dark(#f4f5f7, #090b0e);
+  --panel: light-dark(#ffffff, #12161c);
+  --chrome: light-dark(#ffffff, #0e1116);
+  --soft: light-dark(#f9fafb, #171c23);
+  --line: light-dark(#e5e7eb, rgba(255,255,255,.08));
+  --line-strong: light-dark(#d1d5db, rgba(255,255,255,.16));
+  --text-strong: light-dark(#111827, #f9fafb);
+  --muted: light-dark(#6b7280, #9ca3af);
+  --accent: light-dark(#047857, #34d399);
+  --accent-strong: #0e9f6e;
+  --accent-hover: #0b875d;
+  --accent-foreground: #ffffff;
+  --accent-soft: light-dark(#ecfdf5, rgba(16,185,129,.12));
+  --sidebar-bg: light-dark(#0d211a, #08120e);
+  --sidebar-line: rgba(255,255,255,.08);
+  --sidebar-ink: rgba(203,213,225,.8);
+  --sidebar-ink-soft: rgba(203,213,225,.5);
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 3px rgba(16,24,40,.04);
+  --wa: #16a34a;
+  --wa-hover: #15803d;
+}
+
+/* Menú lateral verde bosque en ambos temas. */
+.workspace .sidebar, .workspace .sidebar.sidebar-open { background: var(--sidebar-bg); border-right: 1px solid var(--sidebar-line); color: #f9fafb; }
+.sidebar .brand-wordmark, .sidebar .brand-wordmark strong { color: #ffffff; }
+.sidebar .brand-wordmark > span, .sidebar .navigation-caption, .sidebar .workspace-label, .sidebar .version-label { color: var(--sidebar-ink-soft); }
+.sidebar .gym-selector { background: rgba(255,255,255,.05); border: 1px solid var(--sidebar-line); border-radius: .75rem; color: #ffffff; }
+.sidebar .gym-selector strong { color: #ffffff; }
+.sidebar .gym-selector small, .sidebar .gym-selector > svg { color: var(--sidebar-ink-soft); }
+.sidebar .gym-avatar { background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid rgba(52,211,153,.25); border-radius: .5rem; }
+.sidebar .nav-item, .sidebar a.nav-item { color: var(--sidebar-ink); font-weight: 450; }
+.sidebar .nav-item:hover, .sidebar a.nav-item:hover { background: rgba(255,255,255,.06); color: #ffffff; }
+.sidebar .nav-item-active, .sidebar a.nav-item-active, .sidebar a.nav-item-active:hover { background: var(--accent-strong); color: var(--accent-foreground); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.sidebar .nav-item:focus-visible { outline: 2px solid #34d399; outline-offset: -2px; }
+.sidebar .nav-indicator { display: none; }
+.sidebar .sidebar-profile { border-top: 1px solid var(--sidebar-line); }
+.sidebar .profile-avatar { background: rgba(255,255,255,.08); color: #ffffff; border: 1px solid var(--sidebar-line); }
+.sidebar .profile-link strong { color: #ffffff; }
+.sidebar .profile-link small, .sidebar :is(button, .mobile-close) { color: var(--sidebar-ink); }
+.sidebar :is(button, .mobile-close):hover { color: #ffffff; }
+.sidebar .navigation { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
+.sidebar .navigation::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); }
+.sidebar .navigation:not(:hover)::-webkit-scrollbar-thumb { background: transparent; }
+@media (max-width: 767px) { .workspace .sidebar { background: var(--sidebar-bg); } }
+
+/* Cabecera blanca y buscador con atajo visible. */
+.workspace .topbar { background: var(--chrome); border-bottom: 1px solid var(--line); }
+.command-trigger { background: light-dark(#f9fafb, rgba(255,255,255,.04)); border-color: var(--line); border-radius: .75rem; }
+.command-trigger:hover { border-color: var(--line-strong); }
+
+/* Superficies: tarjetas blancas rounded-2xl con borde limpio y sombra mínima. */
+body, .workspace { background: var(--bg); }
+.workspace :is(.card, .metric-card, .fin-tile, .preview-tile, .control-tile) { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.workspace .card:hover { box-shadow: var(--shadow-card); }
+.workspace :is(.home-nav, .date-label, .theme-toggle, .topbar-icon) { background: var(--panel); border-color: var(--line); }
+
+/* Indicadores: icono en contenedor suave con tono semántico; badges siguen neutros o positivos. */
+.workspace .metric-card { padding: 1.25rem 1.375rem; gap: .5rem; }
+.workspace .metric-icon { width: 2.25rem; height: 2.25rem; border-radius: .75rem; border: 0; }
+.workspace .metric-icon:is(.tone-ok, .tone-accent) { background: light-dark(#ecfdf5, rgba(16,185,129,.12)); color: light-dark(#059669, #34d399); }
+.workspace .metric-icon.tone-warn { background: light-dark(#fffbeb, rgba(245,158,11,.12)); color: light-dark(#d97706, #fbbf24); }
+.workspace .metric-icon.tone-info { background: light-dark(#eff6ff, rgba(59,130,246,.12)); color: light-dark(#2563eb, #60a5fa); }
+.workspace .metric-icon.tone-bad { background: light-dark(#fff1f2, rgba(244,63,94,.12)); color: light-dark(#e11d48, #fb7185); }
+.workspace .metric-value { color: var(--text-strong); font-size: 1.625rem; }
+.workspace .metric-badge, .workspace .metric-delta { padding: .1875rem .625rem; border-radius: 999px; font-size: .75rem; font-weight: 500; }
+.workspace .metric-caption { color: var(--muted); }
+.workspace .home-cards .metric-card { position: relative; }
+.workspace .home-cards .sparkline { position: absolute; right: 1.375rem; bottom: 1.25rem; width: 72px; margin: 0; color: var(--accent-strong); }
+.workspace .home-cards .metric-card:has(.sparkline) :is(.metric-change, .metric-badge, .metric-caption) { margin-right: 84px; }
+.workspace .metric-card[aria-pressed="true"] { border-color: var(--accent-strong); box-shadow: 0 0 0 1px var(--accent-strong), var(--shadow-card); }
+
+/* Tablas: encabezados limpios, filas con hover suave. */
+.workspace .data-table th { background: light-dark(#f9fafb, rgba(255,255,255,.02)); color: var(--muted); font-size: .8125rem; font-weight: 500; letter-spacing: 0; border-color: var(--line); }
+.workspace .data-table td { color: var(--text-body); border-bottom-color: var(--line); }
+.workspace .data-table tbody tr:hover td { background: light-dark(#f9fafb, rgba(255,255,255,.02)); }
+.workspace .data-table .cell-end { text-align: right; }
+
+/* Tabla «Vencen en 7 días»: WhatsApp directo y registro de pago por fila. */
+.workspace .expiring-card { margin-bottom: 1.25rem; }
+.expiring-table .expiring-person strong { display: block; color: var(--text-strong); font-weight: 500; }
+.expiring-table .expiring-person small { display: block; margin-top: .125rem; color: var(--muted); font-size: .75rem; }
+.expiring-table .expiring-when { color: var(--muted); }
+.expiring-table .expiring-when.is-expired { color: light-dark(#b45309, #fbbf24); font-weight: 500; }
+.expiring-table .money { color: var(--text-strong); font-weight: 500; }
+html .workspace-body .expiring-table .whatsapp-mini.wa-solid { width: 2.25rem; height: 2.25rem; min-height: 0; padding: 0; gap: 0; border: 0; border-radius: .625rem; background: var(--wa); color: #ffffff; }
+html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover { background: var(--wa-hover); }
+.workspace-body .expiring-table .collect-mini { min-height: 2.125rem; padding: .375rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); color: var(--text-strong); font-weight: 500; }
+.workspace-body .expiring-table .collect-mini:hover { border-color: var(--line-strong); background: var(--soft); }
+@media (min-width: 1061px) { .reference-top-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.reference-top-grid > .attendance-risk-card { margin-bottom: 0; }
+
+/* Botones primarios y pestañas de acento con el verde de marca. */
+.button-primary, .workspace-body .button-primary, .workspace-body .quick-action-primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-foreground); }
+.button-primary:hover:not(:disabled), .workspace-body .quick-action-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.workspace .button-outline { background: var(--panel); border-color: var(--line); color: var(--text-strong); }
+.workspace .button-outline:hover { border-color: var(--line-strong); background: var(--soft); }
+.workspace .input, .workspace select, .workspace textarea { border-color: var(--line); background: var(--panel); }
+.workspace .input:focus, .workspace select:focus, .workspace textarea:focus { border-color: var(--accent-strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-strong) 18%, transparent); outline: none; }

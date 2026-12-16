@@ -1,5 +1,11 @@
 # Pruebas
 
+## Paleta de alto contraste (solo capa visual) — 16 de diciembre de 2026
+
+- Capa final en `globals.css`: menú lateral verde bosque en ambos temas, canvas `#F4F5F7`/`#090B0E`, tarjetas radio 16 px, cabecera blanca, botón primario `#0E9F6E`, iconos de indicadores con tono semántico, tablas y entradas con los mismos tokens. Inicio: mini gráficas solo en Ingresos y Utilidad; «Vencen en 7 días» del panel pasa a tabla (Nombre, Vence, Monto = precio del contrato que vence, WhatsApp, Registrar pago → ficha del cliente). Sin cambios de consultas, rutas ni acciones.
+- Aprobados: `typecheck`, `lint`, `npm test` (52, 1 omitida), `build` y `test:integration -- --simple-ui` (22, incluida `theme.spec`: contraste claro/oscuro y marca propia). Capturas revisadas: Inicio claro y oscuro.
+- No verificado visualmente: la tabla de vencimientos con filas (la base de prueba no tiene vencimientos cercanos); suite completa sin `--simple-ui` no ejecutada.
+
 ## Paleta ejecutiva (solo capa visual) — 14 de diciembre de 2026
 
 - Tokens nuevos al final de `globals.css` (canvas, tarjetas, menú/cabecera, bordes, texto, acento esmeralda); Inicio con 6 indicadores en 1/2/3 columnas y 20 px; iconos de indicadores monocromáticos; badges neutro/positivo; «MG» sólido e invertido en oscuro; barra lateral con desplazamiento fino. Extendido a acceso, recuperación, errores, portal del socio, diálogos, paneles laterales, paleta Ctrl+K, avisos y navegación móvil. Sin cambios de lógica, rutas ni datos.

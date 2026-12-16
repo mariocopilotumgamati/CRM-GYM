@@ -47,6 +47,32 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <Button asChild variant="outline" className="quick-action"><Link href="/cobranza"><HandCoins size={18} /><span><strong>Cobranza</strong><small>Vencidos y avisos</small></span></Link></Button>
     </div>}
 
+    <Card className="expiring-card">
+      <CardHeader><div><CardTitle>Vencen en 7 días</CardTitle><CardDescription>Vencidos y por vencer que requieren seguimiento</CardDescription></div><Pill tone={data.expiring.length ? "warn" : "ok"} dot={false}>{data.expiring.length}</Pill></CardHeader>
+      {data.expiring.length ? <div className="table-scroll">
+        <table className="data-table expiring-table">
+          <thead><tr><th scope="col">Nombre</th><th scope="col">Vence</th><th scope="col" title="Precio del contrato que vence">Monto</th><th scope="col">WhatsApp</th><th scope="col" className="cell-end">Acciones</th></tr></thead>
+          <tbody>
+            {data.expiring.map((membership) => {
+              const fullName = `${membership.customer.firstName} ${membership.customer.lastName}`;
+              const end = membership.endDate.toISOString().slice(0, 10);
+              const expired = membership.status === "EXPIRED" || end < today;
+              const days = Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+              return <tr key={membership.id}>
+                <td><span className="expiring-person"><strong>{fullName}</strong><small>{membership.planName}{membership.customer.phone ? ` · ${membership.customer.phone}` : ""}</small></span></td>
+                <td><span className={`expiring-when${expired ? " is-expired" : ""}`}>{expired ? "Vencido" : days === 0 ? "Vence hoy" : `Vence en ${days} ${days === 1 ? "día" : "días"}`}</span></td>
+                <td className="money">Q {membership.appliedPrice.toFixed(2)}</td>
+                <td>{membership.customer.whatsapp && membership.customer.communicationConsent && membership.customer.isActive
+                  ? <WhatsAppQuickSendButton className="whatsapp-mini wa-solid" label="" gym={session.gym.name} today={today} target={{ id: membership.customer.id, name: fullName, whatsapp: membership.customer.whatsapp, endDate: end, template: "renewal" }} />
+                  : membership.customer.phone ? <a className="call-mini" href={`tel:${membership.customer.phone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${fullName}`}><Phone size={16} aria-hidden="true" /></a> : <span className="muted-icon">—</span>}</td>
+                <td className="cell-end"><Link className="collect-mini" href={`/clientes/${membership.customer.id}`}>Registrar pago</Link></td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      </div> : <div className="empty-activity"><Clock3 size={24} /><strong>Sin vencimientos cercanos</strong></div>}
+    </Card>
+
     <div className="reference-top-grid">
       <Card className="cash-today-card">
         <CardHeader>
@@ -62,28 +88,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div> : <div className="cash-empty"><WalletCards size={26} /><p>Abre tu turno para registrar cobros y movimientos de efectivo.</p></div>}
       </Card>
 
-      <Card className="expiring-card">
-        <CardHeader><div><CardTitle>Vencen hoy o vencidos</CardTitle><CardDescription>Clientes que requieren seguimiento</CardDescription></div><Pill tone={data.expiring.length ? "warn" : "ok"} dot={false}>{data.expiring.length}</Pill></CardHeader>
-        {data.expiring.length ? <div className="expiring-list">
-          {data.expiring.slice(0, 5).map((membership) => {
-            const fullName = `${membership.customer.firstName} ${membership.customer.lastName}`;
-            const expired = membership.status === "EXPIRED" || membership.endDate.toISOString().slice(0, 10) < today;
-            return <div className="expiring-row" key={membership.id}>
-              <span className={`expiring-marker ${expired ? "expired" : ""}`} />
-              <span className="expiring-person"><strong>{fullName}</strong><small>{expired ? "Vencido" : membership.endDate.toISOString().slice(0, 10) === today ? "Vence hoy" : `Vence ${formatDate(membership.endDate, { day: "numeric", month: "short", timeZone: "UTC" })}`} · {membership.customer.phone || "Sin teléfono"}</small></span>
-              <span className="expiring-actions">
-                {membership.customer.phone && <a className="call-mini" href={`tel:${membership.customer.phone.replace(/[^\d+]/g, "")}`} aria-label={`Llamar a ${fullName}`}><Phone size={16} aria-hidden="true" /></a>}
-                {membership.customer.whatsapp && membership.customer.communicationConsent && membership.customer.isActive
-                  ? <WhatsAppQuickSendButton className="whatsapp-mini" gym={session.gym.name} today={today} target={{ id: membership.customer.id, name: fullName, whatsapp: membership.customer.whatsapp, endDate: membership.endDate.toISOString().slice(0, 10), template: "renewal" }} />
-                  : <Link className="collect-mini" href="/membresias">Cobrar</Link>}
-              </span>
-            </div>;
-          })}
-        </div> : <div className="empty-activity"><Clock3 size={24} /><strong>Sin vencimientos cercanos</strong></div>}
-      </Card>
-    </div>
-
-    <Card className="attendance-risk-card">
+      <Card className="attendance-risk-card">
       <CardHeader><div><CardTitle><HeartPulse size={18} /> Seguimiento de asistencia</CardTitle><CardDescription>Socios activos sin visitas en los últimos {data.attendanceRiskDays} días</CardDescription></div><Pill tone={data.attendanceRisk.length ? "warn" : "ok"} dot={false}>{data.attendanceRisk.length}</Pill></CardHeader>
       {data.attendanceRisk.length ? <div className="attendance-risk-list">
         {data.attendanceRisk.map((customer) => {
@@ -95,7 +100,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>;
         })}
       </div> : <div className="empty-activity"><HeartPulse size={24} /><strong>Sin socios que requieran seguimiento</strong></div>}
-    </Card>
+      </Card>
+    </div>
 
     <div className="reference-bottom-grid">
       <Card className="live-access-card">

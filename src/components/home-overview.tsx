@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AlarmClock, Receipt, TrendingUp, UserPlus, UsersRound, Wallet } from "lucide-react";
-import { MetricCard } from "@/components/metric-card";
+import { MetricCard, type MetricTone } from "@/components/metric-card";
 import { delta } from "@/lib/trend";
 import { monthDays, shiftMonth, type HomeOverview as Overview, type Person } from "@/lib/home-month";
 
@@ -32,13 +32,14 @@ export function HomeOverview({ data }: { data: Overview }) {
   const versus = `vs ${data.previous.to.slice(8) === String(monthDays(data.previous.from.slice(0, 7)).length) ? "" : "mismos días de "}${monthName(data.previous.from.slice(0, 7)).split(" ")[0]}`;
   const change = (now: number, before: number, upIsGood: boolean) => { const d = delta(now, before); return d ? { ...d, versus, good: d.direction === "flat" ? null : (d.direction === "up") === upIsGood } : undefined; };
   const elapsed = data.days.filter(d => d.date <= data.today);
-  const cards: { key: CardKey; label: string; value: string | number; badge?: string; change?: ReturnType<typeof change>; spark?: number[] }[] = [
-    { key: "active", label: "Socios activos", value: data.active.length },
-    { key: "expiring", label: "Vencen en 7 días", value: data.expiring.length },
-    { key: "new", label: "Clientes nuevos del mes", value: data.newCustomers.length, change: change(data.newCustomers.length, data.previous.newCustomers, true), spark: elapsed.map(d => d.newCustomers.length) },
-    { key: "income", label: "Ingresos netos del mes", value: `Q ${data.income}`, change: change(Number(data.income), Number(data.previous.income), true), spark: elapsed.map(d => Number(d.income)) },
-    { key: "expenses", label: "Gastos del mes", value: `Q ${data.expenses}`, badge: spentShare === null ? undefined : `${spentShare}% de los ingresos`, change: change(Number(data.expenses), Number(data.previous.expenses), false), spark: elapsed.map(d => Number(d.expenses)) },
-    { key: "profit", label: "Utilidad del mes", value: `Q ${data.profit}`, badge: margin === null ? undefined : `Margen ${margin}%`, change: change(Number(data.profit), Number(data.previous.profit), true), spark: elapsed.map(d => Number(d.income) - Number(d.expenses)) },
+  // Tono semántico solo en el icono: esmeralda (socios, ingresos, utilidad), ámbar (vencimientos), azul (altas) y rosa (gastos).
+  const cards: { key: CardKey; label: string; value: string | number; tone: MetricTone; badge?: string; caption?: string; change?: ReturnType<typeof change>; spark?: number[] }[] = [
+    { key: "active", label: "Socios activos", value: data.active.length, tone: "ok" },
+    { key: "expiring", label: "Vencen en 7 días", value: data.expiring.length, tone: "warn", caption: data.expiring.length ? "Requieren renovación" : "Al día" },
+    { key: "new", label: "Clientes nuevos del mes", value: data.newCustomers.length, tone: "info", change: change(data.newCustomers.length, data.previous.newCustomers, true) },
+    { key: "income", label: "Ingresos netos del mes", value: `Q ${data.income}`, tone: "ok", change: change(Number(data.income), Number(data.previous.income), true), spark: elapsed.map(d => Number(d.income)) },
+    { key: "expenses", label: "Gastos del mes", value: `Q ${data.expenses}`, tone: "bad", badge: spentShare === null ? undefined : `${spentShare}% de los ingresos`, change: change(Number(data.expenses), Number(data.previous.expenses), false) },
+    { key: "profit", label: "Utilidad del mes", value: `Q ${data.profit}`, tone: "ok", badge: margin === null ? undefined : `Margen ${margin}%`, change: change(Number(data.profit), Number(data.previous.profit), true), spark: elapsed.map(d => Number(d.income) - Number(d.expenses)) },
   ];
   const isCurrent = data.month === data.today.slice(0, 7);
 
@@ -50,7 +51,7 @@ export function HomeOverview({ data }: { data: Overview }) {
     </div>
 
     <div className="home-cards">
-      {cards.map(c => <MetricCard key={c.key} icon={icons[c.key]} tone="neutral" label={c.label} value={c.value} badge={c.badge} change={c.change} spark={c.spark} pressed={card === c.key} onSelect={() => setCard(c.key)} />)}
+      {cards.map(c => <MetricCard key={c.key} icon={icons[c.key]} tone={c.tone} label={c.label} value={c.value} badge={c.badge} caption={c.caption} change={c.change} spark={c.spark} pressed={card === c.key} onSelect={() => setCard(c.key)} />)}
     </div>
 
     <section className="card home-panel" aria-label="Detalle de la tarjeta" aria-live="polite">
