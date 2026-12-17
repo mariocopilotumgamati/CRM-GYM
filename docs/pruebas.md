@@ -753,3 +753,8 @@ Causa raíz: `Gym.primaryColor` era `#000000` y la marca personalizada pintaba d
 ## Rediseño, fase 4 (17 de diciembre de 2026)
 
 `typecheck`, `lint` y `format:check` correctos; `build` y `test:integration -- --simple-ui`: 26 aprobadas (contraste claro/oscuro de todas las rutas, desbordes a 390 px). Capturas revisadas en escritorio: Vender, Productos, Planes, Caja, Gastos, Empleados, Ajustes, WhatsApp Business oficial y Reportes. No revisado a ojo en teléfono ni con datos (caja abierta, ventas, reportes con movimientos); sin teléfono físico.
+
+
+## Ficha del cliente como tablero (17 de diciembre de 2026)
+
+`typecheck`, `lint`, `format:check` y `build` correctos; `test:integration -- --simple-ui`: 26 aprobadas (contraste claro/oscuro, desbordes a 390 px, flujos de QR, tarjeta, foto y WhatsApp en la ficha). Captura revisada en escritorio claro y oscuro con un cliente sin membresía; no se vio con membresía vigente, ni en teléfono real.
