@@ -8433,3 +8433,339 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
     order: 1;
   }
 }
+
+/* ==========================================================================
+   Rediseño, fase 3: ingreso, filtros en píldora y control de acceso.
+   ========================================================================== */
+/* Ingreso: panel bosque con acento lima a la izquierda; formulario limpio a la derecha. */
+.signin-panel {
+  border-color: var(--forest-line);
+  background: var(--forest);
+  color: var(--forest-ink);
+  box-shadow: none;
+}
+.signin-panel .brand-wordmark,
+.signin-panel .brand-wordmark strong,
+.signin-headline {
+  color: var(--forest-ink);
+}
+.signin-panel .brand-wordmark > span,
+.signin-tagline {
+  color: var(--forest-muted);
+}
+.signin-panel .brand-symbol {
+  background: var(--lime);
+  color: #132219;
+}
+.signin-headline {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.signin-pills li {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--forest-ink);
+}
+.signin-pills li svg {
+  color: var(--lime);
+}
+.signin-box header h1 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.signin-input {
+  min-height: 3rem;
+  border-radius: var(--radius-control);
+}
+.signin-submit,
+.signin-passkey-button {
+  border-radius: var(--radius-control);
+}
+
+/* Filtros en píldora: activo en bosque (en oscuro, contorno lima), nunca neón relleno. */
+.workspace .chip {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text-body);
+  font-weight: 600;
+}
+.workspace .chip:hover {
+  border-color: var(--line-strong);
+  background: var(--soft);
+}
+.workspace .chip[aria-pressed="true"],
+.workspace .chip[aria-current="true"] {
+  border-color: light-dark(#132219, var(--lime));
+  background: light-dark(#132219, rgba(213, 249, 99, 0.12));
+  color: light-dark(#fafbf8, var(--lime));
+}
+.workspace .chip[aria-pressed="true"] .chip-count,
+.workspace .chip[aria-current="true"] .chip-count {
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+}
+
+/* Control de acceso: el espacio de espera es una tarjeta bosque; los resultados usan salvia y terracota. */
+.access-summary-desktop {
+  display: none;
+}
+.workspace .access-result.access-idle {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1rem;
+  border-color: var(--forest-line);
+  background: var(--forest);
+  color: var(--forest-ink);
+}
+.workspace .access-result.access-idle h2 {
+  color: var(--forest-ink);
+}
+.workspace .access-result.access-idle .record-help {
+  color: var(--forest-muted);
+}
+.access-idle-ring {
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  border: 1.5px dashed rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  color: var(--lime);
+}
+.workspace .access-result.access-ok {
+  border-color: light-dark(#bcd2b0, rgba(213, 249, 99, 0.35));
+  background: var(--sage-bg);
+}
+.workspace .access-result.access-denied {
+  border-color: light-dark(#e3bfb9, rgba(240, 163, 152, 0.35));
+  background: var(--clay-bg);
+}
+.access-hero h3 {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+.access-days b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Rediseño, fase 3b: controles nativos, enlaces y WhatsApp asistido.
+   ========================================================================== */
+/* Menú lateral: barra de desplazamiento casi invisible y aire inferior para que Caja no quede cortada. */
+.sidebar .navigation {
+  scrollbar-width: none;
+  padding-bottom: 1.5rem;
+}
+.sidebar .navigation::-webkit-scrollbar {
+  display: none;
+}
+
+/* Enlaces de texto sin clase: color del sistema y subrayado solo al pasar el cursor. */
+.workspace-body :is(.record-card, .card, main) a:not([class]):not(:has(> svg)) {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.workspace-body :is(.record-card, .card, main) a:not([class]):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.workspace .record-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.workspace .record-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Select: sin flecha nativa; chevron propio alineado a la derecha, sin imágenes externas. */
+.workspace select.input {
+  appearance: none;
+  min-height: 2.75rem;
+  padding-right: 2.5rem;
+  border-radius: var(--radius-control);
+  background-color: var(--soft);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-body) 50%),
+    linear-gradient(135deg, var(--text-body) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.25rem) 50%,
+    calc(100% - 0.9rem) 50%;
+  background-size: 0.4rem 0.4rem;
+  background-repeat: no-repeat;
+}
+.workspace .input:focus,
+.workspace select.input:focus {
+  border-color: light-dark(#132219, var(--lime));
+  box-shadow: 0 0 0 3px rgba(213, 249, 99, 0.35);
+}
+
+/* Casillas propias: marca bosque (lima en oscuro), siempre arriba-izquierda con su texto debajo del campo. */
+.workspace input[type="checkbox"] {
+  appearance: none;
+  color: var(--text-strong);
+  display: inline-grid;
+  place-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 0.35rem;
+  background: var(--panel);
+  cursor: pointer;
+}
+.workspace input[type="checkbox"]:checked {
+  color: light-dark(#fafbf8, #132219);
+  border-color: light-dark(#132219, var(--lime));
+  background: light-dark(#132219, var(--lime));
+}
+.workspace input[type="checkbox"]:checked::after {
+  content: "";
+  width: 0.3rem;
+  height: 0.55rem;
+  margin-top: -0.1rem;
+  border: solid light-dark(#fafbf8, #132219);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.workspace input[type="checkbox"]:focus-visible {
+  outline: 3px solid rgba(213, 249, 99, 0.6);
+  outline-offset: 2px;
+}
+.workspace .record-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  color: var(--text-body);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.workspace .record-form {
+  display: grid;
+  gap: 1rem;
+}
+.workspace .record-fields {
+  display: grid;
+  gap: 1rem;
+}
+.workspace .record-form > .button {
+  justify-self: start;
+  min-height: 2.75rem;
+  background: light-dark(#132219, var(--lime));
+  color: light-dark(#fafbf8, #0b110d);
+}
+.workspace .record-form > .button:hover:not(:disabled) {
+  background: light-dark(#1c3225, var(--lime-hover));
+}
+
+/* WhatsApp asistido: vista previa tipo chat a la izquierda, acciones a la derecha. */
+.wa-detail {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 72rem;
+}
+@media (min-width: 1024px) {
+  .wa-detail {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}
+.wa-preview,
+.wa-actions {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+.wa-contact {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.wa-contact div {
+  display: grid;
+}
+.wa-contact span:not(.wa-avatar) {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.wa-avatar {
+  display: grid;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--sage-bg);
+  color: var(--sage-ink);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.wa-chat {
+  min-height: 10rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-control);
+  background: light-dark(#ece9df, #0e1712);
+}
+.wa-bubble {
+  width: fit-content;
+  max-width: min(100%, 34rem);
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem 1rem 1rem 1rem;
+  background: light-dark(#e7f6c9, #1d3a26);
+  color: var(--text-strong);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.wa-note {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--soft);
+  color: var(--text-body);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.wa-open {
+  justify-self: stretch;
+  justify-content: center;
+}
+.wa-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line-soft);
+}
+.wa-list {
+  display: grid;
+  max-width: 72rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+}
+.wa-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-control);
+  color: inherit;
+  text-decoration: none;
+}
+.wa-list a:hover {
+  background: var(--soft);
+}
+.wa-list-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.wa-list-main small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

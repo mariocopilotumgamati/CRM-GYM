@@ -285,7 +285,9 @@ export function AccessConsole({ admin }: { admin: boolean }) {
           </p>
         )}
         <details className="access-other" open={!mobile}>
-          {mobile && <summary>Usar tarjeta, código escrito o búsqueda</summary>}
+          <summary className={mobile ? undefined : "access-summary-desktop"}>
+            Usar tarjeta, código escrito o búsqueda
+          </summary>
           <form
             className="record-form"
             onSubmit={(event) => {
@@ -368,7 +370,7 @@ export function AccessConsole({ admin }: { admin: boolean }) {
       </section>
       <section
         ref={resultBox}
-        className={`card record-card access-result ${result ? (result.allowed ? "access-ok" : "access-denied") : ""}`}
+        className={`card record-card access-result ${result ? (result.allowed ? "access-ok" : "access-denied") : "access-idle"}`}
         aria-live="polite"
       >
         <h2>
@@ -471,10 +473,15 @@ export function AccessConsole({ admin }: { admin: boolean }) {
             )}
           </>
         ) : (
-          <p className="record-help">
-            Escanea una credencial o selecciona un cliente. Solo se confirmará el ingreso cuando la visita esté
-            guardada.
-          </p>
+          <>
+            <span className="access-idle-ring" aria-hidden="true">
+              <ScanLine size={30} />
+            </span>
+            <p className="record-help">
+              Escanea una credencial o selecciona un cliente. Solo se confirmará el ingreso cuando la visita esté
+              guardada.
+            </p>
+          </>
         )}
       </section>
     </div>

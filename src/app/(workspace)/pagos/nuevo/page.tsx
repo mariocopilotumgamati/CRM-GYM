@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { formatCivilDate } from "@/lib/format";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -26,8 +27,8 @@ export default async function NewPayment({ searchParams }: { searchParams: Promi
       </div>
       <div className="card record-card">
         <p className="record-help">
-          Vigencia: {m.startDate.toISOString().slice(0, 10)} al {m.endDate.toISOString().slice(0, 10)}. El importe se
-          toma del contrato guardado.
+          Vigencia: {formatCivilDate(m.startDate)} al {formatCivilDate(m.endDate)}. El importe se toma del contrato
+          guardado.
         </p>
         <PaymentForm
           membershipId={m.id}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatCivilDate } from "@/lib/format";
 import { IdCard } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { StatusPill } from "@/components/status-pill";
@@ -57,7 +58,7 @@ export default async function Memberships() {
                 {m.promotion && <small className="record-help">Promoción: {m.promotion.name}</small>}
               </td>
               <td data-label="Vigencia">
-                {m.startDate.toISOString().slice(0, 10)} — {m.endDate.toISOString().slice(0, 10)}
+                {formatCivilDate(m.startDate)} — {formatCivilDate(m.endDate)}
               </td>
               <td data-label="Precio (GTQ)">Q {m.appliedPrice.toFixed(2)}</td>
               <td data-label="Estado">

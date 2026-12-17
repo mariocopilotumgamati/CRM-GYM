@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { formatCivilDate } from "@/lib/format";
 import { StatusPill } from "@/components/status-pill";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -317,8 +318,8 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
                   {m.planName}
                   {m.promotion && <small className="record-help">Promoción: {m.promotion.name}</small>}
                 </td>
-                <td>{m.startDate.toISOString().slice(0, 10)}</td>
-                <td>{m.endDate.toISOString().slice(0, 10)}</td>
+                <td>{formatCivilDate(m.startDate)}</td>
+                <td>{formatCivilDate(m.endDate)}</td>
                 <td>Q {m.appliedPrice.toFixed(2)}</td>
                 <td>
                   <StatusPill

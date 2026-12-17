@@ -738,3 +738,13 @@ Modelo `CashMovement` (INCOME/EXPENSE) con motivo obligatorio ≥ 10 caracteres,
 ## Rediseño, fase 2 (17 de diciembre de 2026)
 
 `typecheck`, `lint`, `format:check` y `build` correctos. `test:integration -- --simple-ui`: 26 aprobadas (menú, barra inferior móvil, Inicio por rol, desbordes a 390 px y legibilidad en claro y oscuro con marcas blanca, amarilla y propia). Revisión visual por capturas de Inicio (dueño y recepción, escritorio y móvil, claro y oscuro). Las pruebas de móvil que abrían el menú con «Abrir menú» ahora usan «Más» de la barra inferior. No verificado: teléfono físico ni el resto de pantallas (fases 3 y 4).
+
+
+## Rediseño, fase 3 (17 de diciembre de 2026)
+
+`typecheck`, `lint` y `build` correctos; `test:integration -- --simple-ui`: 27 aprobadas con la fase 3 aplicada (incluye temas claro y oscuro, desbordes a 390 px y tablas del teléfono). Revisión visual por capturas de Ingreso, Clientes, Cobranza, Pagos, Nuevo cliente y Entrada en escritorio y teléfono, claro y oscuro. No revisado a ojo: perfil del cliente ni paneles laterales; sin teléfono físico.
+
+
+## Auditoría de vistas internas (17 de diciembre de 2026)
+
+Causa raíz: `Gym.primaryColor` era `#000000` y la marca personalizada pintaba de negro botones y enlaces; además `mensajes/*` y los formularios usaban marcado sin estilos del sistema. `typecheck`, `lint`, `format:check`, `build` y `npm test` (54) correctos; `test:integration -- --simple-ui`: 26 aprobadas (incluye contraste claro/oscuro de todas las rutas). Captura revisada de WhatsApp asistido en escritorio claro; la de teléfono oscuro cayó con el menú abierto y no es concluyente. No se revisó a ojo el resto de rutas tras esta auditoría.

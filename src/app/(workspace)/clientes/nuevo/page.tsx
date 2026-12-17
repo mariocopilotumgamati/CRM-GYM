@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatCivilDate } from "@/lib/format";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
@@ -59,7 +60,7 @@ export default async function NewCustomer({
           <p>
             {customer
               ? last
-                ? `Tiene ${last.planName} hasta ${last.endDate.toISOString().slice(0, 10)}.`
+                ? `Tiene ${last.planName} hasta ${formatCivilDate(last.endDate)}.`
                 : "No tiene una membresía vigente."
               : "Registra, elige el plan y cobra en una sola pantalla."}
           </p>

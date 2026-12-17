@@ -72,5 +72,8 @@ test("brand colour stays readable on light surfaces", () => {
   }
   assert.equal(brandVariables("#FFFF00")!["--accent"], `light-dark(${readableBrand("#FFFF00")}, #FFFF00)`);
   assert.equal(brandVariables("#2255AA")!["--accent"], "#2255AA");
+  // Negro y gris casi negro no tiñen la interfaz: se conserva el acento de la paleta.
+  for (const dark of ["#000000", "#111111", "#1A1A1A"]) assert.equal(brandVariables(dark), null, dark);
+  assert.notEqual(brandVariables("#0A2A66"), null);
   assert.equal(brandVariables(null), null);
 });

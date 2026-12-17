@@ -221,6 +221,8 @@ test("cobranza: clasifica vencidas, por vencer y por cobrar, y prepara el aviso 
   ).rows[0];
   expect(message).toMatchObject({ status: "PREPARED", customerId: overdue });
   expect(message.body).toContain("venció el");
+  await expect(page.locator(".wa-contact")).toContainText(/\+502 \d{4} \d{4}/);
+  await expect(page.getByRole("link", { name: "Ficha, QR y recibos" })).toHaveCSS("text-decoration-line", "none");
 });
 
 test("importar socios: vista previa, omite duplicados y errores, importa sin consentimiento ni membresías", async ({

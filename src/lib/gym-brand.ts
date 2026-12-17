@@ -64,6 +64,10 @@ export function brandVariables(color: string | null | undefined): Record<string,
   if (!color) return null;
   const light = readableBrand(color);
   if (!light) return null;
+  // Negro o gris casi negro: no aporta un tono y chocaría con la superficie bosque (botones y enlaces negros fuera de
+  // paleta). Se usa el acento de la paleta; el logo y el nombre del gimnasio siguen siendo suyos.
+  const rgb = channels(color);
+  if (Math.max(...rgb) < 90 && Math.max(...rgb) - Math.min(...rgb) < 32) return null;
   // Si el color ya se lee bien no se toca: el mismo valor en ambos temas.
   const both = (a: string, b: string) => (a.toUpperCase() === b.toUpperCase() ? b : `light-dark(${a}, ${b})`);
   return {
