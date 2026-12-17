@@ -763,3 +763,8 @@ Causa raíz: `Gym.primaryColor` era `#000000` y la marca personalizada pintaba d
 ## Teléfono: grupos plegables (17 de diciembre de 2026)
 
 `typecheck`, `lint`, `format:check` y `build` correctos; `test:integration -- --simple-ui`: 27 aprobadas (sin desbordes a 390 px ni tablas cortadas, claro y oscuro). Capturas a 390 px revisadas de Inicio, ficha del cliente, Configuración y lista de Clientes (Inicio pasó de unos 7500 px a unos 2300 px). No revisadas a ojo tras el cambio: Reportes, Vender, Productos ni modo oscuro; sin teléfono físico.
+
+
+## Inicio en teléfono, dos iteraciones (17 de diciembre de 2026)
+
+`typecheck`, `lint`, `format:check` y `build` correctos; `test:integration -- --simple-ui`: 28 aprobadas con la versión final. Capturas a 390 px de Inicio de dueño y de recepción, claro y oscuro, revisadas tras cada iteración. No probado en teléfono físico; la píldora «Abrir caja» solo navega a Caja.

@@ -58,7 +58,7 @@ export default async function DashboardPage({
       <div className="page-heading dashboard-heading">
         <div>
           <p className="eyebrow muted-eyebrow">
-            {formatDate(new Date(), { weekday: "long", day: "numeric", month: "short" })} · {session.gym.name}
+            {formatDate(new Date(), { weekday: "long", day: "numeric", month: "long" })}
           </p>
           <h1>
             {admin ? "Tu negocio" : "Tu turno"}
@@ -187,7 +187,23 @@ export default async function DashboardPage({
                 ]}
               />
             </Card>
-            {admin && (
+            {admin && snapshot.lowStockTotal === 0 && (
+              <Card className="low-stock-card is-clear">
+                <Link className="clear-row" href="/inventario">
+                  <span className="clear-icon" aria-hidden="true">
+                    <Package size={18} />
+                  </span>
+                  <span>
+                    <strong>Stock al día</strong>
+                    <small>
+                      {snapshot.products} {snapshot.products === 1 ? "producto" : "productos"} en catálogo, ninguno bajo
+                      el mínimo
+                    </small>
+                  </span>
+                </Link>
+              </Card>
+            )}
+            {admin && snapshot.lowStockTotal > 0 && (
               <Card className="low-stock-card">
                 <CardHeader>
                   <div>

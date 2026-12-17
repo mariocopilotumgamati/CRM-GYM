@@ -132,10 +132,14 @@ export function StaffHero({ visits, shiftOpen }: { visits: number; shiftOpen: bo
     <section className="hero-card home-hero" aria-label="Accesos de hoy">
       <div className="hero-top">
         <span className="hero-label">Accesos de hoy</span>
-        <span className="hero-pill">
+        <Link
+          href="/caja"
+          className="hero-pill"
+          aria-label={shiftOpen ? "Caja abierta. Ver caja" : "Caja cerrada. Abrir caja"}
+        >
           <span className={`hero-status${shiftOpen ? " is-on" : ""}`} aria-hidden="true" />
-          {shiftOpen ? "Caja abierta" : "Caja cerrada"}
-        </span>
+          {shiftOpen ? "Caja abierta" : "Abrir caja"}
+        </Link>
       </div>
       <div className="hero-main">
         <strong className="hero-figure">{visits}</strong>
