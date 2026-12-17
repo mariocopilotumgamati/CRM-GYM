@@ -758,3 +758,8 @@ Causa raíz: `Gym.primaryColor` era `#000000` y la marca personalizada pintaba d
 ## Ficha del cliente como tablero (17 de diciembre de 2026)
 
 `typecheck`, `lint`, `format:check` y `build` correctos; `test:integration -- --simple-ui`: 26 aprobadas (contraste claro/oscuro, desbordes a 390 px, flujos de QR, tarjeta, foto y WhatsApp en la ficha). Captura revisada en escritorio claro y oscuro con un cliente sin membresía; no se vio con membresía vigente, ni en teléfono real.
+
+
+## Teléfono: grupos plegables (17 de diciembre de 2026)
+
+`typecheck`, `lint`, `format:check` y `build` correctos; `test:integration -- --simple-ui`: 27 aprobadas (sin desbordes a 390 px ni tablas cortadas, claro y oscuro). Capturas a 390 px revisadas de Inicio, ficha del cliente, Configuración y lista de Clientes (Inicio pasó de unos 7500 px a unos 2300 px). No revisadas a ojo tras el cambio: Reportes, Vender, Productos ni modo oscuro; sin teléfono físico.

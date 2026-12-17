@@ -8973,3 +8973,114 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Teléfono: grupos plegables y mosaicos en lugar de una columna interminable.
+   ========================================================================== */
+.fold {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  overflow: hidden;
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary > span {
+  display: grid;
+  min-width: 0;
+}
+.fold > summary strong {
+  color: var(--text-strong);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.fold > summary small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.fold > summary svg {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+.fold[open] > summary svg {
+  transform: rotate(180deg);
+}
+.fold[open] > summary {
+  border-bottom: 1px solid var(--line-soft);
+}
+.fold-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.5rem;
+}
+.fold-body > .card,
+.fold-body .card {
+  box-shadow: none;
+}
+@media (max-width: 767px) {
+  .workspace .control-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+  .workspace .control-grid > a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.875rem;
+  }
+  .section-nav {
+    display: none;
+  }
+  .workspace .cust-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .workspace .cust-stats > div {
+    padding: 0.625rem 0.75rem;
+  }
+  .workspace .cust-stats dt {
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
+  .workspace .cust-stats dd {
+    font-size: 1rem;
+  }
+  .workspace .cust-hero {
+    padding: 1rem;
+  }
+  .workspace .cust-actions > * {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Tarjetas de clientes: acciones en una sola fila de mosaicos en vez de botones apilados. */
+  .workspace .customer-card .row-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr));
+    gap: 0.375rem;
+  }
+  .workspace .customer-card .row-actions > * {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.25rem;
+    font-size: 0.6875rem;
+  }
+}

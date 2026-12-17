@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { formatCivilDate, formatDateTime, formatPhone } from "@/lib/format";
+import { Fold } from "@/components/fold";
 import { Phone } from "lucide-react";
 import { Prisma } from "@/generated/prisma/client";
 import { buttonVariants } from "@/components/ui/button";
@@ -205,244 +206,252 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
             </div>
           )}
 
-          <div className="card record-card">
-            <h2>Historial de membresías</h2>
-            <DataTable label="Historial de membresías" stack>
-              <thead>
-                <tr>
-                  <th>Plan</th>
-                  <th>Inicio</th>
-                  <th>Último día</th>
-                  <th>Precio GTQ</th>
-                  <th>Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {customer.memberships.map((m) => (
-                  <tr key={m.id}>
-                    <td data-label="Plan">
-                      {m.planName}
-                      {m.promotion && <small className="record-help">Promoción: {m.promotion.name}</small>}
-                    </td>
-                    <td data-label="Inicio">{formatCivilDate(m.startDate)}</td>
-                    <td data-label="Último día">{formatCivilDate(m.endDate)}</td>
-                    <td data-label="Precio">Q {m.appliedPrice.toFixed(2)}</td>
-                    <td data-label="Estado">
-                      <StatusPill
-                        status={effectiveStatus(m.status, m.endDate)}
-                        label={membershipLabels[effectiveStatus(m.status, m.endDate)]}
-                      />
-                    </td>
+          <Fold title="Historial" hint="Membresías, visitas y actividad">
+            <div className="card record-card">
+              <h2>Historial de membresías</h2>
+              <DataTable label="Historial de membresías" stack>
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th>Inicio</th>
+                    <th>Último día</th>
+                    <th>Precio GTQ</th>
+                    <th>Estado</th>
                   </tr>
-                ))}
-              </tbody>
-            </DataTable>
-            {!customer.memberships.length && <p className="record-help">Todavía no hay membresías registradas.</p>}
-          </div>
+                </thead>
+                <tbody>
+                  {customer.memberships.map((m) => (
+                    <tr key={m.id}>
+                      <td data-label="Plan">
+                        {m.planName}
+                        {m.promotion && <small className="record-help">Promoción: {m.promotion.name}</small>}
+                      </td>
+                      <td data-label="Inicio">{formatCivilDate(m.startDate)}</td>
+                      <td data-label="Último día">{formatCivilDate(m.endDate)}</td>
+                      <td data-label="Precio">Q {m.appliedPrice.toFixed(2)}</td>
+                      <td data-label="Estado">
+                        <StatusPill
+                          status={effectiveStatus(m.status, m.endDate)}
+                          label={membershipLabels[effectiveStatus(m.status, m.endDate)]}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </DataTable>
+              {!customer.memberships.length && <p className="record-help">Todavía no hay membresías registradas.</p>}
+            </div>
 
-          <section className="card record-card">
-            <h2>Últimas visitas</h2>
-            <DataTable label="Últimas visitas" stack>
-              <thead>
-                <tr>
-                  <th>Fecha y hora</th>
-                  <th>Registró</th>
-                  <th>Ingreso</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visits.slice(0, 8).map((v) => (
-                  <tr key={v.id}>
-                    <td data-label="Fecha y hora">{formatDateTime(v.createdAt)}</td>
-                    <td data-label="Registró">{v.actor.name}</td>
-                    <td data-label="Ingreso">{v.isException ? `Excepción: ${v.reason}` : "Membresía vigente"}</td>
+            <section className="card record-card">
+              <h2>Últimas visitas</h2>
+              <DataTable label="Últimas visitas" stack>
+                <thead>
+                  <tr>
+                    <th>Fecha y hora</th>
+                    <th>Registró</th>
+                    <th>Ingreso</th>
                   </tr>
-                ))}
-              </tbody>
-            </DataTable>
-            {!visits.length && <p className="record-help">Sin visitas autorizadas registradas.</p>}
-          </section>
+                </thead>
+                <tbody>
+                  {visits.slice(0, 8).map((v) => (
+                    <tr key={v.id}>
+                      <td data-label="Fecha y hora">{formatDateTime(v.createdAt)}</td>
+                      <td data-label="Registró">{v.actor.name}</td>
+                      <td data-label="Ingreso">{v.isException ? `Excepción: ${v.reason}` : "Membresía vigente"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </DataTable>
+              {!visits.length && <p className="record-help">Sin visitas autorizadas registradas.</p>}
+            </section>
 
-          <section className="card record-card">
-            <h2>Actividad</h2>
-            <Timeline events={activity} />
-          </section>
+            <section className="card record-card">
+              <h2>Actividad</h2>
+              <Timeline events={activity} />
+            </section>
+          </Fold>
         </div>
         <div className="cust-col">
-          {customer.isActive &&
-            (share.ready ? (
-              <QrWhatsappShare
-                customerId={id}
-                name={share.name}
-                gym={ctx.gym.name}
-                phone={share.phone}
-                qrVersion={share.qrVersion}
-                validUntil={share.validUntil}
-                defaultKind={share.defaultKind}
-              />
-            ) : (
-              <section className="card record-card" id="whatsapp">
-                <h2>Enviar QR por WhatsApp</h2>
-                <p className="record-help">
-                  Para enviarlo hacen falta: consentimiento de comunicación, un número de WhatsApp válido y un QR
-                  emitido (falta: {share.missing.join(", ")}). Edítalo en «Datos del cliente».
-                </p>
-              </section>
-            ))}
+          <Fold title="Credencial y pagos" hint="QR, tarjeta, WhatsApp y cobros">
+            {customer.isActive &&
+              (share.ready ? (
+                <QrWhatsappShare
+                  customerId={id}
+                  name={share.name}
+                  gym={ctx.gym.name}
+                  phone={share.phone}
+                  qrVersion={share.qrVersion}
+                  validUntil={share.validUntil}
+                  defaultKind={share.defaultKind}
+                />
+              ) : (
+                <section className="card record-card" id="whatsapp">
+                  <h2>Enviar QR por WhatsApp</h2>
+                  <p className="record-help">
+                    Para enviarlo hacen falta: consentimiento de comunicación, un número de WhatsApp válido y un QR
+                    emitido (falta: {share.missing.join(", ")}). Edítalo en «Datos del cliente».
+                  </p>
+                </section>
+              ))}
 
-          {customer.isActive && (
-            <QrCard
-              id={id}
-              version={customer.qrVersion}
-              available={!!customer.qrToken}
-              admin={ctx.user.role === "ADMIN"}
-            />
-          )}
-          <QrWhatsappStatus ctx={ctx} customerId={id} />
-          {customer.isActive && (
-            <CardCredentialCard
-              id={id}
-              version={customer.cardVersion}
-              available={!!customer.cardTokenHash}
-              admin={ctx.user.role === "ADMIN"}
-            />
-          )}
-          {legacyModulesEnabled() && (
-            <MemberPortalAccountCard customerId={id} available={customer.isActive} account={portalAccount} />
-          )}
-
-          <section className="card record-card">
-            <h2>Preparar WhatsApp</h2>
-            {customer.isActive && customer.communicationConsent && customer.whatsapp ? (
-              <RecordForm
-                operation="message"
-                hidden={{ customerId: id, requestKey: randomUUID() }}
-                fields={[
-                  {
-                    name: "body",
-                    label: "Mensaje para revisar",
-                    type: "textarea",
-                    value: `Hola ${customer.firstName}, te saludamos de ${ctx.gym.name}.`,
-                    maxLength: 1000,
-                    required: true,
-                  },
-                ]}
-                submit="Preparar mensaje"
+            {customer.isActive && (
+              <QrCard
+                id={id}
+                version={customer.qrVersion}
+                available={!!customer.qrToken}
+                admin={ctx.user.role === "ADMIN"}
               />
-            ) : (
-              <p>Se requiere cliente activo, consentimiento y número WhatsApp registrado.</p>
             )}
-            <Link className="record-link" href="/mensajes">
-              Historial de preparaciones
-            </Link>
-          </section>
+            <QrWhatsappStatus ctx={ctx} customerId={id} />
+            {customer.isActive && (
+              <CardCredentialCard
+                id={id}
+                version={customer.cardVersion}
+                available={!!customer.cardTokenHash}
+                admin={ctx.user.role === "ADMIN"}
+              />
+            )}
+            {legacyModulesEnabled() && (
+              <MemberPortalAccountCard customerId={id} available={customer.isActive} account={portalAccount} />
+            )}
 
-          <section className="card record-card">
-            <h2>{ctx.user.role === "ADMIN" ? "Pagos recientes" : "Mis cobros recientes de este cliente"}</h2>
-            {payments.slice(0, 6).map((p) => (
-              <p key={p.id} className="record-help">
-                <Link className="record-link" href={`/pagos/${p.id}`}>
-                  Q {p.amount.toFixed(2)} ·{" "}
-                  {{ CONFIRMED: "Confirmado", PENDING: "Pendiente", REJECTED: "Rechazado" }[p.status]}
-                </Link>{" "}
-                · {p.createdAt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" })}
-              </p>
-            ))}
-            {!payments.length && <p className="record-help">Sin pagos para mostrar.</p>}
-            <Link className="record-link" href="/pagos">
-              Gestionar cobros
-            </Link>
-          </section>
+            <section className="card record-card">
+              <h2>Preparar WhatsApp</h2>
+              {customer.isActive && customer.communicationConsent && customer.whatsapp ? (
+                <RecordForm
+                  operation="message"
+                  hidden={{ customerId: id, requestKey: randomUUID() }}
+                  fields={[
+                    {
+                      name: "body",
+                      label: "Mensaje para revisar",
+                      type: "textarea",
+                      value: `Hola ${customer.firstName}, te saludamos de ${ctx.gym.name}.`,
+                      maxLength: 1000,
+                      required: true,
+                    },
+                  ]}
+                  submit="Preparar mensaje"
+                />
+              ) : (
+                <p>Se requiere cliente activo, consentimiento y número WhatsApp registrado.</p>
+              )}
+              <Link className="record-link" href="/mensajes">
+                Historial de preparaciones
+              </Link>
+            </section>
+
+            <section className="card record-card">
+              <h2>{ctx.user.role === "ADMIN" ? "Pagos recientes" : "Mis cobros recientes de este cliente"}</h2>
+              {payments.slice(0, 6).map((p) => (
+                <p key={p.id} className="record-help">
+                  <Link className="record-link" href={`/pagos/${p.id}`}>
+                    Q {p.amount.toFixed(2)} ·{" "}
+                    {{ CONFIRMED: "Confirmado", PENDING: "Pendiente", REJECTED: "Rechazado" }[p.status]}
+                  </Link>{" "}
+                  · {p.createdAt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" })}
+                </p>
+              ))}
+              {!payments.length && <p className="record-help">Sin pagos para mostrar.</p>}
+              <Link className="record-link" href="/pagos">
+                Gestionar cobros
+              </Link>
+            </section>
+          </Fold>
         </div>
       </div>
       <div className="cust-board cust-board-even">
         <div className="cust-col">
-          {customer.isActive ? (
-            <div className="card record-card">
-              <h2>Datos del cliente</h2>
-              <RecordForm
-                operation="customer"
-                hidden={{ id, version: String(customer.version) }}
-                fields={customerFields({
-                  firstName: customer.firstName,
-                  middleName: customer.middleName,
-                  lastName: customer.lastName,
-                  secondLastName: customer.secondLastName,
-                  phone: customer.phone,
-                  whatsapp: customer.whatsapp,
-                  notes: customer.notes,
-                  emergencyContactName: customer.emergencyContactName,
-                  emergencyContactPhone: customer.emergencyContactPhone,
-                  communicationConsent: customer.communicationConsent,
-                  birthDate: customer.birthDate?.toISOString().slice(0, 10) ?? "",
-                })}
-              />
-            </div>
-          ) : (
-            <p className="record-help">Cliente archivado. Su historial se conserva.</p>
-          )}
+          <Fold title="Datos del cliente" hint="Contacto, emergencia y consentimiento">
+            {customer.isActive ? (
+              <div className="card record-card">
+                <h2>Datos del cliente</h2>
+                <RecordForm
+                  operation="customer"
+                  hidden={{ id, version: String(customer.version) }}
+                  fields={customerFields({
+                    firstName: customer.firstName,
+                    middleName: customer.middleName,
+                    lastName: customer.lastName,
+                    secondLastName: customer.secondLastName,
+                    phone: customer.phone,
+                    whatsapp: customer.whatsapp,
+                    notes: customer.notes,
+                    emergencyContactName: customer.emergencyContactName,
+                    emergencyContactPhone: customer.emergencyContactPhone,
+                    communicationConsent: customer.communicationConsent,
+                    birthDate: customer.birthDate?.toISOString().slice(0, 10) ?? "",
+                  })}
+                />
+              </div>
+            ) : (
+              <p className="record-help">Cliente archivado. Su historial se conserva.</p>
+            )}
+          </Fold>
         </div>
         <div className="cust-col">
-          {customer.isActive && (
-            <section className="card record-card">
-              <h2>Observaciones</h2>
-              <InlineEdit
-                operation="customer"
-                name="notes"
-                label="notas del cliente"
-                value={customer.notes}
-                multiline
-                maxLength={2000}
-                hidden={{
-                  id,
-                  version: String(customer.version),
-                  firstName: customer.firstName,
-                  middleName: customer.middleName,
-                  lastName: customer.lastName,
-                  secondLastName: customer.secondLastName,
-                  phone: customer.phone,
-                  whatsapp: customer.whatsapp,
-                  birthDate: customer.birthDate?.toISOString().slice(0, 10) ?? "",
-                  emergencyContactName: customer.emergencyContactName,
-                  emergencyContactPhone: customer.emergencyContactPhone,
-                  ...(customer.communicationConsent ? { communicationConsent: "on" } : {}),
-                }}
-              >
-                {customer.notes.trim() ? (
-                  <RichText>{customer.notes}</RichText>
-                ) : (
-                  <span className="record-help">Sin observaciones. Admite Markdown.</span>
-                )}
-              </InlineEdit>
-            </section>
-          )}
-
-          <section className="card record-card">
-            <h2>Foto privada</h2>
-            {photo ? (
-              <Image
-                unoptimized
-                src={`/api/customers/${id}/photo?v=${photo.updatedAt.getTime()}`}
-                width={160}
-                height={160}
-                style={{ objectFit: "contain" }}
-                alt="Foto del cliente"
-              />
-            ) : (
-              <p>Sin foto.</p>
-            )}
+          <Fold title="Observaciones y foto" hint="Notas y foto privada">
             {customer.isActive && (
-              <RecordForm
-                operation="customer-photo"
-                hidden={{ id, version: String(customer.version) }}
-                fields={[
-                  { name: "photo", label: "Foto PNG o JPEG (máximo 2 MB)", type: "file" },
-                  { name: "remove", label: "Eliminar foto actual", type: "checkbox" },
-                ]}
-                submit="Guardar foto"
-              />
+              <section className="card record-card">
+                <h2>Observaciones</h2>
+                <InlineEdit
+                  operation="customer"
+                  name="notes"
+                  label="notas del cliente"
+                  value={customer.notes}
+                  multiline
+                  maxLength={2000}
+                  hidden={{
+                    id,
+                    version: String(customer.version),
+                    firstName: customer.firstName,
+                    middleName: customer.middleName,
+                    lastName: customer.lastName,
+                    secondLastName: customer.secondLastName,
+                    phone: customer.phone,
+                    whatsapp: customer.whatsapp,
+                    birthDate: customer.birthDate?.toISOString().slice(0, 10) ?? "",
+                    emergencyContactName: customer.emergencyContactName,
+                    emergencyContactPhone: customer.emergencyContactPhone,
+                    ...(customer.communicationConsent ? { communicationConsent: "on" } : {}),
+                  }}
+                >
+                  {customer.notes.trim() ? (
+                    <RichText>{customer.notes}</RichText>
+                  ) : (
+                    <span className="record-help">Sin observaciones. Admite Markdown.</span>
+                  )}
+                </InlineEdit>
+              </section>
             )}
-          </section>
+
+            <section className="card record-card">
+              <h2>Foto privada</h2>
+              {photo ? (
+                <Image
+                  unoptimized
+                  src={`/api/customers/${id}/photo?v=${photo.updatedAt.getTime()}`}
+                  width={160}
+                  height={160}
+                  style={{ objectFit: "contain" }}
+                  alt="Foto del cliente"
+                />
+              ) : (
+                <p>Sin foto.</p>
+              )}
+              {customer.isActive && (
+                <RecordForm
+                  operation="customer-photo"
+                  hidden={{ id, version: String(customer.version) }}
+                  fields={[
+                    { name: "photo", label: "Foto PNG o JPEG (máximo 2 MB)", type: "file" },
+                    { name: "remove", label: "Eliminar foto actual", type: "checkbox" },
+                  ]}
+                  submit="Guardar foto"
+                />
+              )}
+            </section>
+          </Fold>
         </div>
       </div>
       <details className="card cust-admin">
