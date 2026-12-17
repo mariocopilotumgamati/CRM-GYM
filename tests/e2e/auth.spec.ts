@@ -978,19 +978,17 @@ test("passkey registration login revocation and fallback", async ({ page, contex
   try {
     await login(page, "ADMIN");
     await page.goto("/cuenta");
-    await page.getByLabel("Nombre de la passkey").fill("Prueba virtual");
-    await page.getByLabel("Contraseña actual para registrar").fill(process.env.SEED_ADMIN_PASSWORD!);
-    await page.getByRole("button", { name: "Registrar passkey", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Revocar Prueba virtual" })).toBeVisible();
+    await page.getByLabel("Nombre del dispositivo").fill("Prueba virtual");
+    await page.getByLabel("Contraseña actual para activarlo").fill(process.env.SEED_ADMIN_PASSWORD!);
+    await page.getByRole("button", { name: "Activar rostro o huella en este dispositivo", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Quitar Prueba virtual" })).toBeVisible();
     await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
     await expect(page).toHaveURL(/\/login/);
-    await page.getByText("Acceder con passkey", { exact: true }).click();
-    await page.getByLabel("Gimnasio de la passkey").fill("master-gym");
-    await page.getByRole("button", { name: "Usar passkey", exact: true }).click();
+    await page.getByRole("button", { name: "Entrar con rostro o huella", exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard/);
     await page.goto("/cuenta");
-    await page.getByRole("button", { name: "Revocar Prueba virtual" }).click();
-    await expect(page.getByRole("button", { name: "Revocar Prueba virtual" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Quitar Prueba virtual" }).click();
+    await expect(page.getByRole("button", { name: "Quitar Prueba virtual" })).toHaveCount(0);
   } finally {
     await cdp.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId });
     await cdp.detach();

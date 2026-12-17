@@ -32,8 +32,10 @@ test("passkey ceremony expiry, one use, tenant and license enforcement", async (
   const { binding } = await startPasskey({ kind: "REGISTER", password, name: "Virtual" }, ctx);
   await assert.rejects(finishPasskey(binding, {}, { ...ctx, gym: { ...ctx.gym, id: "foreign" } }));
   await assert.rejects(finishPasskey(binding, {}, ctx));
-  const second = await startPasskey({ kind: "LOGIN", gymSlug: gym.slug });
-  await db.passkeyChallenge.updateMany({ where: { gymId: gym.id }, data: { expiresAt: new Date(0) } });
+  // Ingresar no declara gimnasio: el desafío nace sin él.
+  const second = await startPasskey({ kind: "LOGIN" }, undefined, "203.0.113.7");
+  assert.equal((await db.passkeyChallenge.findFirstOrThrow({ where: { userId: null } })).gymId, null);
+  await db.passkeyChallenge.updateMany({ where: { userId: null }, data: { expiresAt: new Date(0) } });
   await assert.rejects(finishPasskey(second.binding, {}));
   const id = randomBytes(32).toString("base64url");
   await db.passkey.create({
@@ -45,7 +47,9 @@ test("passkey ceremony expiry, one use, tenant and license enforcement", async (
   await db.gym.update({ where: { id: gym.id }, data: { licenseUntil: new Date(0) } });
   assert.equal(await resolveSessionToken(session.token), null);
   await assert.rejects(authenticate({ gymSlug: gym.slug, email: user.email, password }));
-  await assert.rejects(startPasskey({ kind: "LOGIN", gymSlug: gym.slug }));
+  // Más de 30 ceremonias por IP en la ventana se rechazan.
+  for (let i = 0; i < 30; i++) await startPasskey({ kind: "LOGIN" }, undefined, "203.0.113.9");
+  await assert.rejects(startPasskey({ kind: "LOGIN" }, undefined, "203.0.113.9"), { code: "RATE_LIMIT" });
   await db.gym.update({ where: { id: gym.id }, data: { licenseUntil: new Date(Date.now() + 60000) } });
   assert.ok(await resolveSessionToken(session.token));
   await db.gym.update({ where: { id: gym.id }, data: { isActive: false } });

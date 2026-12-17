@@ -3,10 +3,9 @@ import { redirect } from "next/navigation";
 import { ShieldCheck, UsersRound } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { LoginForm } from "@/components/login-form";
-import { PasskeyControls } from "@/components/passkey-controls";
+import { PasskeyLoginButton } from "@/components/passkey-controls";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getSession } from "@/lib/auth/session";
-import { legacyModulesEnabled } from "@/lib/features";
 import { PRODUCT_NAME } from "@/lib/product";
 
 export const metadata: Metadata = { title: "Iniciar sesión" };
@@ -51,12 +50,7 @@ export default async function LoginPage() {
             <p>Ingresa con tu cuenta para continuar.</p>
           </header>
           <LoginForm />
-          {legacyModulesEnabled() && (
-            <details>
-              <summary>Acceder con passkey</summary>
-              <PasskeyControls />
-            </details>
-          )}
+          <PasskeyLoginButton />
         </div>
       </section>
     </main>

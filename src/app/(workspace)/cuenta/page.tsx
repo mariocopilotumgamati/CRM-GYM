@@ -1,4 +1,3 @@
-import { legacyModulesEnabled } from "@/lib/features";
 import { ShieldCheck } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
 import { AccountSecurityForm } from "@/components/account-security-form";
@@ -30,7 +29,7 @@ export default async function Account() {
           recuperar tu acceso sin administrador ni correo externo.
         </p>
         <AccountSecurityForm />
-        {legacyModulesEnabled() && <PasskeyControls register keys={keys} />}
+        <PasskeyControls keys={keys} />
       </section>
     </>
   );

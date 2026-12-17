@@ -1,5 +1,11 @@
 # Pruebas
 
+## Ingreso con rostro o huella (passkeys) — 16 de diciembre de 2026
+
+- Passkeys fuera del grupo de módulos congelados; botón en el ingreso (solo si el navegador admite WebAuthn) y activación en Mi cuenta. El desafío de ingreso nace sin gimnasio (migración que vuelve opcional `PasskeyChallenge.gymId`) y la credencial identifica la cuenta. Límite por IP.
+- Pruebas: integración de passkeys (desafío sin gimnasio, un solo uso, límite por IP) y E2E con autenticador virtual (registro, ingreso con el botón, quitar). Se corrigieron tres E2E cuyo botón de ingreso coincidía con el nuevo y el color de marca sin envoltura cuando ya contrasta.
+- No verificado: un teléfono real con rostro o huella (el autenticador virtual no lo sustituye) ni la migración en Supabase.
+
 ## Respaldo de la base en la nube — 16 de diciembre de 2026
 
 - `backup:cloud` lee `BACKUP_DATABASE_URL` de `.env.backup` con TLS, respalda solo `public`, cifra y copia; restaurar sigue limitado a localhost. `schedule-backup.ps1 -Cloud` prepara la tarea diaria.

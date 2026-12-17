@@ -35,7 +35,7 @@ Relacionados: [[arquitectura]], [[roadmap]], [[pruebas]].
 - Permiso ADMIN en servicios: `assertAdmin(ctx, mensaje)` (`src/lib/auth/roles.ts`); las comprobaciones con condición adicional (QR, tarjeta, excepción de acceso) quedan explícitas en su servicio.
 - Comprobantes: `evidenceResponse` (`src/lib/evidence-response.ts`) aplica cabeceras privadas, adjunto y error genérico; cada ruta solo decide qué registro puede ver el usuario.
 - `todayGuatemala()` usa `Intl` con `America/Guatemala`; `WHATSAPP_CONFIG_JSON` se valida una vez por valor.
-- Módulos congelados (compilan, ocultos tras `ENABLE_LEGACY_MODULES`; sin cambios funcionales salvo seguridad): rutinas, clases, portal del socio, promociones y passkeys.
+- Módulos congelados (compilan, ocultos tras `ENABLE_LEGACY_MODULES`; sin cambios funcionales salvo seguridad): rutinas, clases, portal del socio y promociones (las passkeys se reactivaron el 16/12/2026).
 
 ## Concurrencia: pool y espera acotada del candado (14/12/2026)
 
@@ -49,7 +49,7 @@ Relacionados: [[arquitectura]], [[roadmap]], [[pruebas]].
 
 - Intentos de acceso y recuperación: contadores por cuenta+IP (5), por IP (30) y techo por cuenta (100) en 15 minutos, en `LoginAttempt` sin migración (solo cambian las claves). La IP solo se toma de un proxy de confianza (`VERCEL=1` o `TRUSTED_IP_HEADER`); sin ella se conserva el límite histórico de 5 por cuenta. Un acceso correcto libera los contadores de la cuenta, no el de la IP.
 - CSP por solicitud en `src/proxy.ts`: scripts solo con nonce y `'strict-dynamic'`; estilos con `'unsafe-inline'` porque React, Recharts y Sonner usan atributos `style`; `frame-ancestors 'none'`, `object-src 'none'`, `form-action 'self'`. HSTS de un año solo con `APP_URL` en HTTPS. Todas las páginas pasan a renderizarse por solicitud (ya lo eran salvo `/recuperar`).
-- Pendiente: el portal del socio y el acceso con passkey (módulos ocultos) siguen con su límite anterior por cuenta.
+- Pendiente: el portal del socio (módulo oculto) sigue con su límite anterior por cuenta. El ingreso con passkey se limita por IP (30 por 15 minutos; sin IP de confianza, 300 en total): sin la clave privada una ceremonia no se puede adivinar, el límite solo evita llenar la tabla de desafíos.
 
 ## Integración asistida y recuperación
 

@@ -33,7 +33,7 @@ test("clientes: tablero por estado, actividad, exportar y archivar la selección
     await page.goto("/login");
     await page.getByLabel("Correo electrónico").fill(process.env.SEED_ADMIN_EMAIL!);
     await page.getByLabel("Contraseña", { exact: true }).fill(process.env.SEED_ADMIN_PASSWORD!);
-    await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
+    await page.getByRole("button", { name: /^(Iniciar sesión|Ingresar|Entrar)$/ }).click();
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
     await page.goto(`/clientes?q=Tablero${suffix}`);
 

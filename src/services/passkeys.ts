@@ -24,27 +24,28 @@ function rp() {
   const origin = applicationOrigin();
   return { origin, id: new URL(origin).hostname };
 }
-export async function startPasskey(input: unknown, ctx?: AuthContext) {
+export async function startPasskey(input: unknown, ctx?: AuthContext, ip: string | null = null) {
   const d = z
     .object({
       kind: z.enum(["REGISTER", "LOGIN"]),
-      gymSlug: z.string().max(80).default(""),
       password: z.string().max(128).default(""),
       name: z.string().trim().min(1).max(80).default("Mi passkey"),
     })
     .parse(input);
   const db = getDb();
+  // Registrar pertenece a la sesión abierta. Ingresar no sabe aún quién es: la credencial lo dirá al terminar.
   const gym =
-    d.kind === "REGISTER" && ctx
-      ? await db.gym.findFirst({ where: { id: ctx.gym.id, isActive: true } })
-      : await db.gym.findFirst({ where: { slug: d.gymSlug, isActive: true } });
-  if (!gym || !gymAvailable(gym)) throw invalid();
-  if (!(await reserveLoginAttempt(digest(`passkey:${gym.id}:${ctx?.user.id ?? "login"}`))))
-    throw new AppError("RATE_LIMIT", "Espera 15 minutos antes de volver a intentar.", 429);
+    d.kind === "REGISTER" && ctx ? await db.gym.findFirst({ where: { id: ctx.gym.id, isActive: true } }) : null;
+  if (d.kind === "REGISTER" && (!gym || !gymAvailable(gym))) throw invalid();
+  // Una ceremonia sin la clave privada no se puede adivinar: el límite solo evita llenar la tabla de desafíos.
+  const limited = gym
+    ? await reserveLoginAttempt(digest(`passkey:${gym.id}:${ctx?.user.id}`))
+    : await reserveLoginAttempt(digest(`passkey-login:${ip ?? "any"}`), ip ? 30 : 300);
+  if (!limited) throw new AppError("RATE_LIMIT", "Espera 15 minutos antes de volver a intentar.", 429);
   const config = rp();
   let options;
   if (d.kind === "REGISTER") {
-    if (!ctx) throw invalid();
+    if (!ctx || !gym) throw invalid();
     const user = await db.user.findFirst({ where: { id: ctx.user.id, gymId: gym.id, isActive: true } });
     if (!user || !(await verifyPassword(d.password, user.passwordHash))) throw invalid();
     const keys = await db.passkey.findMany({ where: { userId: user.id, gymId: gym.id }, select: { id: true } });
@@ -64,7 +65,7 @@ export async function startPasskey(input: unknown, ctx?: AuthContext) {
   await db.passkeyChallenge.create({
     data: {
       id: digest(binding),
-      gymId: gym.id,
+      gymId: gym?.id ?? null,
       userId: d.kind === "REGISTER" ? ctx!.user.id : null,
       sessionId: d.kind === "REGISTER" ? ctx!.sessionId : null,
       challenge: options.challenge,
@@ -89,6 +90,7 @@ export async function finishPasskey(binding: string, response: unknown, ctx?: Au
   if (challenge.kind === "REGISTER") {
     if (
       !ctx ||
+      !challenge.gymId ||
       ctx.user.id !== challenge.userId ||
       ctx.gym.id !== challenge.gymId ||
       ctx.sessionId !== challenge.sessionId
@@ -144,7 +146,7 @@ export async function finishPasskey(binding: string, response: unknown, ctx?: Au
   }
   const r = response as AuthenticationResponseJSON;
   const key = await db.passkey.findFirst({
-    where: { id: z.string().max(2048).parse(r.id), gymId: challenge.gymId },
+    where: { id: z.string().max(2048).parse(r.id) },
     include: { user: { select: { isActive: true, gym: { select: { isActive: true, licenseUntil: true } } } } },
   });
   if (!key || !key.user.isActive || !gymAvailable(key.user.gym)) throw invalid();
@@ -182,7 +184,6 @@ export async function finishPasskey(binding: string, response: unknown, ctx?: Au
     await tx.auditLog.create({
       data: { gymId: key.gymId, actorId: key.userId, action: "PASSKEY_LOGIN", entity: "User", entityId: key.userId },
     });
-    await tx.loginAttempt.deleteMany({ where: { key: digest(`passkey:${key.gymId}:login`) } });
   });
   return { token: session.token, expiresAt };
 }

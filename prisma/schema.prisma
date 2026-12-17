@@ -657,14 +657,14 @@ model Passkey {
 }
 model PasskeyChallenge {
  id String @id @db.Char(64)
- gymId String
+ gymId String?
  userId String?
  sessionId String?
  challenge String @db.VarChar(128)
  kind String @db.VarChar(12)
  name String @default("") @db.VarChar(80)
  expiresAt DateTime @db.Timestamptz(3)
- gym Gym @relation(fields:[gymId],references:[id],onDelete:Cascade)
+ gym Gym? @relation(fields:[gymId],references:[id],onDelete:Cascade)
  @@index([expiresAt])
 }
 

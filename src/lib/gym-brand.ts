@@ -64,7 +64,8 @@ export function brandVariables(color: string | null | undefined): Record<string,
   if (!color) return null;
   const light = readableBrand(color);
   if (!light) return null;
-  const both = (a: string, b: string) => `light-dark(${a}, ${b})`;
+  // Si el color ya se lee bien no se toca: el mismo valor en ambos temas.
+  const both = (a: string, b: string) => (a.toUpperCase() === b.toUpperCase() ? b : `light-dark(${a}, ${b})`);
   return {
     "--accent": both(light, color),
     "--brand": both(light, color),

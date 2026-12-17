@@ -131,7 +131,7 @@ for (const role of ["ADMIN", "STAFF"] as const) {
     await page.reload();
     await page.getByLabel("Correo electrónico").fill(process.env[`SEED_${role}_EMAIL`]!);
     await page.getByLabel("Contraseña", { exact: true }).fill(process.env[`SEED_${role}_PASSWORD`]!);
-    await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
+    await page.getByRole("button", { name: /^(Iniciar sesión|Ingresar|Entrar)$/ }).click();
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
     for (const theme of ["light", "dark"]) {
       await page.evaluate((value) => localStorage.setItem("theme", value), theme);
@@ -208,7 +208,7 @@ test("marca propia oscura: el color de la marca se aclara en texto e iconos y no
     await page.goto("/login");
     await page.getByLabel("Correo electrónico").fill(process.env.SEED_ADMIN_EMAIL!);
     await page.getByLabel("Contraseña", { exact: true }).fill(process.env.SEED_ADMIN_PASSWORD!);
-    await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
+    await page.getByRole("button", { name: /^(Iniciar sesión|Ingresar|Entrar)$/ }).click();
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
     await page.evaluate(() => localStorage.setItem("theme", "dark"));
     for (const route of ["/configuracion", "/clientes", "/dashboard"]) {
@@ -236,7 +236,7 @@ test("marca blanca o clara: nada queda invisible al seleccionar o pasar el curso
     await page.goto("/login");
     await page.getByLabel("Correo electrónico").fill(process.env.SEED_ADMIN_EMAIL!);
     await page.getByLabel("Contraseña", { exact: true }).fill(process.env.SEED_ADMIN_PASSWORD!);
-    await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
+    await page.getByRole("button", { name: /^(Iniciar sesión|Ingresar|Entrar)$/ }).click();
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
     for (const [name, color] of [
       ["blanca", "#FFFFFF"],

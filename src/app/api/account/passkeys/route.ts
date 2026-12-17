@@ -1,12 +1,11 @@
-import { legacyModulesEnabled, MODULE_DISABLED } from "@/lib/features";
 import { cookies } from "next/headers";
 import { getSession, requireApiSession } from "@/lib/auth/session";
 import { assertSameOrigin, applicationOrigin } from "@/lib/security/origin";
+import { clientIp } from "@/lib/security/client-ip";
 import { SESSION_COOKIE } from "@/lib/auth/tokens";
 import { startPasskey, finishPasskey, revokePasskey } from "@/services/passkeys";
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "private, no-store" };
-  if (!legacyModulesEnabled()) return Response.json({ error: MODULE_DISABLED }, { status: 404, headers });
   try {
     assertSameOrigin(request.headers.get("origin"));
     const text = await request.text();
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
     };
     if (d.action === "start") {
       const ctx = d.kind === "REGISTER" ? await requireApiSession() : undefined;
-      const result = await startPasskey(d, ctx);
+      const result = await startPasskey(d, ctx, clientIp(request.headers));
       jar.set("passkey_ceremony", result.binding, cookie);
       return Response.json(result.options, { headers });
     }

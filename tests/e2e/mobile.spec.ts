@@ -39,7 +39,7 @@ async function login(page: Page, role: "ADMIN" | "STAFF") {
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(process.env[`SEED_${role}_EMAIL`]!);
   await page.getByLabel("Contraseña", { exact: true }).fill(process.env[`SEED_${role}_PASSWORD`]!);
-  await page.getByRole("button", { name: /Iniciar sesión|Ingresar|Entrar/ }).click();
+  await page.getByRole("button", { name: /^(Iniciar sesión|Ingresar|Entrar)$/ }).click();
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
 }
 

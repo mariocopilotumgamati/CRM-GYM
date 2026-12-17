@@ -123,7 +123,7 @@ Comprobaciones manuales:
 - [Flujos](docs/flujos-negocio.md), [decisiones](docs/decisiones-tecnicas.md), [roadmap](docs/roadmap.md), [pruebas](docs/pruebas.md).
 - [AGENTS.md](AGENTS.md) conserva las reglas de desarrollo para futuras fases.
 
-Las notas originales de Obsidian se conservan. No hay publicación web, integración externa, passkeys, reconocimiento facial ni emisión fiscal en esta entrega. La moneda es GTQ y la zona horaria es `America/Guatemala`.
+Las notas originales de Obsidian se conservan. No hay emisión fiscal en esta entrega. El ingreso con rostro o huella usa las passkeys del dispositivo (no hay reconocimiento facial propio). La moneda es GTQ y la zona horaria es `America/Guatemala`.
 
 ## Inventario y punto de venta
 

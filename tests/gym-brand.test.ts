@@ -71,5 +71,6 @@ test("brand colour stays readable on light surfaces", () => {
     assert.ok(contrastOnWhite(shade) >= 4.8, `${pale} -> ${shade}`);
   }
   assert.equal(brandVariables("#FFFF00")!["--accent"], `light-dark(${readableBrand("#FFFF00")}, #FFFF00)`);
+  assert.equal(brandVariables("#2255AA")!["--accent"], "#2255AA");
   assert.equal(brandVariables(null), null);
 });
