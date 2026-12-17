@@ -7674,3 +7674,67 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   opacity: 0.5;
   cursor: default;
 }
+
+/* Filtros de Reportes que se aplican solos: atenuar mientras llega el resultado. */
+.report-filters[data-pending] {
+  opacity: 0.65;
+  transition: opacity 0.15s;
+}
+.report-filters[data-pending] .report-filter-actions .button-primary::after {
+  content: "…";
+}
+
+/* Entrada: contador del día y búsqueda en vivo con registro de un toque. */
+.access-today {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--muted, #6b7280);
+}
+.access-today b {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.access-search {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.access-candidates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.access-candidates li + li .candidate-row {
+  border-top: 1px solid var(--line);
+}
+.access-candidates .candidate-row {
+  border-bottom: 0;
+  align-items: center;
+  min-height: 3.5rem;
+  cursor: pointer;
+}
+.access-candidates .candidate-row.is-active {
+  background: var(--soft);
+}
+.candidate-name {
+  display: grid;
+  gap: 0.1rem;
+}
+.candidate-state {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.candidate-state.is-ok {
+  color: light-dark(#0b875d, #34d399);
+}
+.candidate-state.is-none {
+  color: light-dark(#b45309, #fbbf24);
+}

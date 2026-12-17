@@ -1,32 +1,20 @@
 import { requireSession } from "@/lib/auth/session";
-import { DoorOpen, Search, ShieldAlert, UserCheck } from "lucide-react";
+import { DoorOpen, ShieldAlert, UserCheck } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { getDb } from "@/lib/db";
+import { todayGuatemala } from "@/lib/membership-rules";
 import { AccessConsole } from "@/components/access-console";
-import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
-export default async function AccessPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function AccessPage() {
   const ctx = await requireSession();
-  const q = ((await searchParams).q ?? "").trim().slice(0, 100);
   const db = getDb();
-  const [candidates, visits] = await Promise.all([
-    q
-      ? db.customer.findMany({
-          where: {
-            gymId: ctx.gym.id,
-            isActive: true,
-            OR: ["firstName", "lastName", "phone", "code"].map((key) => ({
-              [key]: { contains: q, mode: "insensitive" as const },
-            })),
-          },
-          select: { code: true, firstName: true, lastName: true },
-          orderBy: { lastName: "asc" },
-          take: 10,
-        })
-      : [],
+  const own = ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {};
+  const dayStart = new Date(`${todayGuatemala()}T00:00:00-06:00`);
+  const [todayCount, visits] = await Promise.all([
+    db.attendance.count({ where: { gymId: ctx.gym.id, createdAt: { gte: dayStart }, ...own } }),
     db.attendance.findMany({
-      where: { gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
+      where: { gymId: ctx.gym.id, ...own },
       include: { customer: { select: { firstName: true, lastName: true } }, actor: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
       take: 20,
@@ -39,25 +27,12 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
           <h1>Control de acceso</h1>
           <p>Validación de membresías y registro de asistencia</p>
         </div>
+        <p className="access-today" aria-label="Ingresos de hoy">
+          <b>{todayCount}</b>
+          <span>{todayCount === 1 ? "ingreso hoy" : "ingresos hoy"}</span>
+        </p>
       </div>
-      <form className="record-search" role="search">
-        <input
-          className="input"
-          name="q"
-          defaultValue={q}
-          maxLength={100}
-          placeholder="Nombre, teléfono o código"
-          aria-label="Buscar cliente para ingreso"
-        />
-        <Button>
-          <Search size={15} aria-hidden="true" /> Buscar cliente
-        </Button>
-      </form>
-      {q && !candidates.length && <p className="record-help">Sin clientes activos que coincidan.</p>}
-      <AccessConsole
-        admin={ctx.user.role === "ADMIN"}
-        candidates={candidates.map((c) => ({ code: c.code, name: `${c.firstName} ${c.lastName}` }))}
-      />
+      <AccessConsole admin={ctx.user.role === "ADMIN"} />
       <section className="card record-card">
         <h2>{ctx.user.role === "ADMIN" ? "Últimas 20 visitas" : "Mis últimas 20 visitas registradas"}</h2>
         <DataTable label="Visitas registradas" hidden={!visits.length}>

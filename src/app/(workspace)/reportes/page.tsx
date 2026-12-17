@@ -17,6 +17,8 @@ import { AppError } from "@/lib/errors";
 import { reportFilters, REPORT_PAGE_SIZE } from "@/lib/report-filters";
 import { getDb } from "@/lib/db";
 import { PrintButton } from "@/components/print-button";
+import { AutoFilterForm } from "@/components/auto-filter-form";
+import { delta } from "@/lib/trend";
 import { ReportsDashboardChart } from "@/components/reports-dashboard-chart-lazy";
 import { FinancialSummary } from "@/components/financial-summary";
 import { MetricCard, MetricRow } from "@/components/metric-card";
@@ -108,6 +110,12 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
   const rankedEmployees = [...data.employees].sort(
     (left, right) => Number(right.amount) - Number(left.amount) || left.name.localeCompare(right.name, "es"),
   );
+  // Comparación con el período anterior de la misma duración y filtros; sin base no hay porcentaje.
+  const versus = `vs ${displayDate(data.previous.from.toISOString().slice(0, 10))} – ${displayDate(data.previous.to.toISOString().slice(0, 10))}`;
+  const compare = (now: number, before: number) => {
+    const d = delta(now, before);
+    return d ? { ...d, versus, good: d.direction === "flat" ? null : d.direction === "up" } : undefined;
+  };
   const employeeMax = Math.max(0, ...rankedEmployees.map((employee) => Math.abs(Number(employee.amount))));
 
   return (
@@ -145,7 +153,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
       </div>
 
       <section className="card report-filter-card no-print" aria-label="Filtros de reportes">
-        <form method="get" action="/reportes" className="report-filters">
+        <AutoFilterForm action="/reportes" className="report-filters">
           <div className="report-filter-grid">
             <label>
               Desde
@@ -207,7 +215,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
               </button>
             </div>
           </div>
-        </form>
+        </AutoFilterForm>
       </section>
 
       <nav className="section-nav no-print" aria-label="Secciones del reporte">
@@ -233,6 +241,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           label="Ingresos netos"
           value={<>Q {data.total}</>}
           caption="Cobros confirmados menos reintegros"
+          change={compare(Number(data.total), Number(data.previous.total))}
         >
           <MetricRow label="Bruto" value={<>Q {data.gross}</>} />
           <MetricRow label="Reintegros" value={<>Q {data.refunds}</>} />
@@ -251,6 +260,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           icon={UsersRound}
           label="Asistencia"
           value={<>{data.visits} visitas</>}
+          change={compare(data.visits, data.previous.visits)}
           caption={<>{data.attended} clientes únicos atendidos · excepciones autorizadas incluidas</>}
         />
         <MetricCard

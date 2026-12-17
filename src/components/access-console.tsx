@@ -8,7 +8,13 @@ import { accessAction } from "@/app/(workspace)/acceso/actions";
 import type { AccessResult } from "@/lib/access";
 import { membershipLabels } from "@/lib/membership-rules";
 
-type Candidate = { code: string; name: string };
+type Candidate = {
+  code: string;
+  name: string;
+  status: "ACTIVE" | "NONE";
+  days: number | null;
+  hasPhoto: boolean;
+};
 /** Teléfono o tableta táctil: la cámara es el modo principal; en computadora, el lector USB. */
 const touchQuery = "(pointer: coarse) and (max-width: 900px)";
 const subscribeTouch = (notify: () => void) => {
@@ -17,7 +23,13 @@ const subscribeTouch = (notify: () => void) => {
   return () => media.removeEventListener("change", notify);
 };
 const isTouch = () => window.matchMedia(touchQuery).matches;
-export function AccessConsole({ admin, candidates }: { admin: boolean; candidates: Candidate[] }) {
+export function AccessConsole({ admin }: { admin: boolean }) {
+  const [query, setQuery] = useState("");
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [active, setActive] = useState(0);
+  const searchable = query.trim().length >= 2;
+  const shown = searchable ? candidates : [];
   const [value, setValue] = useState("");
   const [source, setSource] = useState<"QR" | "CARD" | "MANUAL">("QR");
   const [reason, setReason] = useState("");
@@ -52,6 +64,28 @@ export function AccessConsole({ admin, candidates }: { admin: boolean; candidate
   useEffect(() => {
     if (mobile && result) resultBox.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [mobile, result]);
+  // Búsqueda en vivo con pausa; una respuesta tardía no pisa a una más reciente (AbortController).
+  useEffect(() => {
+    const term = query.trim();
+    if (term.length < 2) return;
+    const abort = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setSearching(true);
+      try {
+        const response = await fetch(`/api/access/search?q=${encodeURIComponent(term)}`, { signal: abort.signal });
+        const body = (await response.json()) as { results?: Candidate[] };
+        setCandidates(response.ok ? (body.results ?? []) : []);
+        setActive(0);
+        setSearching(false);
+      } catch (cause) {
+        if ((cause as Error).name !== "AbortError") setSearching(false);
+      }
+    }, 250);
+    return () => {
+      window.clearTimeout(timer);
+      abort.abort();
+    };
+  }, [query]);
   useEffect(
     () => () => {
       generation.current++;
@@ -80,7 +114,13 @@ export function AccessConsole({ admin, candidates }: { admin: boolean; candidate
       });
       setResult(response.result);
       setError(response.error ?? "");
-      if (response.result) retry.current = null;
+      if (response.result) {
+        retry.current = null;
+        setQuery("");
+        setCandidates([]);
+        // Respuesta táctil breve: una vibración si pasó, dos si no.
+        navigator.vibrate?.(response.result.allowed ? 60 : [80, 60, 80]);
+      }
     } catch {
       setError("No se pudo confirmar la operación. Reintenta para comprobar si se guardó.");
     } finally {
@@ -163,6 +203,63 @@ export function AccessConsole({ admin, candidates }: { admin: boolean; candidate
     <div className="access-grid">
       <section className={`card record-card ${mobile ? "access-mobile" : ""}`}>
         <h2>Registrar ingreso</h2>
+        <div className="access-search" role="search">
+          <label className="form-field">
+            Buscar cliente (nombre, teléfono o código)
+            <input
+              className="input"
+              type="search"
+              value={query}
+              maxLength={100}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="Escribe para buscar y toca para registrar"
+              disabled={pending}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (!shown.length) return;
+                if (event.key === "ArrowDown") {
+                  event.preventDefault();
+                  setActive((index) => Math.min(index + 1, shown.length - 1));
+                } else if (event.key === "ArrowUp") {
+                  event.preventDefault();
+                  setActive((index) => Math.max(index - 1, 0));
+                } else if (event.key === "Enter") {
+                  event.preventDefault();
+                  void scan(shown[active].code, "MANUAL");
+                }
+              }}
+            />
+          </label>
+          {searchable && !searching && !shown.length && (
+            <p className="record-help">Sin clientes activos que coincidan.</p>
+          )}
+          {shown.length > 0 && (
+            <ul className="access-candidates" aria-label="Resultados de búsqueda">
+              {shown.map((candidate, index) => (
+                <li key={candidate.code}>
+                  <button
+                    type="button"
+                    className={`candidate-row${index === active ? " is-active" : ""}`}
+                    disabled={pending}
+                    onMouseEnter={() => setActive(index)}
+                    onClick={() => void scan(candidate.code, "MANUAL")}
+                  >
+                    <span className="candidate-name">
+                      {candidate.name}
+                      <small>{candidate.code}</small>
+                    </span>
+                    <span className={`candidate-state ${candidate.status === "ACTIVE" ? "is-ok" : "is-none"}`}>
+                      {candidate.status === "ACTIVE"
+                        ? `Vigente · ${candidate.days} ${candidate.days === 1 ? "día" : "días"}`
+                        : "Sin membresía vigente"}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         {mobile && (
           <>
             <p className="record-help">Apunta la cámara al código QR del socio. Se registra solo al leerlo.</p>
@@ -267,29 +364,6 @@ export function AccessConsole({ admin, candidates }: { admin: boolean; candidate
           <p className="form-error" role="alert">
             {error}
           </p>
-        )}
-        {candidates.length > 0 && (
-          <div>
-            <h3>Resultados de búsqueda</h3>
-            {candidates.map((candidate) => (
-              <button
-                key={candidate.code}
-                className="candidate-row"
-                disabled={pending}
-                onClick={() => {
-                  stopCamera();
-                  setValue(candidate.code);
-                  setSource("MANUAL");
-                  setResult(undefined);
-                  setError("");
-                  input.current?.focus();
-                }}
-              >
-                {candidate.name}
-                <small>{candidate.code}</small>
-              </button>
-            ))}
-          </div>
         )}
       </section>
       <section

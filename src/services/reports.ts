@@ -108,6 +108,10 @@ export async function getCommercialReport(ctx: AuthContext, from = todayGuatemal
   const { filters, employee } = scope;
   const gymId = ctx.gym.id;
   const m = reportMovements(gymId, range, filters.method, employee, filters.q);
+  // Período anterior de la misma duración, con los mismos filtros: base de la comparación de la pantalla.
+  const span = range.lt.getTime() - range.gte.getTime();
+  const before = { gte: new Date(range.gte.getTime() - span), lt: range.gte };
+  const mBefore = reportMovements(gymId, before, filters.method, employee, filters.q);
   const today = new Date(todayGuatemala());
   return getDb().$transaction(
     async (tx) => {
@@ -160,40 +164,54 @@ export async function getCommercialReport(ctx: AuthContext, from = todayGuatemal
           FROM m ORDER BY at DESC, id COLLATE "C"
          LIMIT ${REPORT_PAGE_SIZE} OFFSET ${(filters.page - 1) * REPORT_PAGE_SIZE}`);
 
+      const [beforeTotals] = await tx.$queryRaw<{ total: Prisma.Decimal; count: number }[]>(Prisma.sql`
+        WITH m AS (${mBefore}) SELECT COALESCE(sum(amount), 0) AS total, count(*)::int AS count FROM m`);
       const employeeFilter = employee ? Prisma.sql`AND "actorId" = ${employee}` : Prisma.empty;
-      const [attendance, [attended], pending, pendingSales, customers, active, expired, upcoming] = await Promise.all([
-        tx.$queryRaw<{ day: string; visits: number; customers: number }[]>(
-          Prisma.sql`SELECT to_char("createdAt" AT TIME ZONE 'America/Guatemala', 'YYYY-MM-DD') AS day, count(*)::int AS visits, count(DISTINCT "customerId")::int AS customers FROM "Attendance" WHERE "gymId" = ${gymId} AND "createdAt" >= ${range.gte.toISOString()}::timestamptz AND "createdAt" < ${range.lt.toISOString()}::timestamptz ${employeeFilter} GROUP BY day ORDER BY day`,
-        ),
-        tx.$queryRaw<{ count: number }[]>(
-          Prisma.sql`SELECT count(DISTINCT "customerId")::int AS count FROM "Attendance" WHERE "gymId" = ${gymId} AND "createdAt" >= ${range.gte.toISOString()}::timestamptz AND "createdAt" < ${range.lt.toISOString()}::timestamptz ${employeeFilter}`,
-        ),
-        tx.payment.count({ where: { ...scope.payment, status: "PENDING" } }),
-        tx.salePayment.count({ where: { ...scope.salePayment, status: "PENDING" } }),
-        own ? Promise.resolve(null) : tx.customer.count({ where: { gymId, createdAt: range } }),
-        tx.membership.count({
-          where: { gymId, status: "ACTIVE", startDate: { lte: today }, endDate: { gte: today } },
-        }),
-        tx.membership.count({
-          where: { gymId, OR: [{ status: "EXPIRED" }, { status: "ACTIVE", endDate: { lt: today } }] },
-        }),
-        tx.membership.findMany({
-          where: {
-            gymId,
-            status: "ACTIVE",
-            startDate: { lte: today },
-            endDate: { gte: today, lte: new Date(today.getTime() + 7 * 86400000) },
-          },
-          select: { id: true, endDate: true, customer: { select: { id: true, firstName: true, lastName: true } } },
-          orderBy: { endDate: "asc" },
-          take: 20,
-        }),
-      ]);
+      const [attendance, [attended], [beforeVisits], pending, pendingSales, customers, active, expired, upcoming] =
+        await Promise.all([
+          tx.$queryRaw<{ day: string; visits: number; customers: number }[]>(
+            Prisma.sql`SELECT to_char("createdAt" AT TIME ZONE 'America/Guatemala', 'YYYY-MM-DD') AS day, count(*)::int AS visits, count(DISTINCT "customerId")::int AS customers FROM "Attendance" WHERE "gymId" = ${gymId} AND "createdAt" >= ${range.gte.toISOString()}::timestamptz AND "createdAt" < ${range.lt.toISOString()}::timestamptz ${employeeFilter} GROUP BY day ORDER BY day`,
+          ),
+          tx.$queryRaw<{ count: number }[]>(
+            Prisma.sql`SELECT count(DISTINCT "customerId")::int AS count FROM "Attendance" WHERE "gymId" = ${gymId} AND "createdAt" >= ${range.gte.toISOString()}::timestamptz AND "createdAt" < ${range.lt.toISOString()}::timestamptz ${employeeFilter}`,
+          ),
+          tx.$queryRaw<{ count: number }[]>(
+            Prisma.sql`SELECT count(*)::int AS count FROM "Attendance" WHERE "gymId" = ${gymId} AND "createdAt" >= ${before.gte.toISOString()}::timestamptz AND "createdAt" < ${before.lt.toISOString()}::timestamptz ${employeeFilter}`,
+          ),
+          tx.payment.count({ where: { ...scope.payment, status: "PENDING" } }),
+          tx.salePayment.count({ where: { ...scope.salePayment, status: "PENDING" } }),
+          own ? Promise.resolve(null) : tx.customer.count({ where: { gymId, createdAt: range } }),
+          tx.membership.count({
+            where: { gymId, status: "ACTIVE", startDate: { lte: today }, endDate: { gte: today } },
+          }),
+          tx.membership.count({
+            where: { gymId, OR: [{ status: "EXPIRED" }, { status: "ACTIVE", endDate: { lt: today } }] },
+          }),
+          tx.membership.findMany({
+            where: {
+              gymId,
+              status: "ACTIVE",
+              startDate: { lte: today },
+              endDate: { gte: today, lte: new Date(today.getTime() + 7 * 86400000) },
+            },
+            select: { id: true, endDate: true, customer: { select: { id: true, firstName: true, lastName: true } } },
+            orderBy: { endDate: "asc" },
+            take: 20,
+          }),
+        ]);
 
       const money = (value: Prisma.Decimal) => new Prisma.Decimal(value).toFixed(2);
       return {
         attendance,
         attended: attended.count,
+        /** Período anterior de la misma duración y filtros: solo para comparar; sin base no se inventa un porcentaje. */
+        previous: {
+          from: before.gte,
+          to: new Date(before.lt.getTime() - 1),
+          total: new Prisma.Decimal(beforeTotals.total).toFixed(2),
+          movements: beforeTotals.count,
+          visits: beforeVisits.count,
+        },
         shifts: shifts.map((s) => ({ ...s, amount: money(s.amount) })),
         rowCount: totals.count,
         page: filters.page,

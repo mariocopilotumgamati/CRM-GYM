@@ -723,3 +723,8 @@ Seguir el apartado de verificación en `README.md` con ambas cuentas. Después d
 ## Bloque 1A: Entradas/salidas extra en caja (24 de noviembre de 2026)
 
 Modelo `CashMovement` (INCOME/EXPENSE) con motivo obligatorio ≥ 10 caracteres, responsable y aislamiento por gimnasio. Solo ADMIN puede registrar. Movimientos incluidos en el cálculo de efectivo esperado al cierre (`cashTotals`). UI con formulario select tipo/monto/motivo y tabla de movimientos del turno. Migración `20261124210456_cash_movements`. TypeScript, ESLint y build correctos.
+
+
+## Entrada en vivo y Reportes comparativos (17 de diciembre de 2026)
+
+`typecheck`, `lint` y `format:check` correctos. `test:integration -- --reports-only`: 7 aprobadas, incluida la comparación del período anterior contra pedir ese tramo por separado (filtros vacío, efectivo y empleado). `test:integration -- --simple-ui`: 25 aprobadas, con el nuevo `access-live.spec.ts` (búsqueda en vivo, Enter registra, contador y filtros automáticos de Reportes). No ejecutada la suite completa con módulos heredados; el lector de huella no existe aún y no se probó hardware.

@@ -336,12 +336,18 @@ test("reportes: filtros, atención, paginación y CSV por lotes", async (t) => {
     await compensatePayment(admin, compensation("MEMBERSHIP", voided, "VOID", "100.00"));
 
     const sorted = <T>(list: T[], key: (item: T) => string) => [...list].sort((a, b) => key(a).localeCompare(key(b)));
-    const normalize = (report: Awaited<ReturnType<typeof getCommercialReport>>) => ({
-      ...report,
-      shifts: sorted(report.shifts, (s) => s.id),
-      employees: sorted(report.employees, (e) => e.name),
-      products: sorted(report.products, (p) => p.name),
-    });
+    const normalize = (
+      input: Omit<Awaited<ReturnType<typeof getCommercialReport>>, "previous"> & { previous?: unknown },
+    ) => {
+      const report = { ...input };
+      delete report.previous; // solo existe en el reporte nuevo (comparación del período anterior)
+      return {
+        ...report,
+        shifts: sorted(report.shifts, (s) => s.id),
+        employees: sorted(report.employees, (e) => e.name),
+        products: sorted(report.products, (p) => p.name),
+      };
+    };
     const filters = [
       {},
       { method: "CASH" },
@@ -356,6 +362,15 @@ test("reportes: filtros, atención, paginación y CSV por lotes", async (t) => {
       { q: "_" },
       { page: 2 },
     ];
+    // El período anterior (misma duración) coincide con pedir ese tramo por separado, con los mismos filtros.
+    const yesterday = new Date(new Date(`${today}T00:00:00Z`).getTime() - 86400000).toISOString().slice(0, 10);
+    for (const input of [{}, { method: "CASH" }, { employee: desk.user.id }]) {
+      const now = await getCommercialReport(admin, today, today, input);
+      const before = await getCommercialReport(admin, yesterday, yesterday, input);
+      assert.equal(now.previous.total, before.total, JSON.stringify(input));
+      assert.equal(now.previous.movements, before.rowCount, JSON.stringify(input));
+      assert.equal(now.previous.visits, before.visits, JSON.stringify(input));
+    }
     const fresh = await getCommercialReport(admin, today, today);
     assert.equal(fresh.rowCount, 7);
     assert.equal(fresh.discounts, "20.00");

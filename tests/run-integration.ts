@@ -347,6 +347,7 @@ async function verify() {
         "tests/e2e/command-palette.spec.ts",
         "tests/e2e/directory-board.spec.ts",
         "tests/e2e/signin.spec.ts",
+        "tests/e2e/access-live.spec.ts",
       ],
       env,
     );
