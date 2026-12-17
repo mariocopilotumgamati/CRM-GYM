@@ -728,3 +728,13 @@ Modelo `CashMovement` (INCOME/EXPENSE) con motivo obligatorio ≥ 10 caracteres,
 ## Entrada en vivo y Reportes comparativos (17 de diciembre de 2026)
 
 `typecheck`, `lint` y `format:check` correctos. `test:integration -- --reports-only`: 7 aprobadas, incluida la comparación del período anterior contra pedir ese tramo por separado (filtros vacío, efectivo y empleado). `test:integration -- --simple-ui`: 25 aprobadas, con el nuevo `access-live.spec.ts` (búsqueda en vivo, Enter registra, contador y filtros automáticos de Reportes). No ejecutada la suite completa con módulos heredados; el lector de huella no existe aún y no se probó hardware.
+
+
+## Tablas en teléfono y fase 1 del rediseño (17 de diciembre de 2026)
+
+`format:check`, `typecheck` y `lint` correctos. `test:integration -- --simple-ui`: 26 aprobadas, con `mobile-tables.spec.ts` (390 px, claro y oscuro, 11 pantallas: ninguna tabla ni la página se desplaza de lado) y `theme.spec.ts` (legibilidad en ambos temas) sobre los nuevos tokens. Contrastes WCAG medidos por cálculo (tinta sobre lima 13,8; muted 5,2; arena 4,6). No verificado: revisión visual fina pantalla por pantalla (fases 2 a 4) ni dispositivo físico.
+
+
+## Rediseño, fase 2 (17 de diciembre de 2026)
+
+`typecheck`, `lint`, `format:check` y `build` correctos. `test:integration -- --simple-ui`: 26 aprobadas (menú, barra inferior móvil, Inicio por rol, desbordes a 390 px y legibilidad en claro y oscuro con marcas blanca, amarilla y propia). Revisión visual por capturas de Inicio (dueño y recepción, escritorio y móvil, claro y oscuro). Las pruebas de móvil que abrían el menú con «Abrir menú» ahora usan «Más» de la barra inferior. No verificado: teléfono físico ni el resto de pantallas (fases 3 y 4).

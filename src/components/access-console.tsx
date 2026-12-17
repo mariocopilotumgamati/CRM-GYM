@@ -213,7 +213,7 @@ export function AccessConsole({ admin }: { admin: boolean }) {
               maxLength={100}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Escribe para buscar y toca para registrar"
+              placeholder="Nombre, teléfono o código"
               disabled={pending}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {

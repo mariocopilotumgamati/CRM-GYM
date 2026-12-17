@@ -36,7 +36,7 @@ import { logoutAction } from "@/app/login/actions";
 type ShellUser = { name: string; email: string; role: "ADMIN" | "STAFF" };
 type NavItem = { label: string; icon: typeof LayoutDashboard; href: string };
 const quickNav: Record<"ADMIN" | "STAFF", string[]> = {
-  ADMIN: ["/dashboard", "/clientes", "/cobranza", "/pagos"],
+  ADMIN: ["/dashboard", "/clientes", "/inventario", "/cobranza"],
   STAFF: ["/dashboard", "/acceso", "/ventas", "/clientes"],
 };
 const navigation: Record<"ADMIN" | "STAFF", { caption: string; items: NavItem[] }[]> = {
@@ -152,6 +152,15 @@ export function WorkspaceShell({
     };
   }, [mobileOpen]);
 
+  const gymInitials =
+    gymName
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() || "GY";
+  const roleLabel = user.role === "ADMIN" ? "Dueño" : "Recepción";
   const initials = user.name
     .split(" ")
     .filter(Boolean)
@@ -190,7 +199,9 @@ export function WorkspaceShell({
           </button>
         </div>
         <div className="gym-selector">
-          <span className="gym-avatar">MG</span>
+          <span className="gym-avatar" aria-hidden="true">
+            {gymInitials}
+          </span>
           <span>
             <strong>{gymName}</strong>
             <small>Espacio del gimnasio</small>
@@ -255,7 +266,11 @@ export function WorkspaceShell({
             >
               <Menu size={21} />
             </Button>
-            <span className="breadcrumb-root">Mi gimnasio</span>
+            <span className="topbar-mobile-brand">
+              <Brand branding={branding} />
+              <span className="role-pill">{roleLabel}</span>
+            </span>
+            <span className="breadcrumb-root">{gymName}</span>
             <ChevronRight size={14} aria-hidden="true" />
             <span className="topbar-crumb">
               {pathname.startsWith("/clases")
@@ -302,7 +317,6 @@ export function WorkspaceShell({
           <CommandPalette pages={commandPages[user.role]} />
           <div className="topbar-right">
             <ThemeToggle />
-            <span className="environment-label">Entorno local</span>
             <span className="topbar-divider" />
             <span className="topbar-role">
               <ShieldCheck size={16} aria-hidden="true" />
@@ -335,7 +349,9 @@ export function WorkspaceShell({
                   className={`bottom-nav-item ${active ? "is-active" : ""}`}
                   aria-current={active ? "page" : undefined}
                 >
-                  <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
+                  <span className="tab-icon">
+                    <Icon size={21} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
                   <span>{item.label}</span>
                 </Link>
               );
@@ -348,7 +364,9 @@ export function WorkspaceShell({
             aria-expanded={mobileOpen}
             aria-controls="main-navigation"
           >
-            <Menu size={22} strokeWidth={1.75} aria-hidden="true" />
+            <span className="tab-icon">
+              <Menu size={21} strokeWidth={1.75} aria-hidden="true" />
+            </span>
             <span>Más</span>
           </button>
         </nav>

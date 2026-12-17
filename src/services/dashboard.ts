@@ -168,3 +168,33 @@ export async function getDashboardData(context: AuthContext) {
     ...operational,
   };
 }
+
+/**
+ * Cifras reales para la portada: visitas de hoy (STAFF solo las que registró), conteos del catálogo y los productos con
+ * existencia disponible igual o menor al mínimo. Todo filtrado por el gimnasio de la sesión.
+ */
+export async function getHomeSnapshot(context: AuthContext) {
+  const db = getDb();
+  const gymId = context.gym.id;
+  const own = context.user.role === "STAFF" ? { actorId: context.user.id } : {};
+  const dayStart = new Date(`${todayGuatemala()}T00:00:00-06:00`);
+  const [visitsToday, customers, plans, products, lowStock] = await Promise.all([
+    db.attendance.count({ where: { gymId, createdAt: { gte: dayStart }, ...own } }),
+    db.customer.count({ where: { gymId, isActive: true } }),
+    db.membershipPlan.count({ where: { gymId, isActive: true } }),
+    db.product.count({ where: { gymId, isActive: true } }),
+    db.$queryRaw<{ id: string; name: string; category: string; available: number; total: number }[]>`
+      SELECT id, name, category, (stock - "reservedStock")::int AS available, count(*) OVER ()::int AS total
+        FROM "Product"
+       WHERE "gymId" = ${gymId} AND "isActive" = true AND stock - "reservedStock" <= "minimumStock"
+       ORDER BY stock - "reservedStock", name LIMIT 4`,
+  ]);
+  return {
+    visitsToday,
+    customers,
+    plans,
+    products,
+    lowStock: lowStock.map(({ id, name, category, available }) => ({ id, name, category, available })),
+    lowStockTotal: lowStock[0]?.total ?? 0,
+  };
+}

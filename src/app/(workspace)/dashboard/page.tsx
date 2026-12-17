@@ -4,7 +4,6 @@ import Link from "next/link";
 import { HomeOverview } from "@/components/home-overview";
 import { getHomeOverview } from "@/services/home-overview";
 import {
-  CalendarDays,
   ScanLine,
   UserPlus,
   ShoppingCart,
@@ -15,9 +14,16 @@ import {
   HeartPulse,
   HandCoins,
   Phone,
+  BarChart3,
+  Activity,
+  CreditCard,
+  AlarmClock,
+  Receipt,
 } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
-import { getDashboardData } from "@/services/dashboard";
+import { getDashboardData, getHomeSnapshot } from "@/services/dashboard";
+import { AdminHero, GroupedList, QuickTiles, StaffHero, type Row } from "@/components/home-hero";
+import { MetricCard } from "@/components/metric-card";
 import { formatDate, formatTime } from "@/lib/format";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,7 +41,7 @@ export default async function DashboardPage({
 }) {
   const session = await requireSession();
   const params = await searchParams;
-  const data = await getDashboardData(session);
+  const [data, snapshot] = await Promise.all([getDashboardData(session), getHomeSnapshot(session)]);
   const today = todayGuatemala();
   const admin = session.user.role === "ADMIN";
   const overview = admin ? await getHomeOverview(session, params.month) : null;
@@ -50,63 +56,203 @@ export default async function DashboardPage({
       )}
       <div className="page-heading dashboard-heading">
         <div>
-          <p className="eyebrow muted-eyebrow">TU ESPACIO DE TRABAJO</p>
+          <p className="eyebrow muted-eyebrow">
+            {formatDate(new Date(), { weekday: "long", day: "numeric", month: "short" })} · {session.gym.name}
+          </p>
           <h1>
-            Vista general<span className="heading-dot">.</span>
+            {admin ? "Tu negocio" : "Tu turno"}
+            <span className="heading-dot">.</span>
           </h1>
-          <p>Hola, {session.user.name.split(" ")[0]}. ¿Qué bueno tenerte de vuelta!</p>
+          <p>
+            Hola, {session.user.name.split(" ")[0]}.{" "}
+            {admin ? "Así va tu gimnasio este mes." : "Gestiona la recepción y los pendientes."}
+          </p>
         </div>
-        <div className="date-label">
-          <CalendarDays size={17} />
-          <span>{formatDate(new Date(), { day: "numeric", month: "long", year: "numeric" })}</span>
+        <div className="heading-actions">
+          <Button asChild variant="outline">
+            <Link href="/clientes/nuevo">
+              <UserPlus size={16} aria-hidden="true" /> Nuevo cliente
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/acceso">
+              <ScanLine size={16} aria-hidden="true" /> Registrar entrada
+            </Link>
+          </Button>
         </div>
       </div>
 
       <div className="dashboard-flow">
         {admin && <SetupGuide gymId={session.gym.id} />}
 
-        {overview && <HomeOverview key={overview.month} data={overview} />}
-
-        {!admin && (
-          <div className="quick-actions reference-actions" aria-label="Acciones rápidas">
-            <Button asChild className="quick-action quick-action-primary">
-              <Link href="/acceso">
-                <ScanLine size={18} />
-                <span>
-                  <strong>Entrada</strong>
-                  <small>Escanear QR</small>
-                </span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="quick-action">
-              <Link href="/clientes/nuevo">
-                <UserPlus size={18} />
-                <span>
-                  <strong>Inscribir o renovar</strong>
-                  <small>Registrar y cobrar</small>
-                </span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="quick-action">
-              <Link href="/ventas">
-                <ShoppingCart size={18} />
-                <span>
-                  <strong>Vender</strong>
-                  <small>Productos</small>
-                </span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="quick-action">
-              <Link href="/cobranza">
-                <HandCoins size={18} />
-                <span>
-                  <strong>Cobranza</strong>
-                  <small>Vencidos y avisos</small>
-                </span>
-              </Link>
-            </Button>
+        <div className="home-lead">
+          {admin && overview && (
+            <div className="kpi-row" aria-label="Indicadores">
+              <MetricCard
+                icon={Activity}
+                tone="accent"
+                label="Ingresos del mes"
+                value={<>Q {overview.income}</>}
+                className="kpi-desktop"
+              />
+              <MetricCard
+                icon={UsersRound}
+                label="Clientes activos"
+                value={snapshot.customers}
+                caption={
+                  overview.newCustomers.length ? `+${overview.newCustomers.length} este mes` : "Sin altas este mes"
+                }
+              />
+              <MetricCard
+                icon={AlarmClock}
+                tone="warn"
+                label="Por renovar"
+                value={data.expiring.length}
+                caption="Próximos 7 días"
+              />
+              <MetricCard
+                icon={ScanLine}
+                label="Accesos de hoy"
+                value={snapshot.visitsToday}
+                caption="Entradas registradas"
+                className="kpi-desktop"
+              />
+            </div>
+          )}
+          <div className="home-lead-main">
+            {admin && overview ? (
+              <AdminHero data={overview} />
+            ) : (
+              <>
+                <StaffHero visits={snapshot.visitsToday} shiftOpen={!!data.openShift} />
+                <h2 className="home-section-title">Accesos rápidos</h2>
+                <QuickTiles
+                  tiles={[
+                    { href: "/clientes", label: "Clientes", icon: UsersRound },
+                    { href: "/ventas", label: "Vender", icon: ShoppingCart },
+                    { href: "/clientes/nuevo", label: "Inscribir", icon: UserPlus },
+                  ]}
+                />
+              </>
+            )}
           </div>
-        )}
+          <div className="home-lead-side">
+            <Card className="pending-card">
+              <CardHeader>
+                <div>
+                  <CardTitle>{admin ? "Pendientes" : "Pendientes del turno"}</CardTitle>
+                </div>
+                <Link className="store-link" href="/cobranza">
+                  Ver todo
+                </Link>
+              </CardHeader>
+              <GroupedList
+                empty="Sin pendientes por ahora."
+                rows={[
+                  ...data.expiring.slice(0, 3).map((membership): Row => {
+                    const end = membership.endDate.toISOString().slice(0, 10);
+                    const days = Math.round(
+                      (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000,
+                    );
+                    const expired = membership.status === "EXPIRED" || days < 0;
+                    return {
+                      href: `/clientes/${membership.customer.id}`,
+                      icon: CreditCard,
+                      tone: "sand",
+                      title: `${membership.customer.firstName} ${membership.customer.lastName}`,
+                      sub: `Renovación · ${membership.planName}`,
+                      pill: {
+                        text: expired
+                          ? "Vencido"
+                          : days === 0
+                            ? "Vence hoy"
+                            : `En ${days} ${days === 1 ? "día" : "días"}`,
+                        tone: expired ? "bad" : "warn",
+                      },
+                    };
+                  }),
+                  ...(data.pending
+                    ? [
+                        {
+                          href: admin ? "/pagos" : "/cobranza",
+                          icon: Receipt,
+                          tone: "sand",
+                          title: "Cobros por aprobar",
+                          sub: "Transferencias pendientes de revisión",
+                          pill: { text: String(data.pending), tone: "warn" },
+                        } satisfies Row,
+                      ]
+                    : []),
+                ]}
+              />
+            </Card>
+            {admin && (
+              <Card className="low-stock-card">
+                <CardHeader>
+                  <div>
+                    <CardTitle>Stock bajo</CardTitle>
+                    <CardDescription>{snapshot.products} productos en catálogo</CardDescription>
+                  </div>
+                  {snapshot.lowStockTotal > 0 && (
+                    <Pill tone="warn" dot={false}>
+                      {snapshot.lowStockTotal} {snapshot.lowStockTotal === 1 ? "alerta" : "alertas"}
+                    </Pill>
+                  )}
+                </CardHeader>
+                <GroupedList
+                  empty="Todo el inventario está por encima del mínimo."
+                  rows={snapshot.lowStock.map((product): Row => ({
+                    href: "/inventario",
+                    icon: Package,
+                    tone: "sage",
+                    title: product.name,
+                    sub: product.category,
+                    pill: { text: `${product.available} uds.`, tone: product.available <= 0 ? "bad" : "warn" },
+                  }))}
+                />
+                <Link className="store-link card-foot-link" href="/inventario">
+                  Ver inventario →
+                </Link>
+              </Card>
+            )}
+          </div>
+          {admin && (
+            <div className="home-lead-manage">
+              <h2 className="home-section-title">Gestión del negocio</h2>
+              <GroupedList
+                empty=""
+                rows={[
+                  {
+                    href: "/clientes",
+                    icon: UsersRound,
+                    title: "Clientes",
+                    sub: `${snapshot.customers} en el directorio`,
+                  },
+                  {
+                    href: "/inventario",
+                    icon: Package,
+                    tone: "sand",
+                    title: "Productos",
+                    sub: `${snapshot.products} en catálogo`,
+                    pill: snapshot.lowStockTotal
+                      ? { text: `${snapshot.lowStockTotal} con stock bajo`, tone: "warn" }
+                      : undefined,
+                  },
+                  {
+                    href: "/planes",
+                    icon: CreditCard,
+                    title: "Membresías",
+                    sub: `${snapshot.plans} planes disponibles`,
+                  },
+                  { href: "/cobranza", icon: HandCoins, title: "Cobranza", sub: "Vencidos y avisos" },
+                  { href: "/reportes", icon: BarChart3, title: "Reportes", sub: "Ingresos y asistencia" },
+                ]}
+              />
+            </div>
+          )}
+        </div>
+
+        {overview && <HomeOverview key={overview.month} data={overview} />}
 
         <Card className="expiring-card">
           <CardHeader>
@@ -120,7 +266,7 @@ export default async function DashboardPage({
           </CardHeader>
           {data.expiring.length ? (
             <div className="table-scroll">
-              <table className="data-table expiring-table">
+              <table className="data-table expiring-table stack-table">
                 <thead>
                   <tr>
                     <th scope="col">Nombre</th>
@@ -153,7 +299,7 @@ export default async function DashboardPage({
                             </small>
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Vencimiento">
                           <span className={`expiring-when${expired ? " is-expired" : ""}`}>
                             {expired
                               ? "Vencido"
@@ -162,8 +308,10 @@ export default async function DashboardPage({
                                 : `Vence en ${days} ${days === 1 ? "día" : "días"}`}
                           </span>
                         </td>
-                        <td className="money">Q {membership.appliedPrice.toFixed(2)}</td>
-                        <td>
+                        <td className="money" data-label="Precio del contrato">
+                          Q {membership.appliedPrice.toFixed(2)}
+                        </td>
+                        <td data-label="Contacto">
                           {membership.customer.whatsapp &&
                           membership.customer.communicationConsent &&
                           membership.customer.isActive ? (

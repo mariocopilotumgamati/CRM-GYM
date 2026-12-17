@@ -304,7 +304,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           <details className="report-data-details">
             <summary>Ver visitas diarias y clientes atendidos</summary>
             <p>Atendidos = clientes únicos con asistencia; no cuenta intentos denegados.</p>
-            <DataTable label="Visitas diarias" compact>
+            <DataTable label="Visitas diarias" compact stack>
               <thead>
                 <tr>
                   <th>Fecha Guatemala</th>
@@ -316,8 +316,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                 {data.attendance.map((day) => (
                   <tr key={day.day}>
                     <td>{day.day}</td>
-                    <td>{day.visits}</td>
-                    <td>{day.customers}</td>
+                    <td data-label="Visitas">{day.visits}</td>
+                    <td data-label="Clientes únicos">{day.customers}</td>
                   </tr>
                 ))}
               </tbody>

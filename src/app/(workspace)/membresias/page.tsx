@@ -33,7 +33,7 @@ export default async function Memberships() {
         Crea una solicitud desde el perfil del cliente. Permanecerá pendiente hasta confirmar su pago en el módulo
         Pagos.
       </p>
-      <DataTable label="Membresías" card hidden={!rows.length}>
+      <DataTable label="Membresías" card hidden={!rows.length} stack>
         <thead>
           <tr>
             <th>Cliente</th>
@@ -52,15 +52,15 @@ export default async function Memberships() {
                   {m.customer.firstName} {m.customer.lastName}
                 </Link>
               </td>
-              <td>
+              <td data-label="Plan">
                 {m.planName}
                 {m.promotion && <small className="record-help">Promoción: {m.promotion.name}</small>}
               </td>
-              <td>
+              <td data-label="Vigencia">
                 {m.startDate.toISOString().slice(0, 10)} — {m.endDate.toISOString().slice(0, 10)}
               </td>
-              <td>Q {m.appliedPrice.toFixed(2)}</td>
-              <td>
+              <td data-label="Precio (GTQ)">Q {m.appliedPrice.toFixed(2)}</td>
+              <td data-label="Estado">
                 <StatusPill
                   status={effectiveStatus(m.status, m.endDate)}
                   label={membershipLabels[effectiveStatus(m.status, m.endDate)]}

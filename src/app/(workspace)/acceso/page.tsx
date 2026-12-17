@@ -35,7 +35,7 @@ export default async function AccessPage() {
       <AccessConsole admin={ctx.user.role === "ADMIN"} />
       <section className="card record-card">
         <h2>{ctx.user.role === "ADMIN" ? "Últimas 20 visitas" : "Mis últimas 20 visitas registradas"}</h2>
-        <DataTable label="Visitas registradas" hidden={!visits.length}>
+        <DataTable label="Visitas registradas" hidden={!visits.length} stack>
           <thead>
             <tr>
               <th>Cliente</th>
@@ -52,9 +52,11 @@ export default async function AccessPage() {
                     {v.customer.firstName} {v.customer.lastName}
                   </strong>
                 </td>
-                <td>{v.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td>
-                <td>{v.actor.name}</td>
-                <td>
+                <td data-label="Fecha y hora">
+                  {v.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}
+                </td>
+                <td data-label="Registró">{v.actor.name}</td>
+                <td data-label="Tipo">
                   {v.isException ? (
                     <Pill tone="warn" dot={false}>
                       <ShieldAlert size={12} aria-hidden="true" /> Excepción auditada

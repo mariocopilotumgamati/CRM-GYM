@@ -142,7 +142,7 @@ test("STAFF cannot open ADMIN routes and mobile navigation remains usable", asyn
   await page.goto("/configuracion");
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("button", { name: "Abrir menú" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Más" })).toBeVisible();
   await expect(page.locator("#main-navigation")).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({
@@ -150,7 +150,7 @@ test("STAFF cannot open ADMIN routes and mobile navigation remains usable", asyn
     fullPage: true,
     animations: "disabled",
   });
-  await page.getByRole("button", { name: "Abrir menú" }).click();
+  await page.getByRole("button", { name: "Más" }).click();
   await expect(
     page.getByRole("navigation", { name: "Secciones" }).getByRole("link", { name: "Inicio", exact: true }),
   ).toBeVisible();
@@ -160,7 +160,7 @@ test("STAFF cannot open ADMIN routes and mobile navigation remains usable", asyn
     true,
   );
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Abrir menú" })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: "Más" })).toHaveAttribute("aria-expanded", "false");
 });
 
 test("member portal creates an account, changes the temporary password, records a routine and books a class", async ({
