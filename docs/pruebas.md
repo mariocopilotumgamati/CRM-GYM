@@ -748,3 +748,8 @@ Modelo `CashMovement` (INCOME/EXPENSE) con motivo obligatorio ≥ 10 caracteres,
 ## Auditoría de vistas internas (17 de diciembre de 2026)
 
 Causa raíz: `Gym.primaryColor` era `#000000` y la marca personalizada pintaba de negro botones y enlaces; además `mensajes/*` y los formularios usaban marcado sin estilos del sistema. `typecheck`, `lint`, `format:check`, `build` y `npm test` (54) correctos; `test:integration -- --simple-ui`: 26 aprobadas (incluye contraste claro/oscuro de todas las rutas). Captura revisada de WhatsApp asistido en escritorio claro; la de teléfono oscuro cayó con el menú abierto y no es concluyente. No se revisó a ojo el resto de rutas tras esta auditoría.
+
+
+## Rediseño, fase 4 (17 de diciembre de 2026)
+
+`typecheck`, `lint` y `format:check` correctos; `build` y `test:integration -- --simple-ui`: 26 aprobadas (contraste claro/oscuro de todas las rutas, desbordes a 390 px). Capturas revisadas en escritorio: Vender, Productos, Planes, Caja, Gastos, Empleados, Ajustes, WhatsApp Business oficial y Reportes. No revisado a ojo en teléfono ni con datos (caja abierta, ventas, reportes con movimientos); sin teléfono físico.

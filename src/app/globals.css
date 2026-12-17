@@ -8769,3 +8769,40 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   color: var(--muted);
   font-size: 0.8125rem;
 }
+
+/* ==========================================================================
+   Rediseño, fase 4: tarjetas de formulario y texto corrido unificados.
+   ========================================================================== */
+.workspace .record-card {
+  display: grid;
+  gap: 0.875rem;
+  max-width: 72rem;
+}
+.workspace .record-card > * {
+  margin-block: 0;
+}
+.workspace .record-card h1,
+.workspace .record-card h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+.workspace .record-card p {
+  color: var(--text-body);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.workspace .record-card .record-help,
+.workspace .record-card label > span:first-child {
+  color: var(--muted);
+}
+.workspace .record-row {
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-control);
+  background: var(--soft);
+}
+/* El botón de enviar de los formularios no lleva contorno lima: la superficie ya marca la acción. */
+.workspace .record-form > .button {
+  border-color: transparent;
+}

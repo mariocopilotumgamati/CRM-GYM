@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { requireRole } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { whatsappConfig } from "@/services/official-messages";
+import { Pill } from "@/components/status-pill";
+import { formatCivilDate, formatDateTime } from "@/lib/format";
 import { RecordForm } from "@/components/record-form";
 const labels: Record<string, string> = {
   QUEUED: "En cola, no enviado",
@@ -36,64 +38,67 @@ export default async function OfficialMessages() {
       })
     : [];
   return (
-    <section className="card record-card">
-      <h1>WhatsApp Business oficial</h1>
-      <p>
-        {process.env.WHATSAPP_SEND_ENABLED === "true"
-          ? "Procesamiento habilitado en la configuración del servidor."
-          : "Envíos reales deshabilitados. Encolar no significa enviar."}
-      </p>
-      <p>
-        Recordatorios automáticos:{" "}
-        {process.env.WHATSAPP_AUTOMATIC_REMINDERS_ENABLED === "true"
-          ? "habilitados por configuración privada"
-          : "deshabilitados"}
-        .
-      </p>
-      {config && customers.length ? (
-        <RecordForm
-          operation="official-message"
-          hidden={{ requestKey: randomUUID() }}
-          fields={[
-            {
-              name: "customerId",
-              label: "Cliente con consentimiento (primeros 100)",
-              options: customers.map((c) => ({ value: c.id, label: `${c.code} · ${c.firstName} ${c.lastName}` })),
-            },
-            {
-              name: "templateKey",
-              label: "Plantilla aprobada",
-              options: config.templates
-                .filter((t) => !t.header)
-                .map((t) => ({
-                  value: `${t.name}:${t.language}`,
-                  label: `${t.name} (${t.language}, ${t.parameters} parámetros)`,
-                })),
-            },
-            {
-              name: "parameters",
-              label: "Parámetros: uno por línea; vacío si no requiere",
-              type: "textarea",
-              maxLength: 5000,
-            },
-          ]}
-          submit="Encolar plantilla"
-        />
-      ) : (
-        <p>
-          Falta configurar credenciales privadas/plantillas aprobadas o registrar clientes con consentimiento. Consulta
-          docs/operacion-final.md.
-        </p>
-      )}
-      <h2>Últimos 50 trabajos</h2>
-      {messages.map((m) => (
-        <p key={m.id}>
-          {m.source === "MEMBERSHIP_REMINDER"
-            ? `Recordatorio de vencimiento (${m.reminderDate?.toISOString().slice(0, 10) ?? "fecha pendiente"})`
-            : m.template}{" "}
-          · {labels[m.status]} · {m.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}
-        </p>
-      ))}
-    </section>
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>WhatsApp Business oficial</h1>
+          <p>
+            {process.env.WHATSAPP_SEND_ENABLED === "true"
+              ? "Procesamiento habilitado en la configuración del servidor."
+              : "Envíos reales deshabilitados. Encolar no significa enviar."}
+          </p>
+        </div>
+        <Pill tone={process.env.WHATSAPP_AUTOMATIC_REMINDERS_ENABLED === "true" ? "ok" : "neutral"}>
+          Recordatorios automáticos{" "}
+          {process.env.WHATSAPP_AUTOMATIC_REMINDERS_ENABLED === "true" ? "habilitados" : "deshabilitados"}
+        </Pill>
+      </div>
+      <section className="card record-card">
+        {config && customers.length ? (
+          <RecordForm
+            operation="official-message"
+            hidden={{ requestKey: randomUUID() }}
+            fields={[
+              {
+                name: "customerId",
+                label: "Cliente con consentimiento (primeros 100)",
+                options: customers.map((c) => ({ value: c.id, label: `${c.code} · ${c.firstName} ${c.lastName}` })),
+              },
+              {
+                name: "templateKey",
+                label: "Plantilla aprobada",
+                options: config.templates
+                  .filter((t) => !t.header)
+                  .map((t) => ({
+                    value: `${t.name}:${t.language}`,
+                    label: `${t.name} (${t.language}, ${t.parameters} parámetros)`,
+                  })),
+              },
+              {
+                name: "parameters",
+                label: "Parámetros: uno por línea; vacío si no requiere",
+                type: "textarea",
+                maxLength: 5000,
+              },
+            ]}
+            submit="Encolar plantilla"
+          />
+        ) : (
+          <p>
+            Falta configurar credenciales privadas/plantillas aprobadas o registrar clientes con consentimiento.
+            Consulta docs/operacion-final.md.
+          </p>
+        )}
+        <h2>Últimos 50 trabajos</h2>
+        {messages.map((m) => (
+          <p key={m.id} className="record-row">
+            {m.source === "MEMBERSHIP_REMINDER"
+              ? `Recordatorio de vencimiento (${m.reminderDate ? formatCivilDate(m.reminderDate) : "fecha pendiente"})`
+              : m.template}{" "}
+            · {labels[m.status]} · {formatDateTime(m.createdAt)}
+          </p>
+        ))}
+      </section>
+    </>
   );
 }

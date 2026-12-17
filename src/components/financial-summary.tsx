@@ -4,6 +4,7 @@ import { AppError } from "@/lib/errors";
 import { Download, Receipt, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { MetricCard } from "@/components/metric-card";
 import { Pill } from "@/components/status-pill";
+import { formatCivilDate } from "@/lib/format";
 
 export async function FinancialSummary({
   ctx,
@@ -46,7 +47,7 @@ export async function FinancialSummary({
         </form>
       )}
       <p className="record-help">
-        {from} – {to} · Todo el gimnasio; solo se aplica el rango de fechas.
+        {formatCivilDate(from)} – {formatCivilDate(to)} · Todo el gimnasio; solo se aplica el rango de fechas.
       </p>
       <div className="metric-grid">
         <MetricCard
