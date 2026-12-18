@@ -1,9 +1,10 @@
 import { requireRole } from "@/lib/auth/session";
-import { Search, UserPlus, UsersRound } from "lucide-react";
+import { Pencil, Search, UserPlus, UsersRound } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { getDb } from "@/lib/db";
 import { RecordForm, type Field } from "@/components/record-form";
 import { Pill } from "@/components/status-pill";
+import { EditPanel } from "@/components/edit-panel";
 import { AutoFilterForm } from "@/components/auto-filter-form";
 const roles = [
   { value: "STAFF", label: "Recepción (STAFF)" },
@@ -44,18 +45,24 @@ export default async function Employees({ searchParams }: { searchParams: Promis
           <p>Cuentas del gimnasio. Al editar o restablecer contraseña se cierran las sesiones de esa cuenta.</p>
         </div>
       </div>
-      <details className="card record-card">
-        <summary className="plan-summary">
-          <UserPlus size={16} strokeWidth={1.75} aria-hidden="true" />
-          Nuevo empleado
-        </summary>
-        <RecordForm
-          operation="employee"
-          hidden={{ mode: "create" }}
-          fields={[...fields(), password]}
-          submit="Crear empleado"
-        />
-      </details>
+      <div className="page-actions">
+        <EditPanel
+          key={`new-${users.length}`}
+          label="Nuevo empleado"
+          title="Nuevo empleado"
+          description="Crea la cuenta y acuerda la contraseña de forma privada."
+          icon={<UserPlus size={16} aria-hidden="true" />}
+          variant="default"
+          size="default"
+        >
+          <RecordForm
+            operation="employee"
+            hidden={{ mode: "create" }}
+            fields={[...fields(), password]}
+            submit="Crear empleado"
+          />
+        </EditPanel>
+      </div>
       <AutoFilterForm action="/empleados" className="directory-bar" role="search">
         <div className="directory-search">
           <Search size={16} aria-hidden="true" />
@@ -73,39 +80,58 @@ export default async function Employees({ searchParams }: { searchParams: Promis
         Hasta 100 resultados por búsqueda. Las cuentas se desactivan; su historial se conserva. La recuperación es
         presencial mediante ADMIN, sin envío de contraseñas por correo.
       </p>
-      {users.map((u) => (
-        <details key={u.id} className="card record-card">
-          <summary className="plan-summary">
-            <span className="person-cell">
-              <i className="avatar avatar-0" aria-hidden="true">
-                {u.name.slice(0, 1).toUpperCase()}
-              </i>
-              <span>
-                <strong>{u.name}</strong>
-                <small className="record-help"> · {u.email}</small>
+      <div className="row-list">
+        {users.map((u) => (
+          <div key={u.id} className="row-item">
+            <div className="row-item-main">
+              <span className="person-cell">
+                <i className="avatar avatar-0" aria-hidden="true">
+                  {u.name.slice(0, 1).toUpperCase()}
+                </i>
+                <span>
+                  <strong>{u.name}</strong>
+                  <small className="record-help"> · {u.email}</small>
+                </span>
               </span>
-            </span>
-            <Pill tone={u.role === "ADMIN" ? "info" : "neutral"}>
-              {u.role === "ADMIN" ? "Administrador" : "Recepción"}
-            </Pill>
-            <Pill tone={u.isActive ? "ok" : "neutral"}>{u.isActive ? "Activo" : "Inactivo"}</Pill>
-          </summary>
-          <RecordForm
-            operation="employee"
-            hidden={{ mode: "edit", id: u.id, updatedAt: u.updatedAt.toISOString() }}
-            fields={[...fields(u), { name: "isActive", label: "Cuenta activa", type: "checkbox", checked: u.isActive }]}
-            submit="Guardar empleado"
-          />
-          <h2>Restablecer acceso</h2>
-          <p>Verifica la identidad del empleado y acuerda una contraseña nueva de forma privada.</p>
-          <RecordForm
-            operation="employee"
-            hidden={{ mode: "password", id: u.id, updatedAt: u.updatedAt.toISOString() }}
-            fields={[password]}
-            submit="Restablecer contraseña"
-          />
-        </details>
-      ))}
+            </div>
+            <div className="row-item-meta">
+              <Pill tone={u.role === "ADMIN" ? "info" : "neutral"}>
+                {u.role === "ADMIN" ? "Administrador" : "Recepción"}
+              </Pill>
+              <Pill tone={u.isActive ? "ok" : "neutral"}>{u.isActive ? "Activo" : "Inactivo"}</Pill>
+              <EditPanel
+                key={`${u.id}-${u.updatedAt.getTime()}`}
+                label="Editar"
+                title={`Editar a ${u.name}`}
+                description="Al guardar se cierran las sesiones de esta cuenta."
+                icon={<Pencil size={14} aria-hidden="true" />}
+              >
+                <RecordForm
+                  operation="employee"
+                  hidden={{ mode: "edit", id: u.id, updatedAt: u.updatedAt.toISOString() }}
+                  fields={[
+                    ...fields(u),
+                    { name: "isActive", label: "Cuenta activa", type: "checkbox", checked: u.isActive },
+                  ]}
+                  submit="Guardar empleado"
+                />
+                <section>
+                  <h3>Restablecer acceso</h3>
+                  <p className="record-help">
+                    Verifica la identidad del empleado y acuerda una contraseña nueva de forma privada.
+                  </p>
+                  <RecordForm
+                    operation="employee"
+                    hidden={{ mode: "password", id: u.id, updatedAt: u.updatedAt.toISOString() }}
+                    fields={[password]}
+                    submit="Restablecer contraseña"
+                  />
+                </section>
+              </EditPanel>
+            </div>
+          </div>
+        ))}
+      </div>
       {!users.length && (
         <EmptyState
           icon={UsersRound}

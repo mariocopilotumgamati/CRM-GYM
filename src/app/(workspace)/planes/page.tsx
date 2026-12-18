@@ -1,9 +1,11 @@
 import { requireRole } from "@/lib/auth/session";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, Pencil, Plus } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { RecordForm } from "@/components/record-form";
 import type { Field } from "@/components/record-form";
 import { Pill } from "@/components/status-pill";
+import { EditPanel } from "@/components/edit-panel";
+import { EmptyState } from "@/components/empty-state";
 const fields = (p?: {
   name: string;
   durationDays: number;
@@ -40,27 +42,56 @@ export default async function Plans() {
           <p>Define tus precios: diario (1 día), semanal (7), quincenal (15), mensual (30) o personalizado.</p>
         </div>
       </div>
-      <div className="card record-card">
-        <h2>Nuevo plan</h2>
-        <RecordForm operation="plan" fields={fields()} />
+      <div className="page-actions">
+        <EditPanel
+          key={`new-${plans.length}-${plans.at(-1)?.version ?? 0}`}
+          label="Nuevo plan"
+          title="Nuevo plan"
+          description="Define nombre, duración y precio. Los precios son en quetzales."
+          icon={<Plus size={16} aria-hidden="true" />}
+          variant="default"
+          size="default"
+        >
+          <RecordForm operation="plan" fields={fields()} submit="Crear plan" />
+        </EditPanel>
       </div>
-      {plans.map((p) => (
-        <details key={p.id} className="card record-card">
-          <summary className="plan-summary">
-            <strong>{p.name}</strong>
-            <span className="money">Q {p.price.toFixed(2)}</span>
-            <Pill tone="neutral" dot={false}>
-              <CalendarClock size={12} strokeWidth={1.75} aria-hidden="true" />
-              {p.durationDays} días
-            </Pill>
-            <Pill tone={p.isActive ? "ok" : "neutral"}>{p.isActive ? "Activo" : "Inactivo"}</Pill>
-          </summary>
-          <p className="record-help">
-            Los cambios aplican a nuevas solicitudes. El historial conserva el precio contratado.
-          </p>
-          <RecordForm operation="plan" hidden={{ id: p.id, version: String(p.version) }} fields={fields(p)} />
-        </details>
-      ))}
+      <div className="row-list">
+        {plans.map((p) => (
+          <div key={p.id} className="row-item">
+            <div className="row-item-main">
+              <strong>{p.name}</strong>
+              <small>
+                {p.durationDays} {p.durationDays === 1 ? "día" : "días"}
+              </small>
+            </div>
+            <div className="row-item-meta">
+              <span className="money">Q {p.price.toFixed(2)}</span>
+              <Pill tone={p.isActive ? "ok" : "neutral"}>{p.isActive ? "Activo" : "Inactivo"}</Pill>
+              <EditPanel
+                key={`${p.id}-${p.version}`}
+                label="Editar"
+                title={`Editar ${p.name}`}
+                description="Los cambios aplican a nuevas solicitudes. El historial conserva el precio contratado."
+                icon={<Pencil size={14} aria-hidden="true" />}
+              >
+                <RecordForm
+                  operation="plan"
+                  hidden={{ id: p.id, version: String(p.version) }}
+                  fields={fields(p)}
+                  submit="Guardar plan"
+                />
+              </EditPanel>
+            </div>
+          </div>
+        ))}
+      </div>
+      {!plans.length && (
+        <EmptyState
+          icon={CalendarClock}
+          title="Aún no hay planes"
+          hint="Crea tu primer plan con «Nuevo plan» para poder vender membresías."
+        />
+      )}
     </>
   );
 }

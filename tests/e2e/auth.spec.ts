@@ -348,10 +348,12 @@ test("cross-origin login POST cannot create a persisted session", async ({ page 
 test("ADMIN creates a plan; STAFF registers, edits and requests a pending membership", async ({ page }) => {
   await login(page, "ADMIN");
   await page.goto("/planes");
-  await page.getByLabel("Nombre del plan").fill("Mensual prueba");
-  await page.getByLabel("Precio en quetzales (ej. 150.00)").fill("150.25");
-  await page.getByRole("button", { name: "Guardar", exact: true }).click();
-  await expect(page.locator("summary")).toContainText("Mensual prueba");
+  await page.getByRole("button", { name: "Nuevo plan" }).click();
+  const planPanel = page.getByRole("dialog", { name: "Nuevo plan" });
+  await planPanel.getByLabel("Nombre del plan").fill("Mensual prueba");
+  await planPanel.getByLabel("Precio en quetzales (ej. 150.00)").fill("150.25");
+  await planPanel.getByRole("button", { name: "Crear plan" }).click();
+  await expect(page.locator(".row-item")).toContainText("Mensual prueba");
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
   await login(page, "STAFF");
   await page.goto("/planes");
@@ -1029,28 +1031,37 @@ test("ADMIN manages employees and STAFF cannot access the page", async ({ page }
     replacement = randomBytes(24).toString("hex");
   await login(page, "ADMIN");
   await page.goto("/empleados");
-  await page.getByText("Nuevo empleado", { exact: true }).click();
-  const create = page.locator("form").filter({ has: page.locator('input[name="mode"][value="create"]') });
+  await page.getByRole("button", { name: "Nuevo empleado" }).click();
+  const create = page
+    .getByRole("dialog", { name: "Nuevo empleado" })
+    .locator("form")
+    .filter({ has: page.locator('input[name="mode"][value="create"]') });
   await create.getByLabel("Nombre", { exact: true }).fill("Empleado de prueba");
   await create.getByLabel("Correo electrónico", { exact: true }).fill(email);
   await create.getByLabel("Nueva contraseña (12–128 caracteres)").fill(initial);
   await create.getByRole("button", { name: "Crear empleado" }).click();
-  const detail = page.locator("details").filter({ has: page.locator("summary", { hasText: email }) });
+  const detail = page.locator(".row-item", { hasText: email });
   await expect(detail).toBeVisible();
-  await detail.locator("summary").click();
-  const reset = detail.locator("form").filter({ has: page.locator('input[name="mode"][value="password"]') });
+  await detail.getByRole("button", { name: "Editar" }).click();
+  const reset = page
+    .getByRole("dialog", { name: /^Editar a / })
+    .locator("form")
+    .filter({ has: page.locator('input[name="mode"][value="password"]') });
   await reset.getByLabel("Nueva contraseña (12–128 caracteres)").fill(replacement);
   await reset.getByRole("button", { name: "Restablecer contraseña" }).click();
   await expect(page).toHaveURL(/\/empleados$/);
   await expect(detail).toBeVisible();
   // Esperar a la acción antes de volver a abrir el panel de edición.
   await expect(reset.locator('button[type="submit"]')).toBeEnabled();
-  if (!(await detail.locator("summary").evaluate((e) => (e.parentElement as HTMLDetailsElement).open)))
-    await detail.locator("summary").click();
-  const edit = detail.locator("form").filter({ has: page.locator('input[name="mode"][value="edit"]') });
+  if (!(await page.getByRole("dialog", { name: /^Editar a / }).isVisible()))
+    await detail.getByRole("button", { name: "Editar" }).click();
+  const edit = page
+    .getByRole("dialog", { name: /^Editar a / })
+    .locator("form")
+    .filter({ has: page.locator('input[name="mode"][value="edit"]') });
   await edit.getByLabel("Cuenta activa", { exact: true }).uncheck();
   await edit.getByRole("button", { name: "Guardar empleado" }).click();
-  await expect(detail.locator("summary")).toContainText("Inactivo");
+  await expect(detail).toContainText("Inactivo");
   expect((await db.query('SELECT "isActive" FROM "User" WHERE email=$1', [email])).rows[0].isActive).toBe(false);
   await page.screenshot({ path: path.resolve("test-results/employees.png"), fullPage: true });
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();

@@ -43,6 +43,7 @@ test("gym brand editor, private logo route and tenant session branding", async (
     expect((await anonymous.request.get("/api/gym/logo")).status()).toBe(401);
     await page.context().addCookies([a.cookie]);
     await page.goto("/configuracion");
+    await page.getByRole("button", { name: "Editar" }).first().click();
     const form = page.locator("form").filter({ has: page.locator('input[value="gym-brand"]') });
     const bytes = await sharp({ create: { width: 40, height: 40, channels: 3, background: "#2255aa" } })
       .png()
@@ -84,6 +85,7 @@ test("gym brand editor, private logo route and tenant session branding", async (
         });
       else await route.continue();
     });
+    await page.getByRole("button", { name: "Editar" }).first().click();
     await form.getByLabel("Nombre del gimnasio").fill("Must not persist");
     const rejected = page.waitForResponse(
       (response) => response.request().method() === "POST" && response.url().includes("/configuracion"),
@@ -97,6 +99,8 @@ test("gym brand editor, private logo route and tenant session branding", async (
     await expect
       .poll(() => page.locator(".sidebar").evaluate((el) => el.getBoundingClientRect().right))
       .toBeLessThanOrEqual(1);
+    await page.getByText("Marca y contactos").click();
+    await page.getByRole("button", { name: "Editar" }).first().click();
     await expect(form.getByLabel("Nombre del gimnasio")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: "test-results/browser/gym-brand-mobile.png", fullPage: true });

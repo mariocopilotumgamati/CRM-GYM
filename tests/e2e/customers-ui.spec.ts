@@ -113,6 +113,7 @@ test("clientes: búsqueda y filtros al instante, tarjetas, resumen lateral y alt
     (await db.query('SELECT notes, "firstName", phone, version FROM "Customer" WHERE id=$1', [`dir-a-${suffix}`]))
       .rows[0],
   ).toMatchObject({ notes: "Nota en línea **clave**", firstName: "Soon", phone: "55551234", version: 2 });
+  await page.getByRole("button", { name: "Editar", exact: true }).first().click();
   await page.locator(".md-field textarea").fill("**Importante** y lista\n- [ ] llamar");
   await page.getByRole("button", { name: "Vista previa" }).click();
   await expect(page.locator(".md-preview strong")).toHaveText("Importante");
@@ -316,13 +317,15 @@ test("contacto de emergencia se guarda sin borrarse al editar notas, y las lista
   );
   await login(page);
   await page.goto(`/clientes/${id}`);
-  await page.getByLabel("Contacto de emergencia (nombre)").fill("Rosa Madre");
-  await page.getByLabel("Contacto de emergencia (teléfono)").fill("5566-7788");
+  await page.getByRole("button", { name: "Editar" }).first().click();
+  const edit = page.getByRole("dialog", { name: "Editar datos del cliente" });
+  await edit.getByLabel("Contacto de emergencia (nombre)").fill("Rosa Madre");
+  await edit.getByLabel("Contacto de emergencia (teléfono)").fill("5566-7788");
   // Esperar la redirección del guardado: editar antes enviaría la versión anterior del cliente (bloqueo optimista).
   const saved = page.waitForResponse(
     (response) => response.request().method() === "POST" && response.url().includes(`/clientes/${id}`),
   );
-  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await edit.getByRole("button", { name: "Guardar", exact: true }).click();
   await saved;
   await page.waitForLoadState("networkidle");
   await expect
@@ -543,19 +546,19 @@ test("formulario completo: si el plan cambió, muestra el aviso de conflicto y r
   );
   await login(page);
   await page.goto("/planes");
-  const card = page.locator("details", { hasText: name });
-  await card.locator("summary").click();
+  await page.locator(".row-item", { hasText: name }).getByRole("button", { name: "Editar" }).click();
+  const card = page.getByRole("dialog", { name: `Editar ${name}` });
   await card.getByLabel("Nombre del plan").fill(`${name} editado`);
   // Otro guardado cambia la versión mientras el formulario sigue abierto.
   await db.query('UPDATE "MembershipPlan" SET price=150, version=version+1 WHERE id=$1', [planId]);
-  await card.getByRole("button", { name: "Guardar", exact: true }).click();
+  await card.getByRole("button", { name: "Guardar plan" }).click();
   const notice = page.getByRole("alert").filter({ hasText: "Este registro cambió mientras lo llenabas." });
   await expect(notice).toBeVisible();
   expect(
     (await db.query('SELECT name, price::text AS price FROM "MembershipPlan" WHERE id=$1', [planId])).rows[0],
   ).toEqual({ name, price: "150.00" });
   await page.getByRole("button", { name: "Recargar la página" }).click();
-  await expect(page.locator("details", { hasText: name }).locator(".money")).toHaveText("Q 150.00");
+  await expect(page.locator(".row-item", { hasText: name }).locator(".money")).toHaveText("Q 150.00");
   await expect(page.getByRole("alert").filter({ hasText: "cambió mientras" })).toHaveCount(0);
 });
 
@@ -586,4 +589,40 @@ test("archivar pide confirmación en un diálogo y avisa al guardar", async ({ p
   await page.getByRole("button", { name: "Archivar cliente" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Archivar cliente" }).click();
   await expect(page.getByText("Socio archivado")).toBeVisible({ timeout: 10000 });
+});
+
+test("planes y ficha: lista compacta con panel de edición que se cierra al guardar", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  const name = `Plan panel ${suffix}`;
+  const id = `pnl-${suffix}`;
+  await db.query(
+    'INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,1,now())',
+    [id, gym, `MG-PNL${suffix}`.toUpperCase(), "Panel", `Ficha${suffix}`, "55558888", randomUUID().replaceAll("-", "")],
+  );
+  try {
+    await login(page);
+    await page.goto("/planes");
+    await expect(page.getByRole("dialog", { name: "Nuevo plan" })).toBeHidden();
+    await page.getByRole("button", { name: "Nuevo plan" }).click();
+    const panel = page.getByRole("dialog", { name: "Nuevo plan" });
+    await expect(panel).toBeVisible();
+    await panel.getByLabel("Nombre del plan").fill(name);
+    await panel.getByLabel("Precio en quetzales (ej. 150.00)").fill("99.50");
+    await panel.getByRole("button", { name: "Crear plan" }).click();
+    await expect(page.getByText("Plan guardado")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(".row-item", { hasText: name }).locator(".money")).toHaveText("Q 99.50");
+    await expect(page.getByRole("dialog", { name: "Nuevo plan" })).toBeHidden();
+
+    await page.goto(`/clientes/${id}`);
+    await expect(page.locator(".data-list").getByText("5555 8888")).toBeVisible();
+    await expect(page.getByLabel("Primer nombre", { exact: true })).toBeHidden();
+    await page.getByRole("button", { name: "Editar" }).first().click();
+    await expect(page.getByRole("dialog", { name: "Editar datos del cliente" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Editar datos del cliente" })).toBeHidden();
+    await page.getByRole("button", { name: "Solicitud sin cobro" }).click();
+    await expect(page.getByRole("dialog", { name: "Solicitar membresía o renovación" })).toBeVisible();
+  } finally {
+    await db.query('DELETE FROM "MembershipPlan" WHERE "gymId"=$1 AND name=$2', [gym, name]);
+  }
 });

@@ -778,3 +778,8 @@ Causa raíz: `Gym.primaryColor` era `#000000` y la marca personalizada pintaba d
 ## Ingreso con rostro o huella, mejoras (18 de diciembre de 2026)
 
 `typecheck`, `lint` y `build` correctos; `test:integration -- --simple-ui`: 28 aprobadas, incluida la prueba del orden en el ingreso y del aviso en Inicio. No se probó una activación real con rostro o huella (requiere un dispositivo con biometría), ni la migración `20261216000100_passkey_login_without_gym` en Supabase, que sigue pendiente.
+
+
+## Pulido de frontend, fase B (18 de diciembre de 2026)
+
+`typecheck`, `lint` y `build` correctos; `test:integration -- --simple-ui`: 29 aprobadas, incluida la prueba nueva de planes (crear en panel, aviso «Plan guardado», panel que se cierra) y de la ficha (datos en lectura, panel de edición, Escape, «Solicitud sin cobro»). Se actualizaron las pruebas que usaban los formularios abiertos (plan en conflicto, emergencia y notas, marca). No se revisaron capturas del panel en escritorio ni teléfono; las suites históricas de `auth.spec` y `gym-brand.spec` se ajustaron pero no se ejecutaron (fuera de `--simple-ui`).

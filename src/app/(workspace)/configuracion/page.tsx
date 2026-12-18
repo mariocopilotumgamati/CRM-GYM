@@ -19,10 +19,12 @@ import {
   Tags,
   UsersRound,
   Wallet,
+  Pencil,
 } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
 import { getDashboardData } from "@/services/dashboard";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatPhone } from "@/lib/format";
+import { EditPanel } from "@/components/edit-panel";
 import { Fold } from "@/components/fold";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pill } from "@/components/status-pill";
@@ -210,50 +212,93 @@ export default async function SettingsPage() {
       </Fold>
       <Fold title="Marca y contactos" hint="Logo, color y WhatsApp">
         <section className="card record-card">
-          <h2>Marca del gimnasio</h2>
+          <div className="card-head-row">
+            <h2>Marca del gimnasio</h2>
+            <EditPanel
+              key={`brand-${branding.version}`}
+              label="Editar"
+              title="Marca del gimnasio"
+              description="Nombre, logo privado y color principal. PNG, JPG o WebP, máximo 512 KB."
+              icon={<Pencil size={14} aria-hidden="true" />}
+            >
+              <RecordForm
+                operation="gym-brand"
+                hidden={{ version: String(branding.version), requestKey: randomUUID() }}
+                fields={[
+                  { name: "name", label: "Nombre del gimnasio", value: branding.name, required: true, maxLength: 120 },
+                  {
+                    name: "primaryColor",
+                    label: "Color principal",
+                    type: "color",
+                    value: branding.primaryColor ?? "#365432",
+                    required: true,
+                  },
+                  { name: "removeLogo", label: "Quitar logo actual", type: "checkbox" },
+                ]}
+              >
+                <label className="form-field">
+                  <span>Logo del gimnasio</span>
+                  <input className="input" type="file" name="logo" accept="image/png,image/jpeg,image/webp" />
+                </label>
+              </RecordForm>
+            </EditPanel>
+          </div>
           <Brand branding={branding} />
-          <p>Nombre, logo privado y color principal de este gimnasio. PNG, JPG o WebP, máximo 512 KB.</p>
-          <RecordForm
-            key={branding.version}
-            operation="gym-brand"
-            hidden={{ version: String(branding.version), requestKey: randomUUID() }}
-            fields={[
-              { name: "name", label: "Nombre del gimnasio", value: branding.name, required: true, maxLength: 120 },
-              {
-                name: "primaryColor",
-                label: "Color principal",
-                type: "color",
-                value: branding.primaryColor ?? "#E11D48",
-                required: true,
-              },
-              { name: "removeLogo", label: "Quitar logo actual", type: "checkbox" },
-            ]}
-          >
-            <label className="form-field">
-              <span>Logo del gimnasio</span>
-              <input className="input" type="file" name="logo" accept="image/png,image/jpeg,image/webp" />
-            </label>
-          </RecordForm>
+          <dl className="data-list">
+            <div>
+              <dt>Nombre</dt>
+              <dd>{branding.name}</dd>
+            </div>
+            <div>
+              <dt>Color principal</dt>
+              <dd>
+                {branding.primaryColor ? (
+                  <span className="color-chip">
+                    <i style={{ background: branding.primaryColor }} aria-hidden="true" />
+                    {branding.primaryColor.toUpperCase()}
+                  </span>
+                ) : (
+                  "Verde por defecto"
+                )}
+              </dd>
+            </div>
+          </dl>
         </section>
         <section className="card record-card">
-          <h2>Contactos WhatsApp</h2>
-          <p>
-            Números locales de 8 dígitos usan +502. Para otros países incluye código internacional. No conecta ni envía
-            mensajes automáticamente.
-          </p>
-          <RecordForm
-            operation="contacts"
-            hidden={{ version: String(contacts.contactVersion) }}
-            fields={[
-              { name: "whatsapp", label: "WhatsApp del gimnasio", value: contacts.whatsapp, maxLength: 20 },
-              {
-                name: "adminWhatsapp",
-                label: "WhatsApp del administrador",
-                value: contacts.adminWhatsapp,
-                maxLength: 20,
-              },
-            ]}
-          />
+          <div className="card-head-row">
+            <h2>Contactos WhatsApp</h2>
+            <EditPanel
+              key={`contacts-${contacts.contactVersion}`}
+              label="Editar"
+              title="Contactos de WhatsApp"
+              description="Números locales de 8 dígitos usan +502. Para otros países incluye el código internacional. No conecta ni envía mensajes automáticamente."
+              icon={<Pencil size={14} aria-hidden="true" />}
+            >
+              <RecordForm
+                operation="contacts"
+                hidden={{ version: String(contacts.contactVersion) }}
+                fields={[
+                  { name: "whatsapp", label: "WhatsApp del gimnasio", value: contacts.whatsapp, maxLength: 20 },
+                  {
+                    name: "adminWhatsapp",
+                    label: "WhatsApp del administrador",
+                    value: contacts.adminWhatsapp,
+                    maxLength: 20,
+                  },
+                ]}
+              />
+            </EditPanel>
+          </div>
+          <dl className="data-list">
+            <div>
+              <dt>Del gimnasio</dt>
+              <dd>{contacts.whatsapp ? formatPhone(contacts.whatsapp) : "Sin configurar"}</dd>
+            </div>
+            <div>
+              <dt>Del administrador</dt>
+              <dd>{contacts.adminWhatsapp ? formatPhone(contacts.adminWhatsapp) : "Sin configurar"}</dd>
+            </div>
+          </dl>
         </section>
       </Fold>
       <Fold title="Respaldos y licencia" hint="Estado de respaldos y vigencia">
@@ -262,7 +307,7 @@ export default async function SettingsPage() {
           <h2>Licencia</h2>
           <p>
             {contacts.licenseUntil
-              ? `Acceso vigente hasta ${new Date(contacts.licenseUntil.getTime() - 1).toLocaleDateString("es-GT", { timeZone: "America/Guatemala" })}.`
+              ? `Acceso vigente hasta ${formatDate(new Date(contacts.licenseUntil.getTime() - 1))}.`
               : "Instalación existente sin vencimiento configurado."}{" "}
             Renovaciones y suspensión: operador autorizado del sistema; los datos se conservan.
           </p>

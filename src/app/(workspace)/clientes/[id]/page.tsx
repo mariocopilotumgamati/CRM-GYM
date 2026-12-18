@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { formatCivilDate, formatDateTime, formatPhone, formatDate } from "@/lib/format";
 import { Fold } from "@/components/fold";
-import { Phone } from "lucide-react";
+import { Pencil, Phone } from "lucide-react";
+import { EditPanel } from "@/components/edit-panel";
 import { Prisma } from "@/generated/prisma/client";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusPill } from "@/components/status-pill";
@@ -157,6 +158,23 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
             <Link className={buttonVariants()} href={`/clientes/nuevo?customer=${id}`}>
               Renovar y cobrar
             </Link>
+            <EditPanel
+              label="Solicitud sin cobro"
+              title="Solicitar membresía o renovación"
+              description="La solicitud queda pendiente de pago; solo un cobro confirmado activa la membresía."
+            >
+              {plans.length ? (
+                <MembershipRequestForm
+                  customerId={id}
+                  requestKey={randomUUID()}
+                  startDate={next > todayGuatemala() ? next : todayGuatemala()}
+                  plans={serializedPlans}
+                  promotions={serializedPromotions}
+                />
+              ) : (
+                <p>El administrador debe crear un plan activo en Membresías → Planes.</p>
+              )}
+            </EditPanel>
             {customer.phone && (
               <a className={buttonVariants({ variant: "outline" })} href={`tel:${customer.phone.replace(/\D/g, "")}`}>
                 <Phone size={16} aria-hidden="true" /> Llamar
@@ -181,31 +199,6 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
       </section>
       <div className="cust-board">
         <div className="cust-col">
-          {customer.isActive && (
-            <div className="card record-card">
-              <h2>Solicitar membresía o renovación</h2>
-              <p>
-                <Link className="record-link" href={`/clientes/nuevo?customer=${id}`}>
-                  Renovar y cobrar en una sola pantalla
-                </Link>
-              </p>
-              <p className="record-help">
-                La solicitud queda pendiente de pago; solo un cobro confirmado activa la membresía.
-              </p>
-              {plans.length ? (
-                <MembershipRequestForm
-                  customerId={id}
-                  requestKey={randomUUID()}
-                  startDate={next > todayGuatemala() ? next : todayGuatemala()}
-                  plans={serializedPlans}
-                  promotions={serializedPromotions}
-                />
-              ) : (
-                <p>El administrador debe crear un plan activo en Membresías → Planes.</p>
-              )}
-            </div>
-          )}
-
           <Fold title="Historial" hint="Membresías, visitas y actividad">
             <div className="card record-card">
               <h2>Historial de membresías</h2>
@@ -365,24 +358,59 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
           <Fold title="Datos del cliente" hint="Contacto, emergencia y consentimiento">
             {customer.isActive ? (
               <div className="card record-card">
-                <h2>Datos del cliente</h2>
-                <RecordForm
-                  operation="customer"
-                  hidden={{ id, version: String(customer.version) }}
-                  fields={customerFields({
-                    firstName: customer.firstName,
-                    middleName: customer.middleName,
-                    lastName: customer.lastName,
-                    secondLastName: customer.secondLastName,
-                    phone: customer.phone,
-                    whatsapp: customer.whatsapp,
-                    notes: customer.notes,
-                    emergencyContactName: customer.emergencyContactName,
-                    emergencyContactPhone: customer.emergencyContactPhone,
-                    communicationConsent: customer.communicationConsent,
-                    birthDate: customer.birthDate?.toISOString().slice(0, 10) ?? "",
-                  })}
-                />
+                <div className="card-head-row">
+                  <h2>Datos del cliente</h2>
+                  <EditPanel
+                    key={`${id}-${customer.version}`}
+                    label="Editar"
+                    title="Editar datos del cliente"
+                    icon={<Pencil size={14} aria-hidden="true" />}
+                  >
+                    <RecordForm
+                      operation="customer"
+                      hidden={{ id, version: String(customer.version) }}
+                      fields={customerFields({
+                        firstName: customer.firstName,
+                        middleName: customer.middleName,
+                        lastName: customer.lastName,
+                        secondLastName: customer.secondLastName,
+                        phone: customer.phone,
+                        whatsapp: customer.whatsapp,
+                        notes: customer.notes,
+                        emergencyContactName: customer.emergencyContactName,
+                        emergencyContactPhone: customer.emergencyContactPhone,
+                        communicationConsent: customer.communicationConsent,
+                        birthDate: customer.birthDate?.toISOString().slice(0, 10) ?? "",
+                      })}
+                    />
+                  </EditPanel>
+                </div>
+                <dl className="data-list">
+                  <div>
+                    <dt>Teléfono</dt>
+                    <dd>{customer.phone ? formatPhone(customer.phone) : "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>WhatsApp</dt>
+                    <dd>{customer.whatsapp ? formatPhone(customer.whatsapp) : "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Nacimiento</dt>
+                    <dd>{customer.birthDate ? formatCivilDate(customer.birthDate) : "—"}</dd>
+                  </div>
+                  <div>
+                    <dt>Emergencia</dt>
+                    <dd>
+                      {customer.emergencyContactName
+                        ? `${customer.emergencyContactName}${customer.emergencyContactPhone ? ` · ${formatPhone(customer.emergencyContactPhone)}` : ""}`
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Mensajes por WhatsApp</dt>
+                    <dd>{customer.communicationConsent ? "Autorizados" : "Sin autorización"}</dd>
+                  </div>
+                </dl>
               </div>
             ) : (
               <p className="record-help">Cliente archivado. Su historial se conserva.</p>
