@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ShieldCheck, UsersRound } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { LoginForm } from "@/components/login-form";
-import { PasskeyLoginButton } from "@/components/passkey-controls";
+import { SigninMethods } from "@/components/passkey-controls";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getSession } from "@/lib/auth/session";
 import { PRODUCT_NAME } from "@/lib/product";
@@ -49,8 +49,9 @@ export default async function LoginPage() {
             <h1>Inicia sesión</h1>
             <p>Ingresa con tu cuenta para continuar.</p>
           </header>
-          <LoginForm />
-          <PasskeyLoginButton />
+          <SigninMethods>
+            <LoginForm />
+          </SigninMethods>
         </div>
       </section>
     </main>

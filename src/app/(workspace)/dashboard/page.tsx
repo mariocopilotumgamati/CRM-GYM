@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FinancialSummary } from "@/components/financial-summary";
 import Link from "next/link";
+import { PasskeyNudge } from "@/components/passkey-controls";
 import { HomeOverview } from "@/components/home-overview";
 import { getHomeOverview } from "@/services/home-overview";
 import {
@@ -83,6 +84,7 @@ export default async function DashboardPage({
         </div>
       </div>
 
+      <PasskeyNudge />
       <div className="dashboard-flow">
         {admin && <SetupGuide gymId={session.gym.id} />}
 

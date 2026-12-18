@@ -54,3 +54,32 @@ test("cabeceras: CSP con nonce distinto por solicitud y scripts sin nonce bloque
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => (window as unknown as { __injected?: boolean }).__injected)).toBeUndefined();
 });
+
+test("rostro o huella: es la primera opción en un dispositivo activado y se invita a activarlo en Inicio", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  const button = page.getByRole("button", { name: "Entrar con rostro o huella" });
+  const submit = page.getByRole("button", { name: "Iniciar sesión" });
+  await expect(button).toBeVisible();
+  // Sin activar: el formulario va primero.
+  expect((await button.boundingBox())!.y).toBeGreaterThan((await submit.boundingBox())!.y);
+
+  await page.evaluate(() => localStorage.setItem("mg-passkey-device", "1"));
+  await page.reload();
+  expect((await button.boundingBox())!.y).toBeLessThan((await page.getByLabel("Correo electrónico").boundingBox())!.y);
+  await expect(page.getByText("o entra con tu correo")).toBeVisible();
+
+  await page.evaluate(() => localStorage.clear());
+  await page.getByLabel("Correo electrónico").fill(process.env.SEED_ADMIN_EMAIL!);
+  await page.getByLabel("Contraseña", { exact: true }).fill(process.env.SEED_ADMIN_PASSWORD!);
+  await page.getByLabel("Contraseña", { exact: true }).press("Enter");
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
+  const nudge = page.getByRole("complementary", { name: "Entrar más rápido" });
+  await expect(nudge).toBeVisible();
+  await expect(nudge.getByRole("link", { name: "Activar" })).toHaveAttribute("href", "/cuenta#rostro-huella");
+  await nudge.getByRole("button", { name: "Ahora no" }).click();
+  await expect(nudge).toBeHidden();
+  await page.reload();
+  await expect(nudge).toBeHidden();
+});

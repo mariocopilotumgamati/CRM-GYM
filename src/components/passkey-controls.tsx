@@ -1,12 +1,48 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
-import { Fingerprint, LoaderCircle } from "lucide-react";
+import Link from "next/link";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fingerprint, LoaderCircle, X } from "lucide-react";
 import { browserSupportsWebAuthn, startRegistration, startAuthentication } from "@simplewebauthn/browser";
 
 const noop = () => () => {};
 /** Falso en el servidor y en la primera pintura; verdadero solo si el navegador admite WebAuthn. */
 const useWebAuthnSupport = () => useSyncExternalStore(noop, browserSupportsWebAuthn, () => false);
+
+/** Marca local (no secreta) de que este dispositivo ya activó rostro o huella: solo cambia qué se ofrece primero. */
+const DEVICE_KEY = "mg-passkey-device";
+const NUDGE_KEY = "mg-passkey-nudge";
+const listeners = new Set<() => void>();
+const readFlag = (key: string) => {
+  try {
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+};
+const writeFlag = (key: string, on: boolean) => {
+  try {
+    if (on) localStorage.setItem(key, "1");
+    else localStorage.removeItem(key);
+  } catch {
+    /* sin almacenamiento */
+  }
+  listeners.forEach((listener) => listener());
+};
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+};
+const useFlag = (key: string) =>
+  useSyncExternalStore(
+    subscribe,
+    () => readFlag(key),
+    () => false,
+  );
 
 async function post(data: unknown) {
   const r = await fetch("/api/account/passkeys", {
@@ -19,16 +55,40 @@ async function post(data: unknown) {
   return j;
 }
 
+/**
+ * Métodos de ingreso: si este dispositivo ya activó rostro o huella, se ofrece primero y el correo queda como
+ * alternativa; si no, el formulario va primero y la huella es la segunda opción.
+ */
+export function SigninMethods({ children }: { children: ReactNode }) {
+  const supported = useWebAuthnSupport();
+  const remembered = useFlag(DEVICE_KEY);
+  if (!supported) return children;
+  if (remembered)
+    return (
+      <>
+        <PasskeyLoginButton primary />
+        <p className="signin-passkey-or">o entra con tu correo</p>
+        {children}
+      </>
+    );
+  return (
+    <>
+      {children}
+      <PasskeyLoginButton />
+    </>
+  );
+}
+
 /** Ingreso con el rostro o la huella que el teléfono ya tiene: la cuenta se identifica sola. */
-export function PasskeyLoginButton() {
+export function PasskeyLoginButton({ primary = false }: { primary?: boolean }) {
   const router = useRouter();
   const supported = useWebAuthnSupport();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   if (!supported) return null;
   return (
-    <div className="signin-passkey">
-      <p className="signin-passkey-or">o</p>
+    <div className="signin-passkey" data-primary={primary || undefined}>
+      {!primary && <p className="signin-passkey-or">o</p>}
       <button
         type="button"
         className="signin-passkey-button"
@@ -40,12 +100,17 @@ export function PasskeyLoginButton() {
             const options = await post({ action: "start", kind: "LOGIN" });
             const response = await startAuthentication({ optionsJSON: options });
             await post({ action: "finish", response });
+            writeFlag(DEVICE_KEY, true);
             router.replace("/dashboard");
             router.refresh();
           } catch (caught) {
             // Cancelar el cuadro del teléfono no es un error que mostrar.
-            if ((caught as Error).name !== "NotAllowedError")
-              setError("No se pudo verificar. Entra con tu correo y contraseña.");
+            if ((caught as Error).name !== "NotAllowedError") {
+              writeFlag(DEVICE_KEY, false);
+              setError(
+                "No se reconoció este dispositivo. Entra con tu correo y contraseña y vuelve a activarlo en Mi cuenta.",
+              );
+            }
           } finally {
             setBusy(false);
           }
@@ -56,7 +121,7 @@ export function PasskeyLoginButton() {
         ) : (
           <Fingerprint size={17} aria-hidden="true" />
         )}
-        Entrar con rostro o huella
+        {busy ? "Esperando tu rostro o huella…" : "Entrar con rostro o huella"}
       </button>
       {error && (
         <p className="form-error" role="alert">
@@ -67,6 +132,29 @@ export function PasskeyLoginButton() {
   );
 }
 
+/** Aviso en Inicio para activar rostro o huella en este dispositivo; se cierra y no vuelve. */
+export function PasskeyNudge() {
+  const supported = useWebAuthnSupport();
+  const active = useFlag(DEVICE_KEY);
+  const dismissed = useFlag(NUDGE_KEY);
+  if (!supported || active || dismissed) return null;
+  return (
+    <aside className="passkey-nudge" aria-label="Entrar más rápido">
+      <Fingerprint size={20} aria-hidden="true" />
+      <p>
+        <strong>Entra sin escribir tu contraseña.</strong> Activa el rostro o la huella de este dispositivo en un
+        minuto.
+      </p>
+      <Link href="/cuenta#rostro-huella" className="button button-primary button-sm">
+        Activar
+      </Link>
+      <button type="button" aria-label="Ahora no" onClick={() => writeFlag(NUDGE_KEY, true)}>
+        <X size={16} aria-hidden="true" />
+      </button>
+    </aside>
+  );
+}
+
 /** Mi cuenta: activar o quitar el rostro o la huella de este dispositivo. */
 export function PasskeyControls({ keys = [] }: { keys?: { id: string; name: string }[] }) {
   const router = useRouter();
@@ -74,7 +162,7 @@ export function PasskeyControls({ keys = [] }: { keys?: { id: string; name: stri
     [busy, setBusy] = useState(false);
   const supported = useWebAuthnSupport();
   return (
-    <section>
+    <section id="rostro-huella">
       <h2>Entrar con rostro o huella</h2>
       <p>
         Activa este dispositivo desde él mismo: el sistema no guarda tu rostro ni tu huella, solo una llave que el
@@ -91,6 +179,7 @@ export function PasskeyControls({ keys = [] }: { keys?: { id: string; name: stri
             const options = await post({ ...fields, action: "start", kind: "REGISTER" });
             const response = await startRegistration({ optionsJSON: options });
             await post({ action: "finish", response });
+            writeFlag(DEVICE_KEY, true);
             router.refresh();
           } catch {
             setError("No se completó. Usa un dispositivo compatible o accede con contraseña.");

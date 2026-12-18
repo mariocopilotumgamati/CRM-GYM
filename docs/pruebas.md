@@ -773,3 +773,8 @@ Causa raíz: `Gym.primaryColor` era `#000000` y la marca personalizada pintaba d
 ## Pulido de frontend, fase A (18 de diciembre de 2026)
 
 `typecheck`, `lint` y `build` correctos; `npm test`: 54 de 55 aprobadas (1 omitida); `test:integration -- --simple-ui`: 27 aprobadas, incluida la nueva prueba de archivar con diálogo y aviso «Socio archivado». `format:check` solo falla en 3 archivos ajenos al cambio (`AUDIT_REPORT.md`, `components.json`, `PROJECT_STATUS.md`). No se revisaron capturas ni teléfono físico; el aviso de otras operaciones (plan, gasto, caja) no tiene prueba propia.
+
+
+## Ingreso con rostro o huella, mejoras (18 de diciembre de 2026)
+
+`typecheck`, `lint` y `build` correctos; `test:integration -- --simple-ui`: 28 aprobadas, incluida la prueba del orden en el ingreso y del aviso en Inicio. No se probó una activación real con rostro o huella (requiere un dispositivo con biometría), ni la migración `20261216000100_passkey_login_without_gym` en Supabase, que sigue pendiente.

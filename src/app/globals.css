@@ -9187,3 +9187,83 @@ a.hero-pill {
   border-color: transparent;
   color: light-dark(#fff, #1a0f0d);
 }
+
+/* Ingreso: rostro o huella como primera opción en dispositivos ya activados. */
+.signin-passkey[data-primary] {
+  margin-top: 0;
+}
+.signin-passkey[data-primary] .signin-passkey-button {
+  height: 3.5rem;
+  border-color: transparent;
+  background: light-dark(#132219, #d5f963);
+  color: light-dark(#ffffff, #132219);
+  font-size: 1rem;
+}
+.signin-passkey[data-primary] .signin-passkey-button:hover:not(:disabled) {
+  background: light-dark(#1b3225, #c8ee52);
+  border-color: transparent;
+}
+.signin-box > .signin-passkey-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.signin-box > .signin-passkey-or::before,
+.signin-box > .signin-passkey-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* Aviso de Inicio para activar rostro o huella. */
+.passkey-nudge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--text-body);
+}
+.passkey-nudge > svg {
+  flex: none;
+  color: var(--accent);
+}
+.passkey-nudge p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.passkey-nudge strong {
+  color: var(--text-strong);
+}
+.passkey-nudge > button {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.passkey-nudge > button:hover {
+  background: var(--soft);
+}
+@media (max-width: 767px) {
+  .passkey-nudge {
+    flex-wrap: wrap;
+  }
+  .passkey-nudge p {
+    flex-basis: calc(100% - 3rem);
+  }
+}
