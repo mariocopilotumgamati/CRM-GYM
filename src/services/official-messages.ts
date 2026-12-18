@@ -301,7 +301,9 @@ export async function dispatchOfficialMessages(slug: string, transport: typeof f
       let currentPhone = "";
       try {
         if (customer?.whatsapp) currentPhone = whatsappNumber(customer.whatsapp);
-      } catch {}
+      } catch {
+        // Número inválido: queda sin teléfono y el trabajo se descarta más abajo por no poder enviarse.
+      }
       let validReminder =
         job.source === "MANUAL" ||
         (job.source === "QR_WELCOME" && !!customer?.qrToken && customer.qrVersion === job.qrVersion);

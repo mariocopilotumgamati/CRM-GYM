@@ -5,7 +5,9 @@ async function loadStatus() {
   let state: { ok: boolean; at: string } | null = null;
   try {
     state = JSON.parse(await readFile(path.resolve("backups/status.json"), "utf8"));
-  } catch {}
+  } catch {
+    // Sin archivo de estado (p. ej. en Vercel, donde no corre el respaldo): se muestra como sin respaldo verificado.
+  }
   const healthy =
     state?.ok && Number.isFinite(Date.parse(state.at)) && Date.now() - Date.parse(state.at) < 26 * 3600000;
   return { state, healthy };

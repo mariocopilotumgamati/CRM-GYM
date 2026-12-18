@@ -783,3 +783,8 @@ Causa raíz: `Gym.primaryColor` era `#000000` y la marca personalizada pintaba d
 ## Pulido de frontend, fase B (18 de diciembre de 2026)
 
 `typecheck`, `lint` y `build` correctos; `test:integration -- --simple-ui`: 29 aprobadas, incluida la prueba nueva de planes (crear en panel, aviso «Plan guardado», panel que se cierra) y de la ficha (datos en lectura, panel de edición, Escape, «Solicitud sin cobro»). Se actualizaron las pruebas que usaban los formularios abiertos (plan en conflicto, emergencia y notas, marca). No se revisaron capturas del panel en escritorio ni teléfono; las suites históricas de `auth.spec` y `gym-brand.spec` se ajustaron pero no se ejecutaron (fuera de `--simple-ui`).
+
+
+## Producción, fase 1: estabilidad (18 de diciembre de 2026)
+
+Diagnóstico de solo lectura y cambios mínimos. Los 4 `catch {}` vacíos quedaron documentados (y el de `WHATSAPP_CONFIG_JSON` avisa en el registro sin imprimir su contenido). Revisión de consultas sin `take`: las restantes están acotadas por `in:` de identificadores, por rango de fechas o por diseño (no omitir socios en silencio); no se cambió ninguna. Vercel ya usa la región `iad1` (misma zona que Supabase us-east-2) y el pooler de transacciones (6543). `format:check` (ts/tsx/mjs), `typecheck`, `lint` y `build` limpios; `npm test`: 54 aprobadas, 1 omitida; `test:integration -- --simple-ui`: 29 aprobadas. Sin errores de runtime en Vercel en las últimas 24 h.

@@ -65,7 +65,10 @@ function allConfigs() {
       const candidate = configSchema.parse(JSON.parse(raw));
       const ids = Object.values(candidate).map((c) => c.phoneId);
       if (new Set(ids).size === ids.length) all = candidate;
-    } catch {}
+    } catch {
+      // Falla cerrado: sin configuración válida no se envía nada. Se avisa sin imprimir el contenido (tiene tokens).
+      console.error("WHATSAPP_CONFIG_JSON no es válida: la mensajería oficial queda desactivada.");
+    }
     parsed = { raw, all };
   }
   return parsed.all;

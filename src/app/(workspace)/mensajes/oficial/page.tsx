@@ -21,7 +21,9 @@ export default async function OfficialMessages() {
   let config;
   try {
     config = whatsappConfig(ctx.gym.slug);
-  } catch {}
+  } catch {
+    // Sin configuración de WhatsApp Business para este gimnasio: la página muestra el estado «no configurado».
+  }
   const db = getDb();
   const messages = await db.officialMessage.findMany({
     where: { gymId: ctx.gym.id },
