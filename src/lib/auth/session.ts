@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
@@ -8,10 +9,14 @@ import { resolveSessionToken } from "@/lib/auth/resolver";
 
 export type { AuthContext } from "@/lib/auth/types";
 
-export async function getSession(): Promise<AuthContext | null> {
+/**
+ * La sesión se resuelve una sola vez por solicitud: el layout y la página la piden y antes cada una consultaba la base.
+ * `cache` de React vive solo durante esa solicitud, así que un cierre de sesión posterior nunca ve una sesión vieja.
+ */
+export const getSession = cache(async (): Promise<AuthContext | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   return token ? resolveSessionToken(token) : null;
-}
+});
 
 export async function requireSession(): Promise<AuthContext> {
   const context = await getSession();

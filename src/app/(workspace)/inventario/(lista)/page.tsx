@@ -64,7 +64,8 @@ export default async function Inventory({
   const cat = cp.slice(0, 80);
   const href = (o: Record<string, string>) =>
     `/inventario?${new URLSearchParams(Object.entries({ q, f, cat, ...o }).filter(([k, v]) => v && !(k === "f" && v === "all")))}`;
-  const found = await getDb().product.findMany({
+  // Productos, movimientos y categorías no dependen entre sí: se piden a la vez.
+  const foundQuery = getDb().product.findMany({
     where: {
       gymId: ctx.gym.id,
       ...(cat ? { category: cat } : {}),
@@ -79,25 +80,25 @@ export default async function Inventory({
     take: f === "low" ? 500 : 100,
     include: { image: { select: { updatedAt: true } } },
   });
-  const products = (f === "low" ? found.filter((p) => p.stock - p.reservedStock <= p.minimumStock) : found).slice(
-    0,
-    100,
-  );
-  const movements = await getDb().inventoryMovement.findMany({
+  const movementsQuery = getDb().inventoryMovement.findMany({
     where: { gymId: ctx.gym.id },
     include: { product: { select: { name: true } }, actor: { select: { name: true } } },
     orderBy: { createdAt: "desc" },
     take: 50,
   });
-  const categories = (
-    await getDb().product.findMany({
-      where: { gymId: ctx.gym.id },
-      distinct: ["category"],
-      select: { category: true },
-      orderBy: { category: "asc" },
-      take: 12,
-    })
-  ).map((c) => c.category);
+  const categoriesQuery = getDb().product.findMany({
+    where: { gymId: ctx.gym.id },
+    distinct: ["category"],
+    select: { category: true },
+    orderBy: { category: "asc" },
+    take: 12,
+  });
+  const [found, movements, categoryRows] = await Promise.all([foundQuery, movementsQuery, categoriesQuery]);
+  const categories = categoryRows.map((c) => c.category);
+  const products = (f === "low" ? found.filter((p) => p.stock - p.reservedStock <= p.minimumStock) : found).slice(
+    0,
+    100,
+  );
   return (
     <>
       <div className="page-heading">

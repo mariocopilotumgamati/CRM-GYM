@@ -2,7 +2,12 @@
 
 import { useRef, useState } from "react";
 import { Bold, CheckSquare, Eye, Italic, Link2, List, Pencil } from "lucide-react";
-import { RichText } from "@/components/rich-text";
+import dynamic from "next/dynamic";
+
+// La vista previa (react-markdown + remark-gfm, unos 150 KB) solo se descarga al abrirla, no con cada formulario.
+const RichText = dynamic(() => import("@/components/rich-text").then((m) => m.RichText), {
+  loading: () => <span className="record-help">Cargando vista previa…</span>,
+});
 
 /** Textarea con barra de formato y vista previa. Envía el mismo campo de texto de siempre. */
 export function MarkdownField({

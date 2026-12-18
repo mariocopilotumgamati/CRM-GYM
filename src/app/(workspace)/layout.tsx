@@ -19,11 +19,13 @@ export const dynamic = "force-dynamic";
 
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
-  const branding = await getGymBrand(session);
-  const license =
+  // Marca y licencia no dependen una de otra: se piden a la vez.
+  const [branding, license] = await Promise.all([
+    getGymBrand(session),
     session.user.role === "ADMIN"
-      ? await getDb().gym.findUnique({ where: { id: session.gym.id }, select: { licenseUntil: true } })
-      : null;
+      ? getDb().gym.findUnique({ where: { id: session.gym.id }, select: { licenseUntil: true } })
+      : null,
+  ]);
   const flash = (await cookies()).get(FLASH_COOKIE)?.value;
   const daysLeft = licenseDaysLeft(license?.licenseUntil ?? null);
   return (

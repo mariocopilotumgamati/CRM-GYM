@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { cache } from "react";
 import { getDb } from "@/lib/db";
 import type { AuthContext } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
@@ -10,7 +11,8 @@ import { assertAdmin } from "@/lib/auth/roles";
 
 const conflict = () => new AppError("CONFLICT", "La marca cambió. Recarga la configuración antes de guardar.", 409);
 
-export async function getGymBrand(ctx: AuthContext): Promise<GymBrand> {
+/** Se consulta una vez por solicitud: el layout y Ajustes la piden con el mismo contexto de sesión. */
+export const getGymBrand = cache(async (ctx: AuthContext): Promise<GymBrand> => {
   const gym = await getDb().gym.findUniqueOrThrow({
     where: { id: ctx.gym.id },
     select: { name: true, primaryColor: true, brandVersion: true, logo: { select: { gymId: true } } },
@@ -21,7 +23,7 @@ export async function getGymBrand(ctx: AuthContext): Promise<GymBrand> {
     version: gym.brandVersion,
     logoUrl: gym.logo ? `/api/gym/logo?v=${gym.brandVersion}` : null,
   };
-}
+});
 
 export async function getGymLogo(ctx: AuthContext) {
   const logo = await getDb().gymLogo.findUnique({

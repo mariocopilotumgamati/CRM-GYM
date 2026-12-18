@@ -32,15 +32,67 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
   const ctx = await requireSession();
   const { id } = await params;
   const db = getDb();
-  const customer = await db.customer.findFirst({
-    where: { id, gymId: ctx.gym.id },
-    include: { memberships: { orderBy: { startDate: "desc" }, include: { promotion: { select: { name: true } } } } },
-  });
-  if (!customer) notFound();
-  const [plans, planPromotions] = await Promise.all([
+  // Todas las lecturas dependen solo del socio y del gimnasio: se piden a la vez (antes eran 9 consultas en fila).
+  const [
+    customer,
+    plans,
+    planPromotions,
+    photo,
+    portalAccount,
+    stateEvents,
+    share,
+    activity,
+    visits,
+    payments,
+    recentVisits,
+  ] = await Promise.all([
+    db.customer.findFirst({
+      where: { id, gymId: ctx.gym.id },
+      include: { memberships: { orderBy: { startDate: "desc" }, include: { promotion: { select: { name: true } } } } },
+    }),
     db.membershipPlan.findMany({ where: { gymId: ctx.gym.id, isActive: true }, orderBy: { name: "asc" } }),
     getAvailablePromotions(ctx, "plan"),
+    db.customerPhoto.findFirst({
+      where: { customerId: id, gymId: ctx.gym.id },
+      select: { id: true, updatedAt: true },
+    }),
+    db.memberPortalAccount.findUnique({
+      where: { customerId_gymId: { customerId: id, gymId: ctx.gym.id } },
+      select: { isActive: true, mustChangePassword: true },
+    }),
+    db.membershipStateEvent.findMany({
+      where: { gymId: ctx.gym.id, membership: { customerId: id } },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      select: { id: true, operation: true, reason: true, createdAt: true, actor: { select: { name: true } } },
+    }),
+    qrShareState(ctx, id),
+    customerTimeline(ctx, id),
+    db.attendance.findMany({
+      where: { gymId: ctx.gym.id, customerId: id },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      include: { actor: { select: { name: true } } },
+    }),
+    db.payment.findMany({
+      where: {
+        gymId: ctx.gym.id,
+        membership: { customerId: id },
+        ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}),
+      },
+      select: { id: true, amount: true, status: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+    }),
+    db.attendance.count({
+      where: {
+        gymId: ctx.gym.id,
+        customerId: id,
+        createdAt: { gte: new Date(Date.parse(todayGuatemala()) - 30 * 86400000) },
+      },
+    }),
   ]);
+  if (!customer) notFound();
   const serializedPlans = plans.map((plan) => ({
     id: plan.id,
     name: plan.name,
@@ -57,49 +109,14 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
     isActive: promotion.isActive,
     items: promotion.items,
   }));
-  const photo = await db.customerPhoto.findFirst({
-    where: { customerId: id, gymId: ctx.gym.id },
-    select: { id: true, updatedAt: true },
-  });
-  const portalAccount = await db.memberPortalAccount.findUnique({
-    where: { customerId_gymId: { customerId: id, gymId: ctx.gym.id } },
-    select: { isActive: true, mustChangePassword: true },
-  });
-  const stateEvents = await db.membershipStateEvent.findMany({
-    where: { gymId: ctx.gym.id, membership: { customerId: id } },
-    orderBy: { createdAt: "desc" },
-    take: 30,
-    select: { id: true, operation: true, reason: true, createdAt: true, actor: { select: { name: true } } },
-  });
   const latest = customer.memberships
     .filter((m) => ["PENDING", "ACTIVE", "FROZEN"].includes(m.status))
     .sort((a, b) => b.endDate.getTime() - a.endDate.getTime())[0];
   const next = latest ? new Date(latest.endDate.getTime() + 86400000).toISOString().slice(0, 10) : todayGuatemala();
-  const share = await qrShareState(ctx, id);
-  const activity = await customerTimeline(ctx, id);
-  const visits = await db.attendance.findMany({
-    where: { gymId: ctx.gym.id, customerId: id },
-    orderBy: { createdAt: "desc" },
-    take: 30,
-    include: { actor: { select: { name: true } } },
-  });
-  const payments = await db.payment.findMany({
-    where: {
-      gymId: ctx.gym.id,
-      membership: { customerId: id },
-      ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}),
-    },
-    select: { id: true, amount: true, status: true, createdAt: true },
-    orderBy: { createdAt: "desc" },
-    take: 30,
-  });
   const today = todayGuatemala();
   const endISO = latest ? latest.endDate.toISOString().slice(0, 10) : null;
   const daysLeft = endISO ? Math.round((Date.parse(endISO) - Date.parse(today)) / 86400000) : null;
   const latestState = latest ? effectiveStatus(latest.status, latest.endDate) : null;
-  const recentVisits = await db.attendance.count({
-    where: { gymId: ctx.gym.id, customerId: id, createdAt: { gte: new Date(Date.parse(today) - 30 * 86400000) } },
-  });
   const confirmedPaid = payments
     .filter((p) => p.status === "CONFIRMED")
     .reduce((sum, p) => sum.plus(p.amount), new Prisma.Decimal(0));

@@ -31,7 +31,8 @@ export default async function Payments({
   const method = methods.find((m) => m[0] === sp.method)?.[0] ?? "";
   const href = (o: Record<string, string>) =>
     `/pagos?${new URLSearchParams(Object.entries({ q, status, method, ...o }).filter(([, v]) => v))}`;
-  const rows = await db.payment.findMany({
+  // Las tres lecturas son independientes: se lanzan juntas.
+  const rowsQuery = db.payment.findMany({
     where: {
       gymId: ctx.gym.id,
       ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}),
@@ -58,9 +59,11 @@ export default async function Payments({
     orderBy: { createdAt: "desc" },
     take: 100,
   });
-  const pending =
-    ctx.user.role === "ADMIN" ? await db.payment.count({ where: { gymId: ctx.gym.id, status: "PENDING" } }) : null;
-  const due = await db.membership.findMany({
+  const pendingQuery =
+    ctx.user.role === "ADMIN"
+      ? db.payment.count({ where: { gymId: ctx.gym.id, status: "PENDING" } })
+      : Promise.resolve(null);
+  const dueQuery = db.membership.findMany({
     where: {
       gymId: ctx.gym.id,
       status: "PENDING",
@@ -71,6 +74,7 @@ export default async function Payments({
     orderBy: { createdAt: "desc" },
     take: 100,
   });
+  const [rows, pending, due] = await Promise.all([rowsQuery, pendingQuery, dueQuery]);
   return (
     <>
       <div className="page-heading">
