@@ -106,9 +106,12 @@ export function PasskeyLoginButton({ primary = false }: { primary?: boolean }) {
           } catch (caught) {
             // Cancelar el cuadro del teléfono no es un error que mostrar.
             if ((caught as Error).name !== "NotAllowedError") {
+              const wasActive = readFlag(DEVICE_KEY);
               writeFlag(DEVICE_KEY, false);
               setError(
-                "No se reconoció este dispositivo. Entra con tu correo y contraseña y vuelve a activarlo en Mi cuenta.",
+                wasActive
+                  ? "No se reconoció este dispositivo. Entra con tu correo y contraseña y vuelve a activarlo en Mi cuenta."
+                  : "Este dispositivo aún no tiene rostro o huella activado. Entra con tu correo y contraseña, y actívalo en Mi cuenta.",
               );
             }
           } finally {
