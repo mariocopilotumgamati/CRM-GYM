@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { requireLegacyModules } from "@/lib/features";
 import { randomUUID } from "node:crypto";
 import { requireRole } from "@/lib/auth/session";
@@ -64,8 +65,7 @@ export default async function Promotions() {
               {promotion.isActive ? "Activa" : "Inactiva"}
             </summary>
             <p className="record-help">
-              Vigencia Guatemala: {promotion.startsAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} –{" "}
-              {promotion.endsAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}
+              Vigencia Guatemala: {formatDateTime(promotion.startsAt)} – {formatDateTime(promotion.endsAt)}
             </p>
             <ul>
               {promotion.items.map((item) => (

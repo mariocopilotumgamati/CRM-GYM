@@ -768,3 +768,8 @@ Causa raíz: `Gym.primaryColor` era `#000000` y la marca personalizada pintaba d
 ## Inicio en teléfono, dos iteraciones (17 de diciembre de 2026)
 
 `typecheck`, `lint`, `format:check` y `build` correctos; `test:integration -- --simple-ui`: 28 aprobadas con la versión final. Capturas a 390 px de Inicio de dueño y de recepción, claro y oscuro, revisadas tras cada iteración. No probado en teléfono físico; la píldora «Abrir caja» solo navega a Caja.
+
+
+## Pulido de frontend, fase A (18 de diciembre de 2026)
+
+`typecheck`, `lint` y `build` correctos; `npm test`: 54 de 55 aprobadas (1 omitida); `test:integration -- --simple-ui`: 27 aprobadas, incluida la nueva prueba de archivar con diálogo y aviso «Socio archivado». `format:check` solo falla en 3 archivos ajenos al cambio (`AUDIT_REPORT.md`, `components.json`, `PROJECT_STATUS.md`). No se revisaron capturas ni teléfono físico; el aviso de otras operaciones (plan, gasto, caja) no tiene prueba propia.

@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/empty-state";
 import { getDb } from "@/lib/db";
 import { RecordForm, type Field } from "@/components/record-form";
 import { Pill } from "@/components/status-pill";
+import { AutoFilterForm } from "@/components/auto-filter-form";
 const roles = [
   { value: "STAFF", label: "Recepción (STAFF)" },
   { value: "ADMIN", label: "Administrador (ADMIN)" },
@@ -55,7 +56,7 @@ export default async function Employees({ searchParams }: { searchParams: Promis
           submit="Crear empleado"
         />
       </details>
-      <form className="directory-bar" role="search">
+      <AutoFilterForm action="/empleados" className="directory-bar" role="search">
         <div className="directory-search">
           <Search size={16} aria-hidden="true" />
           <input
@@ -67,8 +68,7 @@ export default async function Employees({ searchParams }: { searchParams: Promis
             aria-label="Buscar nombre o correo"
           />
         </div>
-        <button className="button button-outline button-default">Buscar</button>
-      </form>
+      </AutoFilterForm>
       <p className="record-help">
         Hasta 100 resultados por búsqueda. Las cuentas se desactivan; su historial se conserva. La recuperación es
         presencial mediante ADMIN, sin envío de contraseñas por correo.

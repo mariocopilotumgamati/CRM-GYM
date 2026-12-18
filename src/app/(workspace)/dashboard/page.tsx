@@ -98,7 +98,7 @@ export default async function DashboardPage({
               />
               <MetricCard
                 icon={UsersRound}
-                label="Clientes activos"
+                label="Socios activos"
                 value={snapshot.customers}
                 caption={
                   overview.newCustomers.length ? `+${overview.newCustomers.length} este mes` : "Sin altas este mes"
@@ -129,7 +129,7 @@ export default async function DashboardPage({
                 <h2 className="home-section-title">Accesos rápidos</h2>
                 <QuickTiles
                   tiles={[
-                    { href: "/clientes", label: "Clientes", icon: UsersRound },
+                    { href: "/clientes", label: "Socios", icon: UsersRound },
                     { href: "/ventas", label: "Vender", icon: ShoppingCart },
                     { href: "/clientes/nuevo", label: "Inscribir", icon: UserPlus },
                   ]}
@@ -242,7 +242,7 @@ export default async function DashboardPage({
                   {
                     href: "/clientes",
                     icon: UsersRound,
-                    title: "Clientes",
+                    title: "Socios",
                     sub: `${snapshot.customers} en el directorio`,
                   },
                   {

@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { requireLegacyModules } from "@/lib/features";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
@@ -28,8 +29,7 @@ export default async function GroupClassesPage() {
           <article className="portal-record" key={groupClass.id}>
             <h3>{groupClass.name}</h3>
             <p>
-              {groupClass.coachName} · {groupClass.startsAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}{" "}
-              · {groupClass.capacity} cupos
+              {groupClass.coachName} · {formatDateTime(groupClass.startsAt)} · {groupClass.capacity} cupos
             </p>
             <p>
               {groupClass.description || "Sin descripción"} · {groupClass._count.reservations} reservas

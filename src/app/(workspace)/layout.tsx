@@ -1,8 +1,19 @@
+import { cookies } from "next/headers";
+import { FlashToast } from "@/components/flash-toast";
+import { FLASH_COOKIE } from "@/lib/operation-messages";
 import { requireSession } from "@/lib/auth/session";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { getDb } from "@/lib/db";
 import { licenseDaysLeft } from "@/lib/license";
 import { getGymBrand } from "@/services/gym-brand";
+
+function safeDecode(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return undefined;
+  }
+}
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +24,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
     session.user.role === "ADMIN"
       ? await getDb().gym.findUnique({ where: { id: session.gym.id }, select: { licenseUntil: true } })
       : null;
+  const flash = (await cookies()).get(FLASH_COOKIE)?.value;
   const daysLeft = licenseDaysLeft(license?.licenseUntil ?? null);
   return (
     <WorkspaceShell user={session.user} gymName={branding.name} branding={branding}>
@@ -22,6 +34,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
           el acceso.
         </p>
       )}
+      <FlashToast value={flash ? safeDecode(flash) : undefined} />
       {children}
     </WorkspaceShell>
   );

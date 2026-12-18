@@ -114,7 +114,7 @@ export default async function CustomersPage({
     <>
       <div className="page-heading">
         <div>
-          <h1>Clientes</h1>
+          <h1>Socios</h1>
           <p>Directorio de tu gimnasio</p>
         </div>
         <div className="page-actions">

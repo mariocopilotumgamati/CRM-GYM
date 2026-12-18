@@ -143,7 +143,7 @@ export function CollectionsList({
           }
         />
       ) : (
-        <DataTable label="Clientes por cobrar" card stack>
+        <DataTable label="Socios por cobrar" card stack>
           <thead>
             <tr>
               <th>Cliente</th>

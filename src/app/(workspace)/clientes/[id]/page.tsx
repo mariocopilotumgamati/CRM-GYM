@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { formatCivilDate, formatDateTime, formatPhone } from "@/lib/format";
+import { formatCivilDate, formatDateTime, formatPhone, formatDate } from "@/lib/format";
 import { Fold } from "@/components/fold";
 import { Phone } from "lucide-react";
 import { Prisma } from "@/generated/prisma/client";
@@ -349,7 +349,7 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
                     Q {p.amount.toFixed(2)} ·{" "}
                     {{ CONFIRMED: "Confirmado", PENDING: "Pendiente", REJECTED: "Rechazado" }[p.status]}
                   </Link>{" "}
-                  · {p.createdAt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" })}
+                  · {formatDate(p.createdAt)}
                 </p>
               ))}
               {!payments.length && <p className="record-help">Sin pagos para mostrar.</p>}
@@ -488,7 +488,7 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
             {stateEvents.map((e) => (
               <p key={e.id}>
                 {e.operation === "FREEZE" ? "Congelación" : "Reanudación"} · {e.actor.name} ·{" "}
-                {e.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} · {e.reason}
+                {formatDateTime(e.createdAt)} · {e.reason}
               </p>
             ))}
           </section>
@@ -503,6 +503,10 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
               fields={[]}
               hidden={{ id, version: String(customer.version) }}
               submit="Archivar cliente"
+              confirm={{
+                title: "¿Archivar este socio?",
+                body: "Se conserva su historial, pero no podrá recibir nuevas solicitudes ni ingresar.",
+              }}
             />
           </div>
         )}

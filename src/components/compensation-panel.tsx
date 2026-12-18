@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/lib/db";
@@ -75,7 +76,7 @@ export async function CompensationPanel({ source, sourceId }: { source: "MEMBERS
         <div key={c.id}>
           <p>
             {c.kind === "VOID" ? "Anulación" : "Devolución"} {c.id} · Q {c.amount.toFixed(2)} · {c.actor.name} ·{" "}
-            {c.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}
+            {formatDateTime(c.createdAt)}
           </p>
           <p>
             Motivo: {c.reason}

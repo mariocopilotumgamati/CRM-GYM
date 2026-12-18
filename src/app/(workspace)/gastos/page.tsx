@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { Banknote, Calendar, Landmark, Layers, Receipt, Tag, TrendingDown, User } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
@@ -218,7 +219,7 @@ export default async function Expenses({
                 <td>
                   <span className="meta-line">
                     <Calendar size={14} strokeWidth={1.75} aria-hidden="true" />
-                    {row.paidAt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" })}
+                    {formatDate(row.paidAt)}
                   </span>
                   <span className="meta-line">
                     <User size={14} strokeWidth={1.75} aria-hidden="true" />

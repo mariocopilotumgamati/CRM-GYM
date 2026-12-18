@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { CashClosingHistory } from "@/components/cash-closing-history";
 import { CircleDollarSign } from "lucide-react";
 import { randomUUID } from "node:crypto";
@@ -188,7 +189,7 @@ export default async function Cash() {
                   </td>
                   <td>{m.reason}</td>
                   <td data-label="Responsable">{m.actor.name}</td>
-                  <td data-label="Fecha">{m.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td>
+                  <td data-label="Fecha">{formatDateTime(m.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

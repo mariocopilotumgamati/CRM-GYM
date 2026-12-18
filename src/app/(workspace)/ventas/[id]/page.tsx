@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { CompensationPanel } from "@/components/compensation-panel";
 import { ArrowLeft, Download } from "lucide-react";
 import { StatusPill } from "@/components/status-pill";
@@ -41,7 +42,7 @@ export default async function SaleDetail({ params }: { params: Promise<{ id: str
         </p>
         <p>No es factura fiscal FEL.</p>
         <p>
-          {sale.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} · {sale.actor.name}
+          {formatDateTime(sale.createdAt)} · {sale.actor.name}
         </p>
         <dl className="settings-details">
           {sale.items.map((i) => (

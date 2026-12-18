@@ -1,5 +1,6 @@
 "use server";
-import { headers } from "next/headers";
+import { randomUUID } from "node:crypto";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
@@ -8,6 +9,7 @@ import { assertSameOrigin } from "@/lib/security/origin";
 import { publicError } from "@/lib/errors";
 import { affectedRoutes } from "@/lib/form-operations";
 import { WHATSAPP_HINT } from "@/lib/membership-rules";
+import { FLASH_COOKIE, operationMessage } from "@/lib/operation-messages";
 import { findOperation } from "./operation-handlers";
 
 type ActionState = { error?: string; code?: string };
@@ -38,6 +40,17 @@ export async function operationAction(_state: ActionState, form: FormData): Prom
     const shown = publicError(error);
     return { error: shown.error, code: shown.code };
   }
+  (await cookies()).set(
+    FLASH_COOKIE,
+    encodeURIComponent(`${randomUUID().slice(0, 8)}|${operationMessage(String(form.get("operation")))}`),
+    {
+      path: "/",
+      maxAge: 20,
+      sameSite: "lax",
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+    },
+  );
   for (const path of affectedRoutes(String(form.get("operation")))) revalidatePath(path);
   revalidatePath(destination.split("?")[0]);
   redirect(destination);

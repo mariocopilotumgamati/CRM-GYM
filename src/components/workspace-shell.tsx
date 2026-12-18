@@ -48,7 +48,7 @@ const navigation: Record<"ADMIN" | "STAFF", { caption: string; items: NavItem[] 
         // En gimnasios pequeños el dueño también atiende recepción.
         { label: "Entrada", icon: ScanLine, href: "/acceso" },
         { label: "Vender", icon: ShoppingBag, href: "/ventas" },
-        { label: "Clientes", icon: UsersRound, href: "/clientes" },
+        { label: "Socios", icon: UsersRound, href: "/clientes" },
         { label: "Cobranza", icon: HandCoins, href: "/cobranza" },
         { label: "Productos", icon: Package, href: "/inventario" },
       ],
@@ -294,9 +294,9 @@ export function WorkspaceShell({
                                 : pathname === "/promociones"
                                   ? "Promociones"
                                   : pathname.startsWith("/ventas")
-                                    ? "Ventas"
+                                    ? "Vender"
                                     : pathname === "/inventario"
-                                      ? "Inventario"
+                                      ? "Productos"
                                       : pathname.startsWith("/pagos")
                                         ? "Pagos"
                                         : pathname === "/notificaciones"
@@ -304,13 +304,13 @@ export function WorkspaceShell({
                                           : pathname === "/acceso"
                                             ? "Control de acceso"
                                             : pathname.startsWith("/clientes")
-                                              ? "Clientes"
+                                              ? "Socios"
                                               : pathname === "/planes"
                                                 ? "Planes"
                                                 : pathname === "/membresias"
                                                   ? "Membresías"
                                                   : pathname === "/configuracion"
-                                                    ? "Configuración"
+                                                    ? "Ajustes"
                                                     : "Dashboard"}
             </span>
           </div>

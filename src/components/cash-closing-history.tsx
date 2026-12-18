@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { Wallet } from "lucide-react";
@@ -10,7 +11,7 @@ type Shift = Prisma.CashShiftGetPayload<{
     closingCorrections: { include: { actor: { select: { name: true } } } };
   };
 }>;
-const date = (at: Date) => at.toLocaleString("es-GT", { timeZone: "America/Guatemala" });
+const date = (at: Date) => formatDateTime(at);
 
 export function CashClosingHistory({ shifts, admin }: { shifts: Shift[]; admin: boolean }) {
   return (

@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { requireLegacyModules } from "@/lib/features";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,8 +30,7 @@ export default async function GroupClassRosterPage({
         <div>
           <h1>{roster.groupClass.name}</h1>
           <p>
-            {roster.groupClass.startsAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} · {roster.total}/
-            {roster.groupClass.capacity} reservas
+            {formatDateTime(roster.groupClass.startsAt)} · {roster.total}/{roster.groupClass.capacity} reservas
           </p>
         </div>
         <Link className="record-link" href="/clases">

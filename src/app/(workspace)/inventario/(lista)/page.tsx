@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { ExportButton } from "@/components/export-button";
 import { PackageOpen, History, Search } from "lucide-react";
@@ -15,6 +16,7 @@ import Image from "next/image";
 import { productImageUrl } from "@/lib/product-image";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
+import { AutoFilterForm } from "@/components/auto-filter-form";
 
 const fields = (p?: Product): Field[] => [
   { name: "sku", label: "SKU", value: p?.sku, required: true, maxLength: 60 },
@@ -113,7 +115,7 @@ export default async function Inventory({
       </div>
       <QuickProductForm categories={categories} />
       <InventoryScanner key={randomUUID()} />
-      <form className="directory-bar" role="search">
+      <AutoFilterForm action="/inventario" className="directory-bar" role="search">
         <div className="directory-search">
           <Search size={16} aria-hidden="true" />
           <input
@@ -127,8 +129,7 @@ export default async function Inventory({
         </div>
         <input type="hidden" name="f" value={f} />
         <input type="hidden" name="cat" value={cat} />
-        <button className="button button-outline button-default">Buscar</button>
-      </form>
+      </AutoFilterForm>
       <div className="filter-groups">
         <div className="chips" role="group" aria-label="Estado del inventario">
           {stockFilters.map(([v, l]) => (
@@ -253,7 +254,7 @@ export default async function Inventory({
             <tbody>
               {movements.map((m) => (
                 <tr key={m.id}>
-                  <td>{m.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td>
+                  <td>{formatDateTime(m.createdAt)}</td>
                   <td>{m.product.name}</td>
                   <td>
                     <Pill tone={m.delta > 0 ? "ok" : "bad"}>

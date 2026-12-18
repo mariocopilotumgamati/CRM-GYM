@@ -9152,3 +9152,38 @@ a.hero-pill {
     margin-top: -0.5rem;
   }
 }
+
+/* Diálogo de confirmación (acciones difíciles de deshacer) */
+.confirm-dialog {
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+.confirm-dialog::backdrop {
+  background: rgba(11, 17, 13, 0.55);
+}
+.confirm-dialog h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+.confirm-dialog p {
+  margin: 0 0 1.25rem;
+  color: var(--text-body);
+  line-height: 1.5;
+}
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.workspace .confirm-actions .button-danger {
+  background: var(--clay-ink);
+  border-color: transparent;
+  color: light-dark(#fff, #1a0f0d);
+}

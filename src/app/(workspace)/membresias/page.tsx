@@ -69,7 +69,17 @@ export default async function Memberships() {
               </td>
               <td>
                 {ctx.user.role === "ADMIN" && m.status === "PENDING" && (
-                  <RecordForm operation="cancel" fields={[]} hidden={{ id: m.id }} submit="Cancelar solicitud" />
+                  <RecordForm
+                    operation="cancel"
+                    fields={[]}
+                    hidden={{ id: m.id }}
+                    submit="Cancelar solicitud"
+                    confirm={{
+                      title: "¿Cancelar la solicitud?",
+                      body: "La solicitud pendiente se cancela y no activará la membresía.",
+                      label: "Cancelar solicitud",
+                    }}
+                  />
                 )}
               </td>
             </tr>

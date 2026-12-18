@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { cardCredentialAction } from "@/app/(workspace)/card-actions";
 import { Button } from "@/components/ui/button";
 
@@ -22,17 +23,9 @@ export function CardCredentialCard({
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [asking, setAsking] = useState<Operation | null>(null);
 
   async function change(operation: Operation) {
-    if (
-      operation !== "ISSUE" &&
-      !window.confirm(
-        operation === "REVOKE"
-          ? "La tarjeta dejará de permitir ingresos. ¿Deseas revocarla?"
-          : "La tarjeta actual dejará de funcionar. ¿Deseas generar otra?",
-      )
-    )
-      return;
     setPending(true);
     setError("");
     setCredential("");
@@ -75,10 +68,10 @@ export function CardCredentialCard({
           <p>Tarjeta activa. Su código no se puede volver a consultar.</p>
           {admin && (
             <div className="qr-actions">
-              <Button variant="outline" type="button" disabled={pending} onClick={() => void change("ROTATE")}>
+              <Button variant="outline" type="button" disabled={pending} onClick={() => setAsking("ROTATE")}>
                 Rotar tarjeta
               </Button>
-              <Button variant="outline" type="button" disabled={pending} onClick={() => void change("REVOKE")}>
+              <Button variant="outline" type="button" disabled={pending} onClick={() => setAsking("REVOKE")}>
                 Revocar tarjeta
               </Button>
             </div>
@@ -112,6 +105,23 @@ export function CardCredentialCard({
           {error}
         </p>
       )}
+      <ConfirmDialog
+        open={asking !== null}
+        title={asking === "REVOKE" ? "¿Revocar la tarjeta?" : "¿Rotar la tarjeta?"}
+        body={
+          asking === "REVOKE"
+            ? "La tarjeta dejará de permitir ingresos de inmediato. Puedes emitir otra después."
+            : "La tarjeta actual dejará de funcionar de inmediato y tendrás que programar la nueva."
+        }
+        confirmLabel={asking === "REVOKE" ? "Revocar tarjeta" : "Rotar tarjeta"}
+        danger
+        onCancel={() => setAsking(null)}
+        onConfirm={() => {
+          const operation = asking;
+          setAsking(null);
+          if (operation) void change(operation);
+        }}
+      />
     </section>
   );
 }

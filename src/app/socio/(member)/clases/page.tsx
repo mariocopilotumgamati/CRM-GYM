@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,8 +21,7 @@ export default async function MemberClassesPage({ searchParams }: { searchParams
         <article className="portal-record" key={groupClass.id}>
           <h2>{groupClass.name}</h2>
           <p>
-            {groupClass.startsAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} –{" "}
-            {groupClass.endsAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}
+            {formatDateTime(groupClass.startsAt)} – {formatDateTime(groupClass.endsAt)}
           </p>
           <p>
             Entrenador: {groupClass.coachName} · Cupos: {groupClass.occupied}/{groupClass.capacity}

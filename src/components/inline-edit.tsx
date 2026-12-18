@@ -1,8 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { Check, Pencil, X } from "lucide-react";
-import { toast } from "sonner";
 import { operationAction } from "@/app/(workspace)/operations";
 import { ActionError } from "@/components/action-error";
 import { CopyButton } from "@/components/copy-button";
@@ -19,7 +18,6 @@ type Props = {
   multiline?: boolean;
   maxLength?: number;
 };
-const FLAG = "inline-saved";
 
 /** Edita un solo campo con la misma acción de servidor del formulario completo. */
 export function InlineEdit({
@@ -37,16 +35,6 @@ export function InlineEdit({
   // React restablece el campo tras un error; se guarda el borrador para no perder lo que el usuario escribió.
   const [draft, setDraft] = useState(value);
   const [state, action, pending] = useActionState(operationAction, {});
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem(FLAG)) {
-        sessionStorage.removeItem(FLAG);
-        toast.success("Guardado");
-      }
-    } catch {
-      /* sin almacenamiento */
-    }
-  }, []);
   if (!editing)
     return (
       <span className="inline-edit">
@@ -69,13 +57,6 @@ export function InlineEdit({
     <form
       action={action}
       className="inline-edit-form"
-      onSubmit={() => {
-        try {
-          sessionStorage.setItem(FLAG, "1");
-        } catch {
-          /* sin almacenamiento */
-        }
-      }}
       onKeyDown={(event) => {
         if (event.key === "Escape") setEditing(false);
       }}

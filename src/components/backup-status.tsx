@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 async function loadStatus() {
@@ -19,7 +20,7 @@ export async function BackupStatus() {
           ? "Último respaldo cifrado y segunda copia verificados."
           : "Atención: no hay un respaldo cifrado correcto en las últimas 26 horas. Revisa el Programador de tareas y la configuración privada."}
       </p>
-      {state && <p>Último intento: {new Date(state.at).toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</p>}
+      {state && <p>Último intento: {formatDateTime(new Date(state.at))}</p>}
       <p>
         La fecha del respaldo no acredita una restauración. Consulta el manual y realiza restauraciones periódicas en
         una base nueva.

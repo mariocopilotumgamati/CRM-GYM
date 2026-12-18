@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import Link from "next/link";
 import { Receipt } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
@@ -89,7 +90,7 @@ export default async function Sales() {
             <tbody>
               {sales.map((s) => (
                 <tr key={s.id}>
-                  <td>{s.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</td>
+                  <td>{formatDateTime(s.createdAt)}</td>
                   <td className="num">
                     <strong className="money">Q {s.total.toFixed(2)}</strong>
                   </td>

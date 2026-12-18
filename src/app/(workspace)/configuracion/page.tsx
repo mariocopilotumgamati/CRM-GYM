@@ -31,7 +31,7 @@ import { getGymBrand } from "@/services/gym-brand";
 import { Brand } from "@/components/brand";
 import { DataTable } from "@/components/data-table";
 
-export const metadata: Metadata = { title: "Configuración" };
+export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function SettingsPage() {
   const session = await requireSession();
@@ -49,7 +49,7 @@ export default async function SettingsPage() {
         <div>
           <p className="eyebrow muted-eyebrow">ADMINISTRACIÓN</p>
           <h1>
-            Configuración<span className="heading-dot">.</span>
+            Ajustes<span className="heading-dot">.</span>
           </h1>
           <p>La información de tu gimnasio y las cuentas de tu equipo.</p>
         </div>

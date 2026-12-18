@@ -26,7 +26,7 @@ test("paleta Ctrl+K: busca un socio, navega con teclado, cambia tema y cabe en m
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
     await expect(page.locator(".metric-card").first()).toBeVisible();
     await expect(
-      page.locator(".metric-card", { hasText: "Clientes nuevos del mes" }).locator(".metric-change"),
+      page.locator(".metric-card", { hasText: "Socios nuevos del mes" }).locator(".metric-change"),
     ).toContainText(/%.*vs/);
     await page.screenshot({ path: "test-results/premium-inicio-claro.png" });
 

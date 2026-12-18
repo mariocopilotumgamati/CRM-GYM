@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { CompensationPanel } from "@/components/compensation-panel";
 import { ArrowLeft, Download } from "lucide-react";
 import { StatusPill } from "@/components/status-pill";
@@ -69,7 +70,7 @@ export default async function PaymentDetail({ params }: { params: Promise<{ id: 
           </div>
           <div>
             <dt>Registro</dt>
-            <dd>{p.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</dd>
+            <dd>{formatDateTime(p.createdAt)}</dd>
           </div>
           {p.reference && (
             <div>
@@ -81,7 +82,7 @@ export default async function PaymentDetail({ params }: { params: Promise<{ id: 
             <div>
               <dt>Decisión</dt>
               <dd>
-                {p.decidedBy?.name} · {p.decidedAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}
+                {p.decidedBy?.name} · {formatDateTime(p.decidedAt)}
               </dd>
             </div>
           )}

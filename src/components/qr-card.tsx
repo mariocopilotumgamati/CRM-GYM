@@ -47,12 +47,20 @@ export function QrCard({
                   fields={[]}
                   hidden={{ ...hidden, qrOperation: "ROTATE" }}
                   submit="Rotar QR"
+                  confirm={{
+                    title: "¿Rotar el QR?",
+                    body: "El QR anterior dejará de funcionar de inmediato y tendrás que entregar el nuevo al socio.",
+                  }}
                 />
                 <RecordForm
                   operation="qr"
                   fields={[]}
                   hidden={{ ...hidden, qrOperation: "REVOKE" }}
                   submit="Revocar QR"
+                  confirm={{
+                    title: "¿Revocar el QR?",
+                    body: "El socio no podrá ingresar con ese QR hasta que generes uno nuevo.",
+                  }}
                 />
               </div>
             </details>

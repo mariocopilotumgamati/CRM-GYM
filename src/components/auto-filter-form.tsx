@@ -9,10 +9,12 @@ import { useRef, useTransition, type ReactNode } from "react";
 export function AutoFilterForm({
   action,
   className,
+  role,
   children,
 }: {
   action: string;
   className?: string;
+  role?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -33,6 +35,7 @@ export function AutoFilterForm({
       method="get"
       action={action}
       className={className}
+      role={role}
       aria-busy={pending}
       data-pending={pending || undefined}
       onSubmit={(event) => {

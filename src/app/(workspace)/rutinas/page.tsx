@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { requireLegacyModules } from "@/lib/features";
 import { randomUUID } from "node:crypto";
 import { requireSession } from "@/lib/auth/session";
@@ -87,7 +88,7 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
                 </li>
               ))}
             </ul>
-            <p>Asignada {routine.createdAt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" })}</p>
+            <p>Asignada {formatDate(routine.createdAt)}</p>
           </details>
         ))}
         {!routines.length && <p>Aún no se han asignado rutinas.</p>}

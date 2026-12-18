@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import type { AuthContext } from "@/lib/auth/types";
 import { getDb } from "@/lib/db";
@@ -46,8 +47,7 @@ export async function QrWhatsappStatus({ ctx, customerId }: { ctx: AuthContext; 
       {latest && (
         <p>
           Intentos: {latest.attempts} de 3.
-          {latest.nextAttemptAt &&
-            ` Próximo intento desde ${latest.nextAttemptAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}.`}
+          {latest.nextAttemptAt && ` Próximo intento desde ${formatDateTime(latest.nextAttemptAt)}.`}
         </p>
       )}
       {process.env.WHATSAPP_SEND_ENABLED !== "true" && <p>Envíos deshabilitados: la cola no contacta a WhatsApp.</p>}

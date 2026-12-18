@@ -39,7 +39,7 @@ function People({ list, empty }: { list: Person[]; empty: string }) {
       ))}
       {list.length > 20 && (
         <li>
-          <span>Y {list.length - 20} más en Clientes.</span>
+          <span>Y {list.length - 20} más en Socios.</span>
         </li>
       )}
     </ul>
@@ -86,7 +86,7 @@ export function HomeOverview({ data }: { data: Overview }) {
     },
     {
       key: "new",
-      label: "Clientes nuevos del mes",
+      label: "Socios nuevos del mes",
       value: data.newCustomers.length,
       tone: "info",
       change: change(data.newCustomers.length, data.previous.newCustomers, true),

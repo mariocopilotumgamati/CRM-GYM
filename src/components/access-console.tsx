@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/format";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -439,7 +440,7 @@ export function AccessConsole({ admin }: { admin: boolean }) {
               {result.recordedAt && (
                 <div>
                   <dt>Visita registrada</dt>
-                  <dd>{new Date(result.recordedAt).toLocaleString("es-GT", { timeZone: "America/Guatemala" })}</dd>
+                  <dd>{formatDateTime(new Date(result.recordedAt))}</dd>
                 </div>
               )}
             </dl>

@@ -20,7 +20,7 @@ for (const [role, labels, pages] of [
       "Inicio",
       "Entrada",
       "Vender",
-      "Clientes",
+      "Socios",
       "Cobranza",
       "Productos",
       "Pagos",

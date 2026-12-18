@@ -119,7 +119,7 @@ test("ADMIN session is secure, displays real records and rejects tenant manipula
     animations: "disabled",
   });
   await page.getByRole("link", { name: "Ajustes", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Configuración." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ajustes." })).toBeVisible();
   await expect(page.getByText(process.env.SEED_STAFF_EMAIL!, { exact: true })).toBeVisible();
   await expect(page.getByText("Usuario externo privado")).toHaveCount(0);
   await page.reload();

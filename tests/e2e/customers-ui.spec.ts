@@ -558,3 +558,32 @@ test("formulario completo: si el plan cambió, muestra el aviso de conflicto y r
   await expect(page.locator("details", { hasText: name }).locator(".money")).toHaveText("Q 150.00");
   await expect(page.getByRole("alert").filter({ hasText: "cambió mientras" })).toHaveCount(0);
 });
+
+test("archivar pide confirmación en un diálogo y avisa al guardar", async ({ page }) => {
+  const gym = (await db.query('SELECT id FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].id;
+  const id = `arch-${suffix}`;
+  await db.query(
+    'INSERT INTO "Customer" (id,"gymId",code,"firstName","lastName",phone,"qrToken","qrVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,1,now())',
+    [
+      id,
+      gym,
+      `MG-ARCH${suffix}`.toUpperCase(),
+      "Archivar",
+      `Prueba${suffix}`,
+      "55557777",
+      randomUUID().replaceAll("-", ""),
+    ],
+  );
+  await login(page);
+  await page.goto(`/clientes/${id}`);
+  await page.getByText("Administración de la ficha").click();
+  await page.getByRole("button", { name: "Archivar cliente" }).click();
+  const dialog = page.getByRole("dialog", { name: "¿Archivar este socio?" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("Socio archivado")).toHaveCount(0);
+  await page.getByRole("button", { name: "Archivar cliente" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Archivar cliente" }).click();
+  await expect(page.getByText("Socio archivado")).toBeVisible({ timeout: 10000 });
+});

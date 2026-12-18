@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { requireMemberPortalSession } from "@/lib/member-portal-session";
 import { getMemberRoutines } from "@/services/member-portal";
@@ -39,7 +40,7 @@ export default async function MemberRoutinePage() {
                     Último registro: {exercise.progress[0].setsCompleted} series · {exercise.progress[0].repsCompleted}{" "}
                     repeticiones
                     {exercise.progress[0].weightKg ? ` · ${exercise.progress[0].weightKg.toFixed(2)} kg` : ""} ·{" "}
-                    {exercise.progress[0].performedAt.toLocaleDateString("es-GT", { timeZone: "America/Guatemala" })}
+                    {formatDate(exercise.progress[0].performedAt)}
                   </p>
                 )}
                 <MemberProgressForm

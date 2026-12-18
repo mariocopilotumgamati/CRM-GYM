@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { requireSession } from "@/lib/auth/session";
 import { DoorOpen, ShieldAlert, UserCheck } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
@@ -52,9 +53,7 @@ export default async function AccessPage() {
                     {v.customer.firstName} {v.customer.lastName}
                   </strong>
                 </td>
-                <td data-label="Fecha y hora">
-                  {v.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}
-                </td>
+                <td data-label="Fecha y hora">{formatDateTime(v.createdAt)}</td>
                 <td data-label="Registró">{v.actor.name}</td>
                 <td data-label="Tipo">
                   {v.isException ? (

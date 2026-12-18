@@ -6,6 +6,7 @@ import { StatusPill } from "@/components/status-pill";
 import { requireSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { DataTable } from "@/components/data-table";
+import { AutoFilterForm } from "@/components/auto-filter-form";
 const statuses = [
   ["", "Todos"],
   ["PENDING", "Pendientes"],
@@ -126,7 +127,7 @@ export default async function Payments({
       </section>
       <section className="card record-card">
         <h2>Últimos 100 pagos</h2>
-        <form className="directory-bar" role="search">
+        <AutoFilterForm action="/pagos" className="directory-bar" role="search">
           <div className="directory-search">
             <Search size={16} aria-hidden="true" />
             <input
@@ -140,8 +141,7 @@ export default async function Payments({
           </div>
           <input type="hidden" name="status" value={status} />
           <input type="hidden" name="method" value={method} />
-          <button className="button button-outline button-default">Buscar</button>
-        </form>
+        </AutoFilterForm>
         <div className="filter-groups">
           <div className="chips" role="group" aria-label="Estado del pago">
             {statuses.map(([v, l]) => (

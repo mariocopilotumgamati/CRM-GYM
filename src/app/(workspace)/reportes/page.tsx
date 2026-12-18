@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import {
   Activity,
   Banknote,
@@ -469,7 +470,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
               {data.rows.map((row) => (
                 <tr key={`${row.source}-${row.id}`}>
                   <td>
-                    {row.at.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}
+                    {formatDateTime(row.at)}
                     <br />
                     <span className="code-chip">{row.id}</span>
                   </td>
@@ -562,9 +563,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                     <br />
                     {shift.employee}
                   </td>
-                  <td data-label="Cierre original">
-                    {shift.closedAt.toLocaleString("es-GT", { timeZone: "America/Guatemala" })}
-                  </td>
+                  <td data-label="Cierre original">{formatDateTime(shift.closedAt)}</td>
                   <td data-label="Esperado">Q {shift.expected}</td>
                   <td data-label="Contado original / vigente">
                     Q {shift.originalCounted} / Q {shift.counted}
@@ -577,7 +576,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                   </td>
                   <td data-label="Corrección vigente">
                     {shift.revision ? (
-                      `V${shift.revision} - ${shift.correctedBy} - ${shift.correctedAt!.toLocaleString("es-GT", { timeZone: "America/Guatemala" })} - ${shift.reason}`
+                      `V${shift.revision} - ${shift.correctedBy} - ${formatDateTime(shift.correctedAt!)} - ${shift.reason}`
                     ) : (
                       <Pill tone="neutral">Sin correcciones</Pill>
                     )}

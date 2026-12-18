@@ -1,9 +1,10 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
 import { MarkdownField } from "@/components/markdown-field";
 import { ActionError } from "@/components/action-error";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 export type Field = {
   name: string;
@@ -23,17 +24,22 @@ export function RecordForm({
   fields,
   hidden = {},
   submit = "Guardar",
+  confirm,
   children,
 }: {
   operation: string;
   fields: Field[];
   hidden?: Record<string, string>;
   submit?: string;
+  /** Si se indica, pide confirmación en un diálogo antes de enviar (acciones difíciles de deshacer). */
+  confirm?: { title: string; body: string; label?: string };
   children?: React.ReactNode;
 }) {
   const [state, action, pending] = useActionState(operationAction, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  const [asking, setAsking] = useState(false);
   return (
-    <form action={action} className="record-form">
+    <form ref={formRef} action={action} className="record-form">
       <input type="hidden" name="operation" value={operation} />
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
@@ -89,9 +95,33 @@ export function RecordForm({
       </div>
       {children}
       <ActionError state={state} />
-      <Button disabled={pending} type="submit">
+      <Button
+        disabled={pending}
+        type={confirm ? "button" : "submit"}
+        onClick={
+          confirm
+            ? () => {
+                if (formRef.current?.reportValidity()) setAsking(true);
+              }
+            : undefined
+        }
+      >
         {pending ? "Guardando…" : submit}
       </Button>
+      {confirm && (
+        <ConfirmDialog
+          open={asking}
+          title={confirm.title}
+          body={confirm.body}
+          confirmLabel={confirm.label ?? submit}
+          danger
+          onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            setAsking(false);
+            formRef.current?.requestSubmit();
+          }}
+        />
+      )}
     </form>
   );
 }
