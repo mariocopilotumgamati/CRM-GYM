@@ -39,3 +39,8 @@ export function formatPhone(value: string) {
   if (/^\d{8}$/.test(digits)) return `${digits.slice(0, 4)} ${digits.slice(4)}`;
   return digits ? `+${digits}` : value;
 }
+
+/** «1 visita», «3 visitas»: cantidad con su palabra en singular o plural. */
+export function plural(count: number, one: string, many = `${one}s`) {
+  return `${count} ${count === 1 ? one : many}`;
+}

@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, plural } from "@/lib/format";
 import {
   Activity,
   Banknote,
@@ -263,9 +263,14 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           heading
           icon={UsersRound}
           label="Asistencia"
-          value={<>{data.visits} visitas</>}
+          value={<>{plural(data.visits, "visita")}</>}
           change={compare(data.visits, data.previous.visits)}
-          caption={<>{data.attended} clientes únicos atendidos · excepciones autorizadas incluidas</>}
+          caption={
+            <>
+              {plural(data.attended, "cliente único atendido", "clientes únicos atendidos")} · excepciones autorizadas
+              incluidas
+            </>
+          }
         />
         <MetricCard
           heading
@@ -283,7 +288,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           value={data.active}
           caption={
             <>
-              {data.expired} vencidas · {data.customers ?? 0} clientes nuevos en todo el gimnasio durante el período
+              {plural(data.expired, "vencida")} · {plural(data.customers ?? 0, "cliente nuevo", "clientes nuevos")} en
+              todo el gimnasio durante el período
             </>
           }
         />
@@ -435,7 +441,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
               </div>
             </div>
             <p className="report-closing-summary">
-              {closings.length} cierres en la página {closingPage}. Las correcciones no alteran ingresos ni egresos.
+              {plural(closings.length, "cierre")} en la página {closingPage}. Las correcciones no alteran ingresos ni
+              egresos.
             </p>
             <a className="report-detail-link" href="#cierres">
               Consultar detalle de cierres <span aria-hidden="true">↓</span>

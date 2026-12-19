@@ -1,6 +1,8 @@
 import { formatDateTime } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
+import { CalendarX } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { notFound } from "next/navigation";
 import { requireMemberPortalSession } from "@/lib/member-portal-session";
 import { listMemberClasses } from "@/services/member-portal";
@@ -51,7 +53,13 @@ export default async function MemberClassesPage({ searchParams }: { searchParams
           )}
         </article>
       ))}
-      {!data.total && <p>No hay clases próximas disponibles.</p>}
+      {!data.total && (
+        <EmptyState
+          icon={CalendarX}
+          title="No hay clases próximas"
+          hint="Cuando el gimnasio publique clases podrás reservar tu cupo aquí."
+        />
+      )}
       {data.pages > 1 && (
         <nav className="record-pagination" aria-label="Paginación de clases">
           <span>

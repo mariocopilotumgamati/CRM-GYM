@@ -802,3 +802,7 @@ Dos tarjetas (contraseña/códigos con control segmentado y rostro o huella con 
 ## Acabado visual de textos y enlaces (19 de diciembre de 2026)
 
 Recorrido temporal de las pantallas principales de ADMIN y STAFF a 1280 px y 390 px. Enlaces de acción, desplegables, avisos, respaldos, licencia y WhatsApp oficial pasan a botones, avisos y estados vacíos; se corrigió un recorte en Pagos en teléfono. La repetición del recorrido no encontró elementos cortados ni desbordes. `typecheck`, `lint`, `format:check` y `build` limpios; `npm test`: 54 aprobadas, 1 omitida; `test:integration -- --simple-ui`: 29 aprobadas. Capturas revisadas solo en una parte de las pantallas y en tema claro. No se recorrieron el portal del socio, `/recuperar`, ni pantallas de detalle de pago o venta.
+
+## Producción fase 3: acabado visual (19 de diciembre de 2026)
+
+Esqueletos de carga en Entrada, Mi cuenta, Inscribir, Importar y WhatsApp oficial (no en rutas con `[id]` ni en módulos desactivados, para no convertir un 404 en 200); singular y plural correctos; estados vacíos en el portal del socio; `/recuperar` rediseñada. `lint`, `format:check` y `build` limpios; `npm test`: 54 aprobadas, 1 omitida; `test:integration -- --simple-ui`: 29 aprobadas. Capturas temporales revisadas en parte, en claro y oscuro. No se capturaron los esqueletos. El portal del socio, clases, rutinas y promociones están desactivados en modo simple y no se revisaron en pantalla. El último cambio de peso del título de `/recuperar` no se volvió a capturar. No se usó 21st.

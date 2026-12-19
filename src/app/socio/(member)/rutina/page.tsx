@@ -1,3 +1,5 @@
+import { Dumbbell } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { formatDate } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { requireMemberPortalSession } from "@/lib/member-portal-session";
@@ -15,7 +17,11 @@ export default async function MemberRoutinePage() {
     return (
       <section className="card record-card">
         <h1>Mi rutina</h1>
-        <p>El equipo del gimnasio todavía no ha asignado una rutina.</p>
+        <EmptyState
+          icon={Dumbbell}
+          title="Aún no tienes rutina"
+          hint="El equipo del gimnasio todavía no ha asignado una rutina."
+        />
       </section>
     );
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { plural } from "@/lib/format";
 import Link from "next/link";
 import { useState } from "react";
 import { AlarmClock, Receipt, TrendingUp, UserPlus, UsersRound, Wallet } from "lucide-react";
@@ -193,7 +194,7 @@ export function HomeOverview({ data }: { data: Overview }) {
         <div className="home-legend">
           <span className="dot dot-income" />
           Ingresos <span className="dot dot-expense" />
-          Gastos · {data.visits} visitas en el mes
+          Gastos · {plural(data.visits, "visita")} en el mes
         </div>
         <div className="home-chart">
           {data.days.map((d) => (
@@ -256,7 +257,8 @@ export function HomeOverview({ data }: { data: Overview }) {
         <section className="card home-panel" aria-label="Detalle del día" aria-live="polite">
           <h3>{dayName(day.date)}</h3>
           <p>
-            Ingresos <strong>Q {day.income}</strong> · Gastos <strong>Q {day.expenses}</strong> · {day.visits} visitas
+            Ingresos <strong>Q {day.income}</strong> · Gastos <strong>Q {day.expenses}</strong> ·{" "}
+            {plural(day.visits, "visita")}
           </p>
           <People list={[...day.expirations, ...day.newCustomers]} empty="Sin vencimientos ni altas este día." />
         </section>

@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 import { requireLegacyModules } from "@/lib/features";
 import { randomUUID } from "node:crypto";
 import { requireSession } from "@/lib/auth/session";
@@ -78,7 +78,7 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
               {!routine.isActive ? " · Inactiva" : ""}
             </summary>
             <p>
-              {routine.notes || "Sin notas"} · {routine.exercises.length} ejercicios
+              {routine.notes || "Sin notas"} · {plural(routine.exercises.length, "ejercicio")}
             </p>
             <ul>
               {routine.exercises.map((exercise) => (

@@ -4,7 +4,7 @@ import { AppError } from "@/lib/errors";
 import { Download, Receipt, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { MetricCard } from "@/components/metric-card";
 import { Pill } from "@/components/status-pill";
-import { formatCivilDate } from "@/lib/format";
+import { formatCivilDate, plural } from "@/lib/format";
 
 export async function FinancialSummary({
   ctx,
@@ -75,7 +75,7 @@ export async function FinancialSummary({
           tone="bad"
           label="Gastos vigentes"
           value={<>Q {data.expenses}</>}
-          caption={<>{data.categories.length} categorías</>}
+          caption={<>{plural(data.categories.length, "categoría")}</>}
         />
         <MetricCard
           icon={Number(data.profit) < 0 ? TrendingDown : TrendingUp}

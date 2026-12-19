@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { Banknote, Calendar, Landmark, Layers, Receipt, Tag, TrendingDown, User } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
@@ -276,7 +276,7 @@ export default async function Expenses({
         />
       )}
       <p className="record-help">
-        {data.count} resultados · Página {f.page}
+        {plural(data.count, "resultado")} · Página {f.page}
       </p>
       <nav className="page-actions" aria-label="Páginas de gastos">
         {f.page > 1 && (

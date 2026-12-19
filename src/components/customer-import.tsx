@@ -1,5 +1,6 @@
 "use client";
 
+import { plural } from "@/lib/format";
 import { useState, useTransition } from "react";
 import { CheckCircle2, Download, FileSpreadsheet, TriangleAlert, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -56,7 +57,8 @@ export function CustomerImport() {
     start(async () => {
       const result = await importCustomersAction(records, true);
       setState(result);
-      if (result.committed && !result.error) toast.success(`${result.imported} socios importados`);
+      if (result.committed && !result.error)
+        toast.success(plural(result.imported ?? 0, "socio importado", "socios importados"));
     });
   const done = state.committed && !state.error;
 
@@ -161,7 +163,7 @@ export function CustomerImport() {
           {!done && (
             <Button type="button" onClick={commit} disabled={pending || !state.summary?.ok}>
               <FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" />{" "}
-              {pending ? "Procesando…" : `Importar ${state.summary?.ok ?? 0} socios`}
+              {pending ? "Procesando…" : `Importar ${plural(state.summary?.ok ?? 0, "socio")}`}
             </Button>
           )}
           {(records.length > 0 || done) && (
