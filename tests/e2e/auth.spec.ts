@@ -990,6 +990,7 @@ test("passkey registration login revocation and fallback", async ({ page, contex
     await expect(page).toHaveURL(/\/dashboard/);
     await page.goto("/cuenta");
     await page.getByRole("button", { name: "Quitar Prueba virtual" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Quitar dispositivo" }).click();
     await expect(page.getByRole("button", { name: "Quitar Prueba virtual" })).toHaveCount(0);
   } finally {
     await cdp.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId });

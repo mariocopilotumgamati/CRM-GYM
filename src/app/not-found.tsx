@@ -9,7 +9,9 @@ export default function NotFoundPage() {
       <h1>Esta página no está disponible</h1>
       <p>Vuelve al dashboard para continuar en tu espacio de trabajo.</p>
       <Button asChild>
-        <Link href="/dashboard">Ir al dashboard</Link>
+        <Link className="button button-primary button-default" href="/dashboard">
+          Ir al dashboard
+        </Link>
       </Button>
     </main>
   );

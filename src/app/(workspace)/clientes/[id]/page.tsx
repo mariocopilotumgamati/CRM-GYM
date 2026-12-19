@@ -189,7 +189,7 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
                   promotions={serializedPromotions}
                 />
               ) : (
-                <p>El administrador debe crear un plan activo en Membresías → Planes.</p>
+                <p className="info-note">El administrador debe crear un plan activo en Membresías → Planes.</p>
               )}
             </EditPanel>
             {customer.phone && (

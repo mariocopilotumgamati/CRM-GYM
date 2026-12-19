@@ -24,9 +24,15 @@ export default async function MemberPortalLayout({ children }: { children: React
       </header>
       {!session.mustChangePassword && (
         <nav className="member-portal-nav" aria-label="Portal del socio">
-          <Link href="/socio/rutina">Mi rutina</Link>
-          <Link href="/socio/clases">Clases y reservas</Link>
-          <Link href="/socio/cambiar-clave">Cambiar contraseña</Link>
+          <Link className="record-link" href="/socio/rutina">
+            Mi rutina
+          </Link>
+          <Link className="record-link" href="/socio/clases">
+            Clases y reservas
+          </Link>
+          <Link className="record-link" href="/socio/cambiar-clave">
+            Cambiar contraseña
+          </Link>
         </nav>
       )}
       {session.mustChangePassword && (

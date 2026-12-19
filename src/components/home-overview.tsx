@@ -33,7 +33,9 @@ function People({ list, empty }: { list: Person[]; empty: string }) {
     <ul className="home-people">
       {list.slice(0, 20).map((p, index) => (
         <li key={`${p.id}-${index}`}>
-          <Link href={`/clientes/${p.id}`}>{p.name}</Link>
+          <Link className="inline-link" href={`/clientes/${p.id}`}>
+            {p.name}
+          </Link>
           <span>{p.note}</span>
         </li>
       ))}

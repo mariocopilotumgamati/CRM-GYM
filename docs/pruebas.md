@@ -793,3 +793,12 @@ Diagnóstico de solo lectura y cambios mínimos. Los 4 `catch {}` vacíos quedar
 ## Producción, fase 2: velocidad (18 de diciembre de 2026)
 
 Cambios: la sesión (`getSession`) y la marca (`getGymBrand`) se resuelven una vez por solicitud con `cache` de React; el layout pide marca y licencia a la vez; la ficha del socio pasó de 9 consultas en fila a una sola tanda en paralelo; Pagos e inventario lanzan sus lecturas juntas; la vista previa de Markdown (react-markdown y remark-gfm, unos 150 KB) se carga solo al abrirla. Medición sobre `.next` (JS del cliente por ruta, sin comprimir): planes 415 → 271 KB, empleados 415 → 271 KB, configuración 415 → 271 KB, caja 414 → 270 KB, gastos 420 → 276 KB, ficha del socio 433 → 289 KB, inventario 434 → 290 KB (unos 35 % menos); las rutas que ya estaban en ~260–295 KB no cambian. No se midió el tiempo de respuesta real en Vercel ni en dispositivos; el caché por solicitud y el paralelismo reducen consultas pero su ganancia en milisegundos no está medida. `typecheck`, `lint`, `format:check`, `build` limpios; `npm test`: 54 aprobadas, 1 omitida; `test:integration -- --simple-ui`: 29 aprobadas.
+
+
+## Mi cuenta rediseñada (19 de diciembre de 2026)
+
+Dos tarjetas (contraseña/códigos con control segmentado y rostro o huella con lista de dispositivos), botones principales, ojo en las contraseñas, confirmación al quitar un dispositivo y códigos con «Copiar todos». `typecheck`, `lint`, `format:check` y `build` limpios; `npm test`: 54 aprobadas, 1 omitida; `test:integration -- --simple-ui` con una captura temporal: 30 aprobadas. Capturas revisadas en escritorio claro y a 390 px (se corrigió un desborde de la segunda tarjeta en teléfono); el último ajuste de tamaño de una etiqueta no se volvió a capturar. No se activó una huella real; la prueba de passkey de `auth.spec` se actualizó pero no se ejecutó.
+
+## Acabado visual de textos y enlaces (19 de diciembre de 2026)
+
+Recorrido temporal de las pantallas principales de ADMIN y STAFF a 1280 px y 390 px. Enlaces de acción, desplegables, avisos, respaldos, licencia y WhatsApp oficial pasan a botones, avisos y estados vacíos; se corrigió un recorte en Pagos en teléfono. La repetición del recorrido no encontró elementos cortados ni desbordes. `typecheck`, `lint`, `format:check` y `build` limpios; `npm test`: 54 aprobadas, 1 omitida; `test:integration -- --simple-ui`: 29 aprobadas. Capturas revisadas solo en una parte de las pantallas y en tema claro. No se recorrieron el portal del socio, `/recuperar`, ni pantallas de detalle de pago o venta.

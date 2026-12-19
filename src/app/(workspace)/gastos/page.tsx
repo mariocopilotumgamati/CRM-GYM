@@ -36,7 +36,9 @@ export default async function Expenses({
     return (
       <>
         <p role="alert">{publicError(error).error}</p>
-        <a href="/gastos">Restablecer filtros</a>
+        <a className="record-link" href="/gastos">
+          Restablecer filtros
+        </a>
       </>
     );
   }

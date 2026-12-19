@@ -304,11 +304,16 @@ export default async function SettingsPage() {
       <Fold title="Respaldos y licencia" hint="Estado de respaldos y vigencia">
         <BackupStatus />
         <section className="card record-card">
-          <h2>Licencia</h2>
-          <p>
+          <div className="card-head-row">
+            <h2>Licencia</h2>
+            <Pill tone="neutral">{contacts.licenseUntil ? "Con vencimiento" : "Sin vencimiento"}</Pill>
+          </div>
+          <p className="info-note">
             {contacts.licenseUntil
               ? `Acceso vigente hasta ${formatDate(new Date(contacts.licenseUntil.getTime() - 1))}.`
-              : "Instalación existente sin vencimiento configurado."}{" "}
+              : "Instalación existente sin vencimiento configurado."}
+          </p>
+          <p className="field-hint">
             Renovaciones y suspensión: operador autorizado del sistema; los datos se conservan.
           </p>
         </section>

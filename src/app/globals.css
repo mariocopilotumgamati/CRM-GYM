@@ -9433,3 +9433,372 @@ a.hero-pill {
   border: 1px solid var(--line-strong);
   border-radius: 999px;
 }
+
+/* Mi cuenta: dos tarjetas, control segmentado, contraseña con ojo y lista de dispositivos. */
+.account-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+@media (max-width: 1023px) {
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.account-card {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  scroll-margin-top: 5rem;
+}
+@media (max-width: 767px) {
+  .account-card {
+    padding: 1.125rem;
+  }
+}
+.account-card-head {
+  display: flex;
+  gap: 0.875rem;
+  padding-bottom: 1.125rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+.account-card-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+}
+.account-card-head p {
+  margin: 0.25rem 0 0;
+  color: var(--text-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.account-card-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: light-dark(#132219, rgba(213, 249, 99, 0.12));
+  color: #d5f963;
+}
+.account-card .record-form {
+  margin: 0;
+}
+.account-card .record-form > .button {
+  width: 100%;
+  min-height: 2.875rem;
+}
+.field-hint {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.password-box {
+  position: relative;
+}
+.password-box .input {
+  width: 100%;
+  padding-right: 3rem;
+}
+.password-box button {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+}
+.segmented legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.segmented label {
+  position: relative;
+  cursor: pointer;
+}
+.segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segmented span {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 10px;
+  color: var(--text-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+.segmented input:checked + span {
+  background: var(--panel);
+  color: var(--text-strong);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.device-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.device-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.device-list li > svg {
+  flex: none;
+  color: var(--accent);
+}
+.device-list li > span {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.device-list strong {
+  overflow-wrap: anywhere;
+}
+.device-list small {
+  color: var(--text-soft);
+}
+.device-empty {
+  margin: 0;
+  padding: 0.875rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.recovery-codes {
+  display: grid;
+  gap: 0.75rem;
+}
+.recovery-codes ul {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recovery-codes li {
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.account-grid > *,
+.account-card > * {
+  min-width: 0;
+}
+.account-card .record-form > .button {
+  height: auto;
+  padding-block: 0.625rem;
+  white-space: normal;
+  text-align: center;
+}
+.account-card .record-form label.form-field {
+  font-size: 0.875rem;
+}
+
+/* Acabado uniforme: enlaces de acción como botones, desplegables como botón, etiquetas consistentes. */
+:is(a, button).record-link.record-link {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+:is(a, button).record-link.record-link:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+button.record-link.record-link:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.inline-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.workspace details:not([class]) > summary:not([class]),
+.member-portal details:not([class]) > summary:not([class]) {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  list-style: none;
+  cursor: pointer;
+}
+.workspace details:not([class]) > summary:not([class])::-webkit-details-marker {
+  display: none;
+}
+.workspace details:not([class]) > summary:not([class])::after,
+.member-portal details:not([class]) > summary:not([class])::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: none;
+  margin-top: -0.2rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.workspace details:not([class])[open] > summary:not([class])::after,
+.member-portal details:not([class])[open] > summary:not([class])::after {
+  margin-top: 0.2rem;
+  transform: rotate(225deg);
+}
+.workspace details:not([class])[open] > summary:not([class]) {
+  margin-bottom: 0.75rem;
+}
+.workspace :is(.record-form, .record-card, .card) label:not(.chip) {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.workspace :is(.record-form, .record-card, .card) label.record-checkbox {
+  font-weight: 500;
+}
+
+/* Avisos, desplegables de tarjeta y ancho mínimo en teléfono. */
+.workspace :is(.record-card, .card) > * {
+  min-width: 0;
+}
+.info-note {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--text-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.info-note.warn {
+  border-color: light-dark(#e8d5b0, rgba(232, 196, 120, 0.3));
+  background: light-dark(#fbf3e2, rgba(232, 196, 120, 0.1));
+  color: light-dark(#6b4e12, #ecd29a);
+}
+.form-error > svg {
+  display: inline;
+  margin-right: 0.375rem;
+  vertical-align: -2px;
+}
+.workspace :is(.report-data-details, .cust-admin) > summary {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.workspace :is(.report-data-details, .cust-admin) > summary::-webkit-details-marker {
+  display: none;
+}
+.workspace :is(.report-data-details, .cust-admin) > summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  margin-right: 0.25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.workspace :is(.report-data-details, .cust-admin)[open] > summary::after {
+  transform: rotate(225deg);
+}
+.workspace .report-data-details > summary {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--text-strong);
+  font-size: 0.875rem;
+}
+.workspace .report-detail-link {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 2.25rem;
+  align-items: center;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}

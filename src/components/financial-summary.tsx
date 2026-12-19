@@ -25,7 +25,10 @@ export async function FinancialSummary({
     if (error instanceof AppError)
       return (
         <p role="alert">
-          {error.message} <a href={action ?? "/reportes"}>Restablecer fechas</a>
+          {error.message}{" "}
+          <a className="record-link" href={action ?? "/reportes"}>
+            Restablecer fechas
+          </a>
         </p>
       );
     throw error;

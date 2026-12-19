@@ -138,9 +138,7 @@ export function QuickCustomerForm({
           </button>
         )}
       </div>
-      {!plans.length && (
-        <p className="record-help">El administrador debe crear un plan en Ajustes → Planes y precios.</p>
-      )}
+      {!plans.length && <p className="info-note">El administrador debe crear un plan en Ajustes → Planes y precios.</p>}
 
       {plan && quote && (
         <>

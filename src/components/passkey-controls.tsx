@@ -2,7 +2,11 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { Fingerprint, LoaderCircle, X } from "lucide-react";
+import { Fingerprint, LoaderCircle, Smartphone, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { PasswordField } from "@/components/password-field";
+import { Button } from "@/components/ui/button";
 import { browserSupportsWebAuthn, startRegistration, startAuthentication } from "@simplewebauthn/browser";
 
 const noop = () => () => {};
@@ -159,30 +163,66 @@ export function PasskeyNudge() {
 }
 
 /** Mi cuenta: activar o quitar el rostro o la huella de este dispositivo. */
-export function PasskeyControls({ keys = [] }: { keys?: { id: string; name: string }[] }) {
+export function PasskeyControls({ keys = [] }: { keys?: { id: string; name: string; added: string }[] }) {
   const router = useRouter();
   const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
   const supported = useWebAuthnSupport();
   return (
-    <section id="rostro-huella">
-      <h2>Entrar con rostro o huella</h2>
-      <p>
-        Activa este dispositivo desde él mismo: el sistema no guarda tu rostro ni tu huella, solo una llave que el
-        dispositivo abre con ellos. Si cambias de dominio del sistema, tendrás que activarlo de nuevo.
-      </p>
+    <section id="rostro-huella" className="card account-card">
+      <header className="account-card-head">
+        <span className="account-card-icon" aria-hidden="true">
+          <Fingerprint size={20} />
+        </span>
+        <div>
+          <h2>Entrar con rostro o huella</h2>
+          <p>
+            Activa este dispositivo desde él mismo. El sistema no guarda tu rostro ni tu huella, solo una llave que el
+            dispositivo abre con ellos.
+          </p>
+        </div>
+      </header>
+      {keys.length > 0 ? (
+        <ul className="device-list">
+          {keys.map((k) => (
+            <li key={k.id}>
+              <Smartphone size={18} aria-hidden="true" />
+              <span>
+                <strong>{k.name}</strong>
+                <small>Activado el {k.added}</small>
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                aria-label={`Quitar ${k.name}`}
+                onClick={() => setRemoving(k)}
+              >
+                <Trash2 size={14} aria-hidden="true" /> Quitar
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="device-empty">Aún no hay dispositivos activados en tu cuenta.</p>
+      )}
       <form
         className="record-form"
         onSubmit={async (e) => {
           e.preventDefault();
+          const form = e.currentTarget;
           setBusy(true);
           setError("");
           try {
-            const fields = Object.fromEntries(new FormData(e.currentTarget));
+            const fields = Object.fromEntries(new FormData(form));
             const options = await post({ ...fields, action: "start", kind: "REGISTER" });
             const response = await startRegistration({ optionsJSON: options });
             await post({ action: "finish", response });
             writeFlag(DEVICE_KEY, true);
+            form.reset();
+            toast.success("Dispositivo activado");
             router.refresh();
           } catch {
             setError("No se completó. Usa un dispositivo compatible o accede con contraseña.");
@@ -191,48 +231,56 @@ export function PasskeyControls({ keys = [] }: { keys?: { id: string; name: stri
           }
         }}
       >
-        <label>
+        <label className="form-field">
           Nombre del dispositivo
           <input className="input" name="name" required maxLength={80} defaultValue="Mi teléfono" />
         </label>
-        <label>
-          Contraseña actual para activarlo
-          <input
-            className="input"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            required
-            maxLength={128}
-          />
-        </label>
-        <button disabled={busy || !supported} className="record-link">
+        <PasswordField
+          label="Contraseña actual para activarlo"
+          name="password"
+          autoComplete="current-password"
+          required
+          maxLength={128}
+        />
+        <Button type="submit" disabled={busy || !supported}>
+          {busy ? (
+            <LoaderCircle className="spin" size={16} aria-hidden="true" />
+          ) : (
+            <Fingerprint size={16} aria-hidden="true" />
+          )}
           Activar rostro o huella en este dispositivo
-        </button>
+        </Button>
+        {!supported && <p className="field-hint">Este navegador no admite rostro o huella.</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        <p className="field-hint">Si cambias el dominio del sistema, tendrás que activarlo de nuevo.</p>
       </form>
-      {keys.map((k) => (
-        <p key={k.id}>
-          {k.name}{" "}
-          <button
-            className="record-link"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await post({ action: "revoke", id: k.id });
-                router.refresh();
-              } catch {
-                setError("No se pudo quitar.");
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            Quitar {k.name}
-          </button>
-        </p>
-      ))}
-      {error && <p role="alert">{error}</p>}
+      <ConfirmDialog
+        open={removing !== null}
+        title={removing ? `¿Quitar ${removing.name}?` : ""}
+        body="Ese dispositivo ya no podrá entrar con rostro o huella. Puedes activarlo de nuevo cuando quieras."
+        confirmLabel="Quitar dispositivo"
+        danger
+        onCancel={() => setRemoving(null)}
+        onConfirm={async () => {
+          const key = removing;
+          setRemoving(null);
+          if (!key) return;
+          setBusy(true);
+          try {
+            await post({ action: "revoke", id: key.id });
+            toast.success("Dispositivo quitado");
+            router.refresh();
+          } catch {
+            setError("No se pudo quitar.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
     </section>
   );
 }

@@ -1,4 +1,8 @@
 import { randomUUID } from "node:crypto";
+import Link from "next/link";
+import { Settings2 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { whatsappConfig } from "@/services/official-messages";
@@ -86,12 +90,18 @@ export default async function OfficialMessages() {
             submit="Encolar plantilla"
           />
         ) : (
-          <p>
-            Falta configurar credenciales privadas/plantillas aprobadas o registrar clientes con consentimiento.
-            Consulta docs/operacion-final.md.
-          </p>
+          <EmptyState
+            icon={Settings2}
+            title="Falta configurar el envío oficial"
+            hint="Se necesitan credenciales privadas, plantillas aprobadas y clientes con consentimiento. Consulta docs/operacion-final.md."
+          >
+            <Button asChild variant="outline">
+              <Link href="/mensajes">Usar WhatsApp asistido</Link>
+            </Button>
+          </EmptyState>
         )}
         <h2>Últimos 50 trabajos</h2>
+        {!messages.length && <p className="device-empty">Aún no hay trabajos en la cola.</p>}
         {messages.map((m) => (
           <p key={m.id} className="record-row">
             {m.source === "MEMBERSHIP_REMINDER"

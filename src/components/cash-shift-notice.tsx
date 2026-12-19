@@ -6,7 +6,7 @@ export function CashShiftNotice() {
   return (
     <p className="form-error" role="status">
       <Lock size={14} aria-hidden="true" /> Para cobrar en efectivo abre tu turno en{" "}
-      <Link className="record-link" href="/caja">
+      <Link className="inline-link" href="/caja">
         Caja
       </Link>
       . También puedes registrar una transferencia.
