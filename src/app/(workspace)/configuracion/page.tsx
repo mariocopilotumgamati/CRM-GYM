@@ -238,7 +238,13 @@ export default async function SettingsPage() {
               >
                 <label className="form-field">
                   <span>Logo del gimnasio</span>
-                  <input className="input" type="file" name="logo" accept="image/png,image/jpeg,image/webp" />
+                  <input
+                    className="input"
+                    type="file"
+                    name="logo"
+                    data-max-bytes={512 * 1024}
+                    accept="image/png,image/jpeg,image/webp"
+                  />
                 </label>
               </RecordForm>
             </EditPanel>

@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import { requireSession } from "@/lib/auth/session";
 import { assertSameOrigin } from "@/lib/security/origin";
 import { publicError } from "@/lib/errors";
+import { normalizeUploadImage } from "@/lib/security/upload-image";
 import { recordPayment, decidePayment } from "@/services/payments";
 export async function paymentAction(_state: { error?: string }, form: FormData): Promise<{ error?: string }> {
   const ctx = await requireSession();
@@ -19,7 +20,7 @@ export async function paymentAction(_state: { error?: string }, form: FormData):
       let evidence;
       if (file instanceof File && file.size) {
         if (file.size > 2 * 1024 * 1024) return { error: "El comprobante excede 2 MB." };
-        evidence = { bytes: new Uint8Array(await file.arrayBuffer()), mimeType: file.type };
+        evidence = await normalizeUploadImage({ bytes: new Uint8Array(await file.arrayBuffer()), mimeType: file.type });
       }
       id = await recordPayment(ctx, data, evidence);
     }

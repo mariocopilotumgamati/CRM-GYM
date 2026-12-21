@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { ImageInputEnhancer } from "@/components/image-input-enhancer";
 import { FlashToast } from "@/components/flash-toast";
 import { FLASH_COOKIE } from "@/lib/operation-messages";
 import { requireSession } from "@/lib/auth/session";
@@ -36,6 +37,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
           el acceso.
         </p>
       )}
+      <ImageInputEnhancer />
       <FlashToast value={flash ? safeDecode(flash) : undefined} />
       {children}
     </WorkspaceShell>

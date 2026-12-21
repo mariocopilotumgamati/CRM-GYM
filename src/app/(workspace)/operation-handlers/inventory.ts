@@ -7,7 +7,7 @@ import { checked, idOf, readUpload, tooLarge, TWO_MB, type OperationHandler } fr
 /** Productos, existencias, ventas y revisión de transferencias de venta. */
 export const inventoryOperations: Record<string, OperationHandler> = {
   product: async (ctx, data, form) => {
-    if (tooLarge(form, "image", MAX_PRODUCT_IMAGE_BYTES)) return { error: "La foto debe pesar como máximo 1 MB." };
+    if (tooLarge(form, "image", MAX_PRODUCT_IMAGE_BYTES)) return { error: "La foto debe pesar como máximo 2 MB." };
     // El servicio valida el tipo con los propios bytes; solo recibe el contenido.
     const image = await readUpload(form, "image");
     await saveProduct(
@@ -28,7 +28,7 @@ export const inventoryOperations: Record<string, OperationHandler> = {
   },
   sale: async (ctx, data, form) => {
     if (tooLarge(form, "evidence", TWO_MB)) return { error: "El comprobante debe pesar como máximo 2 MB." };
-    const evidence = await readUpload(form, "evidence");
+    const evidence = await readUpload(form, "evidence", { image: true });
     const saleId = await createSale(
       ctx,
       {

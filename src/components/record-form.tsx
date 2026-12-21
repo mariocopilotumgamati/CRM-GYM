@@ -86,6 +86,7 @@ export function RecordForm({
                   min={field.min}
                   max={field.max}
                   step={field.type === "number" ? "1" : undefined}
+                  accept={field.type === "file" ? "image/png,image/jpeg,image/webp" : undefined}
                 />
               )}
               {field.type === "checkbox" && <span>{field.label}</span>}

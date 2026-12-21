@@ -23,7 +23,7 @@ export const customerOperations: Record<string, OperationHandler> = {
   "customer-photo": async (ctx, data, form) => {
     if (tooLarge(form, "photo", TWO_MB)) return { error: "La foto debe pesar como máximo 2 MB." };
     return {
-      destination: `/clientes/${await saveCustomerPhoto(ctx, { ...data, remove: checked(data, "remove") }, await readUpload(form, "photo"))}`,
+      destination: `/clientes/${await saveCustomerPhoto(ctx, { ...data, remove: checked(data, "remove") }, await readUpload(form, "photo", { image: true }))}`,
     };
   },
   qr: async (ctx, data) => {
@@ -69,7 +69,7 @@ export const customerOperations: Record<string, OperationHandler> = {
           communicationConsent: checked(data, "communicationConsent"),
           allowDuplicate: checked(data, "allowDuplicate"),
         },
-        await readUpload(form, "evidence"),
+        await readUpload(form, "evidence", { image: true }),
       );
       return { destination: `/pagos/${result.paymentId}` };
     } catch (error) {

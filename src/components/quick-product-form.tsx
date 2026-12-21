@@ -8,8 +8,9 @@ import { Check, ImagePlus, PackagePlus, Plus, Trash2, X } from "lucide-react";
 import { BarcodeField } from "@/components/barcode-field";
 import { ActionError } from "@/components/action-error";
 import { Pill } from "@/components/status-pill";
+import { IMAGE_ACCEPT, shrinkImage } from "@/lib/image-shrink";
 
-const MAX_IMAGE = 1024 * 1024;
+const MAX_IMAGE = 2 * 1024 * 1024;
 const money = (value: number) => value.toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const number = (value: string) => (value.trim() === "" ? NaN : Number(value));
 
@@ -90,16 +91,14 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
     [preview],
   );
 
-  function choose(picked?: File) {
+  async function choose(original?: File) {
     setImageError("");
-    if (!picked) return;
-    if (picked.type !== "image/png") {
-      setImageError("La foto debe ser PNG.");
-      clear();
-      return;
-    }
-    if (picked.size > MAX_IMAGE) {
-      setImageError("La foto debe pesar como máximo 1 MB.");
+    if (!original) return;
+    let picked: File;
+    try {
+      picked = await shrinkImage(original, MAX_IMAGE, 1200);
+    } catch {
+      setImageError("Usa una imagen PNG, JPG o WebP válida.");
       clear();
       return;
     }
@@ -369,8 +368,8 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
                     className="dropzone-input"
                     name="image"
                     type="file"
-                    accept="image/png"
-                    aria-label="Foto del producto (PNG, máximo 1 MB)"
+                    accept={IMAGE_ACCEPT}
+                    aria-label="Foto del producto (PNG, JPG o WebP)"
                     onChange={(event) => choose(event.target.files?.[0])}
                   />
                   {preview ? (
@@ -385,7 +384,7 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
                     <div className="dropzone-empty">
                       <ImagePlus size={22} aria-hidden="true" />
                       <strong>Arrastra la foto o haz clic</strong>
-                      <small>PNG, máximo 1 MB</small>
+                      <small>PNG, JPG o WebP</small>
                     </div>
                   )}
                 </div>

@@ -37,6 +37,20 @@ export default async function PaymentDetail({ params }: { params: Promise<{ id: 
           </p>
         </div>
       </div>
+      {share?.ready && (
+        <div className="no-print">
+          <QrWhatsappShare
+            customerId={share.customerId}
+            name={share.name}
+            gym={ctx.gym.name}
+            phone={share.phone}
+            qrVersion={share.qrVersion}
+            validUntil={share.validUntil}
+            planName={share.planName}
+            defaultKind={share.defaultKind}
+          />
+        </div>
+      )}
       <article className="card record-card receipt">
         <h2>{p.status === "CONFIRMED" ? "Recibo interno" : "Registro de pago"}</h2>
         <p>{ctx.gym.name}</p>
@@ -108,19 +122,6 @@ export default async function PaymentDetail({ params }: { params: Promise<{ id: 
         )}
         <CompensationPanel source="MEMBERSHIP" sourceId={id} />
       </article>
-      {share?.ready && (
-        <div className="no-print">
-          <QrWhatsappShare
-            customerId={share.customerId}
-            name={share.name}
-            gym={ctx.gym.name}
-            phone={share.phone}
-            qrVersion={share.qrVersion}
-            validUntil={share.validUntil}
-            defaultKind={share.defaultKind}
-          />
-        </div>
-      )}
       {p.evidence && (
         <p className="record-help no-print">
           <a className="record-link" href={`/api/payments/${id}/evidence`}>

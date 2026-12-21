@@ -13,6 +13,7 @@ export type QrShareState =
       phone: string;
       qrVersion: number;
       validUntil: string | null;
+      planName: string | null;
       defaultKind: QrMessageKind;
     }
   | { ready: false; missing: string[] };
@@ -23,7 +24,12 @@ export async function qrShareState(ctx: AuthContext, customerId: string): Promis
   const customer = await db.customer.findFirst({
     where: { id: customerId, gymId: ctx.gym.id },
     include: {
-      memberships: { where: { status: "ACTIVE" }, orderBy: { endDate: "desc" }, take: 1, select: { endDate: true } },
+      memberships: {
+        where: { status: "ACTIVE" },
+        orderBy: { endDate: "desc" },
+        take: 1,
+        select: { endDate: true, planName: true },
+      },
     },
   });
   if (!customer || !customer.isActive) return { ready: false, missing: ["cliente activo"] };
@@ -39,6 +45,15 @@ export async function qrShareState(ctx: AuthContext, customerId: string): Promis
     !customer.qrToken && "QR emitido",
   ].filter((item): item is string => !!item);
   if (missing.length) return { ready: false, missing };
+  const paidRecently =
+    (await db.payment.count({
+      where: {
+        gymId: ctx.gym.id,
+        status: "CONFIRMED",
+        createdAt: { gte: new Date(Date.now() - 3 * 86_400_000) },
+        membership: { customerId },
+      },
+    })) > 0;
   const history = await db.membership.findMany({
     where: { gymId: ctx.gym.id, customerId, status: { not: "CANCELLED" }, payments: { some: { status: "CONFIRMED" } } },
     select: { endDate: true },
@@ -50,9 +65,11 @@ export async function qrShareState(ctx: AuthContext, customerId: string): Promis
     phone,
     qrVersion: customer.qrVersion,
     validUntil: customer.memberships[0]?.endDate.toISOString().slice(0, 10) ?? null,
+    planName: customer.memberships[0]?.planName ?? null,
     defaultKind: defaultQrKind(
       history.map((m) => ({ endDate: m.endDate, paid: true })),
       todayGuatemala(),
+      paidRecently,
     ),
   };
 }

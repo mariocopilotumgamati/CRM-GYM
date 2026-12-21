@@ -198,8 +198,14 @@ export default async function Inventory({
           >
             <BarcodeField value={p.barcode} />
             <label className="form-field">
-              <span>Cambiar foto (PNG, máximo 1 MB)</span>
-              <input className="input" name="image" type="file" accept="image/png" />
+              <span>Cambiar foto (PNG, JPG o WebP, máximo 2 MB)</span>
+              <input
+                className="input"
+                name="image"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                data-max-bytes={2 * 1024 * 1024}
+              />
             </label>
             {p.image && (
               <label className="record-checkbox">

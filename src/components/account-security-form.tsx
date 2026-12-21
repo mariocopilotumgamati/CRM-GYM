@@ -63,7 +63,7 @@ export function AccountSecurityForm({ recovery = false }: { recovery?: boolean }
         </>
       ) : (
         <>
-          <fieldset className="segmented">
+          <fieldset className="account-segmented">
             <legend>Operación de seguridad</legend>
             {(
               [

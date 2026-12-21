@@ -323,12 +323,12 @@ export function SaleForm({
               <input className="input" name="reference" required minLength={3} maxLength={120} disabled={pending} />
             </label>
             <label className="form-field">
-              <span>Comprobante PNG/JPEG (máximo 2 MB)</span>
+              <span>Comprobante PNG, JPG o WebP (máximo 2 MB)</span>
               <input
                 className="input"
                 name="evidence"
                 type="file"
-                accept="image/png,image/jpeg"
+                accept="image/png,image/jpeg,image/webp"
                 required
                 disabled={pending}
               />

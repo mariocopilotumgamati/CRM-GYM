@@ -292,6 +292,7 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
                   phone={share.phone}
                   qrVersion={share.qrVersion}
                   validUntil={share.validUntil}
+                  planName={share.planName}
                   defaultKind={share.defaultKind}
                 />
               ) : (
@@ -489,7 +490,7 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
                   operation="customer-photo"
                   hidden={{ id, version: String(customer.version) }}
                   fields={[
-                    { name: "photo", label: "Foto PNG o JPEG (máximo 2 MB)", type: "file" },
+                    { name: "photo", label: "Foto PNG, JPG o WebP (máximo 2 MB)", type: "file" },
                     { name: "remove", label: "Eliminar foto actual", type: "checkbox" },
                   ]}
                   submit="Guardar foto"

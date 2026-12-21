@@ -26,7 +26,7 @@ export function validateEvidence(bytes: Uint8Array, mimeType: string) {
   const png = b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
   const jpeg = b.length > 4 && b[0] === 255 && b[1] === 216 && b[2] === 255;
   if (!((mimeType === "image/png" && png) || (mimeType === "image/jpeg" && jpeg)))
-    throw new AppError("FILE_TYPE", "Adjunta un comprobante PNG o JPEG válido.", 400);
+    throw new AppError("FILE_TYPE", "Adjunta un comprobante PNG, JPG o WebP válido.", 400);
 }
 async function activate(tx: Prisma.TransactionClient, gymId: string, membershipId: string) {
   const membership = await tx.membership.findFirst({

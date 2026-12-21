@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes, randomUUID } from "node:crypto";
-import { preparePng } from "@/lib/security/product-image";
+import { prepareProductImage } from "@/lib/security/product-image";
 import { productImageUrl } from "@/lib/product-image";
 import { validateEvidence } from "@/services/payments";
 import { z } from "zod";
@@ -22,7 +22,7 @@ function admin(ctx: AuthContext) {
 }
 export async function saveProduct(ctx: AuthContext, input: unknown, image?: Uint8Array) {
   admin(ctx);
-  const png = image ? await preparePng(image) : undefined;
+  const png = image ? await prepareProductImage(image) : undefined;
   const d = z
     .object({
       id: z.string().optional(),

@@ -15,6 +15,7 @@ type Props = {
   phone: string;
   qrVersion: number;
   validUntil: string | null;
+  planName?: string | null;
   defaultKind: QrMessageKind;
 };
 type Result = "shared" | "pasted" | "downloaded";
@@ -31,9 +32,18 @@ const hints: Record<Result, string> = {
  * Computadora: abre el chat del número con el mensaje y deja el QR en el portapapeles (o lo descarga).
  * Cada intento queda PREPARED; «anotar envío» solo declara lo que hizo el empleado (MANUAL_REPORTED).
  */
-export function QrWhatsappShare({ customerId, name, gym, phone, qrVersion, validUntil, defaultKind }: Props) {
+export function QrWhatsappShare({
+  customerId,
+  name,
+  gym,
+  phone,
+  qrVersion,
+  validUntil,
+  planName = null,
+  defaultKind,
+}: Props) {
   const [kind, setKind] = useState<QrMessageKind>(defaultKind);
-  const [body, setBody] = useState(() => qrMessageText(defaultKind, { name, gym, validUntil }));
+  const [body, setBody] = useState(() => qrMessageText(defaultKind, { name, gym, validUntil, planName }));
   const [messageId, setMessageId] = useState<string>();
   const [result, setResult] = useState<Result>();
   const [reported, setReported] = useState(false);
@@ -66,7 +76,7 @@ export function QrWhatsappShare({ customerId, name, gym, phone, qrVersion, valid
   }
   function pick(next: QrMessageKind) {
     setKind(next);
-    setBody(qrMessageText(next, { name, gym, validUntil }));
+    setBody(qrMessageText(next, { name, gym, validUntil, planName }));
     reset();
   }
   function edit(value: string) {
@@ -157,6 +167,11 @@ export function QrWhatsappShare({ customerId, name, gym, phone, qrVersion, valid
           <p className="record-help">
             Para <strong>{prettyPhone(phone)}</strong>. El mensaje y el QR salen juntos desde tu WhatsApp.
           </p>
+          <ul className="qr-share-includes" aria-label="Qué incluye el envío">
+            <li>Mensaje listo</li>
+            {validUntil && <li>Vigencia</li>}
+            <li>QR de acceso</li>
+          </ul>
           <div className="segmented" role="group" aria-label="Tipo de mensaje">
             {qrMessageKinds.map((item) => (
               <button

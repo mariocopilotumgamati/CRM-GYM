@@ -44,8 +44,8 @@ export function PaymentForm({
             <input className="input" name="reference" required minLength={3} maxLength={120} />
           </label>
           <label className="form-field">
-            Comprobante (PNG/JPEG, máximo 2 MB)
-            <input className="input" type="file" name="evidence" accept="image/png,image/jpeg" required />
+            Comprobante (PNG, JPG o WebP, máximo 2 MB)
+            <input className="input" type="file" name="evidence" accept="image/png,image/jpeg,image/webp" required />
           </label>
           <p className="record-help">
             El comprobante no demuestra por sí solo la recepción del dinero. ADMIN debe verificar la cuenta bancaria.

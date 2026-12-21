@@ -87,7 +87,7 @@ export async function saveCustomerPhoto(
     .object({ id: z.string().min(1), version: z.coerce.number().int().min(1), remove: z.boolean().default(false) })
     .parse(input);
   if (!d.remove) {
-    if (!file) throw new AppError("PHOTO", "Selecciona una foto PNG o JPEG de hasta 2 MB.", 400);
+    if (!file) throw new AppError("PHOTO", "Selecciona una foto PNG, JPG o WebP de hasta 2 MB.", 400);
     validateEvidence(file.bytes, file.mimeType);
   }
   return getDb().$transaction(async (tx) => {

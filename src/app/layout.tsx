@@ -6,8 +6,18 @@ import { Toaster } from "sonner";
 import "./globals.css";
 
 // Se descargan al compilar y se sirven desde el propio sistema.
-const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const heading = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-heading", display: "swap" });
+const body = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-body",
+  display: "swap",
+});
+const heading = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-heading",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: { default: `${PRODUCT_NAME} | Administración`, template: `%s | ${PRODUCT_NAME}` },
