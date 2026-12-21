@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ShieldCheck, UsersRound } from "lucide-react";
+import { Boxes, QrCode, Wallet } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { LoginForm } from "@/components/login-form";
 import { SigninMethods } from "@/components/passkey-controls";
@@ -21,33 +21,47 @@ export default async function LoginPage() {
           <Brand large />
           <div>
             <h2 className="signin-headline">
-              Más enfoque.
+              Tu gimnasio,
               <br />
-              Más control.
-              <br />
-              Más gestión.
+              siempre bajo control.
             </h2>
-            <p className="signin-tagline">Un espacio moderno para administrar tu negocio y tu equipo.</p>
+            <p className="signin-tagline">Socios, cobros y ventas en un solo lugar, para ti y tu equipo.</p>
           </div>
-          <ul className="signin-pills">
+          <ul className="signin-features">
             <li>
-              <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" /> Acceso por roles
+              <QrCode size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>
+                <strong>Entrada con QR</strong>
+                Valida la membresía en segundos.
+              </span>
             </li>
             <li>
-              <UsersRound size={15} strokeWidth={1.75} aria-hidden="true" /> Equipo conectado
+              <Wallet size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>
+                <strong>Cobros y caja al día</strong>
+                Pagos, turnos y cierres en un lugar.
+              </span>
+            </li>
+            <li>
+              <Boxes size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>
+                <strong>Ventas e inventario</strong>
+                Vende y controla tus existencias.
+              </span>
             </li>
           </ul>
         </div>
       </section>
       <section className="signin-access">
         <ThemeToggle className="signin-theme" />
+        <div className="signin-mobile-hero">
+          <Brand large />
+          <p>Tu gimnasio, siempre bajo control.</p>
+        </div>
         <div className="signin-box">
-          <div className="signin-mobile-brand">
-            <Brand />
-          </div>
           <header>
             <h1>Inicia sesión</h1>
-            <p>Ingresa con tu cuenta para continuar.</p>
+            <p>Entra con tu cuenta para continuar.</p>
           </header>
           <SigninMethods>
             <LoginForm />

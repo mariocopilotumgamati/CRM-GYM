@@ -280,99 +280,6 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
               <Timeline events={activity} />
             </section>
           </Fold>
-        </div>
-        <div className="cust-col">
-          <Fold title="Credencial y pagos" hint="QR, tarjeta, WhatsApp y cobros">
-            {customer.isActive &&
-              (share.ready ? (
-                <QrWhatsappShare
-                  customerId={id}
-                  name={share.name}
-                  gym={ctx.gym.name}
-                  phone={share.phone}
-                  qrVersion={share.qrVersion}
-                  validUntil={share.validUntil}
-                  planName={share.planName}
-                  defaultKind={share.defaultKind}
-                />
-              ) : (
-                <section className="card record-card" id="whatsapp">
-                  <h2>Enviar QR por WhatsApp</h2>
-                  <p className="record-help">
-                    Para enviarlo hacen falta: consentimiento de comunicación, un número de WhatsApp válido y un QR
-                    emitido (falta: {share.missing.join(", ")}). Edítalo en «Datos del cliente».
-                  </p>
-                </section>
-              ))}
-
-            {customer.isActive && (
-              <QrCard
-                id={id}
-                version={customer.qrVersion}
-                available={!!customer.qrToken}
-                admin={ctx.user.role === "ADMIN"}
-              />
-            )}
-            <QrWhatsappStatus ctx={ctx} customerId={id} />
-            {customer.isActive && (
-              <CardCredentialCard
-                id={id}
-                version={customer.cardVersion}
-                available={!!customer.cardTokenHash}
-                admin={ctx.user.role === "ADMIN"}
-              />
-            )}
-            {legacyModulesEnabled() && (
-              <MemberPortalAccountCard customerId={id} available={customer.isActive} account={portalAccount} />
-            )}
-
-            <section className="card record-card">
-              <h2>Preparar WhatsApp</h2>
-              {customer.isActive && customer.communicationConsent && customer.whatsapp ? (
-                <RecordForm
-                  operation="message"
-                  hidden={{ customerId: id, requestKey: randomUUID() }}
-                  fields={[
-                    {
-                      name: "body",
-                      label: "Mensaje para revisar",
-                      type: "textarea",
-                      value: `Hola ${customer.firstName}, te saludamos de ${ctx.gym.name}.`,
-                      maxLength: 1000,
-                      required: true,
-                    },
-                  ]}
-                  submit="Preparar mensaje"
-                />
-              ) : (
-                <p>Se requiere cliente activo, consentimiento y número WhatsApp registrado.</p>
-              )}
-              <Link className="record-link" href="/mensajes">
-                Historial de preparaciones
-              </Link>
-            </section>
-
-            <section className="card record-card">
-              <h2>{ctx.user.role === "ADMIN" ? "Pagos recientes" : "Mis cobros recientes de este cliente"}</h2>
-              {payments.slice(0, 6).map((p) => (
-                <p key={p.id} className="record-help">
-                  <Link className="record-link" href={`/pagos/${p.id}`}>
-                    Q {p.amount.toFixed(2)} ·{" "}
-                    {{ CONFIRMED: "Confirmado", PENDING: "Pendiente", REJECTED: "Rechazado" }[p.status]}
-                  </Link>{" "}
-                  · {formatDate(p.createdAt)}
-                </p>
-              ))}
-              {!payments.length && <p className="record-help">Sin pagos para mostrar.</p>}
-              <Link className="record-link" href="/pagos">
-                Gestionar cobros
-              </Link>
-            </section>
-          </Fold>
-        </div>
-      </div>
-      <div className="cust-board cust-board-even">
-        <div className="cust-col">
           <Fold title="Datos del cliente" hint="Contacto, emergencia y consentimiento">
             {customer.isActive ? (
               <div className="card record-card">
@@ -434,8 +341,6 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
               <p className="record-help">Cliente archivado. Su historial se conserva.</p>
             )}
           </Fold>
-        </div>
-        <div className="cust-col">
           <Fold title="Observaciones y foto" hint="Notas y foto privada">
             {customer.isActive && (
               <section className="card record-card">
@@ -496,6 +401,103 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
                   submit="Guardar foto"
                 />
               )}
+            </section>
+          </Fold>
+        </div>
+        <div className="cust-col">
+          <Fold title="Credencial y pagos" hint="QR, tarjeta, WhatsApp y cobros">
+            {customer.isActive &&
+              (share.ready ? (
+                <QrWhatsappShare
+                  customerId={id}
+                  name={share.name}
+                  gym={ctx.gym.name}
+                  phone={share.phone}
+                  qrVersion={share.qrVersion}
+                  validUntil={share.validUntil}
+                  planName={share.planName}
+                  defaultKind={share.defaultKind}
+                />
+              ) : (
+                <section className="card record-card" id="whatsapp">
+                  <h2>Enviar QR por WhatsApp</h2>
+                  <p className="record-help">
+                    Para enviarlo hacen falta: consentimiento de comunicación, un número de WhatsApp válido y un QR
+                    emitido (falta: {share.missing.join(", ")}). Edítalo en «Datos del cliente».
+                  </p>
+                </section>
+              ))}
+
+            {customer.isActive && (
+              <QrCard
+                id={id}
+                version={customer.qrVersion}
+                available={!!customer.qrToken}
+                admin={ctx.user.role === "ADMIN"}
+              />
+            )}
+            <QrWhatsappStatus ctx={ctx} customerId={id} />
+            {customer.isActive && (
+              <CardCredentialCard
+                id={id}
+                version={customer.cardVersion}
+                available={!!customer.cardTokenHash}
+                admin={ctx.user.role === "ADMIN"}
+              />
+            )}
+            {legacyModulesEnabled() && (
+              <MemberPortalAccountCard customerId={id} available={customer.isActive} account={portalAccount} />
+            )}
+
+            <details className="card record-card cust-message">
+              <summary>
+                <strong>Mensaje personalizado</strong>
+                <small>Escribe un mensaje libre por WhatsApp</small>
+              </summary>
+              {customer.isActive && customer.communicationConsent && customer.whatsapp ? (
+                <RecordForm
+                  operation="message"
+                  hidden={{ customerId: id, requestKey: randomUUID() }}
+                  fields={[
+                    {
+                      name: "body",
+                      label: "Mensaje para revisar",
+                      type: "textarea",
+                      value: `Hola ${customer.firstName}, te saludamos de ${ctx.gym.name}.`,
+                      maxLength: 1000,
+                      required: true,
+                    },
+                  ]}
+                  submit="Preparar mensaje"
+                />
+              ) : (
+                <p>Se requiere cliente activo, consentimiento y número WhatsApp registrado.</p>
+              )}
+              <Link className="record-link" href="/mensajes">
+                Historial de preparaciones
+              </Link>
+            </details>
+
+            <section className="card record-card">
+              <h2>{ctx.user.role === "ADMIN" ? "Pagos recientes" : "Mis cobros recientes de este cliente"}</h2>
+              <ul className="cust-payments">
+                {payments.slice(0, 6).map((p) => (
+                  <li key={p.id}>
+                    <Link href={`/pagos/${p.id}`}>
+                      <strong>Q {p.amount.toFixed(2)}</strong>
+                      <span>{formatDate(p.createdAt)}</span>
+                      <StatusPill
+                        status={p.status}
+                        label={{ CONFIRMED: "Confirmado", PENDING: "Pendiente", REJECTED: "Rechazado" }[p.status]}
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {!payments.length && <p className="record-help">Sin pagos para mostrar.</p>}
+              <Link className="record-link" href="/pagos">
+                Gestionar cobros
+              </Link>
             </section>
           </Fold>
         </div>

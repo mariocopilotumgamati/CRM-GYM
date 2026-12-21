@@ -846,3 +846,9 @@ Ingreso biométrico: el registro de passkey exige ahora `authenticatorAttachment
 Tablas en teléfono: cada fila apilada es una tarjeta con borde y pie de acciones; los filtros (chips) se ajustan en varias líneas en vez de desplazarse de lado (antes quedaban ocultos); textos técnicos de Gastos y Empleados reescritos; plural de «transferencia pendiente».
 
 Verificado con capturas a 390 px: Pagos, Cobranza, Empleados, Gastos. No se probó Face ID en un iPhone real (el navegador de pruebas no tiene autenticador biométrico).
+
+## Login y ficha del cliente rediseñados (21 de diciembre de 2026)
+
+Login: tarjeta de acceso sobre panel verde con tres capacidades reales (entrada con QR, cobros y caja, ventas e inventario; sin cifras inventadas); en teléfono, banda de marca superior con la tarjeta montada encima. Ficha del cliente: columna izquierda con historial, datos, observaciones y foto; columna derecha con envío por WhatsApp, credencial, tarjeta, mensaje personalizado (plegado) y pagos recientes en lista con estado. `auth.spec` y `whatsapp-qr.spec` abren «Mensaje personalizado» antes de usarlo.
+
+Verificado con capturas del login (390 y 1440 px) y de la ficha en escritorio; la ficha en teléfono no se volvió a capturar tras el reordenamiento. Face ID no se probó en dispositivo real.

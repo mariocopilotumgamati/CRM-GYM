@@ -60,6 +60,7 @@ test("paid enrollment queues QR; resend respects Origin and manual PNG remains a
     const png = await page.request.get(`/api/customers/${customerId}/qr?download=1`);
     expect(png.status()).toBe(200);
     expect(png.headers()["content-type"]).toBe("image/png");
+    await page.getByText("Mensaje personalizado").click();
     await expect(page.getByRole("button", { name: "Preparar mensaje", exact: true })).toBeVisible();
     expect(
       (

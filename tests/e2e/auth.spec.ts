@@ -1080,6 +1080,7 @@ test("WhatsApp prepares a draft without sending and records a manual declaration
   );
   await login(page, "STAFF");
   await page.goto(`/clientes/${id}`);
+  await page.getByText("Mensaje personalizado").click();
   await page.getByLabel("Mensaje para revisar").fill("Hola, este texto es un borrador.");
   await page.getByRole("button", { name: "Preparar mensaje", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Mensaje preparado" })).toBeVisible();

@@ -744,3 +744,194 @@ select.ui-field-control {
   font-size: 0.875rem;
   line-height: 1.5;
 }
+
+/* ===== Inicio de sesión ===== */
+main.signin {
+  background: var(--bg-canvas);
+}
+main.signin .signin-panel {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  background: var(--bg-brand-dark);
+  color: #fff;
+}
+main.signin .signin-panel::after {
+  content: "";
+  position: absolute;
+  right: -8rem;
+  bottom: -8rem;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(213 249 99 / 0.16), transparent);
+  pointer-events: none;
+}
+main.signin .signin-features {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+main.signin .signin-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: var(--radius-control-token);
+  background: rgb(255 255 255 / 0.05);
+  color: rgb(255 255 255 / 0.72);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+main.signin .signin-features svg {
+  flex: none;
+  margin-top: 0.125rem;
+  color: #d5f963;
+}
+main.signin .signin-features strong {
+  display: block;
+  color: #fff;
+  font-weight: 600;
+}
+main.signin .signin-box {
+  position: relative;
+  max-width: 26rem;
+  padding: var(--space-6);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card-token);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+}
+main.signin .signin-mobile-hero {
+  display: none;
+}
+@media (max-width: 1023px) {
+  main.signin .signin-access {
+    justify-content: flex-start;
+    padding: 0 var(--space-4) var(--space-6);
+  }
+  main.signin .signin-mobile-hero {
+    display: grid;
+    gap: var(--space-3);
+    width: calc(100% + 2 * var(--space-4));
+    margin: 0 calc(-1 * var(--space-4));
+    padding: var(--space-8) var(--space-6) 4.5rem;
+    border-radius: 0 0 var(--radius-hero) var(--radius-hero);
+    background: var(--bg-brand-dark);
+    color: #fff;
+  }
+  main.signin .signin-mobile-hero p {
+    margin: 0;
+    color: rgb(255 255 255 / 0.7);
+    font-size: 0.9375rem;
+  }
+  main.signin .signin-mobile-hero .brand-wordmark,
+  main.signin .signin-mobile-hero .brand-wordmark strong {
+    color: #fff;
+  }
+  main.signin .signin-box {
+    margin-top: -2.75rem;
+    padding: var(--space-5);
+  }
+  main.signin .signin-theme {
+    border-color: rgb(255 255 255 / 0.18);
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+}
+
+/* ===== Ficha del cliente ===== */
+.workspace .cust-col {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+.workspace .cust-col > .card,
+.workspace .cust-col > details.card {
+  margin: 0;
+}
+/* Credencial QR: código a la izquierda, acciones a la derecha en escritorio */
+@media (min-width: 768px) {
+  .workspace .cust-col .record-card:not(.qr-share) .qr-image {
+    width: 9.5rem;
+    height: auto;
+  }
+}
+.workspace .qr-share-head h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: left;
+}
+.workspace .qr-share .segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+.workspace .qr-share .segment {
+  min-width: 0;
+  padding-inline: var(--space-2);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-align: center;
+}
+/* Mensaje libre: plegado, no compite con el envío principal */
+.workspace .cust-message > summary {
+  display: grid;
+  gap: 0.125rem;
+  cursor: pointer;
+  list-style: none;
+}
+.workspace .cust-message > summary::-webkit-details-marker {
+  display: none;
+}
+.workspace .cust-message > summary small {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+.workspace .cust-message[open] > summary {
+  margin-bottom: var(--space-3);
+}
+/* Pagos recientes */
+.workspace .cust-payments {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.workspace .cust-payments a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control-token);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.workspace .cust-payments a:hover {
+  border-color: var(--border-strong);
+}
+.workspace .cust-payments strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.workspace .qr-share .segment {
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+main.signin .signin-mobile-hero .brand-wordmark > span {
+  color: rgb(255 255 255 / 0.62);
+}
+.workspace .cust-col .record-form .record-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}

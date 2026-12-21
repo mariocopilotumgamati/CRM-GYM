@@ -6,7 +6,7 @@ test("acceso: sin identificador visible, error claro, Enter, recuperación y amb
   await expect(page.getByLabel("Identificador del gimnasio")).toHaveCount(0);
   await expect(page.locator('.signin-form input[name="gymSlug"]')).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Inicia sesión" })).toBeVisible();
-  await expect(page.getByText("Más gestión.")).toBeVisible();
+  await expect(page.locator(".signin-headline")).toBeVisible();
   await page.screenshot({ path: "test-results/signin-claro.png", animations: "disabled" });
   await page.getByRole("button", { name: "Cambiar tema claro u oscuro" }).click();
   await page.screenshot({ path: "test-results/signin-oscuro.png", animations: "disabled" });
@@ -18,7 +18,7 @@ test("acceso: sin identificador visible, error claro, Enter, recuperación y amb
   await expect(page).toHaveURL(/\/login$/);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByText("Más gestión.")).toBeHidden();
+  await expect(page.locator(".signin-headline")).toBeHidden();
   await page.screenshot({ path: "test-results/signin-movil.png", animations: "disabled" });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 
