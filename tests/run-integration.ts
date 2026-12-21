@@ -343,6 +343,7 @@ async function verify() {
         "tests/e2e/simple-ui.spec.ts",
         "tests/e2e/theme.spec.ts",
         "tests/e2e/shell-a11y.spec.ts",
+        "tests/e2e/a11y-audit.spec.ts",
         "tests/e2e/customers-ui.spec.ts",
         "tests/e2e/mobile.spec.ts",
         "tests/e2e/command-palette.spec.ts",

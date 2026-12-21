@@ -586,3 +586,16 @@ select.ui-field-control {
   margin: 0;
   translate: 0 -50%;
 }
+
+/* Vacíos compactos: sin tarjetas gigantes ni tarjeta dentro de tarjeta */
+.workspace .empty-state {
+  padding: var(--space-8) var(--space-5);
+  gap: var(--space-2);
+}
+.workspace .card .empty-state,
+.workspace .record-card .empty-state {
+  padding: var(--space-6) var(--space-4);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
