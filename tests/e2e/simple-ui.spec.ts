@@ -23,6 +23,8 @@ for (const [role, labels, pages] of [
       "Socios",
       "Cobranza",
       "Productos",
+      "Planes",
+      "Membresías",
       "Pagos",
       "Caja",
       "Gastos",

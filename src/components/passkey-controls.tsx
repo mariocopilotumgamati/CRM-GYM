@@ -1,6 +1,5 @@
 "use client";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Fingerprint, LoaderCircle, Smartphone, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -48,6 +47,23 @@ const useFlag = (key: string) =>
     () => false,
   );
 
+/** Nombre que el usuario reconoce en su dispositivo: Face ID en iPhone/iPad, rostro o huella en el resto. */
+const emptySubscribe = () => () => {};
+function useBiometricName() {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => (/iPhone|iPad|iPod/.test(navigator.userAgent) ? "Face ID" : "rostro o huella"),
+    () => "rostro o huella",
+  );
+}
+
+async function register(fields: Record<string, unknown>) {
+  const options = await post({ ...fields, action: "start", kind: "REGISTER" });
+  const response = await startRegistration({ optionsJSON: options });
+  await post({ action: "finish", response });
+  writeFlag(DEVICE_KEY, true);
+}
+
 async function post(data: unknown) {
   const r = await fetch("/api/account/passkeys", {
     method: "POST",
@@ -87,6 +103,7 @@ export function SigninMethods({ children }: { children: ReactNode }) {
 export function PasskeyLoginButton({ primary = false }: { primary?: boolean }) {
   const router = useRouter();
   const supported = useWebAuthnSupport();
+  const biometric = useBiometricName();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   if (!supported) return null;
@@ -128,7 +145,7 @@ export function PasskeyLoginButton({ primary = false }: { primary?: boolean }) {
         ) : (
           <Fingerprint size={17} aria-hidden="true" />
         )}
-        {busy ? "Esperando tu rostro o huella…" : "Entrar con rostro o huella"}
+        {busy ? `Esperando ${biometric}…` : `Entrar con ${biometric}`}
       </button>
       {error && (
         <p className="form-error" role="alert">
@@ -139,25 +156,66 @@ export function PasskeyLoginButton({ primary = false }: { primary?: boolean }) {
   );
 }
 
-/** Aviso en Inicio para activar rostro o huella en este dispositivo; se cierra y no vuelve. */
+/** Aviso en Inicio para activar Face ID o huella aquí mismo, con solo la contraseña; se cierra y no vuelve. */
 export function PasskeyNudge() {
   const supported = useWebAuthnSupport();
+  const biometric = useBiometricName();
   const active = useFlag(DEVICE_KEY);
   const dismissed = useFlag(NUDGE_KEY);
+  const [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
   if (!supported || active || dismissed) return null;
   return (
-    <aside className="passkey-nudge" aria-label="Entrar más rápido">
+    <aside className="passkey-nudge" aria-label="Entrar más rápido" data-open={open || undefined}>
       <Fingerprint size={20} aria-hidden="true" />
       <p>
-        <strong>Entra sin escribir tu contraseña.</strong> Activa el rostro o la huella de este dispositivo en un
-        minuto.
+        <strong>Entra con {biometric}, sin contraseña.</strong> Actívalo en este dispositivo en unos segundos.
       </p>
-      <Link href="/cuenta#rostro-huella" className="button button-primary button-sm">
-        Activar
-      </Link>
+      {!open && (
+        <Button type="button" variant="primary" size="sm" onClick={() => setOpen(true)}>
+          Activar
+        </Button>
+      )}
       <button type="button" aria-label="Ahora no" onClick={() => writeFlag(NUDGE_KEY, true)}>
         <X size={16} aria-hidden="true" />
       </button>
+      {open && (
+        <form
+          className="passkey-nudge-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const fields = Object.fromEntries(new FormData(e.currentTarget));
+            setBusy(true);
+            setError("");
+            try {
+              await register({ ...fields, name: "Mi teléfono" });
+              toast.success("Dispositivo activado");
+            } catch (caught) {
+              if ((caught as Error).name !== "NotAllowedError")
+                setError("No se activó. Revisa la contraseña o usa un dispositivo compatible.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <PasswordField
+            label="Confirma tu contraseña"
+            name="password"
+            autoComplete="current-password"
+            required
+            maxLength={128}
+          />
+          <Button type="submit" variant="primary" isLoading={busy}>
+            <Fingerprint size={16} aria-hidden="true" /> Activar {biometric}
+          </Button>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+        </form>
+      )}
     </aside>
   );
 }
@@ -217,10 +275,7 @@ export function PasskeyControls({ keys = [] }: { keys?: { id: string; name: stri
           setError("");
           try {
             const fields = Object.fromEntries(new FormData(form));
-            const options = await post({ ...fields, action: "start", kind: "REGISTER" });
-            const response = await startRegistration({ optionsJSON: options });
-            await post({ action: "finish", response });
-            writeFlag(DEVICE_KEY, true);
+            await register(fields);
             form.reset();
             toast.success("Dispositivo activado");
             router.refresh();

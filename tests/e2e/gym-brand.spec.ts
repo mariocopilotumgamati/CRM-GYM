@@ -99,7 +99,6 @@ test("gym brand editor, private logo route and tenant session branding", async (
     await expect
       .poll(() => page.locator(".sidebar").evaluate((el) => el.getBoundingClientRect().right))
       .toBeLessThanOrEqual(1);
-    await page.getByText("Marca y contactos").click();
     await page.getByRole("button", { name: "Editar" }).first().click();
     await expect(form.getByLabel("Nombre del gimnasio")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

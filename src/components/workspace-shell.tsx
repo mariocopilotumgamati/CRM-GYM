@@ -26,6 +26,8 @@ import {
   HandCoins,
   Wallet,
   BarChart3,
+  Tags,
+  IdCard,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -51,6 +53,8 @@ const navigation: Record<"ADMIN" | "STAFF", { caption: string; items: NavItem[] 
         { label: "Socios", icon: UsersRound, href: "/clientes" },
         { label: "Cobranza", icon: HandCoins, href: "/cobranza" },
         { label: "Productos", icon: Package, href: "/inventario" },
+        { label: "Planes", icon: Tags, href: "/planes" },
+        { label: "Membresías", icon: IdCard, href: "/membresias" },
       ],
     },
     {

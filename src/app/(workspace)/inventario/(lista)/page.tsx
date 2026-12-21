@@ -1,7 +1,7 @@
 import { formatDateTime } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { ExportButton } from "@/components/export-button";
-import { PackageOpen, History, Search } from "lucide-react";
+import { PackageOpen, History, Printer, Search } from "lucide-react";
 import { InlineEdit } from "@/components/inline-edit";
 import { EmptyState } from "@/components/empty-state";
 import { requireRole } from "@/lib/auth/session";
@@ -232,9 +232,11 @@ export default async function Inventory({
             )}
           </RecordForm>
           {p.barcode && (
-            <Link className="record-link" href={`/inventario/${p.id}/etiqueta`}>
-              Imprimir etiqueta
-            </Link>
+            <p className="product-extra-actions">
+              <Link className="button button-outline button-sm" href={`/inventario/${p.id}/etiqueta`}>
+                <Printer size={14} aria-hidden="true" /> Imprimir etiqueta
+              </Link>
+            </p>
           )}
           <h3 className="product-section-title">Ajustar existencias</h3>
           <StockAdjustForm productId={p.id} requestKey={randomUUID()} stock={p.stock} />

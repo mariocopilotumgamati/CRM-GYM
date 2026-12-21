@@ -57,7 +57,12 @@ export async function startPasskey(input: unknown, ctx?: AuthContext, ip: string
       userID: new TextEncoder().encode(user.id),
       attestationType: "none",
       excludeCredentials: keys,
-      authenticatorSelection: { residentKey: "required", userVerification: "required" },
+      // «platform»: el propio dispositivo (Face ID, huella, rostro de Android o Windows Hello), no llaves externas ni QR.
+      authenticatorSelection: {
+        authenticatorAttachment: "platform",
+        residentKey: "required",
+        userVerification: "required",
+      },
     });
   } else options = await generateAuthenticationOptions({ rpID: config.id, userVerification: "required" });
   const binding = randomBytes(32).toString("base64url");

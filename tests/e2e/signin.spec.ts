@@ -77,7 +77,8 @@ test("rostro o huella: es la primera opción en un dispositivo activado y se inv
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
   const nudge = page.getByRole("complementary", { name: "Entrar más rápido" });
   await expect(nudge).toBeVisible();
-  await expect(nudge.getByRole("link", { name: "Activar" })).toHaveAttribute("href", "/cuenta#rostro-huella");
+  await nudge.getByRole("button", { name: "Activar", exact: true }).click();
+  await expect(nudge.getByLabel("Confirma tu contraseña")).toBeVisible();
   await nudge.getByRole("button", { name: "Ahora no" }).click();
   await expect(nudge).toBeHidden();
   await page.reload();

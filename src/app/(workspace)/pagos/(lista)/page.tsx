@@ -82,7 +82,7 @@ export default async function Payments({
           <h1>Pagos</h1>
           <p>
             {pending !== null
-              ? `${pending} transferencias pendientes de aprobación`
+              ? `${pending} ${pending === 1 ? "transferencia pendiente" : "transferencias pendientes"} de aprobación`
               : "Cobros registrados por tu cuenta"}
           </p>
         </div>

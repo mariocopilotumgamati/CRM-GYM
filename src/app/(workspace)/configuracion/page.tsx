@@ -4,42 +4,22 @@ import { getDb } from "@/lib/db";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import {
-  Banknote,
-  BarChart3,
-  BellRing,
-  Building2,
-  Globe2,
-  IdCard,
-  LockKeyhole,
-  MessageCircle,
-  ScanLine,
-  ShieldCheck,
-  ShoppingBag,
-  Tags,
-  UsersRound,
-  Wallet,
-  Pencil,
-} from "lucide-react";
+import { ChevronRight, LockKeyhole, Pencil, ShieldCheck, UsersRound } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
-import { getDashboardData } from "@/services/dashboard";
 import { formatDate, formatPhone } from "@/lib/format";
 import { EditPanel } from "@/components/edit-panel";
-import { Fold } from "@/components/fold";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pill } from "@/components/status-pill";
 import { randomUUID } from "node:crypto";
 import { getGymBrand } from "@/services/gym-brand";
 import { Brand } from "@/components/brand";
-import { DataTable } from "@/components/data-table";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function SettingsPage() {
   const session = await requireSession();
   if (session.user.role !== "ADMIN") redirect("/dashboard");
-  const data = await getDashboardData(session);
   const branding = await getGymBrand(session);
+  const userCount = await getDb().user.count({ where: { gymId: session.gym.id, isActive: true } });
 
   const contacts = await getDb().gym.findUniqueOrThrow({
     where: { id: session.gym.id },
@@ -59,158 +39,7 @@ export default async function SettingsPage() {
           <ShieldCheck size={14} aria-hidden="true" /> Solo administradores
         </Pill>
       </div>
-      <section className="card record-card">
-        <h2>Control del negocio</h2>
-        <div className="control-grid">
-          {[
-            ["/notificaciones", "Aprobar transferencias", "Revisa comprobantes pendientes", BellRing],
-            ["/pagos", "Cobros de membresías", "Pagos registrados y su estado", Wallet],
-            ["/ventas", "Ventas y devoluciones", "Punto de venta e historial", ShoppingBag],
-            ["/caja", "Caja y cierres", "Turnos, entradas y salidas", Banknote],
-            ["/reportes", "Reportes", "Ingresos, gastos y utilidad", BarChart3],
-            ["/planes", "Planes y precios", "Define lo que vendes", Tags],
-            ["/membresias", "Membresías", "Historial contratado", IdCard],
-            ["/acceso", "Control de entrada", "Escanea QR o tarjeta", ScanLine],
-            ["/mensajes", "WhatsApp", "Mensajes preparados", MessageCircle],
-          ].map(([href, label, hint, Icon]) => {
-            const I = Icon as typeof Wallet;
-            return (
-              <Link key={href as string} className="control-tile" href={href as string}>
-                <span className="control-icon">
-                  <I size={18} strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <span>
-                  <strong>{label as string}</strong>
-                  <small>{hint as string}</small>
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-      <Fold title="Gimnasio y equipo" hint="Datos, seguridad y cuentas">
-        <div className="settings-grid">
-          <Card>
-            <CardHeader>
-              <div>
-                <CardTitle>Tu gimnasio</CardTitle>
-                <CardDescription>Datos del espacio actual</CardDescription>
-              </div>
-              <Building2 size={22} className="muted-icon" />
-            </CardHeader>
-            <dl className="settings-details">
-              <div>
-                <dt>Nombre</dt>
-                <dd>{session.gym.name}</dd>
-              </div>
-              <div>
-                <dt>Identificador de acceso</dt>
-                <dd className="mono">{session.gym.slug}</dd>
-              </div>
-              <div>
-                <dt>Moneda</dt>
-                <dd>
-                  Quetzal guatemalteco <Pill dot={false}>GTQ</Pill>
-                </dd>
-              </div>
-              <div>
-                <dt>Zona horaria</dt>
-                <dd>America/Guatemala</dd>
-              </div>
-            </dl>
-          </Card>
-          <Card>
-            <CardHeader>
-              <div>
-                <CardTitle>Acceso protegido</CardTitle>
-                <CardDescription>Seguridad del equipo</CardDescription>
-              </div>
-              <LockKeyhole size={22} className="muted-icon" />
-            </CardHeader>
-            <div className="security-features">
-              <div>
-                <ShieldCheck size={20} />
-                <span>
-                  <strong>Permisos por rol</strong>
-                  <small>Administración y recepción con accesos separados.</small>
-                </span>
-              </div>
-              <div>
-                <LockKeyhole size={20} />
-                <span>
-                  <strong>Sesiones individuales</strong>
-                  <small>Accesos con vencimiento y cierre de sesión.</small>
-                </span>
-              </div>
-              <div>
-                <Globe2 size={20} />
-                <span>
-                  <strong>Un espacio para cada gimnasio</strong>
-                  <small>Los datos pertenecen únicamente a este gimnasio.</small>
-                </span>
-              </div>
-            </div>
-          </Card>
-        </div>
-        <Card className="team-card">
-          <CardHeader>
-            <div>
-              <CardTitle>Equipo del gimnasio</CardTitle>
-              <CardDescription>Cuentas registradas y sus permisos actuales</CardDescription>
-            </div>
-            <Pill dot={false}>
-              <UsersRound size={14} aria-hidden="true" /> {data.users.length}{" "}
-              {data.users.length === 1 ? "usuario" : "usuarios"}
-            </Pill>
-          </CardHeader>
-          <DataTable label="Equipo del gimnasio" stack>
-            <thead>
-              <tr>
-                <th>USUARIO</th>
-                <th>ROL</th>
-                <th>ESTADO</th>
-                <th>REGISTRO</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.users.map((user) => (
-                <tr key={user.id}>
-                  <td>
-                    <span className="table-user">
-                      <span className="team-avatar">{user.name.slice(0, 1).toUpperCase()}</span>
-                      <span>
-                        <strong>
-                          {user.name}
-                          {user.id === session.user.id && <small className="you-label">Tú</small>}
-                        </strong>
-                        <small>{user.email}</small>
-                      </span>
-                    </span>
-                  </td>
-                  <td>
-                    <Pill tone={user.role === "ADMIN" ? "info" : "neutral"}>
-                      {user.role === "ADMIN" ? "Administrador" : "Recepción"}
-                    </Pill>
-                  </td>
-                  <td>
-                    <Pill tone={user.isActive ? "ok" : "neutral"}>
-                      {user.isActive ? "Habilitado" : "Deshabilitado"}
-                    </Pill>
-                  </td>
-                  <td>{formatDate(user.createdAt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </DataTable>
-          <div className="table-footer">
-            <LockKeyhole size={14} />
-            <Link className="record-link" href="/empleados">
-              Gestionar empleados y accesos
-            </Link>
-          </div>
-        </Card>
-      </Fold>
-      <Fold title="Marca y contactos" hint="Logo, color y WhatsApp">
+      <div className="settings-layout">
         <section className="card record-card">
           <div className="card-head-row">
             <h2>Marca del gimnasio</h2>
@@ -268,6 +97,16 @@ export default async function SettingsPage() {
                 )}
               </dd>
             </div>
+            <div>
+              <dt>Identificador de acceso</dt>
+              <dd className="mono">{session.gym.slug}</dd>
+            </div>
+            <div>
+              <dt>Moneda y zona horaria</dt>
+              <dd>
+                <Pill dot={false}>GTQ</Pill> America/Guatemala
+              </dd>
+            </div>
           </dl>
         </section>
         <section className="card record-card">
@@ -306,9 +145,6 @@ export default async function SettingsPage() {
             </div>
           </dl>
         </section>
-      </Fold>
-      <Fold title="Respaldos y licencia" hint="Estado de respaldos y vigencia">
-        <BackupStatus />
         <section className="card record-card">
           <div className="card-head-row">
             <h2>Licencia</h2>
@@ -323,7 +159,39 @@ export default async function SettingsPage() {
             Renovaciones y suspensión: operador autorizado del sistema; los datos se conservan.
           </p>
         </section>
-      </Fold>
+        <BackupStatus />
+        <section className="card record-card settings-links">
+          <h2>Equipo y cuenta</h2>
+          <ul className="grouped-list">
+            <li>
+              <Link className="grouped-row" href="/empleados">
+                <span className="control-icon">
+                  <UsersRound size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <span className="grouped-text">
+                  <strong>Empleados y accesos</strong>
+                  <small>
+                    {userCount} {userCount === 1 ? "usuario" : "usuarios"} con acceso al gimnasio
+                  </small>
+                </span>
+                <ChevronRight size={18} className="grouped-chevron" aria-hidden="true" />
+              </Link>
+            </li>
+            <li>
+              <Link className="grouped-row" href="/cuenta">
+                <span className="control-icon">
+                  <LockKeyhole size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <span className="grouped-text">
+                  <strong>Mi cuenta y seguridad</strong>
+                  <small>Contraseña, rostro o huella y dispositivos</small>
+                </span>
+                <ChevronRight size={18} className="grouped-chevron" aria-hidden="true" />
+              </Link>
+            </li>
+          </ul>
+        </section>
+      </div>
     </>
   );
 }

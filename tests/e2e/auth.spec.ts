@@ -22,7 +22,7 @@ async function login(page: Page, role: "ADMIN" | "STAFF") {
     .fill(process.env[role === "ADMIN" ? "SEED_ADMIN_PASSWORD" : "SEED_STAFF_PASSWORD"]!);
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
-  await expect(page.getByRole("heading", { name: "Vista general." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu negocio." })).toBeVisible();
 }
 
 function guatemalaLocalTime(date: Date) {
@@ -112,7 +112,7 @@ test("ADMIN session is secure, displays real records and rejects tenant manipula
   expect(JSON.stringify(payload)).not.toContain("externo@example.test");
   expect(JSON.stringify(payload)).not.toContain("passwordHash");
   expect(JSON.stringify(payload)).not.toContain("tokenHash");
-  await expect(page.getByRole("heading", { name: "Vista general." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu negocio." })).toBeVisible();
   await page.screenshot({
     path: path.resolve("test-results/dashboard-desktop.png"),
     fullPage: true,

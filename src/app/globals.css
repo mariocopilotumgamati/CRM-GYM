@@ -9237,7 +9237,7 @@ a.hero-pill {
 .passkey-nudge strong {
   color: var(--text-strong);
 }
-.passkey-nudge > button {
+.passkey-nudge > button[aria-label="Ahora no"] {
   display: grid;
   width: 2.25rem;
   height: 2.25rem;
@@ -9249,7 +9249,7 @@ a.hero-pill {
   color: var(--text-soft);
   cursor: pointer;
 }
-.passkey-nudge > button:hover {
+.passkey-nudge > button[aria-label="Ahora no"]:hover {
   background: var(--soft);
 }
 @media (max-width: 767px) {

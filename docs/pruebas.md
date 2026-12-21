@@ -832,3 +832,17 @@ Fase 2 (shell e Inicio): objetivos táctiles de 44 px, foco visible, `active`/`d
 Nueva `tests/e2e/a11y-audit.spec.ts`: en 18 pantallas del panel (ADMIN) a 390 y 1440 px verifica botones y enlaces con nombre accesible, campos con etiqueta, imágenes con `alt`, un solo `<main>` y un solo `<h1>`, sin `id` duplicados ni `onclick` en elementos no interactivos. Resultado: sin hallazgos. Además, `shell-a11y.spec.ts` (Tab con foco visible, menú móvil con Escape, 44 px táctiles, sin desplazamiento lateral en 13 módulos a 390/768/1440 en claro y oscuro) y `theme.spec.ts` (contraste en claro y oscuro). Capturas temporales de 8 pantallas × 3 tamaños × 2 temas revisadas en parte (Pagos tablet oscuro, Reportes móvil oscuro, Caja escritorio claro); se compactaron los estados vacíos dentro de tarjetas.
 
 `typecheck`, `lint`, `format:check`, `build` limpios; `npm test`: 55 aprobadas; `test:integration -- --simple-ui`: 32 aprobadas. Despliegue `0792a17` en producción, `/api/health` correcto. No cubierto: contraste calculado por herramienta para cada par de colores fuera de las pantallas del recorrido, lectores de pantalla reales, perfil STAFF en la auditoría de nombres, ni formularios migrados a `Field`.
+
+## Ajustes depurado, menú con Planes y Membresías, Producto abierto (21 de diciembre de 2026)
+
+Ajustes ya no repite el menú: se retiró «Control del negocio» (9 accesos que ya están en el menú lateral), «Acceso protegido» (texto informativo), «Tu gimnasio» (se fundió en Marca: identificador, moneda y zona horaria) y la tabla «Equipo» (duplicaba Empleados; queda un acceso con el conteo de usuarios activos y otro a Mi cuenta). Quedan Marca, Contactos WhatsApp, Licencia, Respaldos y Equipo y cuenta, en dos columnas. «Planes» y «Membresías» pasan al menú lateral del ADMIN, en Operación; el rol STAFF no cambia. Producto abierto: «Imprimir etiqueta» como botón con icono separado de «Guardar».
+
+`typecheck`, `lint`, `build` limpios; capturas de Ajustes (escritorio) y producto revisadas; se quitó de `gym-brand.spec` el clic en el desplegable «Marca y contactos», que ya no existe. La suite completa se corre al cierre. No se verificó Ajustes en teléfono ni en oscuro por captura.
+
+## Face ID / rostro nativo y tablas en teléfono (21 de diciembre de 2026)
+
+Ingreso biométrico: el registro de passkey exige ahora `authenticatorAttachment: "platform"`, es decir, el propio dispositivo (Face ID, huella, rostro de Android o Windows Hello) y no llaves externas ni código QR. El botón dice «Entrar con Face ID» en iPhone/iPad y «rostro o huella» en el resto. El aviso de Inicio abre en el mismo lugar un campo para confirmar la contraseña y activa el dispositivo sin pasar por Mi cuenta. Sigue siendo WebAuthn en el navegador: no existe una app nativa instalada. La contraseña de confirmación se mantiene al activar.
+
+Tablas en teléfono: cada fila apilada es una tarjeta con borde y pie de acciones; los filtros (chips) se ajustan en varias líneas en vez de desplazarse de lado (antes quedaban ocultos); textos técnicos de Gastos y Empleados reescritos; plural de «transferencia pendiente».
+
+Verificado con capturas a 390 px: Pagos, Cobranza, Empleados, Gastos. No se probó Face ID en un iPhone real (el navegador de pruebas no tiene autenticador biométrico).

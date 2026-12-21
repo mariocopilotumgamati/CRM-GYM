@@ -77,8 +77,8 @@ export default async function Employees({ searchParams }: { searchParams: Promis
         </div>
       </AutoFilterForm>
       <p className="record-help">
-        Hasta 100 resultados por búsqueda. Las cuentas se desactivan; su historial se conserva. La recuperación es
-        presencial mediante ADMIN, sin envío de contraseñas por correo.
+        Las cuentas se desactivan, no se borran: su historial se conserva. Las contraseñas se restablecen en persona con
+        un administrador.
       </p>
       <div className="row-list">
         {users.map((u) => (

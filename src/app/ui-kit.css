@@ -599,3 +599,148 @@ select.ui-field-control {
   background: transparent;
   box-shadow: none;
 }
+
+/* Producto abierto: acciones secundarias y texto de ayuda con aire */
+.workspace .product-extra-actions {
+  margin: var(--space-3) 0 0;
+}
+.workspace .record-card .record-form .barcode-help,
+.workspace .record-card .record-form > p {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.workspace .record-card .record-form .record-fields {
+  gap: var(--space-4);
+}
+
+/* Ajustes: dos columnas con tarjetas del mismo alto, sin repetir el menú lateral */
+.workspace .settings-layout {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.workspace .settings-layout > .card,
+.workspace .settings-layout > section {
+  margin: 0;
+}
+.workspace .settings-links {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1024px) {
+  .workspace .settings-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.workspace .settings-links .grouped-list {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.workspace .settings-links .grouped-list li + li {
+  border-top: 0;
+}
+.workspace .settings-links .grouped-row {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control-token);
+}
+.workspace .settings-links .control-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.workspace .record-card p.product-extra-actions {
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+/* Aviso de Face ID: el formulario se abre en el mismo aviso. */
+.workspace .passkey-nudge {
+  flex-wrap: wrap;
+}
+.workspace .passkey-nudge-form {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+@media (min-width: 768px) {
+  .workspace .passkey-nudge-form {
+    grid-template-columns: minmax(0, 20rem) auto;
+    align-items: end;
+  }
+}
+
+/* Teléfono: filtros que se ajustan en varias líneas (nada queda oculto fuera de pantalla) */
+@media (max-width: 767px) {
+  .workspace .chips {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: var(--space-2);
+    padding-bottom: 0;
+  }
+  .workspace .filter-groups {
+    gap: var(--space-3);
+  }
+}
+
+/* Teléfono: cada fila de una tabla apilada es una tarjeta con límites claros */
+@media (max-width: 767px) {
+  .workspace .table-scroll:has(> .stack-table) {
+    overflow: visible;
+  }
+  .workspace .data-table.stack-table tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .workspace .data-table.stack-table tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-control-token);
+    background: var(--bg-surface-muted);
+  }
+  .workspace .data-table.stack-table tr:last-child {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .workspace .data-table.stack-table td {
+    min-width: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+  .workspace .data-table.stack-table td:first-child {
+    grid-column: 1 / -1;
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .workspace .data-table.stack-table td:nth-child(3) {
+    justify-self: end;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .workspace .data-table.stack-table td:last-child:not(:first-child) {
+    grid-column: 1 / -1;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+/* Notas de ayuda: tamaño de texto secundario, no de párrafo principal */
+.workspace .record-help {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}

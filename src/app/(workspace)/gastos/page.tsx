@@ -83,8 +83,8 @@ export default async function Expenses({
         </div>
       </div>
       <p className="record-help">
-        Este registro clasifica gastos; no retira ni reintegra efectivo. Si el pago salió de caja, registra su salida en
-        Caja una sola vez. La utilidad resta únicamente gastos vigentes, nunca CashMovement.
+        Aquí clasificas tus gastos; no mueve el efectivo de la caja. Si el pago salió de caja, regístralo también en
+        Caja, una sola vez.
       </p>
 
       <div className="metric-grid">
