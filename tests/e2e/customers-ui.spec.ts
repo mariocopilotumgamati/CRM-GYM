@@ -546,7 +546,7 @@ test("formulario completo: si el plan cambió, muestra el aviso de conflicto y r
   );
   await login(page);
   await page.goto("/planes");
-  await page.locator(".row-item", { hasText: name }).getByRole("button", { name: "Editar" }).click();
+  await page.locator(".plan-card", { hasText: name }).getByRole("button", { name: "Editar plan" }).click();
   const card = page.getByRole("dialog", { name: `Editar ${name}` });
   await card.getByLabel("Nombre del plan").fill(`${name} editado`);
   // Otro guardado cambia la versión mientras el formulario sigue abierto.
@@ -558,7 +558,7 @@ test("formulario completo: si el plan cambió, muestra el aviso de conflicto y r
     (await db.query('SELECT name, price::text AS price FROM "MembershipPlan" WHERE id=$1', [planId])).rows[0],
   ).toEqual({ name, price: "150.00" });
   await page.getByRole("button", { name: "Recargar la página" }).click();
-  await expect(page.locator(".row-item", { hasText: name }).locator(".money")).toHaveText("Q 150.00");
+  await expect(page.locator(".plan-card", { hasText: name }).locator(".plan-price")).toHaveText(/150\.00/);
   await expect(page.getByRole("alert").filter({ hasText: "cambió mientras" })).toHaveCount(0);
 });
 
@@ -610,7 +610,7 @@ test("planes y ficha: lista compacta con panel de edición que se cierra al guar
     await panel.getByLabel("Precio en quetzales (ej. 150.00)").fill("99.50");
     await panel.getByRole("button", { name: "Crear plan" }).click();
     await expect(page.getByText("Plan guardado")).toBeVisible({ timeout: 10000 });
-    await expect(page.locator(".row-item", { hasText: name }).locator(".money")).toHaveText("Q 99.50");
+    await expect(page.locator(".plan-card", { hasText: name }).locator(".plan-price")).toHaveText(/99\.50/);
     await expect(page.getByRole("dialog", { name: "Nuevo plan" })).toBeHidden();
 
     await page.goto(`/clientes/${id}`);

@@ -9,20 +9,32 @@ import { RecordForm } from "@/components/record-form";
 import { effectiveStatus, membershipLabels } from "@/lib/membership-rules";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table";
-export default async function Memberships() {
+export default async function Memberships({ searchParams }: { searchParams: Promise<{ estado?: string }> }) {
   const ctx = await requireSession();
-  const rows = await getDb().membership.findMany({
+  const { estado = "" } = await searchParams;
+  const all = await getDb().membership.findMany({
     where: { gymId: ctx.gym.id },
     include: { customer: true, promotion: { select: { name: true } } },
     orderBy: { createdAt: "desc" },
     take: 100,
   });
+  const withStatus = all.map((m) => ({ m, status: effectiveStatus(m.status, m.endDate) }));
+  const tabs: [string, string][] = [
+    ["", "Todas"],
+    ["ACTIVE", "Activas"],
+    ["PENDING", "Pendientes"],
+    ["EXPIRED", "Vencidas"],
+    ["FROZEN", "Congeladas"],
+    ["CANCELLED", "Canceladas"],
+  ];
+  const count = (key: string) => (key ? withStatus.filter((x) => x.status === key).length : withStatus.length);
+  const rows = (estado ? withStatus.filter((x) => x.status === estado) : withStatus).map((x) => x.m);
   return (
     <>
       <div className="page-heading">
         <div>
           <h1>Membresías</h1>
-          <p>Últimas 100 solicitudes e historial contratado</p>
+          <p>Historial contratado. Una solicitud queda pendiente hasta confirmar su pago en Pagos.</p>
         </div>
         {ctx.user.role === "ADMIN" && (
           <Button asChild>
@@ -30,10 +42,18 @@ export default async function Memberships() {
           </Button>
         )}
       </div>
-      <p className="record-help">
-        Crea una solicitud desde el perfil del cliente. Permanecerá pendiente hasta confirmar su pago en el módulo
-        Pagos.
-      </p>
+      <div className="chips" role="group" aria-label="Estado de la membresía">
+        {tabs.map(([key, label]) => (
+          <Link
+            key={key}
+            className="chip"
+            href={key ? `/membresias?estado=${key}` : "/membresias"}
+            aria-current={estado === key ? "true" : undefined}
+          >
+            {label} <span className="chip-count">{count(key)}</span>
+          </Link>
+        ))}
+      </div>
       <DataTable label="Membresías" card hidden={!rows.length} stack>
         <thead>
           <tr>
@@ -87,7 +107,13 @@ export default async function Memberships() {
         </tbody>
       </DataTable>
       {!rows.length && (
-        <EmptyState icon={IdCard} title="No hay membresías" hint="Registra un cliente y solicita su primer plan." />
+        <EmptyState
+          kind={estado ? "filtered" : "empty"}
+          clearHref="/membresias"
+          icon={IdCard}
+          title={estado ? "Sin membresías en este estado" : "No hay membresías"}
+          hint={estado ? "Prueba con otro estado." : "Registra un cliente y solicita su primer plan."}
+        />
       )}
     </>
   );

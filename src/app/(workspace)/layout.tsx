@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { ImageInputEnhancer } from "@/components/image-input-enhancer";
+import { ChipRailEnhancer } from "@/components/chip-rail-enhancer";
 import { FlashToast } from "@/components/flash-toast";
 import { FLASH_COOKIE } from "@/lib/operation-messages";
 import { requireSession } from "@/lib/auth/session";
@@ -38,6 +39,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
         </p>
       )}
       <ImageInputEnhancer />
+      <ChipRailEnhancer />
       <FlashToast value={flash ? safeDecode(flash) : undefined} />
       {children}
     </WorkspaceShell>

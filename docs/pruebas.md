@@ -852,3 +852,9 @@ Verificado con capturas a 390 px: Pagos, Cobranza, Empleados, Gastos. No se prob
 Login: tarjeta de acceso sobre panel verde con tres capacidades reales (entrada con QR, cobros y caja, ventas e inventario; sin cifras inventadas); en teléfono, banda de marca superior con la tarjeta montada encima. Ficha del cliente: columna izquierda con historial, datos, observaciones y foto; columna derecha con envío por WhatsApp, credencial, tarjeta, mensaje personalizado (plegado) y pagos recientes en lista con estado. `auth.spec` y `whatsapp-qr.spec` abren «Mensaje personalizado» antes de usarlo.
 
 Verificado con capturas del login (390 y 1440 px) y de la ficha en escritorio; la ficha en teléfono no se volvió a capturar tras el reordenamiento. Face ID no se probó en dispositivo real.
+
+## Filtros en una fila, Planes y Membresías (21 de diciembre de 2026)
+
+Teléfono: todos los grupos de filtros (`.chips` y `.segmented`) van en una sola fila que se desplaza de lado, con borde difuminado y ajuste por snap; `ChipRailEnhancer` centra el filtro activo. Sustituye al ajuste en varias líneas probado antes en Pagos. Planes: resumen (planes, disponibles, precio mínimo) y tarjetas con duración, precio grande y estado. Membresías: filtros por estado con conteo (`?estado=`, calculado sobre las últimas 100) y estado vacío «sin resultados».
+
+Verificado con capturas a 390 y 1440 px de Socios, Planes, Membresías y Pagos (Pagos solo generada). La centración del filtro activo no se probó con un dedo real.

@@ -38,8 +38,8 @@ export default async function Plans() {
     <>
       <div className="page-heading">
         <div>
-          <h1>Planes de membresía</h1>
-          <p>Define tus precios: diario (1 día), semanal (7), quincenal (15), mensual (30) o personalizado.</p>
+          <h1>Planes</h1>
+          <p>Lo que vendes y a qué precio. Los cambios aplican a nuevas membresías.</p>
         </div>
       </div>
       <div className="page-actions">
@@ -55,36 +55,62 @@ export default async function Plans() {
           <RecordForm operation="plan" fields={fields()} submit="Crear plan" />
         </EditPanel>
       </div>
-      <div className="row-list">
-        {plans.map((p) => (
-          <div key={p.id} className="row-item">
-            <div className="row-item-main">
-              <strong>{p.name}</strong>
-              <small>
-                {p.durationDays} {p.durationDays === 1 ? "día" : "días"}
-              </small>
+      {plans.length > 0 && (
+        <>
+          <dl className="plan-summary">
+            <div>
+              <dt>Planes</dt>
+              <dd>{plans.length}</dd>
             </div>
-            <div className="row-item-meta">
-              <span className="money">Q {p.price.toFixed(2)}</span>
-              <Pill tone={p.isActive ? "ok" : "neutral"}>{p.isActive ? "Activo" : "Inactivo"}</Pill>
-              <EditPanel
-                key={`${p.id}-${p.version}`}
-                label="Editar"
-                title={`Editar ${p.name}`}
-                description="Los cambios aplican a nuevas solicitudes. El historial conserva el precio contratado."
-                icon={<Pencil size={14} aria-hidden="true" />}
-              >
-                <RecordForm
-                  operation="plan"
-                  hidden={{ id: p.id, version: String(p.version) }}
-                  fields={fields(p)}
-                  submit="Guardar plan"
-                />
-              </EditPanel>
+            <div>
+              <dt>Disponibles</dt>
+              <dd>{plans.filter((p) => p.isActive).length}</dd>
             </div>
-          </div>
-        ))}
-      </div>
+            <div>
+              <dt>Desde</dt>
+              <dd>
+                Q{" "}
+                {plans
+                  .filter((p) => p.isActive)
+                  .reduce((min, p) => (p.price.lt(min) ? p.price : min), plans[0].price)
+                  .toFixed(2)}
+              </dd>
+            </div>
+          </dl>
+          <ul className="plan-grid">
+            {plans.map((p) => (
+              <li key={p.id} className="plan-card" data-inactive={!p.isActive || undefined}>
+                <div className="plan-card-top">
+                  <span className="plan-duration">
+                    <CalendarClock size={14} aria-hidden="true" /> {p.durationDays}{" "}
+                    {p.durationDays === 1 ? "día" : "días"}
+                  </span>
+                  <Pill tone={p.isActive ? "ok" : "neutral"}>{p.isActive ? "Disponible" : "Inactivo"}</Pill>
+                </div>
+                <h2>{p.name}</h2>
+                <p className="plan-price">
+                  <small>Q</small>
+                  {p.price.toFixed(2)}
+                </p>
+                <EditPanel
+                  key={`${p.id}-${p.version}`}
+                  label="Editar plan"
+                  title={`Editar ${p.name}`}
+                  description="Los cambios aplican a nuevas solicitudes. El historial conserva el precio contratado."
+                  icon={<Pencil size={14} aria-hidden="true" />}
+                >
+                  <RecordForm
+                    operation="plan"
+                    hidden={{ id: p.id, version: String(p.version) }}
+                    fields={fields(p)}
+                    submit="Guardar plan"
+                  />
+                </EditPanel>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {!plans.length && (
         <EmptyState
           icon={CalendarClock}

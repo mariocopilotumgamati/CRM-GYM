@@ -353,7 +353,7 @@ test("ADMIN creates a plan; STAFF registers, edits and requests a pending member
   await planPanel.getByLabel("Nombre del plan").fill("Mensual prueba");
   await planPanel.getByLabel("Precio en quetzales (ej. 150.00)").fill("150.25");
   await planPanel.getByRole("button", { name: "Crear plan" }).click();
-  await expect(page.locator(".row-item")).toContainText("Mensual prueba");
+  await expect(page.locator(".plan-card")).toContainText("Mensual prueba");
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
   await login(page, "STAFF");
   await page.goto("/planes");
