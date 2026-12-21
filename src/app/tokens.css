@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Tokens de diseño: capa semántica única (claro y oscuro).
+   Los valores base viven en `globals.css` (--bg, --panel, --line, --text…); aquí se nombran con roles estables
+   y se fijan las escalas de radios, espaciado, sombras, capas y transiciones. Los componentes nuevos consumen
+   SOLO estos nombres; la marca propia del gimnasio sigue reemplazando `--accent-primary` vía `--accent`.
+   ========================================================================== */
+:root {
+  /* Superficies */
+  --bg-canvas: var(--bg);
+  --bg-surface: var(--panel);
+  --bg-surface-muted: var(--soft);
+  --bg-brand-dark: var(--forest);
+  /* Bordes */
+  --border-subtle: var(--line);
+  --border-strong: var(--line-strong);
+  /* Texto */
+  --text-primary: var(--text-strong);
+  --text-secondary: var(--text-body);
+  --text-muted: var(--muted);
+  /* Acento: relleno lima y su tinta; `--accent-text` es el color de texto legible */
+  --accent-primary: var(--accent-strong);
+  --accent-primary-hover: var(--accent-hover);
+  --accent-on-primary: var(--accent-foreground);
+  --accent-text: var(--accent);
+  /* Foco visible: bosque en claro, lima en oscuro */
+  --focus-ring: light-dark(#132219, #d5f963);
+  --focus-offset: var(--bg-surface);
+  /* Estados: fondo, borde y texto (todos ≥ 4,5:1 contra su fondo) */
+  --success-bg: var(--sage-bg);
+  --success-border: light-dark(#d3e0c8, rgba(213, 249, 99, 0.24));
+  --success-text: var(--sage-ink);
+  --warning-bg: var(--sand-bg);
+  --warning-border: light-dark(#ecdcbc, rgba(233, 192, 122, 0.28));
+  --warning-text: var(--sand-ink);
+  --danger-bg: var(--clay-bg);
+  --danger-border: light-dark(#ecc9c3, rgba(240, 163, 152, 0.3));
+  --danger-text: var(--clay-ink);
+  --info-bg: light-dark(#e8eef6, rgba(147, 186, 235, 0.12));
+  --info-border: light-dark(#cdd9e8, rgba(147, 186, 235, 0.3));
+  --info-text: light-dark(#27527f, #a9c8ef);
+
+  /* Radios */
+  --radius-control-token: 0.875rem; /* 14 px: botones y campos */
+  --radius-card-token: 1.25rem; /* 20 px: tarjetas */
+  --radius-hero: 1.625rem; /* 26 px: tarjeta destacada y paneles grandes */
+  --radius-pill: 9999px;
+  /* Espaciado (múltiplos de 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  /* Sombras */
+  --shadow-sm: 0 1px 2px light-dark(rgba(19, 34, 25, 0.06), rgba(0, 0, 0, 0.4));
+  --shadow-md: 0 8px 24px -12px light-dark(rgba(19, 34, 25, 0.18), rgba(0, 0, 0, 0.6));
+  --shadow-overlay: 0 24px 60px light-dark(rgba(19, 34, 25, 0.22), rgba(0, 0, 0, 0.6));
+  /* Capas */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dropdown: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  /* Transiciones */
+  --duration-fast: 150ms; /* micro-interacciones */
+  --duration-base: 200ms; /* cambios de estado */
+  --duration-slow: 250ms; /* paneles y diálogos */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* Tamaños táctiles */
+  --touch-target: 2.75rem; /* 44 px */
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}

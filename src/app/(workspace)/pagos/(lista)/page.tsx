@@ -198,6 +198,8 @@ export default async function Payments({
         </DataTable>
         {!rows.length && (
           <EmptyState
+            kind={q || status || method ? "filtered" : "empty"}
+            clearHref="/pagos"
             icon={Wallet}
             title={q || status || method ? "Ningún pago coincide" : "Sin pagos registrados"}
             hint={

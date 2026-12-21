@@ -472,6 +472,11 @@ export function CustomerDirectory({
       )}
       {!visible.length && (
         <EmptyState
+          kind={text || pendingFilter !== "all" ? "filtered" : "empty"}
+          onClear={() => {
+            setText("");
+            setFilter("all");
+          }}
           icon={Users}
           title="No se encontraron clientes"
           hint="Cambia la búsqueda o los filtros, o registra un socio nuevo con «Inscribir socio»."

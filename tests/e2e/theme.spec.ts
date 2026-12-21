@@ -123,7 +123,9 @@ for (const role of ["ADMIN", "STAFF"] as const) {
     for (const theme of ["light", "dark"]) {
       if (theme === "dark") await page.getByRole("button", { name: "Cambiar tema claro u oscuro" }).click();
       await expect(page.locator("html")).toHaveJSProperty("dataset.theme", theme === "dark" ? "dark" : undefined);
-      await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished))); // medir tras la transición de tema
+      await page.evaluate(() =>
+        Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined))),
+      ); // medir tras la transición de tema
       problems.push(...(await unreadable(page)).map((p) => `${theme} /login ${p}`));
       await page.screenshot({ path: path.resolve(`test-results/theme-${theme}-login-${role}.png`) });
     }
@@ -230,7 +232,9 @@ test("marca blanca o clara: nada queda invisible al seleccionar o pasar el curso
   test.setTimeout(240000);
   const original = (await db.query('SELECT "primaryColor" AS c FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].c;
   const settle = () =>
-    page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+    page.evaluate(() =>
+      Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined))),
+    );
   const problems: string[] = [];
   try {
     await page.goto("/login");

@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ErrorBoundary } from "@/components/ui/error-boundary";
 
 export type HomeTab = { id: string; label: string; badge?: number; content: ReactNode };
 
@@ -49,7 +50,7 @@ export function HomeTabs({ tabs }: { tabs: HomeTab[] }) {
           className="home-tabpanel"
           data-active={active === tab.id}
         >
-          {tab.content}
+          <ErrorBoundary title={`No pudimos mostrar ${tab.label}`}>{tab.content}</ErrorBoundary>
         </div>
       ))}
     </div>

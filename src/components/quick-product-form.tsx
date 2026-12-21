@@ -4,7 +4,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
-import { Check, ImagePlus, PackagePlus, Plus, Trash2, X } from "lucide-react";
+import { ImagePlus, PackagePlus, Plus, Trash2, X } from "lucide-react";
 import { BarcodeField } from "@/components/barcode-field";
 import { ActionError } from "@/components/action-error";
 import { Pill } from "@/components/status-pill";
@@ -34,7 +34,6 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
   const [preview, setPreview] = useState<string | null>(null);
   const [imageError, setImageError] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [toast, setToast] = useState("");
 
   const set = (name: keyof typeof values) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setValues((v) => ({ ...v, [name]: event.target.value }));
@@ -59,31 +58,6 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
   const margin = profit !== null && price > 0 ? Math.round((profit / price) * 100) : null;
   const show = (name: string) => touched[name] && errors[name];
 
-  // Guardar redirige y la página se vuelve a montar: el aviso se confirma al montar, solo si el envío
-  // se hizo hace pocos segundos y no devolvió error (operationAction redirige únicamente tras guardar).
-  useEffect(() => {
-    let sent = 0;
-    try {
-      sent = Number(sessionStorage.getItem("product-submitted"));
-      sessionStorage.removeItem("product-submitted");
-    } catch {
-      /* sin almacenamiento no hay aviso */
-    }
-    if (!sent || Date.now() - sent > 15000) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- lee sessionStorage, solo existe en el navegador
-    setToast("Producto guardado");
-    const timer = setTimeout(() => setToast(""), 4000);
-    return () => clearTimeout(timer);
-  }, []);
-  useEffect(() => {
-    if (state.error) {
-      try {
-        sessionStorage.removeItem("product-submitted");
-      } catch {
-        /* nada */
-      }
-    }
-  }, [state.error]);
   useEffect(
     () => () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -120,12 +94,6 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
           Nuevo producto
         </Button>
       </div>
-      {toast && (
-        <div className="toast" role="status">
-          <Check size={16} aria-hidden="true" />
-          {toast}
-        </div>
-      )}
       <dialog
         ref={dialog}
         className="drawer"
@@ -134,19 +102,7 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
           if (event.target === dialog.current) dialog.current?.close();
         }}
       >
-        <form
-          ref={form}
-          action={action}
-          className="quick-entry-form drawer-form"
-          noValidate
-          onSubmit={() => {
-            try {
-              sessionStorage.setItem("product-submitted", String(Date.now()));
-            } catch {
-              /* nada */
-            }
-          }}
-        >
+        <form ref={form} action={action} className="quick-entry-form drawer-form" noValidate>
           <input type="hidden" name="operation" value="product" />
           {available && <input type="hidden" name="isActive" value="on" />}
           <header className="drawer-header">

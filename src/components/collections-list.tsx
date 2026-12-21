@@ -134,6 +134,11 @@ export function CollectionsList({
       </div>
       {!visible.length ? (
         <EmptyState
+          kind={rows.length ? "filtered" : "empty"}
+          onClear={() => {
+            setFilter("all");
+            setText("");
+          }}
           icon={Wallet}
           title={rows.length ? "Nada con esos filtros" : "Todo al día"}
           hint={

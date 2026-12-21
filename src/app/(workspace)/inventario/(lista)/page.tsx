@@ -9,6 +9,7 @@ import { getDb } from "@/lib/db";
 import { RecordForm, type Field } from "@/components/record-form";
 import type { Product } from "@/generated/prisma/client";
 import { QuickProductForm } from "@/components/quick-product-form";
+import { StockAdjustForm } from "@/components/stock-adjust-form";
 import { BarcodeField } from "@/components/barcode-field";
 import { InventoryScanner } from "@/components/inventory-scanner";
 import Link from "next/link";
@@ -152,21 +153,36 @@ export default async function Inventory({
       <p className="record-help">Hasta 100 productos por búsqueda.</p>
       {products.map((p) => (
         <details className="card record-card" key={p.id}>
-          <summary>
-            {p.image && (
+          <summary className="product-summary">
+            {p.image ? (
               <Image
                 unoptimized
                 className="product-thumb"
                 src={productImageUrl(p.id, p.image.updatedAt)}
-                width={40}
-                height={40}
+                width={48}
+                height={48}
                 alt=""
               />
+            ) : (
+              <span className="product-thumb product-thumb-empty" aria-hidden="true">
+                <PackageOpen size={20} />
+              </span>
             )}
-            <span className="code-chip">{p.sku}</span> {p.name} · Stock físico: {p.stock} · Reservado: {p.reservedStock}{" "}
-            · Disponible: {p.stock - p.reservedStock}{" "}
-            {p.stock - p.reservedStock <= p.minimumStock && <Pill tone="warn">Stock bajo</Pill>}{" "}
-            {!p.isActive && <Pill tone="neutral">Inactivo</Pill>}
+            <span className="product-summary-main">
+              <strong>{p.name}</strong>
+              <small>
+                <span className="code-chip">{p.sku}</span> · {p.category}
+              </small>
+            </span>
+            <span className="product-summary-price money">Q {p.price.toFixed(2)}</span>
+            <span className="product-summary-stock">
+              <strong>{p.stock - p.reservedStock}</strong>
+              <small>disponibles{p.reservedStock ? ` · ${p.reservedStock} reservadas` : ""}</small>
+            </span>
+            <span className="product-summary-pills">
+              {p.stock - p.reservedStock <= p.minimumStock && <Pill tone="warn">Stock bajo</Pill>}
+              {!p.isActive && <Pill tone="neutral">Inactivo</Pill>}
+            </span>
           </summary>
           <div className="inline-row">
             <span className="meta-line">Nombre</span>
@@ -190,6 +206,7 @@ export default async function Inventory({
               <strong className="money">Q {p.price.toFixed(2)}</strong>
             </InlineEdit>
           </div>
+          <h3 className="product-section-title">Datos del producto</h3>
           <RecordForm
             key={p.version}
             operation="product"
@@ -219,27 +236,14 @@ export default async function Inventory({
               Imprimir etiqueta
             </Link>
           )}
-          <h2>Ajustar existencias</h2>
-          <RecordForm
-            operation="stock"
-            hidden={{ productId: p.id, requestKey: randomUUID() }}
-            fields={[
-              {
-                name: "delta",
-                label: "Cantidad (+ entrada / − salida)",
-                type: "number",
-                required: true,
-                min: "-1000000",
-                max: "1000000",
-              },
-              { name: "reason", label: "Motivo (mínimo 10 caracteres)", required: true, maxLength: 500 },
-            ]}
-            submit="Registrar movimiento"
-          />
+          <h3 className="product-section-title">Ajustar existencias</h3>
+          <StockAdjustForm productId={p.id} requestKey={randomUUID()} stock={p.stock} />
         </details>
       ))}
       {!products.length && (
         <EmptyState
+          kind={q || cp || fp ? "filtered" : "empty"}
+          clearHref="/inventario"
           icon={PackageOpen}
           title="No hay productos para esta búsqueda"
           hint="Prueba con otro nombre, SKU o código de barras, o agrega uno con «Agregar producto»."

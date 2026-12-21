@@ -270,6 +270,8 @@ export default async function Expenses({
         </DataTable>
       ) : (
         <EmptyState
+          kind="filtered"
+          clearHref="/gastos"
           icon={Receipt}
           title="Sin gastos en este período"
           hint="Cambia el período o los filtros, o registra un gasto con «Nuevo gasto»."

@@ -195,7 +195,7 @@ export function WorkspaceShell({
         <div className="sidebar-brand">
           <Brand branding={branding} />
           <button className="mobile-close" onClick={() => setMobileOpen(false)} aria-label="Cerrar menú">
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
         <div className="gym-selector">
@@ -246,7 +246,7 @@ export function WorkspaceShell({
             </Link>
             <form action={logoutAction}>
               <Button variant="ghost" size="icon" aria-label="Cerrar sesión" title="Cerrar sesión">
-                <LogOut size={18} />
+                <LogOut size={18} aria-hidden="true" />
               </Button>
             </form>
           </div>
@@ -264,7 +264,7 @@ export function WorkspaceShell({
               aria-expanded={mobileOpen}
               aria-controls="main-navigation"
             >
-              <Menu size={21} />
+              <Menu size={21} aria-hidden="true" />
             </Button>
             <span className="topbar-mobile-brand">
               <Brand branding={branding} />
@@ -332,7 +332,7 @@ export function WorkspaceShell({
             </Link>
           </div>
         </header>
-        <main id="main-content" className="main-content">
+        <main id="main-content" className="main-content" tabIndex={-1}>
           {children}
         </main>
         <nav className="bottom-nav" aria-label="Navegación rápida">

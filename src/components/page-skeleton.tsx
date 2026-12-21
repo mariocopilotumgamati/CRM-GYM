@@ -1,5 +1,6 @@
+import { CardGridSkeleton, DetailSkeleton, TableSkeleton } from "@/components/ui/skeleton";
 /** Esqueleto mientras carga cualquier pantalla del panel; reserva el mismo espacio que el contenido final. */
-export function PageSkeleton({ form = false }: { form?: boolean }) {
+export function PageSkeleton({ form = false, variant }: { form?: boolean; variant?: "table" | "cards" | "detail" }) {
   return (
     <div className="skeleton-page" role="status" aria-live="polite" aria-busy="true">
       <span className="sr-only">Cargando…</span>
@@ -10,7 +11,13 @@ export function PageSkeleton({ form = false }: { form?: boolean }) {
         </div>
         <i className="skeleton skeleton-button" />
       </div>
-      {form ? (
+      {variant === "table" ? (
+        <TableSkeleton rows={7} bare />
+      ) : variant === "cards" ? (
+        <CardGridSkeleton items={8} bare />
+      ) : variant === "detail" ? (
+        <DetailSkeleton bare />
+      ) : form ? (
         <div className="card skeleton-table">
           {[0, 1, 2].map((item) => (
             <div key={item} className="skeleton-field">
