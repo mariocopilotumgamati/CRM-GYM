@@ -1,5 +1,10 @@
 # Pruebas
 
+## Bloque 0 de skills: dos correcciones — 22 de diciembre de 2026
+
+- Las pruebas de contraste y móvil ya no revisan el esqueleto de Inicio (`DashboardSkeleton`, clase `.ui-skeleton-stack`). La prueba de marca oscura usa azul marino `#1E3A8A` y mide las minigráficas (≥ 3:1). La minigráfica usa `--accent` en vez del color crudo.
+- `typecheck`, `lint`, `format:check`, `npm test`, `build` y `--simple-ui` (32 aprobadas) en verde. Con los datos de prueba Inicio no dibuja minigráficas (no hay cobros), así que esa medición no tuvo trazos que revisar; la suite completa no se repitió (no se tocó lógica de servidor).
+
 ## Ingreso con rostro o huella (passkeys) — 16 de diciembre de 2026
 
 - Passkeys fuera del grupo de módulos congelados; botón en el ingreso (solo si el navegador admite WebAuthn) y activación en Mi cuenta. El desafío de ingreso nace sin gimnasio (migración que vuelve opcional `PasskeyChallenge.gymId`) y la credencial identifica la cuenta. Límite por IP.

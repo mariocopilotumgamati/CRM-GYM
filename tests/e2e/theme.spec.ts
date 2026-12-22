@@ -140,7 +140,7 @@ for (const role of ["ADMIN", "STAFF"] as const) {
       for (const route of routes[role]) {
         await page.setViewportSize({ width: 1440, height: 1000 });
         expect((await page.goto(route))?.status(), route).toBe(200);
-        await expect(page.locator(".skeleton-page"), route).toHaveCount(0); // revisar el contenido, no la pantalla de carga
+        await expect(page.locator(".skeleton-page, .ui-skeleton-stack"), route).toHaveCount(0); // revisar el contenido, no la pantalla de carga
         await page.locator("details > summary").evaluateAll((list) =>
           list.forEach((s) => {
             (s.parentElement as HTMLDetailsElement).open = true;
@@ -201,11 +201,11 @@ for (const role of ["ADMIN", "STAFF"] as const) {
   });
 }
 
-test("marca propia oscura: el color de la marca se aclara en texto e iconos y no pierde contraste", async ({
+test("marca propia oscura (azul marino): el color se aclara en texto, iconos y minigráficas y no pierde contraste", async ({
   page,
 }) => {
   const original = (await db.query('SELECT "primaryColor" AS c FROM "Gym" WHERE slug=$1', ["master-gym"])).rows[0].c;
-  await db.query('UPDATE "Gym" SET "primaryColor"=$1 WHERE slug=$2', ["#0B3D2E", "master-gym"]);
+  await db.query('UPDATE "Gym" SET "primaryColor"=$1 WHERE slug=$2', ["#1E3A8A", "master-gym"]);
   try {
     await page.goto("/login");
     await page.getByLabel("Correo electrónico").fill(process.env.SEED_ADMIN_EMAIL!);
@@ -216,8 +216,34 @@ test("marca propia oscura: el color de la marca se aclara en texto e iconos y no
     for (const route of ["/configuracion", "/clientes", "/dashboard"]) {
       await page.goto(route);
       await expect(page.locator("html")).toHaveJSProperty("dataset.theme", "dark");
+      await expect(page.locator(".skeleton-page, .ui-skeleton-stack"), route).toHaveCount(0);
       expect(await unreadable(page), route).toEqual([]);
     }
+    // Inicio: las minigráficas usan el color de la marca; como gráfico necesitan al menos 3:1 contra su tarjeta.
+    const strokes = await page.locator(".home-cards .sparkline").evaluateAll((list) => {
+      const canvas = document.createElement("canvas").getContext("2d")!;
+      const rgb = (value: string) => {
+        canvas.fillStyle = value;
+        canvas.fillRect(0, 0, 1, 1);
+        return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const lum = (c: number[]) => {
+        const [r, g, b] = c.map((v) => {
+          v /= 255;
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      return list.map((el) => {
+        let node: Element | null = el,
+          bg = "rgba(0, 0, 0, 0)";
+        while (node && (bg = getComputedStyle(node).backgroundColor).endsWith(", 0)")) node = node.parentElement;
+        const a = lum(rgb(getComputedStyle(el).color)),
+          b = lum(rgb(bg));
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      });
+    });
+    for (const ratio of strokes) expect(ratio, "contraste de la minigráfica").toBeGreaterThanOrEqual(3);
     await page.goto("/configuracion");
     await page.screenshot({ path: path.resolve("test-results/theme-dark-marca-propia.png") });
   } finally {
@@ -252,7 +278,7 @@ test("marca blanca o clara: nada queda invisible al seleccionar o pasar el curso
         await page.evaluate((value) => localStorage.setItem("theme", value), theme);
         for (const route of ["/clientes", "/dashboard", "/cobranza", "/inventario", "/ventas", "/configuracion"]) {
           await page.goto(route);
-          await expect(page.locator(".skeleton-page"), route).toHaveCount(0);
+          await expect(page.locator(".skeleton-page, .ui-skeleton-stack"), route).toHaveCount(0);
           await settle();
           const check = async (state: string) =>
             problems.push(...(await unreadable(page)).map((p) => `${name} ${theme} ${route} ${state} ${p}`));

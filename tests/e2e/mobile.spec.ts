@@ -80,7 +80,7 @@ for (const role of ["ADMIN", "STAFF"] as const) {
           ];
     for (const route of routes) {
       await page.goto(route);
-      await expect(page.locator(".skeleton-page"), route).toHaveCount(0);
+      await expect(page.locator(".skeleton-page, .ui-skeleton-stack"), route).toHaveCount(0);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${route} desborda ${overflow}px`).toBeLessThanOrEqual(1);
       await page.screenshot({
