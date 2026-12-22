@@ -56,7 +56,8 @@ test("gym brand editor, private logo route and tenant session branding", async (
     await form.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page.locator(".sidebar-brand .brand")).toHaveAttribute("aria-label", "Gimnasio Azul");
     await expect(page.locator(".sidebar-brand img")).toBeVisible();
-    await expect(page.locator(".workspace")).toHaveCSS("--accent", "#2255AA");
+    // Claro: el color de la marca; oscuro: el mismo tono aclarado en OKLCH hasta ser legible.
+    await expect(page.locator(".workspace")).toHaveCSS("--accent", /^light-dark\(#2255AA, #[0-9A-F]{6}\)$/);
     const logo = await page.request.get(`/api/gym/logo?gymId=${b.gymId}`);
     expect(logo.status()).toBe(200);
     expect(logo.headers()["content-type"]).toBe("image/png");

@@ -28,11 +28,13 @@ Fuente de verdad visual de MASTER GYM CRM. Estado real al 21/12/2026. Si cambia 
 | Información | `#E8EEF6` fondo, `#27527F` texto | translúcido | `--info-*` |
 | WhatsApp | `#16A34A` | — | solo botones de WhatsApp |
 
-Reglas: el lima es el **único acento** y se usa para ítem activo, acción principal, tendencia positiva y trazo de gráfica. El texto secundario usa `--text-secondary`/`--text-muted` (`--muted` final: `#56635B` / `#A7B3AB`). La marca del gimnasio puede reemplazar el acento mediante `--accent` (color + logo en Ajustes).
+Reglas: el lima es el **único acento** y se usa para ítem activo, acción principal, tendencia positiva y trazo de gráfica. El texto secundario usa `--text-secondary`/`--text-muted` (`--muted` final: `#56635B` / `#A7B3AB`). La marca del gimnasio puede reemplazar el acento mediante `--accent` (color + logo en Ajustes). **Derivación en OKLCH** (`src/lib/gym-brand.ts`): solo se mueve la luminosidad y se conservan tono y croma. En claro se oscurece hasta 4,8:1 contra blanco; en oscuro se aclara hasta 4,8:1 contra la superficie más clara (`#17211B`); el relleno de botones conserva el color original en oscuro. Un amarillo sigue siendo amarillo y un azul marino sigue siendo azul. Negro, gris casi negro y blanco no tiñen la interfaz. `tests/gym-brand.test.ts` recorre 125 colores y exige ≥ 4,5:1 en ambos temas.
 
 ## Tipografía
 
-- Cuerpo: **Inter** (pesos 400, 500, 600, 700). Títulos: **Plus Jakarta Sans** (500–800). Cargadas con `next/font` en `src/app/layout.tsx`.
+- Cuerpo: **Inter**. Títulos: **Plus Jakarta Sans**. Ambas **variables** (un archivo por familia) con `next/font` en `src/app/layout.tsx`. Pesos permitidos: 400, 500, 600, 700 y 800 (solo el nombre de marca).
+- **Escala cerrada** (rem): 0,75 · 0,8125 · 0,875 · 0,9375 · 1 · 1,125 · 1,25 · 1,5 · 1,75 · 2 · 2,25 · 3. Nombres para código nuevo en `tokens.css`: `--text-caption` 12 px, `--text-label` 13, `--text-body-sm` 14, `--text-body` 16, `--text-heading` 18, `--text-title` 24, `--text-display` 36. `tests/type-scale.test.ts` falla si aparece otro tamaño o peso, o un texto menor de 12 px.
+- Títulos con `text-wrap: balance` y párrafos con `pretty` (`ui-kit.css`).
 - Ningún texto por debajo de **12 px** (0,75 rem). Cifras con `font-variant-numeric: tabular-nums`. Títulos con `tracking-[-0.03em]`.
 - Etiquetas pequeñas en mayúsculas, discretas (menú, encabezados de tabla).
 - `font-synthesis: none`: solo pesos reales.

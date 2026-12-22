@@ -1,5 +1,12 @@
 # Pruebas
 
+## Bloque 1 de skills: tipografía y color de marca — 22 de diciembre de 2026
+
+- Fuentes variables (un archivo por familia). 35 tamaños y 11 pesos fuera de escala ajustados al valor más cercano (diferencia máxima de 2 px; los pesos conservan lo que ya se mostraba). Nuevo `tests/type-scale.test.ts`.
+- Color de marca en OKLCH: `readableBrand` y `readableBrandOnDark` conservan tono; se retira la mezcla con blanco en oscuro de `globals.css`. `tests/gym-brand.test.ts` amplía a 125 colores. `gym-brand.spec.ts` espera ahora `light-dark(#2255AA, <aclarado>)`.
+- `typecheck`, `lint`, `format:check`, `npm test` (59), `build`, suite completa (30 aprobadas, 27 omitidas) y `--simple-ui` (32) en verde. Capturas de Socios (claro) y Ajustes con marca azul marino (oscuro) revisadas.
+- Sin verificar: otras pantallas con la nueva escala una por una; solo se revisaron las capturas indicadas y las pruebas de desborde y contraste. Logo (espera el nombre comercial) y migración de los 532 hex heredados quedan para el bloque 2.
+
 ## Bloque 0 de skills: dos correcciones — 22 de diciembre de 2026
 
 - Las pruebas de contraste y móvil ya no revisan el esqueleto de Inicio (`DashboardSkeleton`, clase `.ui-skeleton-stack`). La prueba de marca oscura usa azul marino `#1E3A8A` y mide las minigráficas (≥ 3:1). La minigráfica usa `--accent` en vez del color crudo.

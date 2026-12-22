@@ -35,6 +35,8 @@ Hecho (22/12/2026): [[auditorias/2026-12-22-bloque-0]]. Corregidos el mismo día
 
 ### Bloque 1 · Identidad (Logo Designer → OKLCH → Better Typography)
 
+Hecho (22/12/2026): color de marca en OKLCH y tipografía (escala cerrada, fuentes variables, `text-wrap`), con pruebas. Pendiente: logo e íconos (esperan el nombre comercial). La migración de la paleta base a OKLCH no se hizo: los valores no cambiarían de aspecto y los 532 hex se retiran por pantalla en el bloque 2.
+
 1. **Logo** (`logo-designer`), con el nombre comercial ya decidido:
    - Símbolo propio del producto en SVG, legible a 16 px; versiones clara, oscura y monocroma.
    - Se genera todo lo derivado: `src/app/icon.svg`, `apple-icon.png`, `manifest.ts` (instalar el CRM en el teléfono de recepción como app), imagen Open Graph.

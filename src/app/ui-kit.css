@@ -298,7 +298,7 @@ select.ui-field-control {
 }
 .ui-error-state h2 {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
 }
 .ui-error-state p {
   margin: 0;
@@ -1029,7 +1029,7 @@ main.signin .signin-mobile-hero .brand-wordmark > span {
 .workspace .plan-card h2 {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   letter-spacing: -0.02em;
 }
 .workspace .plan-price {
@@ -1057,4 +1057,12 @@ main.signin .signin-mobile-hero .brand-wordmark > span {
   .workspace .plan-card h2 {
     min-height: 2.6em;
   }
+}
+
+/* Tipografía: títulos equilibrados (sin palabra suelta en la última línea) y párrafos sin viudas. */
+:is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+:is(p, li, dd) {
+  text-wrap: pretty;
 }

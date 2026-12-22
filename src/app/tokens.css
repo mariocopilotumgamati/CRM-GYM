@@ -39,6 +39,15 @@
   --info-border: light-dark(#cdd9e8, rgba(147, 186, 235, 0.3));
   --info-text: light-dark(#27527f, #a9c8ef);
 
+  /* Escala tipográfica: los tamaños permitidos (rem). Los componentes nuevos usan estos nombres; `tests/type-scale.test.ts` impide otros valores. */
+  --text-caption: 0.75rem; /* 12 px: mínimo legible */
+  --text-label: 0.8125rem; /* 13 px */
+  --text-body-sm: 0.875rem; /* 14 px: tablas y texto denso */
+  --text-body: 1rem; /* 16 px: lectura y campos en teléfono */
+  --text-heading: 1.125rem; /* 18 px */
+  --text-title: 1.5rem; /* 24 px */
+  --text-display: 2.25rem; /* 36 px */
+
   /* Radios */
   --radius-control-token: 0.875rem; /* 14 px: botones y campos */
   --radius-card-token: 1.25rem; /* 20 px: tarjetas */

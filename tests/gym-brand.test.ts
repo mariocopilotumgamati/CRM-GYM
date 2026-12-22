@@ -9,6 +9,9 @@ import {
   contrastOnWhite,
   MAX_LOGO_BYTES,
   readableBrand,
+  readableBrandOnDark,
+  contrastBetween,
+  DARK_SURFACE,
 } from "../src/lib/gym-brand";
 import { validateLogo } from "../src/lib/security/logo";
 
@@ -71,9 +74,51 @@ test("brand colour stays readable on light surfaces", () => {
     assert.ok(contrastOnWhite(shade) >= 4.8, `${pale} -> ${shade}`);
   }
   assert.equal(brandVariables("#FFFF00")!["--accent"], `light-dark(${readableBrand("#FFFF00")}, #FFFF00)`);
-  assert.equal(brandVariables("#2255AA")!["--accent"], "#2255AA");
+  // Un azul medio se lee en claro tal cual y se aclara (sin cambiar de tono) en oscuro.
+  assert.equal(brandVariables("#2255AA")!["--accent"], `light-dark(#2255AA, ${readableBrandOnDark("#2255AA")})`);
   // Negro y gris casi negro no tiñen la interfaz: se conserva el acento de la paleta.
   for (const dark of ["#000000", "#111111", "#1A1A1A"]) assert.equal(brandVariables(dark), null, dark);
   assert.notEqual(brandVariables("#0A2A66"), null);
   assert.equal(brandVariables(null), null);
+});
+
+test("brand colour keeps its hue and reads on light and dark surfaces for any colour", () => {
+  const hue = (color: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+    return (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
+  };
+  const colours: string[] = [];
+  for (const r of [0, 60, 130, 200, 255])
+    for (const g of [0, 60, 130, 200, 255])
+      for (const b of [0, 60, 130, 200, 255]) {
+        colours.push(
+          "#" +
+            [r, g, b]
+              .map((v) => v.toString(16).padStart(2, "0"))
+              .join("")
+              .toUpperCase(),
+        );
+      }
+  let checked = 0;
+  for (const color of colours) {
+    const vars = brandVariables(color);
+    if (!vars) continue;
+    const [light, dark] = vars["--accent"].startsWith("light-dark(")
+      ? vars["--accent"].slice(11, -1).split(", ")
+      : [vars["--accent"], vars["--accent"]];
+    assert.ok(contrastBetween(light, "#FFFFFF") >= 4.5, `claro ${color} -> ${light}`);
+    assert.ok(contrastBetween(dark, DARK_SURFACE) >= 4.5, `oscuro ${color} -> ${dark}`);
+    assert.ok(contrastBetween(dark, "#0B110D") >= 4.5, `oscuro (lienzo) ${color} -> ${dark}`);
+    checked++;
+  }
+  assert.ok(checked > 60, `solo se comprobaron ${checked} colores`);
+  // Azul marino y vino: antes quedaban casi invisibles como texto en oscuro.
+  for (const navy of ["#1E3A8A", "#7F1D1D", "#6D28D9"]) {
+    const lighter = readableBrandOnDark(navy);
+    assert.ok(contrastBetween(lighter, DARK_SURFACE) >= 4.8, navy);
+    assert.ok(Math.abs(hue(lighter) - hue(navy)) < 25, `${navy} -> ${lighter} cambió de tono`);
+  }
+  // Amarillo: en claro se oscurece conservando el tono (no se vuelve marrón apagado).
+  const darkYellow = readableBrand("#FFFF00")!;
+  assert.ok(Math.abs(hue(darkYellow) - hue("#FFFF00")) < 15, darkYellow);
 });
