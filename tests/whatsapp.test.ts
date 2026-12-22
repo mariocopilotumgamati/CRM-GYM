@@ -28,6 +28,10 @@ test("WhatsApp input rejects numbers whose country would be guessed", async () =
   for (const good of ["", "5555 1234", "502 5555 1234", "+1 (202) 555-0123", "+50255551234"])
     assert.equal(ok(good), true, good);
   // 10 dígitos sin + irían a Egipto (+20); 00 y + con cero inicial no son números válidos.
-  for (const bad of ["2025550123", "555512345", "0050255551234", "+0123456789", "5555-12a4"])
+  for (const bad of ["2025550123", "555512345", "0050255551234", "+0123456789", "5555-12a4", "+12345678"])
     assert.equal(ok(bad), false, bad);
+  // Todo lo que el formulario acepta debe poder prepararse después, y un número inválido da un error mostrable.
+  for (const good of ["5555 1234", "502 5555 1234", "+1 (202) 555-0123", "+50255551234"])
+    assert.doesNotThrow(() => whatsappNumber(good.replace(/[\s()-]/g, "")), good);
+  assert.throws(() => whatsappNumber("+12345678"), { name: "AppError", code: "INVALID_WHATSAPP" });
 });

@@ -28,6 +28,7 @@ export function AccessConsole({ admin }: { admin: boolean }) {
   const [query, setQuery] = useState("");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
   const [active, setActive] = useState(0);
   const searchable = query.trim().length >= 2;
   const shown = searchable ? candidates : [];
@@ -74,12 +75,24 @@ export function AccessConsole({ admin }: { admin: boolean }) {
       setSearching(true);
       try {
         const response = await fetch(`/api/access/search?q=${encodeURIComponent(term)}`, { signal: abort.signal });
-        const body = (await response.json()) as { results?: Candidate[] };
+        const body = (await response.json().catch(() => ({}))) as { results?: Candidate[] };
+        // Un fallo no se presenta como «sin coincidencias»: recepción debe saber que la búsqueda no se hizo.
+        setSearchError(
+          response.ok
+            ? ""
+            : response.status === 401
+              ? "Tu sesión venció. Recarga la página e inicia sesión para buscar."
+              : "No se pudo buscar. Inténtalo de nuevo.",
+        );
         setCandidates(response.ok ? (body.results ?? []) : []);
         setActive(0);
         setSearching(false);
       } catch (cause) {
-        if ((cause as Error).name !== "AbortError") setSearching(false);
+        if ((cause as Error).name !== "AbortError") {
+          setSearchError("Sin conexión. Revisa la red y vuelve a escribir para buscar.");
+          setCandidates([]);
+          setSearching(false);
+        }
       }
     }, 250);
     return () => {
@@ -232,7 +245,12 @@ export function AccessConsole({ admin }: { admin: boolean }) {
               }}
             />
           </label>
-          {searchable && !searching && !shown.length && (
+          {searchable && !searching && searchError && (
+            <p className="form-error" role="alert">
+              {searchError}
+            </p>
+          )}
+          {searchable && !searching && !searchError && !shown.length && (
             <p className="record-help">Sin clientes activos que coincidan.</p>
           )}
           {shown.length > 0 && (

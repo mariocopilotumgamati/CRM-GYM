@@ -5,12 +5,13 @@ import { useActionState, useState } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { loginAction } from "@/app/login/actions";
 
-export function LoginForm() {
+export function LoginForm({ returnTo }: { returnTo?: string | null }) {
   const [state, formAction, pending] = useActionState(loginAction, {});
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form action={formAction} className="signin-form">
+      {returnTo && <input type="hidden" name="volver" value={returnTo} />}
       <div>
         <label htmlFor="email">Correo electrónico</label>
         <input

@@ -7,12 +7,14 @@ import { SigninMethods } from "@/components/passkey-controls";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getSession } from "@/lib/auth/session";
 import { PRODUCT_NAME } from "@/lib/product";
+import { safeReturnPath } from "@/lib/return-path";
 
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ volver?: string | string[] }> }) {
+  const back = safeReturnPath((await searchParams).volver);
   const session = await getSession();
-  if (session) redirect("/dashboard");
+  if (session) redirect(back ?? "/dashboard");
 
   return (
     <main className="signin">
@@ -64,7 +66,7 @@ export default async function LoginPage() {
             <p>Entra con tu cuenta para continuar.</p>
           </header>
           <SigninMethods>
-            <LoginForm />
+            <LoginForm returnTo={back} />
           </SigninMethods>
         </div>
       </section>

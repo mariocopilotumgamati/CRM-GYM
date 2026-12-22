@@ -337,7 +337,16 @@ export function SaleForm({
         )}
         {method === "CASH" && !shiftOpen && <CashShiftNotice />}
         <ActionError state={state} />
-        <Button className="pos-submit" disabled={busy || !items.length || (method === "CASH" && !shiftOpen)}>
+        <Button
+          className="pos-submit"
+          disabled={
+            busy ||
+            !items.length ||
+            (method === "CASH" && !shiftOpen) ||
+            // Si se anotó lo entregado y no alcanza, no se confirma un cobro incompleto.
+            (method === "CASH" && change !== null && change < 0)
+          }
+        >
           {pending ? "Registrando…" : method === "CASH" ? "Confirmar venta" : "Registrar transferencia pendiente"}
         </Button>
       </div>

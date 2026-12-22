@@ -7,6 +7,7 @@ import { SESSION_COOKIE, isSessionToken } from "@/lib/auth/tokens";
 import { publicError } from "@/lib/errors";
 import { applicationOrigin, assertSameOrigin } from "@/lib/security/origin";
 import { clientIp } from "@/lib/security/client-ip";
+import { safeReturnPath } from "@/lib/return-path";
 
 export type LoginState = { error?: string };
 
@@ -31,7 +32,8 @@ export async function loginAction(_previousState: LoginState, formData: FormData
   } catch (error) {
     return { error: publicError(error).error };
   }
-  redirect("/dashboard");
+  // Se vuelve a validar en el servidor: el campo oculto puede alterarse.
+  redirect(safeReturnPath(formData.get("volver")) ?? "/dashboard");
 }
 
 export async function logoutAction(): Promise<void> {

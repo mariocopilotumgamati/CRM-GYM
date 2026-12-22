@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { RETURN_PATH_HEADER, safeReturnPath } from "@/lib/return-path";
 import { redirect } from "next/navigation";
 import { AppError } from "@/lib/errors";
 import { hasRole, type AuthContext, type Role } from "@/lib/auth/types";
@@ -20,7 +21,11 @@ export const getSession = cache(async (): Promise<AuthContext | null> => {
 
 export async function requireSession(): Promise<AuthContext> {
   const context = await getSession();
-  if (!context) redirect("/login");
+  if (!context) {
+    // Sesión vencida: tras iniciar sesión se vuelve a la misma pantalla (solo rutas internas).
+    const back = safeReturnPath((await headers()).get(RETURN_PATH_HEADER));
+    redirect(back && back !== "/dashboard" ? `/login?volver=${encodeURIComponent(back)}` : "/login");
+  }
   return context;
 }
 

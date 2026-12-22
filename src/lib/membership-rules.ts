@@ -30,7 +30,8 @@ export function effectiveStatus(status: string, end: Date, today = todayGuatemal
  * WhatsApp sin ambigüedad: vacío, 8 dígitos de Guatemala, 502 + 8 dígitos, o + con código de país.
  * Sin «+», un número de otro largo se enviaría a otro país (5551234567 terminaría en Egipto, +20).
  */
-export const WHATSAPP_INPUT = /^(\d{8}|502\d{8}|\+[1-9]\d{7,14})?$/;
+// Con «+»: 9 a 15 dígitos en total, la misma regla que `whatsappNumber` aplica al preparar o enviar.
+export const WHATSAPP_INPUT = /^(\d{8}|502\d{8}|\+[1-9]\d{8,14})?$/;
 export const WHATSAPP_HINT =
   "WhatsApp: usa 8 dígitos para Guatemala o el número completo con + y código de país (ej. +1 555 123 4567).";
 export const membershipLabels: Record<string, string> = {
@@ -75,6 +76,10 @@ export const planSchema = z.object({
   version: z.coerce.number().int().min(1).default(1),
   name: z.string().trim().min(1).max(80),
   durationDays: z.coerce.number().int().min(1).max(3660),
-  price: z.string().regex(/^\d{1,8}(\.\d{1,2})?$/, "Precio inválido; usa hasta dos decimales"),
+  // Mayor que cero: una membresía en Q 0 nunca podría cobrarse (FREE_MEMBERSHIP) y quedaría pendiente para siempre.
+  price: z
+    .string()
+    .regex(/^\d{1,8}(\.\d{1,2})?$/, "Precio inválido; usa hasta dos decimales")
+    .refine((value) => /[1-9]/.test(value), "El precio debe ser mayor que Q 0."),
   isActive: z.boolean(),
 });

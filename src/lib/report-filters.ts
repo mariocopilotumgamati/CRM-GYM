@@ -15,7 +15,12 @@ export function reportFilters(input: unknown = {}) {
 }
 export const REPORT_PAGE_SIZE = 25;
 
+/**
+ * Celda CSV protegida contra inyección de fórmulas. Un importe numérico puro (p. ej. «-150.00» de un reintegro) se
+ * deja tal cual: con el apóstrofo la hoja de cálculo lo trataría como texto y lo omitiría de las sumas.
+ */
 export function csvCell(value: string) {
-  const safe = /^[\s]*[=+@-]/.test(value) ? `'${value}` : value;
+  const numeric = /^-?\d+(\.\d+)?$/.test(value);
+  const safe = !numeric && /^[\s]*[=+@-]/.test(value) ? `'${value}` : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }

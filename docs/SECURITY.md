@@ -11,6 +11,7 @@ Estado real al 21/12/2026. Reglas detalladas por módulo: `docs/permisos.md` (hi
 - **Rostro / huella (passkeys, WebAuthn):** activas para ambos roles. El registro exige el autenticador del propio dispositivo (`authenticatorAttachment: "platform"`) y la contraseña actual; el ingreso no la pide. No se guarda rostro ni huella, solo la llave pública. Máximo 10 por usuario; revocables en Mi cuenta.
 - Recuperación de acceso presencial: código de un solo uso (`RecoveryCode`, solo hash); sin envío de contraseñas por correo.
 - Defensa de origen: `assertSameOrigin` en el login y en operaciones sensibles; CSP con nonce por solicitud, `frame-ancestors 'none'`, HSTS en HTTPS (`src/proxy.ts`).
+- Sesión vencida: `requireSession` lleva a `/login?volver=<ruta>` y tras ingresar se vuelve ahí. La ruta la fija el proxy (cabecera interna `x-mg-path`, siempre sobrescrita) y `safeReturnPath` solo admite rutas internas del área de trabajo (nunca otros dominios, `//`, `/login`, `/api` ni caracteres de control); se valida de nuevo en el servidor al ingresar.
 
 ## Permisos por rol (verificados en el servidor)
 
@@ -42,7 +43,9 @@ Rutas con `requireRole(["ADMIN"])`: importar clientes, notificaciones, reportes,
 - QR: identificador opaco de 256 bits, único y revocable; sin datos personales; no se registra en auditoría. Acceso exige sesión, gimnasio y membresía vigentes.
 - Evidencias, fotos y logos: binarios privados con límite de tipo y tamaño (PNG/JPEG en base de datos; WebP se convierte), descarga solo con sesión, sin caché, `nosniff`.
 - Dinero: `Decimal`, GTQ, transacciones e idempotencia; correcciones solo por compensaciones auditadas.
-- Errores: respuestas públicas genéricas (`publicError`); nunca se devuelven mensajes de base de datos, cadenas de conexión ni credenciales.
+- Errores: respuestas públicas genéricas (`publicError`); nunca se devuelven mensajes de base de datos, cadenas de conexión ni credenciales. Los errores de datos del usuario (p. ej. un WhatsApp inválido) son `AppError` con qué corregir, no el genérico de conexión.
+- CSV exportados: toda celda que empiece por `=`, `+`, `-` o `@` lleva apóstrofo contra inyección de fórmulas, **salvo los importes numéricos puros** (p. ej. `-150.00` de un reintegro), que se conservan como número para que las sumas de la hoja los incluyan (`csvCell`).
+- WhatsApp: el formulario y el envío usan la misma regla: 8 dígitos (Guatemala, se antepone 502), `502` + 8 dígitos, o `+` con 9 a 15 dígitos; con `+` nunca se antepone 502.
 - Base: RLS activa en todas las tablas; la app usa el rol de base de datos, no la API de Supabase.
 
 ## Secretos y variables de entorno

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { contentSecurityPolicy, HSTS } from "@/lib/security/csp";
 import { applicationOrigin } from "@/lib/security/origin";
+import { RETURN_PATH_HEADER } from "@/lib/return-path";
 
 function httpsOrigin() {
   try {
@@ -18,6 +19,8 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", policy);
+  // Siempre se sobrescribe: la ruta sale de la solicitud real, no de una cabecera enviada por el navegador.
+  requestHeaders.set(RETURN_PATH_HEADER, `${request.nextUrl.pathname}${request.nextUrl.search}`);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", policy);
   if (https) response.headers.set("Strict-Transport-Security", HSTS);

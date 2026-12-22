@@ -12,6 +12,7 @@ test("inclusive membership dates handle leap years and day expiration", () => {
 test("plan validation refuses negative and fractional-cent amounts", () => {
   const plan = { name: "Test", durationDays: 30, isActive: true };
   assert.equal(planSchema.safeParse({ ...plan, price: "0.01" }).success, true);
-  for (const price of ["1.001", "-1", "Infinity", "1e3"])
+  // Q 0 no se puede cobrar (FREE_MEMBERSHIP): el plan se rechaza al guardarlo.
+  for (const price of ["1.001", "-1", "Infinity", "1e3", "0", "0.00"])
     assert.equal(planSchema.safeParse({ ...plan, price }).success, false);
 });

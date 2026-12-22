@@ -28,6 +28,8 @@ test("report dates use Guatemala midnight and reject invalid ranges", () => {
 });
 test("CSV escapes quotes, separators and formula injection", () => {
   assert.equal(csvCell('a,"b"'), '"a,""b"""');
-  for (const value of ["=1+1", "+cmd", "@SUM(A1)", "-10.00", "\t=HYPERLINK()", "\r=1"])
+  for (const value of ["=1+1", "+cmd", "@SUM(A1)", "-10+cmd", "-A1", " -10.00", "\t=HYPERLINK()", "\r=1"])
     assert.equal(csvCell(value), `"'${value}"`);
+  // Reintegros negativos siguen siendo números para que las sumas de la hoja los incluyan.
+  for (const value of ["-150.00", "-0.50", "350.00", "12"]) assert.equal(csvCell(value), `"${value}"`);
 });
