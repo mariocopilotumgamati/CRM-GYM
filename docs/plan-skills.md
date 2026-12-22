@@ -61,6 +61,8 @@ Hecho (22/12/2026): acceso sin tarjetas de relleno, menú sin elementos redundan
 
 ### Bloque 3 · Revisión de calidad (Web Design Guidelines)
 
+Hecho (22/12/2026): formato de dinero único, toque y desplazamiento en celular, aviso de cambios sin guardar y autocompletado. Pendiente: barreras automáticas de foco/nombres accesibles y, con tu permiso, axe.
+
 - Corrección de los problemas graves de accesibilidad, teclado, formularios y celular del informe del bloque 0, de uno en uno, con captura antes y después.
 - Barreras automáticas nuevas en Playwright: foco visible, todo control con nombre accesible, sin `outline: none` sin reemplazo, Enter envía formularios, sin trampas de foco en paneles.
 - Opcional, **requiere tu permiso porque añade una dependencia**: `@axe-core/playwright` para revisar WCAG en todas las pantallas en cada ejecución.

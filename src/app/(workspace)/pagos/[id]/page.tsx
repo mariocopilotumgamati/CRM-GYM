@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { CompensationPanel } from "@/components/compensation-panel";
 import { ArrowLeft, Download } from "lucide-react";
 import { StatusPill } from "@/components/status-pill";
@@ -71,7 +71,7 @@ export default async function PaymentDetail({ params }: { params: Promise<{ id: 
           <div>
             <dt>Importe</dt>
             <dd>
-              <strong className="money">Q {p.amount.toFixed(2)}</strong>
+              <strong className="money">{formatMoney(p.amount)}</strong>
             </dd>
           </div>
           <div>

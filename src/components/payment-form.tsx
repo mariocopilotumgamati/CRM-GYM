@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import { paymentAction } from "@/app/(workspace)/pagos/actions";
 import { Button } from "@/components/ui/button";
 import { CashShiftNotice } from "@/components/cash-shift-notice";
+import { formatMoney } from "@/lib/format";
 export function PaymentForm({
   membershipId,
   requestKey,
@@ -21,7 +22,7 @@ export function PaymentForm({
       <input type="hidden" name="membershipId" value={membershipId} />
       <input type="hidden" name="requestKey" value={requestKey} />
       <p>
-        Total contratado: <strong>Q {amount}</strong>
+        Total contratado: <strong>{formatMoney(amount)}</strong>
       </p>
       <label className="form-field">
         Método

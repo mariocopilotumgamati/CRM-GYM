@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { Wallet } from "lucide-react";
@@ -25,19 +25,19 @@ export function CashClosingHistory({ shifts, admin }: { shifts: Shift[]; admin: 
               {s.actor.name} · {date(s.openedAt)} · {s.closedAt ? "Cerrado" : "Abierto"} · {s.id}
             </summary>
             <p>
-              Fondo: Q {s.opening.toFixed(2)} · Esperado original:{" "}
-              {s.expected ? `Q ${s.expected.toFixed(2)}` : "Pendiente de cierre"}
+              Fondo: {formatMoney(s.opening)} · Esperado original:{" "}
+              {s.expected ? formatMoney(s.expected) : "Pendiente de cierre"}
             </p>
             {s.closedAt ? (
               <>
                 <p>
-                  Cierre original: {date(s.closedAt)} · Contado Q {s.counted!.toFixed(2)} · Diferencia Q{" "}
-                  {s.difference!.toFixed(2)}
+                  Cierre original: {date(s.closedAt)} · Contado {formatMoney(s.counted!)} · Diferencia{" "}
+                  {formatMoney(s.difference!)}
                 </p>
                 <p>Observación original: {s.note || "Sin observación"}</p>
                 <p>
-                  Contado vigente: Q {(current?.counted ?? s.counted!).toFixed(2)} · Diferencia vigente: Q{" "}
-                  {(current?.difference ?? s.difference!).toFixed(2)}
+                  Contado vigente: {formatMoney(current?.counted ?? s.counted!)} · Diferencia vigente:{" "}
+                  {formatMoney(current?.difference ?? s.difference!)}
                 </p>
                 {s.closingCorrections.map((c) => (
                   <div key={c.id}>
@@ -45,8 +45,8 @@ export function CashClosingHistory({ shifts, admin }: { shifts: Shift[]; admin: 
                       Corrección {c.revision} · {c.id} · {c.actor.name} · {date(c.createdAt)}
                     </p>
                     <p>
-                      Contado Q {c.previousCounted.toFixed(2)} → Q {c.counted.toFixed(2)} · Diferencia Q{" "}
-                      {c.previousDifference.toFixed(2)} → Q {c.difference.toFixed(2)}
+                      Contado {formatMoney(c.previousCounted)} → {formatMoney(c.counted)} · Diferencia{" "}
+                      {formatMoney(c.previousDifference)} → {formatMoney(c.difference)}
                     </p>
                     <p>Motivo: {c.reason}</p>
                   </div>

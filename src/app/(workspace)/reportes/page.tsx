@@ -1,4 +1,4 @@
-import { formatDateTime, plural } from "@/lib/format";
+import { formatDateTime, plural, formatMoney } from "@/lib/format";
 import {
   Activity,
   Banknote,
@@ -242,21 +242,21 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           icon={Activity}
           tone="accent"
           label="Ingresos con tus filtros"
-          value={<>Q {data.total}</>}
+          value={<>{formatMoney(data.total)}</>}
           caption="Cobros confirmados menos reintegros, según empleado, método y búsqueda"
           change={compare(Number(data.total), Number(data.previous.total))}
         >
-          <MetricRow label="Bruto" value={<>Q {data.gross}</>} />
-          <MetricRow label="Reintegros" value={<>Q {data.refunds}</>} />
+          <MetricRow label="Bruto" value={<>{formatMoney(data.gross)}</>} />
+          <MetricRow label="Reintegros" value={<>{formatMoney(data.refunds)}</>} />
         </MetricCard>
         <MetricCard
           heading
           icon={CreditCard}
           label="Cobros por método"
-          caption={<>Efectivo sin turno: Q {data.unassigned}</>}
+          caption={<>Efectivo sin turno: {formatMoney(data.unassigned)}</>}
         >
-          <MetricRow icon={Banknote} label="Efectivo" value={<>Q {data.cash}</>} />
-          <MetricRow icon={CreditCard} label="Transferencias" value={<>Q {data.transfer}</>} />
+          <MetricRow icon={Banknote} label="Efectivo" value={<>{formatMoney(data.cash)}</>} />
+          <MetricRow icon={CreditCard} label="Transferencias" value={<>{formatMoney(data.transfer)}</>} />
         </MetricCard>
         <MetricCard
           heading
@@ -276,7 +276,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           icon={Tag}
           tone="warn"
           label="Descuentos otorgados"
-          value={<>Q {data.discounts}</>}
+          value={<>{formatMoney(data.discounts)}</>}
           caption="Promociones de ventas y membresías con cobro confirmado"
         />
         <MetricCard
@@ -347,7 +347,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                   {data.daily.map((day) => (
                     <tr key={day.day}>
                       <td>{day.day}</td>
-                      <td>Q {day.amount}</td>
+                      <td>{formatMoney(day.amount)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -373,7 +373,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                     <div className="report-ranking-row" key={`${employee.name}-${index}`}>
                       <div className="report-ranking-heading">
                         <span className="report-ranking-name">{employee.name}</span>
-                        <strong>Q {employee.amount}</strong>
+                        <strong>{formatMoney(employee.amount)}</strong>
                       </div>
                       <div className="report-ranking-meta">{employee.count} movimientos</div>
                       <div className="report-ranking-track" aria-hidden="true">
@@ -397,7 +397,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                         {shift.id}
                         <small>{shift.count} movimientos</small>
                       </span>
-                      <strong>Q {shift.amount}</strong>
+                      <strong>{formatMoney(shift.amount)}</strong>
                     </div>
                   ))}
                 </div>
@@ -570,14 +570,14 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                     {shift.employee}
                   </td>
                   <td data-label="Cierre original">{formatDateTime(shift.closedAt)}</td>
-                  <td data-label="Esperado">Q {shift.expected}</td>
+                  <td data-label="Esperado">{formatMoney(shift.expected)}</td>
                   <td data-label="Contado original / vigente">
-                    Q {shift.originalCounted} / Q {shift.counted}
+                    {formatMoney(shift.originalCounted)} / {formatMoney(shift.counted)}
                   </td>
                   <td data-label="Diferencia original / vigente">
-                    Q {shift.originalDifference} /{" "}
+                    {formatMoney(shift.originalDifference)} /{" "}
                     <Pill tone={Number(shift.difference) === 0 ? "ok" : Number(shift.difference) < 0 ? "bad" : "warn"}>
-                      Q {shift.difference}
+                      {formatMoney(shift.difference)}
                     </Pill>
                   </td>
                   <td data-label="Corrección vigente">

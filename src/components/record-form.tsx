@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { MarkdownField } from "@/components/markdown-field";
 import { ActionError } from "@/components/action-error";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 export type Field = {
   name: string;
@@ -37,6 +38,7 @@ export function RecordForm({
 }) {
   const [state, action, pending] = useActionState(operationAction, {});
   const formRef = useRef<HTMLFormElement>(null);
+  useUnsavedChanges(formRef);
   const [asking, setAsking] = useState(false);
   return (
     <form ref={formRef} action={action} className="record-form">

@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { ExportButton } from "@/components/export-button";
 import { PackageOpen, History, Printer, Search } from "lucide-react";
@@ -173,7 +173,7 @@ export default async function Inventory({
                 <span className="code-chip">{p.sku}</span> · {p.category}
               </small>
             </span>
-            <span className="product-summary-price money">Q {p.price.toFixed(2)}</span>
+            <span className="product-summary-price money">{formatMoney(p.price)}</span>
             <span className="product-summary-stock">
               <strong>{p.stock - p.reservedStock}</strong>
               <small>disponibles{p.reservedStock ? ` · ${p.reservedStock} reservadas` : ""}</small>
@@ -202,7 +202,7 @@ export default async function Inventory({
               type="number"
               hidden={quick(p)}
             >
-              <strong className="money">Q {p.price.toFixed(2)}</strong>
+              <strong className="money">{formatMoney(p.price)}</strong>
             </InlineEdit>
           </div>
           <h3 className="product-section-title">Datos del producto</h3>

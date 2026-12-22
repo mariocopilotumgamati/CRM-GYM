@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { formatCivilDate, formatDateTime, formatPhone, formatDate } from "@/lib/format";
+import { formatCivilDate, formatDateTime, formatPhone, formatDate, formatMoney } from "@/lib/format";
 import { Fold } from "@/components/fold";
 import { Pencil, Phone } from "lucide-react";
 import { EditPanel } from "@/components/edit-panel";
@@ -206,7 +206,7 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
           </div>
           <div>
             <dt>{ctx.user.role === "ADMIN" ? "Pagado (recientes)" : "Cobrado por ti"}</dt>
-            <dd>Q {confirmedPaid.toFixed(2)}</dd>
+            <dd>{formatMoney(confirmedPaid)}</dd>
           </div>
           <div>
             <dt>Cliente desde</dt>
@@ -238,7 +238,7 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
                       </td>
                       <td data-label="Inicio">{formatCivilDate(m.startDate)}</td>
                       <td data-label="Último día">{formatCivilDate(m.endDate)}</td>
-                      <td data-label="Precio">Q {m.appliedPrice.toFixed(2)}</td>
+                      <td data-label="Precio">{formatMoney(m.appliedPrice)}</td>
                       <td data-label="Estado">
                         <StatusPill
                           status={effectiveStatus(m.status, m.endDate)}
@@ -484,7 +484,7 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
                 {payments.slice(0, 6).map((p) => (
                   <li key={p.id}>
                     <Link href={`/pagos/${p.id}`}>
-                      <strong>Q {p.amount.toFixed(2)}</strong>
+                      <strong>{formatMoney(p.amount)}</strong>
                       <span>{formatDate(p.createdAt)}</span>
                       <StatusPill
                         status={p.status}

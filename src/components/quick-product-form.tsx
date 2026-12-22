@@ -9,6 +9,7 @@ import { BarcodeField } from "@/components/barcode-field";
 import { ActionError } from "@/components/action-error";
 import { Pill } from "@/components/status-pill";
 import { IMAGE_ACCEPT, shrinkImage } from "@/lib/image-shrink";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 const MAX_IMAGE = 2 * 1024 * 1024;
 const money = (value: number) => value.toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -19,6 +20,7 @@ export function QuickProductForm({ categories = [] }: { categories?: string[] })
   const [state, action, pending] = useActionState(operationAction, {});
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
+  useUnsavedChanges(form);
   const file = useRef<HTMLInputElement>(null);
   const id = useId();
   const [values, setValues] = useState({

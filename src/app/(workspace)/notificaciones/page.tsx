@@ -3,6 +3,7 @@ import { BellOff, Landmark } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { requireRole } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
+import { formatMoney } from "@/lib/format";
 export default async function Notifications() {
   const ctx = await requireRole(["ADMIN"]);
   const rows = await getDb().payment.findMany({
@@ -30,7 +31,7 @@ export default async function Notifications() {
           <p className="record-help notice-row" key={p.id}>
             <Landmark size={16} strokeWidth={1.75} aria-hidden="true" />
             <Link className="record-link" href={`/pagos/${p.id}`}>
-              Revisar transferencia {p.reference} · Q {p.amount.toFixed(2)}
+              Revisar transferencia {p.reference} · {formatMoney(p.amount)}
             </Link>{" "}
             · Registró {p.recordedBy.name}
           </p>
@@ -39,7 +40,7 @@ export default async function Notifications() {
           <p className="notice-row" key={s.saleId}>
             <Landmark size={16} strokeWidth={1.75} aria-hidden="true" />
             <Link className="record-link" href={`/ventas/${s.saleId}`}>
-              Revisar venta por transferencia {s.reference} · Q {s.amount.toFixed(2)}
+              Revisar venta por transferencia {s.reference} · {formatMoney(s.amount)}
             </Link>
           </p>
         ))}

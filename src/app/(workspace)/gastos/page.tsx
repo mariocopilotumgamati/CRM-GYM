@@ -1,4 +1,4 @@
-import { formatDate, plural } from "@/lib/format";
+import { formatDate, plural, formatMoney } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { Banknote, Calendar, Landmark, Layers, Receipt, Tag, TrendingDown, User } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
@@ -93,7 +93,7 @@ export default async function Expenses({
           icon={TrendingDown}
           tone="bad"
           label="Gastos vigentes del período"
-          value={<>Q {data.total}</>}
+          value={<>{formatMoney(data.total)}</>}
         />
         <MetricCard icon={Layers} label="Registros con estos filtros" value={data.count} />
         <MetricCard
@@ -196,7 +196,7 @@ export default async function Expenses({
                     <span className="bar-track" aria-hidden="true">
                       <i style={{ width: `${pct}%` }} />
                     </span>
-                    <strong className="money">Q {t.amount}</strong>
+                    <strong className="money">{formatMoney(t.amount)}</strong>
                     <small>{pct}%</small>
                   </div>
                 );
@@ -236,7 +236,7 @@ export default async function Expenses({
                   {row.description}
                 </td>
                 <td>
-                  <strong className="money">Q {row.amount.toFixed(2)}</strong>
+                  <strong className="money">{formatMoney(row.amount)}</strong>
                   <span className="meta-line">
                     {row.method === "CASH" ? (
                       <Banknote size={14} strokeWidth={1.75} aria-hidden="true" />

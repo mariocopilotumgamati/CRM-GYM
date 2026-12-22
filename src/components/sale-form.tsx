@@ -12,6 +12,7 @@ import { bestPromotionQuote, type PromotionOffer } from "@/lib/promotion-rules";
 import { ActionError } from "@/components/action-error";
 import { Pill } from "@/components/status-pill";
 import { CashShiftNotice } from "@/components/cash-shift-notice";
+import { formatMoney } from "@/lib/format";
 type Product = {
   id: string;
   sku: string;
@@ -159,7 +160,7 @@ export function SaleForm({
                 </span>
               )}
               <strong>{p.name}</strong>
-              <span>Q {p.price}</span>
+              <span>{formatMoney(p.price)}</span>
               <small
                 className={
                   p.stock <= 0
@@ -190,7 +191,8 @@ export function SaleForm({
       </div>
       {units > 0 && (
         <a className="pos-jump" href="#pos-cart">
-          <ShoppingCart size={18} aria-hidden="true" /> Ver carrito · {units} · <strong>Q {quote.appliedTotal}</strong>
+          <ShoppingCart size={18} aria-hidden="true" /> Ver carrito · {units} ·{" "}
+          <strong>{formatMoney(quote.appliedTotal)}</strong>
         </a>
       )}
       <div className="card pos-cart" id="pos-cart">
@@ -216,7 +218,7 @@ export function SaleForm({
             <span>
               <strong>{p.name}</strong>
               <small>
-                Q {p.price} × {cart[p.id]} = <b>Q {(Number(p.price) * cart[p.id]).toFixed(2)}</b>
+                {formatMoney(p.price)} × {cart[p.id]} = <b>{formatMoney(Number(p.price) * cart[p.id])}</b>
               </small>
             </span>
             <button
@@ -248,10 +250,10 @@ export function SaleForm({
             </button>
           </div>
         ))}
-        <strong className="pos-total">Total: Q {quote.appliedTotal}</strong>
+        <strong className="pos-total">Total: {formatMoney(quote.appliedTotal)}</strong>
         {quote.promotionId && (
           <p className="record-help">
-            Oferta aplicada: {quote.promotionName} · descuento Q {quote.discountAmount}.
+            Oferta aplicada: {quote.promotionName} · descuento {formatMoney(quote.discountAmount)}.
           </p>
         )}
         <div className="pos-methods" role="group" aria-label="Método de pago">
@@ -298,14 +300,14 @@ export function SaleForm({
                   .filter((v) => v * 100 > Math.round(Number(quote.appliedTotal) * 100))
                   .map((v) => (
                     <button type="button" key={v} className="chip" onClick={() => setTendered(String(v))}>
-                      Q {v}
+                      {formatMoney(v)}
                     </button>
                   ))}
               </div>
             )}
             {change !== null && items.length > 0 && (
               <p className={change < 0 ? "form-error" : "pos-change"} role="status">
-                {change < 0 ? `Faltan Q ${(-change / 100).toFixed(2)}` : `Vuelto: Q ${(change / 100).toFixed(2)}`}
+                {change < 0 ? `Faltan ${formatMoney(-change / 100)}` : `Vuelto: ${formatMoney(change / 100)}`}
               </p>
             )}
             <label className="record-checkbox">

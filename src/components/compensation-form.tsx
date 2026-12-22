@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
 import { ActionError } from "@/components/action-error";
+import { formatMoney } from "@/lib/format";
 
 type Item = { id: string; name: string; price: string; available: number };
 export function CompensationForm({
@@ -60,7 +61,7 @@ export function CompensationForm({
       {kind === "VOID" ? (
         <>
           <input type="hidden" name="amount" value={original} />
-          <p>Anulación total: Q {original}. El cobro original se conserva.</p>
+          <p>Anulación total: {formatMoney(original)}. El cobro original se conserva.</p>
         </>
       ) : source === "MEMBERSHIP" ? (
         <label>
@@ -81,7 +82,7 @@ export function CompensationForm({
             .filter((i) => i.available > 0)
             .map((i) => (
               <label key={i.id}>
-                Devolver {i.name} · Q {i.price} c/u · máximo {i.available}
+                Devolver {i.name} · {formatMoney(i.price)} c/u · máximo {i.available}
                 <input
                   aria-label={`Devolver ${i.name}`}
                   className="input"
@@ -101,7 +102,7 @@ export function CompensationForm({
               </label>
             ))}
           <input type="hidden" name="amount" value={productAmount} />
-          <p>Reintegro calculado con precios originales: Q {productAmount}</p>
+          <p>Reintegro calculado con precios originales: {formatMoney(productAmount)}</p>
         </>
       )}
       {source === "SALE" && (

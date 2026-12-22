@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, Phone, UserRound } from "lucide-react";
 import { bestPromotionQuote, type PromotionOffer } from "@/lib/promotion-rules";
 import { ActionError } from "@/components/action-error";
 import { CashShiftNotice } from "@/components/cash-shift-notice";
+import { formatMoney } from "@/lib/format";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 type Plan = { id: string; name: string; durationDays: number; price: string };
 type Props = {
@@ -31,6 +33,8 @@ export function QuickCustomerForm({
   shiftOpen = true,
 }: Props) {
   const [state, action, pending] = useActionState(operationAction, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  useUnsavedChanges(formRef);
   const [planId, setPlanId] = useState(customer ? (plans[0]?.id ?? "") : "");
   const [method, setMethod] = useState<"CASH" | "TRANSFER">("CASH");
   const [fields, setFields] = useState({ firstName: "", lastName: "", phone: "", whatsapp: "" });
@@ -46,7 +50,7 @@ export function QuickCustomerForm({
   });
 
   return (
-    <form action={action} className="quick-entry-form">
+    <form ref={formRef} action={action} className="quick-entry-form">
       <input type="hidden" name="operation" value={plan ? "enroll" : "customer"} />
       {customer ? (
         <input type="hidden" name="customerId" value={customer.id} />
@@ -78,6 +82,7 @@ export function QuickCustomerForm({
                   className="input"
                   {...field("phone")}
                   type="tel"
+                  autoComplete="off"
                   required
                   maxLength={20}
                   placeholder="5555-5555"
@@ -88,7 +93,14 @@ export function QuickCustomerForm({
               <span>WhatsApp (opcional)</span>
               <span className="input-group">
                 <MessageCircle size={16} aria-hidden="true" />
-                <input className="input" {...field("whatsapp")} type="tel" maxLength={20} placeholder="5555-5555" />
+                <input
+                  className="input"
+                  {...field("whatsapp")}
+                  type="tel"
+                  autoComplete="off"
+                  maxLength={20}
+                  placeholder="5555-5555"
+                />
               </span>
             </label>
             <label className="quick-wide record-checkbox">
@@ -119,7 +131,7 @@ export function QuickCustomerForm({
             onClick={() => setPlanId(p.id)}
           >
             <strong>{p.name}</strong>
-            <span>Q {p.price}</span>
+            <span>{formatMoney(p.price)}</span>
             <small>
               {p.durationDays} {p.durationDays === 1 ? "día" : "días"}
             </small>
@@ -162,7 +174,7 @@ export function QuickCustomerForm({
               disabled={pending}
             />
           </label>
-          <strong className="pos-total">Total: Q {quote.appliedTotal}</strong>
+          <strong className="pos-total">Total: {formatMoney(quote.appliedTotal)}</strong>
           <div className="pos-methods" role="group" aria-label="Método de pago">
             {(
               [

@@ -7,6 +7,7 @@ import { requireSession } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { DataTable } from "@/components/data-table";
 import { AutoFilterForm } from "@/components/auto-filter-form";
+import { formatMoney } from "@/lib/format";
 const statuses = [
   ["", "Todos"],
   ["PENDING", "Pendientes"],
@@ -118,7 +119,7 @@ export default async function Payments({
                   {m.customer.firstName} {m.customer.lastName}
                 </td>
                 <td className="hide-sm">{m.planName}</td>
-                <td>Q {m.appliedPrice.toFixed(2)}</td>
+                <td>{formatMoney(m.appliedPrice)}</td>
                 <td>
                   <Link className="record-link" href={`/pagos/nuevo?membership=${m.id}`}>
                     <CreditCard size={14} strokeWidth={1.75} aria-hidden="true" /> Registrar cobro
@@ -179,7 +180,7 @@ export default async function Payments({
                   {p.membership.customer.firstName} {p.membership.customer.lastName}
                 </td>
                 <td className="hide-sm">{p.method === "CASH" ? "Efectivo" : "Transferencia"}</td>
-                <td>Q {p.amount.toFixed(2)}</td>
+                <td>{formatMoney(p.amount)}</td>
                 <td>
                   <StatusPill
                     status={p.status}

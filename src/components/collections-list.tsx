@@ -13,6 +13,7 @@ import { useActionState } from "react";
 import type { CollectionRow } from "@/services/collections";
 import { ActionError } from "@/components/action-error";
 import { DataTable } from "@/components/data-table";
+import { formatMoney } from "@/lib/format";
 
 const filters = [
   ["all", "Todos"],
@@ -99,7 +100,7 @@ export function CollectionsList({
           icon={Wallet}
           label="Por cobrar"
           value={count("pending")}
-          caption={count("pending") > 0 ? `Q ${owed.toFixed(2)} pendientes` : undefined}
+          caption={count("pending") > 0 ? `${formatMoney(owed)} pendientes` : undefined}
         />
         {pendingTransfers !== null && (
           <MetricCard
@@ -184,7 +185,7 @@ export function CollectionsList({
                   <span className="meta-line">{when(row)}</span>
                 </td>
                 <td>
-                  <strong className="money">Q {row.price}</strong>
+                  <strong className="money">{formatMoney(row.price)}</strong>
                 </td>
                 <td className="actions-cell">
                   <span className="row-actions row-actions-visible">

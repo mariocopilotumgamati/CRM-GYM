@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { CashClosingHistory } from "@/components/cash-closing-history";
 import { CircleDollarSign } from "lucide-react";
 import { randomUUID } from "node:crypto";
@@ -71,38 +71,38 @@ export default async function Cash() {
             <div className="fin-grid">
               <div className="fin-tile">
                 <small>Fondo inicial</small>
-                <strong>Q {shift.opening.toFixed(2)}</strong>
+                <strong>{formatMoney(shift.opening)}</strong>
               </div>
               <div className="fin-tile">
                 <small>Membresías en efectivo</small>
-                <strong>Q {totals.memberships.toFixed(2)}</strong>
+                <strong>{formatMoney(totals.memberships)}</strong>
               </div>
               <div className="fin-tile">
                 <small>Productos en efectivo</small>
-                <strong>Q {totals.sales.toFixed(2)}</strong>
+                <strong>{formatMoney(totals.sales)}</strong>
                 <span className="fin-sub">{totals.count} cobros</span>
               </div>
               <div className="fin-tile">
                 <small>Reintegros</small>
-                <strong>Q {totals.refunds.toFixed(2)}</strong>
+                <strong>{formatMoney(totals.refunds)}</strong>
                 <span className="fin-sub">{totals.refundCount} compensaciones</span>
               </div>
               {!totals.incomes.isZero() && (
                 <div className="fin-tile">
                   <small>Entradas extra</small>
-                  <strong>Q {totals.incomes.toFixed(2)}</strong>
+                  <strong>{formatMoney(totals.incomes)}</strong>
                 </div>
               )}
               {!totals.expenses.isZero() && (
                 <div className="fin-tile">
                   <small>Salidas extra</small>
-                  <strong>Q {totals.expenses.toFixed(2)}</strong>
+                  <strong>{formatMoney(totals.expenses)}</strong>
                 </div>
               )}
             </div>
             <h3 className="expected-callout">
               <CircleDollarSign size={20} strokeWidth={1.75} aria-hidden="true" />
-              Efectivo esperado: Q {expected!.toFixed(2)}
+              Efectivo esperado: {formatMoney(expected!)}
             </h3>
             <RecordForm
               operation="cash-close"
@@ -185,7 +185,7 @@ export default async function Cash() {
                     <Pill tone={m.type === "INCOME" ? "ok" : "bad"}>{m.type === "INCOME" ? "Entrada" : "Salida"}</Pill>
                   </td>
                   <td>
-                    <strong>Q {m.amount.toFixed(2)}</strong>
+                    <strong>{formatMoney(m.amount)}</strong>
                   </td>
                   <td>{m.reason}</td>
                   <td data-label="Responsable">{m.actor.name}</td>
@@ -207,7 +207,7 @@ export default async function Cash() {
               >
                 {c.id}
               </a>{" "}
-              - Q {c.amount.toFixed(2)} - {c.reason}
+              - {formatMoney(c.amount)} - {c.reason}
             </p>
           ))}
         </section>

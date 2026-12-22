@@ -1,5 +1,14 @@
 # Pruebas
 
+## Bloque 3 de skills: guías de interfaz — 22 de diciembre de 2026
+
+- Dinero en pantalla: nuevo `formatMoney` (`src/lib/format.ts`) que agrupa miles («Q 1,234.50»), redondea a 2 decimales sobre el texto decimal (sin coma flotante) y conserva el signo («Q -12.35»). Sustituye los `toFixed(2)` y los «Q {valor}» sueltos en 25 pantallas y componentes. CSV, comprobantes, auditoría y valores de campos de formulario no cambian. `tests/format-money.test.ts` lo prueba.
+- Celular: `touch-action: manipulation` en controles y `overscroll-behavior: contain` en paneles y menú.
+- Formularios: aviso del navegador al cerrar o recargar con cambios sin guardar (`useUnsavedChanges`) en Inscribir socio, Producto, Gasto y los formularios de registro. Teléfonos de socios con `autocomplete="off"` (son datos de otra persona).
+- Imágenes: las de `next/image` ya llevan ancho y alto; las dos vistas previas locales no se tocaron.
+- `typecheck`, `lint`, `npm test`, `build`, suite completa (30 aprobadas, 27 omitidas) y `--simple-ui` en verde.
+- Sin hacer: `@axe-core/playwright` (requiere tu permiso por ser dependencia nueva), barreras automáticas de foco y de nombre accesible, y revisión visual de cada pantalla con miles.
+
 ## Bloque 2 de skills: menos relleno genérico — 22 de diciembre de 2026
 
 - Acceso: se retiran las tres tarjetas de beneficios y el resplandor del panel; queda marca, titular y una frase. Menú lateral: fuera la tarjeta «Espacio del gimnasio» (repetía el nombre de la ruta de navegación), la etiqueta «MASTER GYM CRM v0.1» y el pie «Tu equipo, conectado / GTQ · America/Guatemala». Se eliminó el CSS de esos elementos (30 reglas).

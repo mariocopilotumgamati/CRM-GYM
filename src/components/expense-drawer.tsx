@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
 import { ActionError } from "@/components/action-error";
+import { formatMoney } from "@/lib/format";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 type Props = { requestKey: string; today: string; categories: string[] };
 const FLAG = "expense-submitted";
@@ -13,6 +15,8 @@ const FLAG = "expense-submitted";
 /** Panel para registrar un gasto pagado con los mismos campos y la misma acción de siempre. */
 export function ExpenseDrawer({ requestKey, today, categories }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  useUnsavedChanges(formRef);
   const id = useId();
   const [state, action, pending] = useActionState(operationAction, {});
   const [values, setValues] = useState({ category: "", description: "", amount: "", paidAt: today });
@@ -67,6 +71,7 @@ export function ExpenseDrawer({ requestKey, today, categories }: Props) {
         }}
       >
         <form
+          ref={formRef}
           action={action}
           className="drawer-form"
           noValidate
@@ -209,7 +214,7 @@ export function ExpenseDrawer({ requestKey, today, categories }: Props) {
             </div>
             {amount > 0 && !errors.amount && (
               <p className="margin-note" aria-live="polite">
-                <Check size={14} aria-hidden="true" /> Se registrará <strong>Q {amount.toFixed(2)}</strong> en{" "}
+                <Check size={14} aria-hidden="true" /> Se registrará <strong>{formatMoney(amount)}</strong> en{" "}
                 {values.category.trim() || "…"} · {method === "CASH" ? "efectivo" : "transferencia"}.
               </p>
             )}

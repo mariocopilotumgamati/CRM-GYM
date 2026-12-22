@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { requireLegacyModules } from "@/lib/features";
 import { randomUUID } from "node:crypto";
 import { requireRole } from "@/lib/auth/session";
@@ -61,7 +61,7 @@ export default async function Promotions() {
           <details className="record-card" key={promotion.id}>
             <summary>
               {promotion.name} ·{" "}
-              {promotion.kind === "PERCENT" ? `${promotion.value.toFixed(2)}%` : `Q ${promotion.value.toFixed(2)}`} ·{" "}
+              {promotion.kind === "PERCENT" ? `${promotion.value.toFixed(2)}%` : formatMoney(promotion.value)} ·{" "}
               {promotion.isActive ? "Activa" : "Inactiva"}
             </summary>
             <p className="record-help">

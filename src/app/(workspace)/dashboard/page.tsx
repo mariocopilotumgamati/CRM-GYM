@@ -25,7 +25,7 @@ import { requireSession } from "@/lib/auth/session";
 import { getDashboardData, getHomeSnapshot } from "@/services/dashboard";
 import { AdminHero, GroupedList, QuickTiles, StaffHero, type Row } from "@/components/home-hero";
 import { MetricCard } from "@/components/metric-card";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatDate, formatTime, formatMoney } from "@/lib/format";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { HomeTabs } from "@/components/home-tabs";
@@ -102,7 +102,7 @@ export default async function DashboardPage({
                           icon={Activity}
                           tone="accent"
                           label="Ingresos del mes"
-                          value={<>Q {overview.income}</>}
+                          value={<>{formatMoney(overview.income)}</>}
                           className="kpi-desktop"
                         />
                         <MetricCard
@@ -367,7 +367,7 @@ export default async function DashboardPage({
                                     </span>
                                   </td>
                                   <td className="money" data-label="Precio del contrato">
-                                    Q {membership.appliedPrice.toFixed(2)}
+                                    {formatMoney(membership.appliedPrice)}
                                   </td>
                                   <td data-label="Contacto">
                                     {membership.customer.whatsapp &&
@@ -434,16 +434,16 @@ export default async function DashboardPage({
                         <div className="cash-today-body">
                           <div className="cash-income">
                             <span>Ingresos del turno</span>
-                            <strong>Q {data.openShift.income}</strong>
+                            <strong>{formatMoney(data.openShift.income)}</strong>
                           </div>
                           <div className="cash-breakdown">
                             <p>
                               <span>Efectivo</span>
-                              <strong>Q {data.openShift.cash}</strong>
+                              <strong>{formatMoney(data.openShift.cash)}</strong>
                             </p>
                             <p>
                               <span>Gastos / retiros</span>
-                              <strong>Q {data.openShift.expenses}</strong>
+                              <strong>{formatMoney(data.openShift.expenses)}</strong>
                             </p>
                           </div>
                           <p className="cash-pending">
@@ -575,7 +575,7 @@ export default async function DashboardPage({
                                 </small>
                               </span>
                               <span className="store-sale">
-                                <strong>Q {product.price.toFixed(2)}</strong>
+                                <strong>{formatMoney(product.price)}</strong>
                                 <Link href="/ventas">Venta en 1 clic</Link>
                               </span>
                             </div>

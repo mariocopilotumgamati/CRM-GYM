@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { CompensationPanel } from "@/components/compensation-panel";
 import { ArrowLeft, Download } from "lucide-react";
 import { StatusPill } from "@/components/status-pill";
@@ -51,19 +51,19 @@ export default async function SaleDetail({ params }: { params: Promise<{ id: str
                 {i.name} × {i.quantity}
               </dt>
               <dd>
-                Q {i.price.toFixed(2)} c/u aplicado
-                {i.basePrice.greaterThan(i.price) ? ` (lista Q ${i.basePrice.toFixed(2)})` : ""} · Q{" "}
-                {i.price.mul(i.quantity).toFixed(2)}
+                {formatMoney(i.price)} c/u aplicado
+                {i.basePrice.greaterThan(i.price) ? ` (lista ${formatMoney(i.basePrice)})` : ""} ·{" "}
+                {formatMoney(i.price.mul(i.quantity))}
               </dd>
             </div>
           ))}
         </dl>
         {sale.discountAmount.greaterThan(0) && (
           <p>
-            Promoción: {sale.promotion?.name ?? "Oferta aplicada"} · descuento Q {sale.discountAmount.toFixed(2)}
+            Promoción: {sale.promotion?.name ?? "Oferta aplicada"} · descuento {formatMoney(sale.discountAmount)}
           </p>
         )}
-        <h2 className="receipt-total">Total Q {sale.total.toFixed(2)}</h2>
+        <h2 className="receipt-total">Total {formatMoney(sale.total)}</h2>
         <p>
           {sale.payment?.method === "TRANSFER" ? "Transferencia" : "Efectivo"} ·{" "}
           {sale.payment?.status === "CONFIRMED"

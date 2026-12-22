@@ -5,6 +5,7 @@ import { operationAction } from "@/app/(workspace)/operations";
 import { Button } from "@/components/ui/button";
 import { bestPromotionQuote, type PromotionOffer } from "@/lib/promotion-rules";
 import { ActionError } from "@/components/action-error";
+import { formatMoney } from "@/lib/format";
 
 type Plan = { id: string; name: string; durationDays: number; price: string };
 
@@ -48,7 +49,7 @@ export function MembershipRequestForm({
           >
             {plans.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} · {item.durationDays} días · Q {item.price}
+                {item.name} · {item.durationDays} días · {formatMoney(item.price)}
               </option>
             ))}
           </select>
@@ -60,9 +61,9 @@ export function MembershipRequestForm({
       </div>
       {plan && quote && (
         <p className="record-help">
-          Precio lista Q {plan.price}
+          Precio lista {formatMoney(plan.price)}
           {quote.promotionId ? ` · ${quote.promotionName} · descuento Q ${quote.discountAmount}` : ""} · Total a cobrar
-          Q {quote.appliedTotal}. El servidor recalcula el precio y pide revisión si la oferta cambia.
+          {formatMoney(quote.appliedTotal)}. El servidor recalcula el precio y pide revisión si la oferta cambia.
         </p>
       )}
       <ActionError state={state} />

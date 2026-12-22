@@ -4,7 +4,7 @@ import { AppError } from "@/lib/errors";
 import { Download, Receipt, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { MetricCard } from "@/components/metric-card";
 import { Pill } from "@/components/status-pill";
-import { formatCivilDate, plural } from "@/lib/format";
+import { formatCivilDate, plural, formatMoney } from "@/lib/format";
 
 export async function FinancialSummary({
   ctx,
@@ -56,10 +56,10 @@ export async function FinancialSummary({
         <MetricCard
           icon={TrendingUp}
           label="Ingresos netos"
-          value={<>Q {data.income}</>}
+          value={<>{formatMoney(data.income)}</>}
           caption={
             <>
-              Membresías Q {data.memberships} · Ventas Q {data.sales}
+              Membresías {formatMoney(data.memberships)} · Ventas {formatMoney(data.sales)}
             </>
           }
         />
@@ -67,14 +67,14 @@ export async function FinancialSummary({
           icon={Wallet}
           tone="warn"
           label="Reintegros"
-          value={<>Q {data.refunds}</>}
+          value={<>{formatMoney(data.refunds)}</>}
           caption="Anulaciones y devoluciones"
         />
         <MetricCard
           icon={Receipt}
           tone="bad"
           label="Gastos vigentes"
-          value={<>Q {data.expenses}</>}
+          value={<>{formatMoney(data.expenses)}</>}
           caption={<>{plural(data.categories.length, "categoría")}</>}
         />
         <MetricCard
@@ -82,7 +82,7 @@ export async function FinancialSummary({
           tone={Number(data.profit) < 0 ? "bad" : "ok"}
           trend={Number(data.profit) < 0 ? "loss" : "gain"}
           label="Utilidad"
-          value={<>Q {data.profit}</>}
+          value={<>{formatMoney(data.profit)}</>}
           caption="Ingresos − reintegros − gastos"
         />
       </div>
@@ -90,7 +90,7 @@ export async function FinancialSummary({
         <div className="chips" aria-label="Gastos por categoría">
           {data.categories.map((c) => (
             <Pill key={c.category} dot={false}>
-              {c.category}: Q {c.amount}
+              {c.category}: {formatMoney(c.amount)}
             </Pill>
           ))}
         </div>

@@ -1039,3 +1039,20 @@ main.signin .signin-mobile-hero .brand-wordmark > span {
 .brand .brand-wordmark > span {
   text-transform: uppercase;
 }
+
+/* Celular: sin zoom por doble toque en controles y sin rebote que arrastre la página bajo un panel abierto. */
+button,
+a,
+input,
+select,
+textarea,
+summary,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+dialog,
+.drawer,
+.sidebar {
+  overscroll-behavior: contain;
+}

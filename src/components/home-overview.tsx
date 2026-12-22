@@ -1,6 +1,6 @@
 "use client";
 
-import { plural } from "@/lib/format";
+import { plural, formatMoney } from "@/lib/format";
 import Link from "next/link";
 import { useState } from "react";
 import { AlarmClock, Receipt, TrendingUp, UserPlus, UsersRound, Wallet } from "lucide-react";
@@ -182,7 +182,7 @@ export function HomeOverview({ data }: { data: Overview }) {
                 <li key={c.category}>
                   <span>{c.category}</span>
                   <i style={{ width: `${(Number(c.amount) / topCategory) * 100}%` }} />
-                  <strong>Q {c.amount}</strong>
+                  <strong>{formatMoney(c.amount)}</strong>
                 </li>
               ))}
             </ul>
@@ -191,8 +191,8 @@ export function HomeOverview({ data }: { data: Overview }) {
           ))}
         {card === "profit" && (
           <p>
-            Ingresos netos Q {data.income} menos gastos Q {data.expenses}. No incluye costo de inventario no registrado
-            como gasto.
+            Ingresos netos {formatMoney(data.income)} menos gastos {formatMoney(data.expenses)}. No incluye costo de
+            inventario no registrado como gasto.
           </p>
         )}
       </section>
@@ -265,7 +265,7 @@ export function HomeOverview({ data }: { data: Overview }) {
         <section className="card home-panel" aria-label="Detalle del día" aria-live="polite">
           <h3>{dayName(day.date)}</h3>
           <p>
-            Ingresos <strong>Q {day.income}</strong> · Gastos <strong>Q {day.expenses}</strong> ·{" "}
+            Ingresos <strong>{formatMoney(day.income)}</strong> · Gastos <strong>{formatMoney(day.expenses)}</strong> ·{" "}
             {plural(day.visits, "visita")}
           </p>
           <People

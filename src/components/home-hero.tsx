@@ -4,6 +4,7 @@ import { ArrowRight, ArrowDownRight, ArrowUpRight, ChevronRight, ScanLine } from
 import type { LucideIcon } from "lucide-react";
 import { delta } from "@/lib/trend";
 import type { HomeOverview } from "@/lib/home-month";
+import { formatMoney } from "@/lib/format";
 
 const dayLabel = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("es-GT", { day: "2-digit", month: "short", timeZone: "UTC" });
@@ -56,7 +57,7 @@ export function AdminHero({ data }: { data: HomeOverview }) {
         <span className="hero-pill">{monthLabel(data.month)}</span>
       </div>
       <div className="hero-main">
-        <strong className="hero-figure">Q {data.income}</strong>
+        <strong className="hero-figure">{formatMoney(data.income)}</strong>
         {change && (
           <span className={`hero-trend${change.direction === "down" ? " is-down" : ""}`}>
             {change.direction === "down" ? (

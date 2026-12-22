@@ -1,4 +1,4 @@
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import Link from "next/link";
 import { Receipt } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
@@ -92,7 +92,7 @@ export default async function Sales() {
                 <tr key={s.id}>
                   <td>{formatDateTime(s.createdAt)}</td>
                   <td className="num">
-                    <strong className="money">Q {s.total.toFixed(2)}</strong>
+                    <strong className="money">{formatMoney(s.total)}</strong>
                   </td>
                   <td>
                     <StatusPill

@@ -6,6 +6,7 @@ import type { Field } from "@/components/record-form";
 import { Pill } from "@/components/status-pill";
 import { EditPanel } from "@/components/edit-panel";
 import { EmptyState } from "@/components/empty-state";
+import { formatMoney } from "@/lib/format";
 const fields = (p?: {
   name: string;
   durationDays: number;
@@ -69,11 +70,9 @@ export default async function Plans() {
             <div>
               <dt>Desde</dt>
               <dd>
-                Q{" "}
-                {plans
-                  .filter((p) => p.isActive)
-                  .reduce((min, p) => (p.price.lt(min) ? p.price : min), plans[0].price)
-                  .toFixed(2)}
+                {formatMoney(
+                  plans.filter((p) => p.isActive).reduce((min, p) => (p.price.lt(min) ? p.price : min), plans[0].price),
+                )}
               </dd>
             </div>
           </dl>
@@ -90,7 +89,7 @@ export default async function Plans() {
                 <h2>{p.name}</h2>
                 <p className="plan-price">
                   <small>Q</small>
-                  {p.price.toFixed(2)}
+                  {formatMoney(p.price).slice(2)}
                 </p>
                 <EditPanel
                   key={`${p.id}-${p.version}`}

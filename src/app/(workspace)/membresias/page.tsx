@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatCivilDate } from "@/lib/format";
+import { formatCivilDate, formatMoney } from "@/lib/format";
 import { IdCard } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { StatusPill } from "@/components/status-pill";
@@ -80,7 +80,7 @@ export default async function Memberships({ searchParams }: { searchParams: Prom
               <td data-label="Vigencia">
                 {formatCivilDate(m.startDate)} — {formatCivilDate(m.endDate)}
               </td>
-              <td data-label="Precio (GTQ)">Q {m.appliedPrice.toFixed(2)}</td>
+              <td data-label="Precio (GTQ)">{formatMoney(m.appliedPrice)}</td>
               <td data-label="Estado">
                 <StatusPill
                   status={effectiveStatus(m.status, m.endDate)}
