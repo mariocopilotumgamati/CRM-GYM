@@ -80,6 +80,8 @@ Hoy no existe y es lo que da sentido a los bloques 5 y 6. Propuesta:
 
 ### Bloque 5 · Que te encuentren (SEO Audit → AI SEO)
 
+Hecho (22/12/2026): robots, sitemap, canónica, Open Graph, JSON-LD, preguntas frecuentes y llms.txt por gimnasio, con prueba de consistencia de precios. Pendiente del dueño: dominio propio y perfil de Google Business.
+
 - `seo-audit` sobre la página pública: `robots.ts` (permitir solo la página pública), `sitemap.ts`, título y descripción por página, canónicas, Core Web Vitals en celular, SEO local (perfil de Google Business, que crea el dueño).
 - `ai-seo`:
   - Datos estructurados JSON-LD `ExerciseGym` con dirección, horarios y ofertas que salen de los mismos registros que la página.

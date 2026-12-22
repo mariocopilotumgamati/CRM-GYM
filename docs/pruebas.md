@@ -1,5 +1,12 @@
 # Pruebas
 
+## Bloque 5 de skills: SEO y SEO para IA — 22 de diciembre de 2026
+
+- `robots.txt` (permite solo `/g/`, el resto del CRM queda cerrado y con `noindex`), `sitemap.xml` (una entrada por página publicada, solo slug y fecha), canónica, título absoluto y Open Graph por página, JSON-LD `ExerciseGym` con dirección, teléfono, mapa y ofertas con precio en GTQ, sección de preguntas frecuentes y `/g/[slug]/llms.txt`. Todo sale de `src/lib/public-page-seo.ts` y de los mismos registros que la página; sin dato no hay línea ni propiedad, sin reseñas ni valoraciones.
+- `tests/public-page-seo.test.ts` (4 pruebas: mismos precios en preguntas, JSON-LD y llms.txt; nada inventado sin datos; WhatsApp inválido no rompe; el JSON-LD no puede cerrar `<script>`) y ampliación de `tests/e2e/public-page.spec.ts` (precio de la base = página = JSON-LD = llms.txt, canónica, robots, sitemap con y sin publicar, 404 de llms.txt al apagar).
+- `typecheck`, `lint`, `npm test`, `build`, `--simple-ui` (34) y suite completa en verde.
+- Límites: no hay imagen para redes (el logo es privado); el horario es texto libre, por eso no se publica como `openingHoursSpecification`. En `vercel.app` el posicionamiento será débil: hace falta dominio propio y `APP_URL` con ese dominio. El perfil de Google Business lo crea el dueño. Ninguna IA garantiza citar la página.
+
 ## Bloque 4 de skills: página pública del gimnasio — 22 de diciembre de 2026
 
 - Migración nueva `20261222000100_public_gym_page` (6 columnas en `Gym` con valor por defecto y un `CHECK` de mapa `https`), aplicada por el runner a una base temporal. Ruta `/g/[slug]`, panel «Página pública» en Ajustes (ADMIN), servicio con Zod, auditoría y control de versión.

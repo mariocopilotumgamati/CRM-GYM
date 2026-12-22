@@ -75,9 +75,9 @@ test("página pública: apagada por defecto, ADMIN la publica y solo muestra dat
     expect(response?.status()).toBe(200);
     await expect(publicPage.getByRole("heading", { level: 1, name: "Gimnasio Pública" })).toBeVisible();
     await expect(publicPage.getByText("Entrena con acompañamiento real.")).toBeVisible();
-    await expect(publicPage.getByText("Mensual Visible")).toBeVisible();
-    await expect(publicPage.getByText("Q 1,234.50")).toBeVisible();
-    await expect(publicPage.getByText("Lunes a viernes 5:00 a 21:00")).toBeVisible();
+    await expect(publicPage.getByRole("heading", { name: "Mensual Visible" })).toBeVisible();
+    await expect(publicPage.getByText("Q 1,234.50", { exact: true })).toBeVisible();
+    await expect(publicPage.locator(".public-hours")).toHaveText("Lunes a viernes 5:00 a 21:00");
     await expect(publicPage.getByRole("link", { name: "Ver en el mapa" })).toHaveAttribute(
       "href",
       "https://maps.example/lugar",
@@ -100,9 +100,35 @@ test("página pública: apagada por defecto, ADMIN la publica y solo muestra dat
     expect(audit.rows).toHaveLength(1);
     expect(audit.rows[0].metadata).toEqual({ enabled: true });
 
+    // SEO: el mismo precio en la página, el JSON-LD y llms.txt; canónica, robots y sitemap.
+    const stored = (await db.query('SELECT price FROM "MembershipPlan" WHERE "gymId"=$1 AND "isActive"', [gymId]))
+      .rows[0].price as string;
+    expect(stored).toBe("1234.50");
+    const ld = JSON.parse((await publicPage.locator('script[type="application/ld+json"]').textContent())!);
+    expect(ld["@type"]).toBe("ExerciseGym");
+    expect(ld.makesOffer).toHaveLength(1);
+    expect(ld.makesOffer[0]).toMatchObject({ price: stored, priceCurrency: "GTQ" });
+    expect(ld).not.toHaveProperty("aggregateRating");
+    await expect(publicPage.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/g/${gymId}$`));
+    await expect(publicPage.getByRole("heading", { name: "Preguntas frecuentes" })).toBeVisible();
+    await expect(publicPage.getByText("Mensual Visible: Q 1,234.50 por 30 días")).toBeVisible();
+    const llms = await anonymous.request.get(`/g/${gymId}/llms.txt`);
+    expect(llms.status()).toBe(200);
+    expect(llms.headers()["content-type"]).toContain("text/plain");
+    const llmsText = await llms.text();
+    expect(llmsText).toContain("- Mensual Visible: Q 1,234.50 por 30 días");
+    expect(llmsText).not.toContain("Plan Oculto");
+    expect(llmsText).not.toContain(secret);
+    const robots = await (await anonymous.request.get("/robots.txt")).text();
+    expect(robots).toMatch(/Allow: \/g\//);
+    expect(robots).toMatch(/Disallow: \/\r?\n/);
+    expect(await (await anonymous.request.get("/sitemap.xml")).text()).toContain(`/g/${gymId}`);
+
     // Apagarla la vuelve a ocultar.
     await db.query('UPDATE "Gym" SET "publicPageEnabled"=false WHERE id=$1', [gymId]);
     expect((await anonymous.request.get(`/g/${gymId}`)).status()).toBe(404);
+    expect((await anonymous.request.get(`/g/${gymId}/llms.txt`)).status()).toBe(404);
+    expect(await (await anonymous.request.get("/sitemap.xml")).text()).not.toContain(`/g/${gymId}`);
     await anonymous.close();
   } finally {
     await db.query('DELETE FROM "AuditLog" WHERE "gymId"=$1', [gymId]);

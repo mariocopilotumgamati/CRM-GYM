@@ -4,6 +4,8 @@ import { CalendarClock, Clock, MapPin, MessageCircle } from "lucide-react";
 import { brandVariables } from "@/lib/gym-brand";
 import { formatMoney } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
+import { buildFaq, buildJsonLd, jsonLdScript, pageUrl } from "@/lib/public-page-seo";
+import { applicationOrigin } from "@/lib/security/origin";
 import { getPublicGym } from "@/services/public-page";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -22,10 +24,24 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   // Sin página publicada no se ofrece nada que indexar.
   if (!gym) return { title: "Página no disponible", robots: { index: false, follow: false } };
   const summary = gym.description.replace(/\s+/g, " ").slice(0, 155);
+  const origin = applicationOrigin();
+  const title = `${gym.name} · Planes, horario y contacto`;
+  const description = summary || `Planes, horario y contacto de ${gym.name}.`;
   return {
-    title: `${gym.name} · Planes, horario y contacto`,
-    description: summary || `Planes, horario y contacto de ${gym.name}.`,
+    metadataBase: new URL(origin),
+    // «absolute»: el título del panel («| MASTER GYM») no debe añadirse a la página de un gimnasio.
+    title: { absolute: title },
+    description,
+    alternates: { canonical: pageUrl(origin, gym.slug) },
     robots: { index: true, follow: true },
+    openGraph: {
+      type: "website",
+      locale: "es_GT",
+      siteName: gym.name,
+      title,
+      description,
+      url: pageUrl(origin, gym.slug),
+    },
   };
 }
 
@@ -35,6 +51,7 @@ export default async function PublicGymPage({ params }: Params) {
   if (!gym) notFound();
   const brand = brandVariables(gym.primaryColor);
   const contact = contactLink(gym.whatsapp, gym.name);
+  const faq = buildFaq(gym);
   return (
     <main
       className="public-page"
@@ -95,6 +112,25 @@ export default async function PublicGymPage({ params }: Params) {
           )}
         </section>
       )}
+
+      {faq.length > 0 && (
+        <section className="public-faq" aria-labelledby="preguntas">
+          <h2 id="preguntas">Preguntas frecuentes</h2>
+          <dl>
+            {faq.map((item) => (
+              <div key={item.question}>
+                <dt>{item.question}</dt>
+                <dd>{item.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(buildJsonLd(gym, applicationOrigin())) }}
+      />
 
       <footer className="public-footer">
         <p>© {gym.name}</p>
