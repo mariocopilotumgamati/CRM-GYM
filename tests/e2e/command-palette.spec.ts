@@ -49,7 +49,7 @@ test("paleta Ctrl+K: busca un socio, navega con teclado, cambia tema y cabe en m
     await page.screenshot({ path: "test-results/premium-inicio-oscuro.png", animations: "disabled" });
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole("button", { name: "Buscar o ejecutar un comando" }).click();
+    await page.getByRole("button", { name: "Buscar o ejecutar…" }).click();
     await expect(palette).toBeVisible();
     await page.screenshot({ path: "test-results/premium-paleta-movil.png", animations: "disabled" });
     await page.keyboard.press("Escape");

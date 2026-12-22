@@ -1,5 +1,11 @@
 # Pruebas
 
+## Axe (accesibilidad automática) — 22 de diciembre de 2026
+
+- Con tu permiso se añadió `@axe-core/playwright` como dependencia de desarrollo. `tests/e2e/axe.spec.ts` revisa con axe-core las reglas WCAG 2.0/2.1/2.2 A y AA en el acceso y en 18 pantallas del panel, en claro y oscuro, a 1440 y 390 px, y está incluido en `--simple-ui`.
+- Resultado: una sola violación real (WCAG 2.5.3, el botón de la paleta tenía un nombre accesible que no contenía su texto visible). Ahora se llama «Buscar o ejecutar… Ctrl K». `command-palette.spec.ts` lo busca por ese nombre.
+- La suite `--simple-ui` queda con 32 aprobadas y 1 fallo ajeno a este cambio: `customers-ui.spec.ts › enviar QR por WhatsApp`, que depende de `qr-whatsapp-share.tsx`, un archivo con ediciones sin terminar de otra sesión de trabajo (no se tocó ni se incluye aquí).
+
 ## Bloque 3 de skills: guías de interfaz — 22 de diciembre de 2026
 
 - Dinero en pantalla: nuevo `formatMoney` (`src/lib/format.ts`) que agrupa miles («Q 1,234.50»), redondea a 2 decimales sobre el texto decimal (sin coma flotante) y conserva el signo («Q -12.35»). Sustituye los `toFixed(2)` y los «Q {valor}» sueltos en 25 pantallas y componentes. CSV, comprobantes, auditoría y valores de campos de formulario no cambian. `tests/format-money.test.ts` lo prueba.

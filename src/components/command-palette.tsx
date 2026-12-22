@@ -161,7 +161,7 @@ export function CommandPalette({ pages }: { pages: Page[] }) {
         type="button"
         className="command-trigger"
         onClick={open}
-        aria-label="Buscar o ejecutar un comando"
+        aria-label={`Buscar o ejecutar… ${shortcut}`}
         aria-keyshortcuts="Control+K Meta+K"
       >
         <Search size={16} aria-hidden="true" />
