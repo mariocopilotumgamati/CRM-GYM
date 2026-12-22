@@ -1,11 +1,18 @@
 export type Person = { id: string; name: string; note: string };
+/** Cuántas personas hay y las primeras que se muestran: Inicio nunca envía la lista completa al navegador. */
+export type PeopleList = { total: number; people: Person[] };
+export const PEOPLE_PREVIEW = 20;
+export const peopleList = (people: Person[], total = people.length): PeopleList => ({
+  total,
+  people: people.slice(0, PEOPLE_PREVIEW),
+});
 export type HomeDay = {
   date: string;
   income: string;
   expenses: string;
   visits: number;
-  newCustomers: Person[];
-  expirations: Person[];
+  newCustomers: PeopleList;
+  expirations: PeopleList;
 };
 export type HomeOverview = {
   month: string;
@@ -14,9 +21,9 @@ export type HomeOverview = {
   expenses: string;
   profit: string;
   visits: number;
-  active: Person[];
-  expiring: Person[];
-  newCustomers: Person[];
+  active: PeopleList;
+  expiring: PeopleList;
+  newCustomers: PeopleList;
   categories: { category: string; amount: string }[];
   days: HomeDay[];
   previous: { income: string; expenses: string; profit: string; newCustomers: number; from: string; to: string };

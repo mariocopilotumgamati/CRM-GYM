@@ -136,10 +136,11 @@ export async function getProductImage(ctx: AuthContext, input: unknown) {
   const productId = z.string().min(1).max(128).parse(input);
   const image = await getDb().productImage.findFirst({
     where: { productId, gymId: ctx.gym.id },
-    select: { bytes: true },
+    select: { bytes: true, updatedAt: true },
   });
   if (!image) throw new AppError("NOT_FOUND", "El producto no tiene foto.", 404);
-  return image.bytes;
+  // `version` coincide con el `?v=` de productImageUrl: permite guardar en el navegador solo la foto vigente.
+  return { bytes: image.bytes, version: String(image.updatedAt.getTime()) };
 }
 
 export async function getProductLabel(ctx: AuthContext, input: unknown) {

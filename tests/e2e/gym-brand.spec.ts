@@ -62,6 +62,13 @@ test("gym brand editor, private logo route and tenant session branding", async (
     expect(logo.headers()["content-type"]).toBe("image/png");
     expect(logo.headers()["cache-control"]).toBe("private, no-store");
     expect(logo.headers()["x-content-type-options"]).toBe("nosniff");
+    // La dirección versionada del menú sí se guarda en el navegador; una versión vieja no.
+    const versioned = await page.locator(".sidebar-brand img").getAttribute("src");
+    expect(versioned).toMatch(/\/api\/gym\/logo\?v=\d+/);
+    expect((await page.request.get(versioned!)).headers()["cache-control"]).toBe(
+      "private, max-age=31536000, immutable",
+    );
+    expect((await page.request.get("/api/gym/logo?v=0")).headers()["cache-control"]).toBe("private, no-store");
     expect(await logo.body()).toEqual(bytes);
     const foreign = await browser.newContext({ baseURL });
     contexts.push(foreign);

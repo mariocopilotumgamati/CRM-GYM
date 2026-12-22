@@ -22,7 +22,8 @@ async function login(page: Page, role: "ADMIN" | "STAFF") {
     .fill(process.env[role === "ADMIN" ? "SEED_ADMIN_PASSWORD" : "SEED_STAFF_PASSWORD"]!);
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15000 });
-  await expect(page.getByRole("heading", { name: "Tu negocio." })).toBeVisible();
+  // Inicio por rol: ADMIN ve «Tu negocio.» y STAFF «Tu turno.».
+  await expect(page.getByRole("heading", { name: role === "ADMIN" ? "Tu negocio." : "Tu turno." })).toBeVisible();
 }
 
 function guatemalaLocalTime(date: Date) {
@@ -118,12 +119,13 @@ test("ADMIN session is secure, displays real records and rejects tenant manipula
     fullPage: true,
     animations: "disabled",
   });
-  await page.getByRole("link", { name: "Ajustes", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Ajustes." })).toBeVisible();
-  await expect(page.getByText(process.env.SEED_STAFF_EMAIL!, { exact: true })).toBeVisible();
+  // Las cuentas del equipo viven en Empleados (Ajustes ya no las lista); nunca las de otro gimnasio.
+  await page.getByRole("link", { name: "Empleados", exact: true }).click();
+  await expect(page).toHaveURL(/\/empleados$/);
+  await expect(page.getByText(process.env.SEED_STAFF_EMAIL!).first()).toBeVisible();
   await expect(page.getByText("Usuario externo privado")).toHaveCount(0);
   await page.reload();
-  await expect(page).toHaveURL(/\/configuracion$/);
+  await expect(page).toHaveURL(/\/empleados$/);
   expect(runtimeErrors).toEqual([]);
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
@@ -355,6 +357,7 @@ test("ADMIN creates a plan; STAFF registers, edits and requests a pending member
   await planPanel.getByRole("button", { name: "Crear plan" }).click();
   await expect(page.locator(".plan-card")).toContainText("Mensual prueba");
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
+  await expect(page).toHaveURL(/\/login/);
   await login(page, "STAFF");
   await page.goto("/planes");
   await expect(page).toHaveURL(/\/dashboard$/);
@@ -364,8 +367,14 @@ test("ADMIN creates a plan; STAFF registers, edits and requests a pending member
   await page.getByLabel("Teléfono", { exact: true }).fill("55554321");
   await page.getByRole("button", { name: "Agregar cliente", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Cliente prueba Recepcion" })).toBeVisible();
-  await page.getByLabel("Observaciones").fill("Datos actualizados");
-  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  // Los datos se editan en el panel «Editar datos del cliente» de la ficha.
+  await page
+    .locator(".record-card", { has: page.getByRole("heading", { name: "Datos del cliente" }) })
+    .getByRole("button", { name: "Editar", exact: true })
+    .click();
+  const editPanel = page.getByRole("dialog", { name: "Editar datos del cliente" });
+  await editPanel.getByLabel("Observaciones").fill("Datos actualizados");
+  await editPanel.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect
     .poll(
       async () =>
@@ -373,8 +382,12 @@ test("ADMIN creates a plan; STAFF registers, edits and requests a pending member
     )
     .toBe("Datos actualizados");
   await page.reload();
-  await expect(page.getByLabel("Observaciones")).toHaveValue("Datos actualizados");
-  await page.getByRole("button", { name: "Crear solicitud" }).click();
+  await expect(page.getByRole("paragraph").filter({ hasText: /^Datos actualizados$/ })).toBeVisible();
+  await page.getByRole("button", { name: "Solicitud sin cobro" }).click();
+  await page
+    .getByRole("dialog", { name: "Solicitar membresía o renovación" })
+    .getByRole("button", { name: "Crear solicitud" })
+    .click();
   await expect(page.getByRole("cell", { name: "Pendiente de pago", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Q 150.25", exact: true })).toBeVisible();
   await page.evaluate(() => {
@@ -517,11 +530,16 @@ test("QR download, printing, camera decoding, USB input, revocation and ADMIN ex
   await expect(page).toHaveURL(/\/login/);
   await login(page, "ADMIN");
   await page.goto(`/clientes/${id}`);
-  page.once("dialog", (dialog) => dialog.accept());
+  // Las revocaciones piden confirmación en el diálogo propio de la aplicación (no en el confirm del navegador).
   await page.getByRole("button", { name: "Revocar tarjeta" }).click();
+  await page
+    .getByRole("dialog", { name: "¿Revocar la tarjeta?" })
+    .getByRole("button", { name: "Revocar tarjeta" })
+    .click();
   await expect(page.getByRole("button", { name: "Emitir tarjeta" })).toBeVisible();
   await page.getByText("Rotar o revocar código", { exact: true }).click();
   await page.getByRole("button", { name: "Revocar QR", exact: true }).click();
+  await page.getByRole("dialog", { name: "¿Revocar el QR?" }).getByRole("button", { name: "Revocar QR" }).click();
   await expect(page.getByText("Sin QR vigente.")).toBeVisible();
   expect((await page.request.get(`/api/customers/${id}/qr`)).status()).toBe(404);
   await page.goto("/acceso");
@@ -646,7 +664,7 @@ test("inventory product entry and cash sale persist through the browser", async 
   await product.getByLabel("Cantidad (+ entrada / − salida)").fill("10");
   await product.getByLabel("Motivo (mínimo 10 caracteres)").fill("Compra inicial verificada");
   await product.getByRole("button", { name: "Registrar movimiento" }).click();
-  await expect(product.locator("summary")).toContainText("Stock físico: 10");
+  await expect(product.locator("summary .product-summary-stock strong")).toHaveText("10");
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
   await expect(page).toHaveURL(/\/login/);
   await openShift("STAFF");
@@ -690,7 +708,7 @@ test("product transfer evidence approval and rejection", async ({ page, request 
     await page.getByLabel(`Cantidad ${id}`, { exact: true }).fill("3");
     await page.getByRole("button", { name: "Transferencia", exact: true }).click();
     await page.getByLabel("Referencia", { exact: true }).fill(id);
-    await page.getByLabel("Comprobante PNG/JPEG (máximo 2 MB)").setInputFiles({
+    await page.getByLabel("Comprobante PNG, JPG o WebP (máximo 2 MB)").setInputFiles({
       name: "proof.png",
       mimeType: "image/png",
       buffer: Buffer.from(
@@ -1016,7 +1034,8 @@ test("private customer photo upload authenticated read and removal", async ({ pa
     ),
   });
   await form.getByRole("button", { name: "Guardar foto" }).click();
-  await expect(page.getByAltText("Foto del cliente")).toBeVisible();
+  // La foto se muestra en la cabecera (avatar) y en su sección.
+  await expect(page.getByAltText("Foto del cliente").first()).toBeVisible();
   expect((await page.request.get(`/api/customers/${id}/photo`)).status()).toBe(200);
   expect((await request.get(`/api/customers/${id}/photo`)).status()).toBe(401);
   await form.getByLabel("Eliminar foto actual").check();
@@ -1052,8 +1071,8 @@ test("ADMIN manages employees and STAFF cannot access the page", async ({ page }
   await reset.getByRole("button", { name: "Restablecer contraseña" }).click();
   await expect(page).toHaveURL(/\/empleados$/);
   await expect(detail).toBeVisible();
-  // Esperar a la acción antes de volver a abrir el panel de edición.
-  await expect(reset.locator('button[type="submit"]')).toBeEnabled();
+  // Al guardar cambia updatedAt y el panel se vuelve a montar cerrado: esa es la señal de que la acción terminó.
+  await expect(page.getByRole("dialog", { name: /^Editar a / })).toBeHidden();
   if (!(await page.getByRole("dialog", { name: /^Editar a / }).isVisible()))
     await detail.getByRole("button", { name: "Editar" }).click();
   const edit = page
@@ -1094,8 +1113,6 @@ test("WhatsApp prepares a draft without sending and records a manual declaration
   );
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Registrar resultado" }).click();
-  await expect(
-    page.getByText("Envío declarado por empleado, no verificado por WhatsApp", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("Envío declarado, no verificado por WhatsApp", { exact: true })).toBeVisible();
   await page.screenshot({ path: path.resolve("test-results/assisted-message.png"), fullPage: true });
 });

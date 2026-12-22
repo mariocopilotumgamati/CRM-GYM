@@ -3,7 +3,17 @@ import { Prisma } from "@/generated/prisma/client";
 import type { AuthContext } from "@/lib/auth/types";
 import { getDb } from "@/lib/db";
 import { todayGuatemala } from "@/lib/membership-rules";
-import { monthDays, previousPeriod, resolveMonth, type HomeOverview, type Person } from "@/lib/home-month";
+import {
+  monthDays,
+  peopleList,
+  PEOPLE_PREVIEW,
+  previousPeriod,
+  resolveMonth,
+  type HomeOverview,
+  type Person,
+} from "@/lib/home-month";
+
+type MemberRow = { id: string; firstName: string; lastName: string; last_end: Date };
 import { reportMovements, reportRange } from "./reports";
 import { reportScope } from "./report-scope";
 import { assertAdmin } from "@/lib/auth/roles";
@@ -39,13 +49,22 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
   const before = previousPeriod(month, today);
   const beforeRange = reportRange(before.from, before.to);
   const beforeScope = reportScope(ctx, beforeRange);
+  const soon = civilDay(new Date(asDate(today).getTime() + 7 * 86400000));
+  // Un socio cuenta una vez: activo si alguna membresía vigente ya empezó; «por vencer» si la más lejana termina en
+  // 7 días o menos (una renovación ya pagada lo saca de la lista). Mismas reglas que el cálculo anterior en memoria.
+  const activeMembers = Prisma.sql`SELECT c.id, c."firstName", c."lastName", min(m."endDate") AS first_end, max(m."endDate") AS last_end, bool_or(m."startDate" <= ${today}::date) AS started
+    FROM "Membership" m JOIN "Customer" c ON c.id = m."customerId" AND c."gymId" = m."gymId"
+    WHERE m."gymId" = ${gymId} AND m.status = 'ACTIVE' AND m."endDate" >= ${today}::date AND c."isActive"
+    GROUP BY c.id, c."firstName", c."lastName"`;
   const [
     incomeByDay,
     expensesByDay,
     customers,
     endings,
     visits,
-    current,
+    [memberCounts],
+    activePreview,
+    expiringPreview,
     oldPayments,
     oldSales,
     oldRefunds,
@@ -79,11 +98,16 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
         tx.$queryRaw<{ day: string; visits: number }[]>(
           Prisma.sql`SELECT to_char("createdAt" AT TIME ZONE 'America/Guatemala', 'YYYY-MM-DD') AS day, count(*)::int AS visits FROM "Attendance" WHERE "gymId" = ${gymId} AND "createdAt" >= ${range.gte.toISOString()}::timestamptz AND "createdAt" < ${range.lt.toISOString()}::timestamptz GROUP BY day`,
         ),
-        tx.membership.findMany({
-          where: { gymId, status: "ACTIVE", endDate: { gte: asDate(today) }, customer: { isActive: true } },
-          select: { startDate: true, endDate: true, planName: true, customer: customerSelect },
-          orderBy: { endDate: "asc" },
-        }),
+        // Socios activos contados en SQL (antes se traían todas sus membresías vigentes para contarlas en memoria).
+        tx.$queryRaw<{ active: number; expiring: number }[]>(
+          Prisma.sql`WITH m AS (${activeMembers}) SELECT count(*) FILTER (WHERE started)::int AS active, count(*) FILTER (WHERE started AND last_end <= ${soon}::date)::int AS expiring FROM m`,
+        ),
+        tx.$queryRaw<MemberRow[]>(
+          Prisma.sql`WITH m AS (${activeMembers}) SELECT id, "firstName", "lastName", last_end FROM m WHERE started ORDER BY first_end, last_end, id LIMIT ${PEOPLE_PREVIEW}`,
+        ),
+        tx.$queryRaw<MemberRow[]>(
+          Prisma.sql`WITH m AS (${activeMembers}) SELECT id, "firstName", "lastName", last_end FROM m WHERE started AND last_end <= ${soon}::date ORDER BY first_end, last_end, id LIMIT ${PEOPLE_PREVIEW}`,
+        ),
         tx.payment.aggregate({ where: beforeScope.confirmedPayment, _sum: { amount: true } }),
         tx.salePayment.aggregate({ where: beforeScope.confirmedSale, _sum: { amount: true } }),
         tx.compensation.aggregate({ where: beforeScope.compensation, _sum: { amount: true } }),
@@ -117,14 +141,6 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
     if (day) day.visits += v.visits;
   }
 
-  // Un socio cuenta una vez; una renovación ya pagada evita que figure por vencer.
-  const members = new Map<string, { active: boolean; last: (typeof current)[number] }>();
-  for (const m of current) {
-    const previous = members.get(m.customer.id);
-    members.set(m.customer.id, { active: (previous?.active ?? false) || civilDay(m.startDate) <= today, last: m });
-  }
-  const soon = civilDay(new Date(asDate(today).getTime() + 7 * 86400000));
-  const active = [...members.values()].filter((m) => m.active);
   const total = (key: "income" | "expenses") => [...days.values()].reduce((sum, d) => sum.plus(d[key]), zero());
   const income = total("income"),
     spent = total("expenses");
@@ -148,14 +164,24 @@ export async function getHomeOverview(ctx: AuthContext, requestedMonth?: string)
     expenses: spent.toFixed(2),
     profit: income.minus(spent).toFixed(2),
     visits: visits.reduce((total, v) => total + v.visits, 0),
-    active: active.map((m) => person(m.last.customer, `Hasta ${shortDay(civilDay(m.last.endDate))}`)),
-    expiring: active
-      .filter((m) => civilDay(m.last.endDate) <= soon)
-      .map((m) => person(m.last.customer, `Vence ${shortDay(civilDay(m.last.endDate))}`)),
-    newCustomers: customers.map((c) => person(c, `Alta ${shortDay(localDay(c.createdAt))}`)),
+    active: peopleList(
+      activePreview.map((m) => person(m, `Hasta ${shortDay(civilDay(m.last_end))}`)),
+      memberCounts?.active ?? 0,
+    ),
+    expiring: peopleList(
+      expiringPreview.map((m) => person(m, `Vence ${shortDay(civilDay(m.last_end))}`)),
+      memberCounts?.expiring ?? 0,
+    ),
+    newCustomers: peopleList(customers.map((c) => person(c, `Alta ${shortDay(localDay(c.createdAt))}`))),
     categories: [...categories]
       .map(([category, amount]) => ({ category, amount: amount.toFixed(2) }))
       .sort((a, b) => Number(b.amount) - Number(a.amount)),
-    days: [...days.values()].map((d) => ({ ...d, income: d.income.toFixed(2), expenses: d.expenses.toFixed(2) })),
+    days: [...days.values()].map((d) => ({
+      ...d,
+      income: d.income.toFixed(2),
+      expenses: d.expenses.toFixed(2),
+      newCustomers: peopleList(d.newCustomers),
+      expirations: peopleList(d.expirations),
+    })),
   };
 }

@@ -171,7 +171,9 @@ test("reportes: filtros, atención, paginación y CSV por lotes", async (t) => {
     let csv = "";
     for await (const chunk of commercialCsv(ctx, today, today, { q: payment.id })) csv += chunk;
     assert.equal(csv.trim().split("\r\n").length, 3);
-    assert.ok(csv.includes("'-1.25"));
+    // El reintegro sale como número (sin apóstrofo) para que la hoja de cálculo lo incluya en las sumas.
+    assert.ok(csv.includes('"-1.25"'));
+    assert.ok(!csv.includes("'-1.25"));
     const updated = await db.product.findUniqueOrThrow({ where: { id: product.id } });
     const transfer = await createSale(
       staff,

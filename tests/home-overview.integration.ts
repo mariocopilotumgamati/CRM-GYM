@@ -80,17 +80,21 @@ test("home overview: ADMIN only, tenant isolation, Guatemala days and unique mem
   assert.equal(data.previous.expenses, "0.20");
   assert.equal(data.previous.profit, "-0.20");
   assert.equal(data.previous.income, "0.00");
-  assert.equal(data.active.length, 2);
+  // Conteo en SQL: un socio cuenta una vez y la renovación ya pagada lo saca de «por vencer».
+  assert.equal(data.active.total, 2);
+  assert.deepEqual(data.active.people.map((p) => p.id).sort(), [expiring.id, renewed.id].sort());
+  assert.equal(data.expiring.total, 1);
   assert.deepEqual(
-    data.expiring.map((p) => p.id),
+    data.expiring.people.map((p) => p.id),
     [expiring.id],
   );
-  assert.equal(data.newCustomers.length, 2);
+  assert.equal(data.newCustomers.total, 2);
   assert.equal(data.expenses, "0.30");
   assert.equal(data.profit, "-0.30");
   assert.equal(data.days.find((d) => d.date === today)?.expenses, "0.30");
   const foreign = await getHomeOverview(other);
-  assert.equal(foreign.active.length + foreign.newCustomers.length, 0);
+  assert.equal(foreign.active.total + foreign.newCustomers.total, 0);
+  assert.equal(foreign.active.people.length + foreign.expiring.people.length, 0);
   assert.equal(foreign.expenses, "0.00");
   assert.equal(foreign.previous.expenses, "9.00");
   await assert.rejects(getHomeOverview({ ...ctx, user: { ...ctx.user, role: "STAFF" } }), { code: "FORBIDDEN" });

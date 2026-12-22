@@ -28,10 +28,11 @@ export const getGymBrand = cache(async (ctx: AuthContext): Promise<GymBrand> => 
 export async function getGymLogo(ctx: AuthContext) {
   const logo = await getDb().gymLogo.findUnique({
     where: { gymId: ctx.gym.id },
-    select: { bytes: true, mimeType: true },
+    select: { bytes: true, mimeType: true, gym: { select: { brandVersion: true } } },
   });
   if (!logo) throw new AppError("NOT_FOUND", "Logo no disponible.", 404);
-  return logo;
+  // `version` coincide con el `?v=` de logoUrl: permite guardar en el navegador solo el logo vigente.
+  return { bytes: logo.bytes, mimeType: logo.mimeType, version: String(logo.gym.brandVersion) };
 }
 
 export async function saveGymBrand(ctx: AuthContext, input: unknown, file?: LogoFile) {

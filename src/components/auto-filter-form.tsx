@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useRef, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useTransition, type ReactNode } from "react";
 
 /**
  * Formulario de filtros por URL que se aplica solo: selectores y fechas al cambiar, texto tras una pausa.
@@ -21,6 +21,8 @@ export function AutoFilterForm({
   const [pending, start] = useTransition();
   const form = useRef<HTMLFormElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  // Al salir de la pantalla se cancela la búsqueda pendiente: si no, el temporizador devolvería a esta lista.
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const apply = () => {
     window.clearTimeout(timer.current);
     if (!form.current?.checkValidity()) return form.current?.reportValidity();
@@ -46,7 +48,7 @@ export function AutoFilterForm({
         const target = event.target as HTMLElement;
         window.clearTimeout(timer.current);
         if (target instanceof HTMLInputElement && (target.type === "text" || target.type === "search"))
-          timer.current = window.setTimeout(apply, 450);
+          timer.current = window.setTimeout(apply, 300);
         else apply();
       }}
     >

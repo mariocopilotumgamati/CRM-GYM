@@ -41,7 +41,8 @@ Rutas con `requireRole(["ADMIN"])`: importar clientes, notificaciones, reportes,
 ## Datos y archivos
 
 - QR: identificador opaco de 256 bits, único y revocable; sin datos personales; no se registra en auditoría. Acceso exige sesión, gimnasio y membresía vigentes.
-- Evidencias, fotos y logos: binarios privados con límite de tipo y tamaño (PNG/JPEG en base de datos; WebP se convierte), descarga solo con sesión, sin caché, `nosniff`.
+- Evidencias, fotos y logos: binarios privados con límite de tipo y tamaño (PNG/JPEG en base de datos; WebP se convierte), descarga solo con sesión y `nosniff`. Comprobantes, fotos de socios y QR: `private, no-store`, siempre.
+- Excepción de caché solo para imágenes no personales (foto de producto y logo del gimnasio): si `?v=` coincide con la versión vigente (`updatedAt` de la foto, `brandVersion` del logo) responden `private, max-age=31536000, immutable`, de modo que el navegador no las descarga otra vez; con otra versión o sin `v`, `no-store`. Nunca `public`, siempre con sesión y `Vary: Cookie` (`src/lib/image-cache.ts`).
 - Dinero: `Decimal`, GTQ, transacciones e idempotencia; correcciones solo por compensaciones auditadas.
 - Errores: respuestas públicas genéricas (`publicError`); nunca se devuelven mensajes de base de datos, cadenas de conexión ni credenciales. Los errores de datos del usuario (p. ej. un WhatsApp inválido) son `AppError` con qué corregir, no el genérico de conexión.
 - CSV exportados: toda celda que empiece por `=`, `+`, `-` o `@` lleva apóstrofo contra inyección de fórmulas, **salvo los importes numéricos puros** (p. ej. `-150.00` de un reintegro), que se conservan como número para que las sumas de la hoja los incluyan (`csvCell`).

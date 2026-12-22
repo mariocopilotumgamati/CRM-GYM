@@ -5,7 +5,6 @@ import { FlashToast } from "@/components/flash-toast";
 import { FLASH_COOKIE } from "@/lib/operation-messages";
 import { requireSession } from "@/lib/auth/session";
 import { WorkspaceShell } from "@/components/workspace-shell";
-import { getDb } from "@/lib/db";
 import { licenseDaysLeft } from "@/lib/license";
 import { getGymBrand } from "@/services/gym-brand";
 
@@ -21,15 +20,10 @@ export const dynamic = "force-dynamic";
 
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
-  // Marca y licencia no dependen una de otra: se piden a la vez.
-  const [branding, license] = await Promise.all([
-    getGymBrand(session),
-    session.user.role === "ADMIN"
-      ? getDb().gym.findUnique({ where: { id: session.gym.id }, select: { licenseUntil: true } })
-      : null,
-  ]);
+  const branding = await getGymBrand(session);
   const flash = (await cookies()).get(FLASH_COOKIE)?.value;
-  const daysLeft = licenseDaysLeft(license?.licenseUntil ?? null);
+  // La licencia llega con la sesión (se valida al resolverla): sin una consulta más por cada pantalla.
+  const daysLeft = session.user.role === "ADMIN" ? licenseDaysLeft(session.gym.licenseUntil ?? null) : null;
   return (
     <WorkspaceShell user={session.user} gymName={branding.name} branding={branding}>
       {daysLeft !== null && daysLeft <= 15 && (

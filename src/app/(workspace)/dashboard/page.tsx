@@ -110,8 +110,8 @@ export default async function DashboardPage({
                           label="Socios activos"
                           value={snapshot.customers}
                           caption={
-                            overview.newCustomers.length
-                              ? `+${overview.newCustomers.length} este mes`
+                            overview.newCustomers.total
+                              ? `+${overview.newCustomers.total} este mes`
                               : "Sin altas este mes"
                           }
                         />

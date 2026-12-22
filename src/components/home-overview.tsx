@@ -6,7 +6,13 @@ import { useState } from "react";
 import { AlarmClock, Receipt, TrendingUp, UserPlus, UsersRound, Wallet } from "lucide-react";
 import { MetricCard, type MetricTone } from "@/components/metric-card";
 import { delta } from "@/lib/trend";
-import { monthDays, shiftMonth, type HomeOverview as Overview, type Person } from "@/lib/home-month";
+import {
+  monthDays,
+  PEOPLE_PREVIEW,
+  shiftMonth,
+  type HomeOverview as Overview,
+  type PeopleList,
+} from "@/lib/home-month";
 
 type CardKey = "active" | "expiring" | "new" | "income" | "expenses" | "profit";
 
@@ -28,11 +34,13 @@ const dayName = (date: string) =>
     timeZone: "UTC",
   });
 
-function People({ list, empty }: { list: Person[]; empty: string }) {
-  if (!list.length) return <p className="home-empty">{empty}</p>;
+function People({ list, empty }: { list: PeopleList; empty: string }) {
+  if (!list.total) return <p className="home-empty">{empty}</p>;
+  // El servidor envía el total y solo las primeras personas: el resto se consulta en Socios.
+  const hidden = list.total - list.people.length;
   return (
     <ul className="home-people">
-      {list.slice(0, 20).map((p, index) => (
+      {list.people.map((p, index) => (
         <li key={`${p.id}-${index}`}>
           <Link className="inline-link" href={`/clientes/${p.id}`}>
             {p.name}
@@ -40,9 +48,9 @@ function People({ list, empty }: { list: Person[]; empty: string }) {
           <span>{p.note}</span>
         </li>
       ))}
-      {list.length > 20 && (
+      {hidden > 0 && (
         <li>
-          <span>Y {list.length - 20} más en Socios.</span>
+          <span>Y {hidden} más en Socios.</span>
         </li>
       )}
     </ul>
@@ -79,20 +87,20 @@ export function HomeOverview({ data }: { data: Overview }) {
     change?: ReturnType<typeof change>;
     spark?: number[];
   }[] = [
-    { key: "active", label: "Socios activos", value: data.active.length, tone: "ok" },
+    { key: "active", label: "Socios activos", value: data.active.total, tone: "ok" },
     {
       key: "expiring",
       label: "Vencen en 7 días",
-      value: data.expiring.length,
+      value: data.expiring.total,
       tone: "warn",
-      caption: data.expiring.length ? "Requieren renovación" : "Al día",
+      caption: data.expiring.total ? "Requieren renovación" : "Al día",
     },
     {
       key: "new",
       label: "Socios nuevos del mes",
-      value: data.newCustomers.length,
+      value: data.newCustomers.total,
       tone: "info",
-      change: change(data.newCustomers.length, data.previous.newCustomers, true),
+      change: change(data.newCustomers.total, data.previous.newCustomers, true),
     },
     {
       key: "income",
@@ -245,8 +253,8 @@ export function HomeOverview({ data }: { data: Overview }) {
               >
                 {Number(d.date.slice(8))}
                 <span>
-                  {d.expirations.length > 0 && <i className="dot dot-due" />}
-                  {d.newCustomers.length > 0 && <i className="dot dot-new" />}
+                  {d.expirations.total > 0 && <i className="dot dot-due" />}
+                  {d.newCustomers.total > 0 && <i className="dot dot-new" />}
                   {Number(d.income) !== 0 && <i className="dot dot-income" />}
                   {Number(d.expenses) > 0 && <i className="dot dot-expense" />}
                 </span>
@@ -260,7 +268,13 @@ export function HomeOverview({ data }: { data: Overview }) {
             Ingresos <strong>Q {day.income}</strong> · Gastos <strong>Q {day.expenses}</strong> ·{" "}
             {plural(day.visits, "visita")}
           </p>
-          <People list={[...day.expirations, ...day.newCustomers]} empty="Sin vencimientos ni altas este día." />
+          <People
+            list={{
+              total: day.expirations.total + day.newCustomers.total,
+              people: [...day.expirations.people, ...day.newCustomers.people].slice(0, PEOPLE_PREVIEW),
+            }}
+            empty="Sin vencimientos ni altas este día."
+          />
         </section>
       </div>
     </div>

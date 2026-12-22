@@ -128,22 +128,26 @@ export function WorkspaceShell({
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const focusable = sidebarRef.current?.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), [tabindex="0"]',
-    );
-    focusable?.[0]?.focus();
+    // Solo elementos visibles y calculados en cada Tab: los ocultos en teléfono no reciben foco y lo dejaban escapar.
+    const focusableNow = () =>
+      [
+        ...(sidebarRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]') ?? []),
+      ].filter((element) => element.getClientRects().length > 0);
+    focusableNow()[0]?.focus();
     const handleKeyboard = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         setMobileOpen(false);
       }
-      if (event.key !== "Tab" || !focusable?.length) return;
+      const focusable = focusableNow();
+      if (event.key !== "Tab" || !focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      const inside = sidebarRef.current?.contains(document.activeElement) ?? false;
+      if (event.shiftKey && (document.activeElement === first || !inside)) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
         event.preventDefault();
         first.focus();
       }
