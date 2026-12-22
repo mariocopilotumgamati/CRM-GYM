@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
-import { CheckCircle2, ClipboardCheck, Download, MessageCircle, PencilLine } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Download, MessageCircle, PencilLine, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/status-pill";
 import { prepareQrMessageAction, reportQrMessageAction } from "@/app/(workspace)/clientes/[id]/whatsapp-actions";
@@ -20,17 +20,13 @@ type Props = {
 };
 type Result = "shared" | "pasted" | "downloaded";
 
-const hints: Record<Result, string> = {
-  shared: "Elige el chat del cliente en WhatsApp: el QR va con el mensaje como pie de foto.",
-  pasted: "Se abrió el chat con el mensaje escrito y el QR quedó copiado: pégalo (Ctrl+V) y presiona Enviar.",
-  downloaded: "Se abrió el chat con el mensaje escrito y se descargó el QR: adjúntalo y presiona Enviar.",
-};
-
 /**
- * Envío asistido en un solo paso: el sistema nunca envía solo.
- * Celular: hoja de compartir con la imagen del QR y el mensaje juntos.
- * Computadora: abre el chat del número con el mensaje y deja el QR en el portapapeles (o lo descarga).
+ * Envío asistido: un solo botón y el QR siempre viaja con el mensaje.
+ * 1. Celular: hoja de compartir del dispositivo con imagen y texto juntos; solo falta elegir el chat.
+ * 2. Computadora: abre el chat del número (WhatsApp Web o la app) con el mensaje y deja el QR copiado (o descargado).
+ *    No se usa la hoja de compartir de escritorio: muchas veces no lista WhatsApp.
  * Cada intento queda PREPARED; «anotar envío» solo declara lo que hizo el empleado (MANUAL_REPORTED).
+ * El envío 100 % automático (sin elegir chat ni pegar) solo existe con la API oficial de WhatsApp Business.
  */
 export function QrWhatsappShare({
   customerId,
@@ -42,6 +38,7 @@ export function QrWhatsappShare({
   planName = null,
   defaultKind,
 }: Props) {
+  const first = name.trim().split(/\s+/)[0];
   const [kind, setKind] = useState<QrMessageKind>(defaultKind);
   const [body, setBody] = useState(() => qrMessageText(defaultKind, { name, gym, validUntil, planName }));
   const [messageId, setMessageId] = useState<string>();
@@ -156,66 +153,34 @@ export function QrWhatsappShare({
     });
   }
 
+  const hints: Record<Result, string> = {
+    shared: `Elige a ${first} en WhatsApp: el QR y el mensaje van juntos.`,
+    pasted: "Chat abierto con el mensaje. El QR está copiado: pégalo (Ctrl+V) y envía.",
+    downloaded: "Chat abierto con el mensaje. El QR se descargó: adjúntalo y envía.",
+  };
+  const HintIcon = result === "pasted" ? ClipboardCheck : result === "downloaded" ? Download : Send;
+
   return (
     <section className="card record-card qr-share" id="whatsapp" aria-label="Enviar QR por WhatsApp">
       <div className="qr-share-head">
-        <Image unoptimized src={qrUrl} alt="Código QR del cliente" width={120} height={120} className="qr-image" />
+        <Image unoptimized src={qrUrl} alt="Código QR del cliente" width={96} height={96} className="qr-image" />
         <div>
           <h2>
             <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" /> Enviar QR por WhatsApp
           </h2>
           <p className="record-help">
-            Para <strong>{prettyPhone(phone)}</strong>. El mensaje y el QR salen juntos desde tu WhatsApp.
+            <strong>{prettyPhone(phone)}</strong>
+            {validUntil && " · incluye la vigencia"}
           </p>
-          <ul className="qr-share-includes" aria-label="Qué incluye el envío">
-            <li>Mensaje listo</li>
-            {validUntil && <li>Vigencia</li>}
-            <li>QR de acceso</li>
-          </ul>
-          <div className="segmented" role="group" aria-label="Tipo de mensaje">
-            {qrMessageKinds.map((item) => (
-              <button
-                type="button"
-                key={item.value}
-                className="segment"
-                aria-pressed={kind === item.value}
-                onClick={() => pick(item.value)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
-      <details className="qr-share-edit">
-        <summary>
-          <PencilLine size={14} aria-hidden="true" /> Ver o editar el mensaje
-        </summary>
-        <label className="field">
-          <span>Mensaje (puedes editarlo)</span>
-          <textarea
-            className="input"
-            rows={5}
-            maxLength={1000}
-            value={body}
-            onChange={(event) => edit(event.target.value)}
-          />
-        </label>
-      </details>
       <Button type="button" className="qr-share-send" onClick={() => void send()} disabled={pending || !body.trim()}>
         <MessageCircle size={18} aria-hidden="true" /> Enviar por WhatsApp
       </Button>
       {result && (
         <div className="qr-share-result" role="status">
           <p>
-            {result === "pasted" ? (
-              <ClipboardCheck size={16} aria-hidden="true" />
-            ) : result === "downloaded" ? (
-              <Download size={16} aria-hidden="true" />
-            ) : (
-              <MessageCircle size={16} aria-hidden="true" />
-            )}{" "}
-            {hints[result]}
+            <HintIcon size={16} aria-hidden="true" /> {hints[result]}
           </p>
           {reported ? (
             <Pill tone="ok" dot={false}>
@@ -236,6 +201,34 @@ export function QrWhatsappShare({
           {error}
         </p>
       )}
+      <details className="qr-share-edit">
+        <summary>
+          <PencilLine size={14} aria-hidden="true" /> Cambiar mensaje
+        </summary>
+        <div className="segmented" role="group" aria-label="Tipo de mensaje">
+          {qrMessageKinds.map((item) => (
+            <button
+              type="button"
+              key={item.value}
+              className="segment"
+              aria-pressed={kind === item.value}
+              onClick={() => pick(item.value)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <label className="field">
+          <span>Mensaje (puedes editarlo)</span>
+          <textarea
+            className="input"
+            rows={5}
+            maxLength={1000}
+            value={body}
+            onChange={(event) => edit(event.target.value)}
+          />
+        </label>
+      </details>
     </section>
   );
 }

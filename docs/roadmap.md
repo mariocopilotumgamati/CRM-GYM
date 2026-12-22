@@ -36,6 +36,7 @@
 - [x] Auditoría, P1‑1 (16/12/2026): el registro de entradas usa candados del socio y no del gimnasio; con una operación lenta en curso, p95 de 20 entradas pasó de 1 843 ms a menos de 65 ms. Regla elegida: solo la entrada cambia; dinero, stock y caja conservan el candado global y la entrada sigue esperando cambios en curso de ese socio.
 - [x] Cobro en efectivo exige turno abierto (P1‑9, 14/12/2026). Regla elegida: membresías, inscripciones y ventas en efectivo pertenecen al turno de quien cobra; las transferencias no requieren turno y los cobros antiguos sin turno se conservan.
 
+- [x] Tarjeta de envío del QR simplificada (22/12/2026). Regla elegida: celular comparte imagen y texto juntos; computadora abre el chat y copia el QR; el envío 100 % automático requiere la plantilla oficial con imagen (pendiente de activar).
 - [x] Envío rápido de WhatsApp y acciones en filas de socios (13/12/2026). Regla elegida: plantillas fijas, solo con consentimiento; queda PREPARED y el envío es manual. Leads, órdenes, bandeja, Evolution y modo demo quedan fuera por decisión del usuario.
 - [x] Envío del QR por WhatsApp en un solo botón (13/12/2026). Regla elegida: celular comparte imagen y mensaje juntos; computadora abre el chat con el mensaje y copia el QR; PREPARED al preparar, MANUAL_REPORTED solo si el empleado lo anota.
 - [x] Acabado premium, paso 1 (14/12/2026): superficies, tendencias reales con mini gráfica y paleta Ctrl+K. Regla elegida: comparar con los mismos días del mes anterior; sin base no se muestra porcentaje.

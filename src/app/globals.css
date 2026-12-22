@@ -9850,29 +9850,6 @@ button.record-link.record-link:disabled {
   }
 }
 
-.qr-share-includes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin: 0.5rem 0;
-  padding: 0;
-  list-style: none;
-}
-.qr-share-includes li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem 0.625rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.qr-share-includes li::before {
-  content: "✓";
-}
-
 /* Nitidez tipográfica y contraste (WCAG AA): pesos reales, sin síntesis ni suavizado forzado, mínimos legibles. */
 html,
 body {
@@ -9949,5 +9926,40 @@ body {
   .workspace :is(a, button, label).button.button,
   .workspace .report-chart-toggle {
     min-height: 2.75rem;
+  }
+}
+
+/* Tarjeta de envío del QR: compacta; el mensaje y su tipo viven en «Cambiar mensaje». */
+.qr-share-head {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+}
+.qr-share-head > div {
+  gap: 0.25rem;
+}
+.qr-share .qr-image {
+  width: 6rem;
+  height: 6rem;
+}
+.qr-share-edit {
+  margin-top: 0.75rem;
+}
+.qr-share-edit .segmented {
+  margin-bottom: 0.75rem;
+}
+@media (max-width: 767px) {
+  .qr-share-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    text-align: left;
+  }
+  .qr-share-head > div {
+    justify-items: start;
+  }
+}
+@media (min-width: 768px) {
+  .workspace .qr-share-send {
+    width: 100%;
+    min-width: 0;
   }
 }

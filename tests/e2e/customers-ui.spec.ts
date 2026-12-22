@@ -446,6 +446,7 @@ test("enviar QR por WhatsApp: mensaje de bienvenida o reingreso al número del c
     await page.goto(`/clientes/${id}`);
     const box = page.getByRole("region", { name: "Enviar QR por WhatsApp" });
     await expect(box).toContainText("+502 5512 3456");
+    await box.getByText("Cambiar mensaje").click();
     await expect(box.getByRole("button", { name: "Bienvenida" })).toHaveAttribute("aria-pressed", "true");
     await expect(box.getByLabel("Mensaje (puedes editarlo)")).toHaveValue(/Wanda, ¡bienvenido\/a a/);
     await box.getByRole("button", { name: "Reingreso" }).click();
@@ -462,7 +463,7 @@ test("enviar QR por WhatsApp: mensaje de bienvenida o reingreso al número del c
       (await db.query('SELECT "qrToken" AS t FROM "Customer" WHERE id=$1', [id])).rows[0].t,
     );
     await box.screenshot({ path: "test-results/qr-whatsapp-share.png" });
-    await expect(box.getByRole("status")).toContainText(/Se abrió el chat con el mensaje escrito/);
+    await expect(box.getByRole("status")).toContainText(/Chat abierto con el mensaje/);
     await box.getByRole("button", { name: "Sí, anotar envío" }).click();
     await expect(box.getByText("Envío anotado")).toBeVisible();
     await expect.poll(async () => (await prepared())[0].status).toBe("MANUAL_REPORTED");
