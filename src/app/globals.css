@@ -29,6 +29,10 @@
 .qr-print p {
   margin: 0.75rem 0;
 }
+/* La credencial es una hoja blanca en ambos temas: el texto no hereda el color claro del tema oscuro. */
+.workspace .qr-print :is(h1, p, strong) {
+  color: #111;
+}
 .access-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -669,7 +673,7 @@ a.nav-item-active:hover {
   gap: 1rem;
   padding: 0 2.25rem 1.5rem;
   font-size: 0.75rem;
-  color: light-dark(#697991, #a4b4cc);
+  color: light-dark(#55657d, #a4b4cc);
 }
 .footer-dot {
   margin: 0 0.375rem;
@@ -6193,7 +6197,7 @@ kbd {
   background: var(--soft);
   color: var(--muted);
   font:
-    600 0.6875rem/1.4 ui-monospace,
+    600 0.75rem/1.4 ui-monospace,
     monospace;
   white-space: nowrap;
 }
@@ -9671,9 +9675,11 @@ button.record-link.record-link:disabled {
 .inline-link {
   color: var(--accent);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
+  text-decoration: none;
   text-underline-offset: 3px;
+}
+.inline-link:hover {
+  text-decoration: underline;
 }
 .workspace details:not([class]) > summary:not([class]),
 .member-portal details:not([class]) > summary:not([class]) {
@@ -10054,4 +10060,41 @@ body {
   letter-spacing: 0.02em;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* Objetivos táctiles de 44 px en teléfono (auditoría de calidad visual, 21/12/2026).
+   Los enlaces dentro de una frase quedan exentos (WCAG 2.5.8, enlace en línea). */
+@media (max-width: 767px) {
+  .workspace :is(a, button).record-link.record-link,
+  .workspace :is(.button, .report-range-chip, .drawer-close, .edit-panel-close) {
+    min-height: 2.75rem;
+  }
+  .workspace :is(.drawer-close, .edit-panel-close) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .workspace .report-range-chip,
+  .workspace .store-link {
+    display: inline-flex;
+    align-items: center;
+  }
+  .workspace .report-range-chip {
+    padding-inline: 0.875rem;
+  }
+  .workspace .store-link,
+  .workspace .name-button {
+    min-height: 2.75rem;
+  }
+  .workspace .name-button {
+    display: inline-flex;
+    align-items: center;
+  }
+  .workspace summary,
+  .workspace details:not([class]) > summary:not([class]) {
+    min-height: 2.75rem;
+  }
+  .workspace :is(a, button, label).button.button,
+  .workspace .report-chart-toggle {
+    min-height: 2.75rem;
+  }
 }
