@@ -124,7 +124,6 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     <div className="reports report-dashboard">
       <div className="page-heading report-heading">
         <div>
-          <p className="eyebrow muted-eyebrow">ADMINISTRACIÓN · ANÁLISIS</p>
           <h1>Reportes comerciales</h1>
           <p className="report-heading-description">Ingresos, asistencia y operación del gimnasio en un solo lugar.</p>
           <p className="report-active-filters">
@@ -242,9 +241,9 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           heading
           icon={Activity}
           tone="accent"
-          label="Ingresos netos"
+          label="Ingresos con tus filtros"
           value={<>Q {data.total}</>}
-          caption="Cobros confirmados menos reintegros"
+          caption="Cobros confirmados menos reintegros, según empleado, método y búsqueda"
           change={compare(Number(data.total), Number(data.previous.total))}
         >
           <MetricRow label="Bruto" value={<>Q {data.gross}</>} />

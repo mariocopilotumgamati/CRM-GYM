@@ -34,7 +34,7 @@ import { Button } from "@/components/ui/button";
 import { SetupGuide } from "@/components/setup-guide";
 import { WhatsAppQuickSendButton } from "@/components/whatsapp-quick-send";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Inicio" };
 
 export default async function DashboardPage({
   searchParams,

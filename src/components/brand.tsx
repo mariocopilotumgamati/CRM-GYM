@@ -31,7 +31,7 @@ export function Brand({ large = false, branding }: { large?: boolean; branding?:
         ) : (
           name
         )}
-        <span>MANAGEMENT SYSTEM</span>
+        <span>Sistema de gestión</span>
       </span>
     </div>
   );

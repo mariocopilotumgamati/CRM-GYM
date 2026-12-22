@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Boxes, QrCode, Wallet } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { LoginForm } from "@/components/login-form";
 import { SigninMethods } from "@/components/passkey-controls";
@@ -29,29 +28,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </h2>
             <p className="signin-tagline">Socios, cobros y ventas en un solo lugar, para ti y tu equipo.</p>
           </div>
-          <ul className="signin-features">
-            <li>
-              <QrCode size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span>
-                <strong>Entrada con QR</strong>
-                Valida la membresía en segundos.
-              </span>
-            </li>
-            <li>
-              <Wallet size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span>
-                <strong>Cobros y caja al día</strong>
-                Pagos, turnos y cierres en un lugar.
-              </span>
-            </li>
-            <li>
-              <Boxes size={18} strokeWidth={1.75} aria-hidden="true" />
-              <span>
-                <strong>Ventas e inventario</strong>
-                Vende y controla tus existencias.
-              </span>
-            </li>
-          </ul>
         </div>
       </section>
       <section className="signin-access">

@@ -952,7 +952,7 @@ test("reports filters pagination mobile and print", async ({ page }) => {
   await page.getByLabel("Método de pago", { exact: true }).selectOption("CASH");
   await page.getByLabel("Empleado", { exact: true }).selectOption(actor.id);
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
-  await expect(page.getByRole("heading", { name: "Ingresos netos: Q 2.60", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ingresos con tus filtros: Q 2.60", exact: true })).toBeVisible();
   const section = page
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: "Detalle de movimientos", exact: true }) });

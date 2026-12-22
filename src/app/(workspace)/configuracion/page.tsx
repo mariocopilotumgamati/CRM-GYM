@@ -29,7 +29,6 @@ export default async function SettingsPage() {
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow muted-eyebrow">ADMINISTRACIÓN</p>
           <h1>
             Ajustes<span className="heading-dot">.</span>
           </h1>

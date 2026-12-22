@@ -1,5 +1,4 @@
 "use client";
-import { PRODUCT_NAME } from "@/lib/product";
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
@@ -19,7 +18,6 @@ import {
   X,
   ShieldCheck,
   ChevronRight,
-  PanelLeftClose,
   Package,
   Receipt,
   Bell,
@@ -160,14 +158,6 @@ export function WorkspaceShell({
     };
   }, [mobileOpen]);
 
-  const gymInitials =
-    gymName
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() || "GY";
   const roleLabel = user.role === "ADMIN" ? "Dueño" : "Recepción";
   const initials = user.name
     .split(" ")
@@ -206,16 +196,6 @@ export function WorkspaceShell({
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <div className="gym-selector">
-          <span className="gym-avatar" aria-hidden="true">
-            {gymInitials}
-          </span>
-          <span>
-            <strong>{gymName}</strong>
-            <small>Espacio del gimnasio</small>
-          </span>
-          <ShieldCheck size={17} aria-hidden="true" />
-        </div>
         <nav className="navigation" aria-label="Secciones">
           {navigation[user.role].map((group) => (
             <div key={group.caption} className="navigation-group">
@@ -241,11 +221,6 @@ export function WorkspaceShell({
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="workspace-label">
-            <PanelLeftClose size={16} aria-hidden="true" />
-            <span>{PRODUCT_NAME} CRM</span>
-            <span className="version-label">v0.1</span>
-          </div>
           <div className="sidebar-profile">
             <span className="profile-avatar">{initials}</span>
             <Link href="/cuenta" className="profile-link" title="Mi cuenta" onClick={() => setMobileOpen(false)}>
@@ -319,7 +294,7 @@ export function WorkspaceShell({
                                                   ? "Membresías"
                                                   : pathname === "/configuracion"
                                                     ? "Ajustes"
-                                                    : "Dashboard"}
+                                                    : "Inicio"}
             </span>
           </div>
           <CommandPalette pages={commandPages[user.role]} />
@@ -378,14 +353,6 @@ export function WorkspaceShell({
             <span>Más</span>
           </button>
         </nav>
-        <footer className="workspace-footer">
-          <span>
-            {PRODUCT_NAME} <span className="footer-dot">·</span> Tu equipo, conectado.
-          </span>
-          <span>
-            GTQ <span className="footer-dot">·</span> America/Guatemala
-          </span>
-        </footer>
       </div>
     </div>
   );

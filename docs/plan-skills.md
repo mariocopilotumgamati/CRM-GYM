@@ -51,6 +51,8 @@ Hecho (22/12/2026): color de marca en OKLCH y tipografía (escala cerrada, fuent
    - Revisar qué pesos se descargan de verdad (Plus Jakarta 500–800 son 4 archivos) y quitar los que no se usan.
    - Una prueba cuenta los tamaños distintos calculados en cada pantalla: falla si aparecen tamaños fuera de la escala.
 
+Hecho (22/12/2026): acceso sin tarjetas de relleno, menú sin elementos redundantes, textos en español y Reportes sin cifra repetida. Pendiente de este bloque: migrar los 532 hex heredados a variables, pantalla por pantalla.
+
 ### Bloque 2 · Construir sin «cara de IA» (Anti UI Slop)
 
 - Se añade a [[DESIGN_SYSTEM]] una sección **«Patrones prohibidos en MASTER GYM»** con los tokens ya fijados, para que `anti-ui-slop` la use como referencia en cada pantalla futura.

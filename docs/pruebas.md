@@ -1,5 +1,13 @@
 # Pruebas
 
+## Bloque 2 de skills: menos relleno genérico — 22 de diciembre de 2026
+
+- Acceso: se retiran las tres tarjetas de beneficios y el resplandor del panel; queda marca, titular y una frase. Menú lateral: fuera la tarjeta «Espacio del gimnasio» (repetía el nombre de la ruta de navegación), la etiqueta «MASTER GYM CRM v0.1» y el pie «Tu equipo, conectado / GTQ · America/Guatemala». Se eliminó el CSS de esos elementos (30 reglas).
+- Textos: «MANAGEMENT SYSTEM» pasa a «Sistema de gestión»; el título de Inicio y la ruta de migas dicen «Inicio» en lugar de «Dashboard». Se quitan las etiquetas «ADMINISTRACIÓN», «TIENDA Y INVENTARIO» y «ADMINISTRACIÓN · ANÁLISIS» sobre los títulos de Ajustes, Productos y Reportes.
+- Reportes: la tarjeta «Ingresos netos» repetía la cifra del resumen financiero; ahora se llama «Ingresos con tus filtros» porque es la que sí cambia con empleado, método y búsqueda. `auth.spec.ts` espera ese nombre.
+- `typecheck`, `lint`, `format:check`, `npm test`, `build`, `--simple-ui` (32) y suite completa (30 aprobadas, 27 omitidas) en verde. Primera corrida completa falló por el nombre de la tarjeta; corregido y repetido. Capturas de Reportes, acceso y Inicio en teléfono revisadas.
+- Sin verificar: el resto de pantallas una por una con estos cambios.
+
 ## Bloque 1 de skills: tipografía y color de marca — 22 de diciembre de 2026
 
 - Fuentes variables (un archivo por familia). 35 tamaños y 11 pesos fuera de escala ajustados al valor más cercano (diferencia máxima de 2 px; los pesos conservan lo que ya se mostraba). Nuevo `tests/type-scale.test.ts`.

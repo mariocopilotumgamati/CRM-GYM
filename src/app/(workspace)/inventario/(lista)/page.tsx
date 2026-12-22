@@ -104,7 +104,6 @@ export default async function Inventory({
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow muted-eyebrow">TIENDA Y INVENTARIO</p>
           <h1>
             Productos<span className="heading-dot">.</span>
           </h1>

@@ -780,46 +780,6 @@ main.signin .signin-panel {
   background: var(--bg-brand-dark);
   color: #fff;
 }
-main.signin .signin-panel::after {
-  content: "";
-  position: absolute;
-  right: -8rem;
-  bottom: -8rem;
-  width: 24rem;
-  height: 24rem;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(213 249 99 / 0.16), transparent);
-  pointer-events: none;
-}
-main.signin .signin-features {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-main.signin .signin-features li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: var(--radius-control-token);
-  background: rgb(255 255 255 / 0.05);
-  color: rgb(255 255 255 / 0.72);
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-main.signin .signin-features svg {
-  flex: none;
-  margin-top: 0.125rem;
-  color: #d5f963;
-}
-main.signin .signin-features strong {
-  display: block;
-  color: #fff;
-  font-weight: 600;
-}
 main.signin .signin-box {
   position: relative;
   max-width: 26rem;
@@ -1065,4 +1025,17 @@ main.signin .signin-mobile-hero .brand-wordmark > span {
 }
 :is(p, li, dd) {
   text-wrap: pretty;
+}
+
+/* Etiquetas de cifras en minúsculas y sin espaciado: legibles de un vistazo, sin gritar. */
+.workspace .metric-card .metric-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Subtítulo de la marca: en mayúsculas pequeñas, como antes, ahora en español. */
+.brand .brand-wordmark > span {
+  text-transform: uppercase;
 }
