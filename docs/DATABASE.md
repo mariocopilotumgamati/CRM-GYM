@@ -1,6 +1,6 @@
 # Base de datos
 
-PostgreSQL con Prisma 7. Fuente exacta: `prisma/schema.prisma` y `prisma/migrations/` (31 migraciones, la última `20261216000100_passkey_login_without_gym`). Este archivo resume el modelo; el detalle histórico por fase está en `docs/modelo-datos.md`.
+PostgreSQL con Prisma 7. Fuente exacta: `prisma/schema.prisma` y `prisma/migrations/` (32 migraciones, la última `20261222000100_public_gym_page`). Este archivo resume el modelo; el detalle histórico por fase está en `docs/modelo-datos.md`.
 
 ## Modelos (41) y enums (6)
 
@@ -26,6 +26,10 @@ Enums: `Role` (`ADMIN`, `STAFF`), `MembershipStatus`, `PaymentMethod` (`CASH`, `
 - Historial financiero **inmutable**: se corrige con operaciones compensatorias (`Compensation`, `CashClosingCorrection`), con triggers SQL que impiden editar/borrar; no hay borrado ordinario.
 - Restricciones `CHECK` en SQL para estados válidos (decisión de pago, método, motivo de rechazo, stock reservado ≤ físico, etc.).
 - **RLS** activada en todas las tablas (`20261211000100_enable_rls`) y funciones endurecidas (`…000200_harden_functions`); una prueba (`rls.integration.ts`) falla si una tabla queda sin RLS. La app usa el rol de base de datos, no la API de Supabase.
+
+## Página pública del gimnasio
+
+`Gym` lleva seis columnas con valor por defecto (migración `20261222000100_public_gym_page`, solo `ADD COLUMN` y un `CHECK`): `publicPageEnabled` (apagada por defecto), `publicDescription` (500), `publicAddress` (200), `publicMapUrl` (300, solo `https://`, con `CHECK`), `publicHours` (400) y `publicVersion` (concurrencia optimista). Son datos públicos por diseño; no contienen nada personal. ADMIN las edita en Ajustes con auditoría `PUBLIC_PAGE_UPDATED` (solo el estado, no los textos).
 
 ## Campos sensibles
 

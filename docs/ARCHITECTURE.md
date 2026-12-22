@@ -12,6 +12,7 @@ Next.js 16.4.6 · React 19.3.1 · TypeScript estricto · Tailwind 4 · Prisma 7.
 | --- | --- |
 | `src/app/(workspace)/` | Módulos autenticados: `dashboard`, `acceso`, `ventas`, `clientes`, `cobranza`, `inventario`, `planes`, `membresias`, `pagos`, `caja`, `gastos`, `reportes`, `empleados`, `configuracion`, `cuenta`, `notificaciones`, `mensajes`. Congelados (404 salvo flag): `clases`, `rutinas`, `promociones`. |
 | `src/app/(workspace)/operation-handlers/` y `operations.ts` | Mutaciones del formulario genérico (`RecordForm`): una operación = un manejador con validación Zod. |
+| `src/app/g/[slug]` | Página pública del gimnasio (sin sesión, solo si ADMIN la publicó). Lee únicamente campos publicados y planes activos vía `getPublicGym` (`src/services/public-page.ts`). Es lo único con `index`; el resto sigue con `noindex`. |
 | `src/app/login`, `recuperar`, `socio` | Acceso público (login, recuperación con código, portal del socio congelado). |
 | `src/app/api/` | Rutas HTTP: `access`, `account`, `admin`, `customers`, `export`, `gym`, `health`, `messages`, `payments`, `products`, `reports`, `sales`, `search`, `webhooks/whatsapp`, `whatsapp`. |
 | `src/services/` | Reglas de negocio y consultas (38 archivos). Aquí se verifican roles y gimnasio. |

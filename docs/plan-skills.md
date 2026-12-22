@@ -69,6 +69,8 @@ Hecho (22/12/2026): formato de dinero único, toque y desplazamiento en celular,
 
 ### Bloque 4 · Página pública del gimnasio (requisito para SEO)
 
+Hecho (22/12/2026): `/g/[slug]` con panel en Ajustes, migración y pruebas. Queda fuera por decisión de seguridad el logo (sigue privado).
+
 Hoy no existe y es lo que da sentido a los bloques 5 y 6. Propuesta:
 
 - Ruta pública por gimnasio (`/g/[slug]`, o el dominio propio cuando exista), **apagada por defecto** y activada solo por ADMIN en Ajustes.

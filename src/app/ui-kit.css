@@ -1056,3 +1056,122 @@ dialog,
 .sidebar {
   overscroll-behavior: contain;
 }
+
+/* ===== Página pública del gimnasio ===== */
+.public-page {
+  display: grid;
+  gap: var(--space-8, 2rem);
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: var(--space-8, 2rem) var(--space-4, 1rem) var(--space-10, 3rem);
+  color: var(--text);
+}
+.public-hero {
+  display: grid;
+  gap: var(--space-3, 0.75rem);
+  justify-items: start;
+}
+.public-hero h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+.public-lead {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.public-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-control-token, 0.75rem);
+  background: var(--accent);
+  color: var(--brand-foreground, #fff);
+  font-weight: 600;
+  text-decoration: none;
+}
+.public-page h2 {
+  margin: 0 0 var(--space-3, 0.75rem);
+  font-size: 1.5rem;
+}
+.public-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4, 1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.public-plans li,
+.public-info > div {
+  padding: var(--space-4, 1rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card-token, 1rem);
+  background: var(--bg-surface, transparent);
+}
+.public-plans h3,
+.public-info h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 1rem;
+}
+.public-price {
+  margin: var(--space-2, 0.5rem) 0;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.public-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.public-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4, 1rem);
+}
+.public-info > h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.public-info p {
+  margin: var(--space-2, 0.5rem) 0 0;
+}
+.public-info a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.public-hours {
+  white-space: pre-line;
+}
+.public-footer {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+@media (max-width: 767px) {
+  .public-hero h1 {
+    font-size: 1.75rem;
+  }
+}
+.public-page :is(h1, h2, h3) {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.public-page h3 {
+  font-weight: 600;
+  letter-spacing: 0;
+}

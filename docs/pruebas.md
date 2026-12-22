@@ -1,5 +1,12 @@
 # Pruebas
 
+## Bloque 4 de skills: página pública del gimnasio — 22 de diciembre de 2026
+
+- Migración nueva `20261222000100_public_gym_page` (6 columnas en `Gym` con valor por defecto y un `CHECK` de mapa `https`), aplicada por el runner a una base temporal. Ruta `/g/[slug]`, panel «Página pública» en Ajustes (ADMIN), servicio con Zod, auditoría y control de versión.
+- `tests/public-page.test.ts` (limpieza de texto y mapas) y `tests/e2e/public-page.spec.ts`: apagada → 404; el mapa `http` se rechaza; ADMIN publica; la página anónima muestra descripción, horario, dirección, plan activo con «Q 1,234.50» y enlace de WhatsApp; no muestra el plan inactivo, el nombre ni el teléfono de un socio; es `index, follow`; deja una auditoría con solo el estado; al apagarla vuelve a 404.
+- `typecheck`, `lint`, `format:check`, `npm test`, `build`, `--simple-ui` (34 aprobadas) y suite completa (31 aprobadas, 28 omitidas) en verde. Una corrida intermedia falló en `customers-ui › enviar QR por WhatsApp` mientras otra sesión editaba `qr-whatsapp-share.tsx`; con esos cambios ya asentados pasó. Captura de la página pública revisada (contraste del botón y pesos de títulos corregidos).
+- Sin hacer: logo público (el logo sigue privado), sitemap, JSON-LD, `llms.txt` y dominio propio (bloque 5).
+
 ## Axe (accesibilidad automática) — 22 de diciembre de 2026
 
 - Con tu permiso se añadió `@axe-core/playwright` como dependencia de desarrollo. `tests/e2e/axe.spec.ts` revisa con axe-core las reglas WCAG 2.0/2.1/2.2 A y AA en el acceso y en 18 pantallas del panel, en claro y oscuro, a 1440 y 390 px, y está incluido en `--simple-ui`.

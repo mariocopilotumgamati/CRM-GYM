@@ -30,6 +30,12 @@ model Gym {
   whatsapp       String            @default("") @db.VarChar(20)
   adminWhatsapp  String            @default("") @db.VarChar(20)
   contactVersion Int               @default(1)
+  publicPageEnabled Boolean         @default(false)
+  publicDescription String            @default("") @db.VarChar(500)
+  publicAddress     String            @default("") @db.VarChar(200)
+  publicMapUrl      String            @default("") @db.VarChar(300)
+  publicHours       String            @default("") @db.VarChar(400)
+  publicVersion     Int               @default(1)
   messages       AssistedMessage[]
   cashShifts     CashShift[]
   cashMovements  CashMovement[]

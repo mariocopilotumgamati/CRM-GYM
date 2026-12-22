@@ -40,6 +40,7 @@ const AFFECTED: Record<string, string[]> = {
   plan: ["/planes", "/clientes", "/membresias"],
   employee: ["/empleados", "/reportes", "/caja"],
   contacts: ["/configuracion", "/clientes"],
+  "public-page": ["/configuracion"],
   message: ["/mensajes", "/clientes", "/notificaciones"],
   "message-status": ["/mensajes", "/clientes", "/notificaciones"],
   "official-message": ["/mensajes"],

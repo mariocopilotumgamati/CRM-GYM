@@ -25,6 +25,7 @@ const messages: Record<string, string> = {
   "gym-brand": "Marca del gimnasio guardada",
   employee: "Empleado guardado",
   contacts: "Contactos de WhatsApp guardados",
+  "public-page": "Página pública guardada",
   message: "Mensaje preparado, aún sin enviar",
   "message-status": "Resultado del mensaje registrado",
   "official-message": "Mensaje encolado, aún sin enviar",

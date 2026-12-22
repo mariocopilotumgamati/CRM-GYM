@@ -11,6 +11,7 @@ import { EditPanel } from "@/components/edit-panel";
 import { Pill } from "@/components/status-pill";
 import { randomUUID } from "node:crypto";
 import { getGymBrand } from "@/services/gym-brand";
+import { getPublicPageSettings } from "@/services/public-page";
 import { Brand } from "@/components/brand";
 
 export const metadata: Metadata = { title: "Ajustes" };
@@ -25,6 +26,7 @@ export default async function SettingsPage() {
     where: { id: session.gym.id },
     select: { whatsapp: true, adminWhatsapp: true, contactVersion: true, licenseUntil: true },
   });
+  const publicPage = await getPublicPageSettings(session);
   return (
     <>
       <div className="page-heading">
@@ -141,6 +143,75 @@ export default async function SettingsPage() {
             <div>
               <dt>Del administrador</dt>
               <dd>{contacts.adminWhatsapp ? formatPhone(contacts.adminWhatsapp) : "Sin configurar"}</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="card record-card">
+          <div className="card-head-row">
+            <h2>Página pública</h2>
+            <EditPanel
+              key={`public-${publicPage.publicVersion}`}
+              label="Editar"
+              title="Página pública del gimnasio"
+              description="Una página sin inicio de sesión con tu descripción, dirección, horario, planes activos con su precio real y tu WhatsApp. Está apagada hasta que la actives. Nunca muestra socios, pagos ni empleados."
+              icon={<Pencil size={14} aria-hidden="true" />}
+            >
+              <RecordForm
+                operation="public-page"
+                hidden={{ version: String(publicPage.publicVersion) }}
+                fields={[
+                  {
+                    name: "publicPageEnabled",
+                    label: "Publicar la página",
+                    type: "checkbox",
+                    checked: publicPage.publicPageEnabled,
+                  },
+                  {
+                    name: "publicDescription",
+                    label: "Descripción corta",
+                    type: "textarea",
+                    value: publicPage.publicDescription,
+                    maxLength: 500,
+                  },
+                  { name: "publicAddress", label: "Dirección", value: publicPage.publicAddress, maxLength: 200 },
+                  {
+                    name: "publicMapUrl",
+                    label: "Enlace del mapa (https://…)",
+                    type: "url",
+                    value: publicPage.publicMapUrl,
+                    maxLength: 300,
+                  },
+                  {
+                    name: "publicHours",
+                    label: "Horario (una línea por día o grupo de días)",
+                    type: "textarea",
+                    value: publicPage.publicHours,
+                    maxLength: 400,
+                  },
+                ]}
+              />
+            </EditPanel>
+          </div>
+          <dl className="data-list">
+            <div>
+              <dt>Estado</dt>
+              <dd>
+                <Pill tone={publicPage.publicPageEnabled ? "ok" : "neutral"}>
+                  {publicPage.publicPageEnabled ? "Publicada" : "Apagada"}
+                </Pill>
+              </dd>
+            </div>
+            <div>
+              <dt>Dirección web</dt>
+              <dd>
+                {publicPage.publicPageEnabled ? (
+                  <Link href={`/g/${session.gym.slug}`} className="record-link">
+                    /g/{session.gym.slug}
+                  </Link>
+                ) : (
+                  "Se activa al publicarla"
+                )}
+              </dd>
             </div>
           </dl>
         </section>
