@@ -1,0 +1,32 @@
+# Vigilancia de producción: cada 30 minutos consulta /api/health. Si falla tres veces seguidas, la ejecución
+# queda en rojo y GitHub envía un correo a quien tenga activadas las notificaciones de Actions del repositorio.
+# Solo lee una URL pública; no usa secretos ni toca la base.
+name: Producción en línea
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Consultar /api/health
+        env:
+          URL: https://crm-gym-three.vercel.app/api/health
+        run: |
+          for attempt in 1 2 3; do
+            body=$(curl -fsS --max-time 20 "$URL" || true)
+            if echo "$body" | grep -q '"status":"ok"'; then
+              echo "Producción en línea (intento $attempt)."
+              exit 0
+            fi
+            echo "Intento $attempt sin respuesta correcta."
+            sleep 20
+          done
+          echo "::error::Producción no responde correctamente en $URL"
+          exit 1

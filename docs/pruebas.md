@@ -1,5 +1,13 @@
 # Pruebas
 
+## Prioridad alta de la revisión senior — 23 de diciembre de 2026
+
+- Base local: respaldo `backups/mastergym-2026-12-23T15-45-01-127Z-c84b0137.dump` y luego `db:migrate`; quedan 31 de 31 migraciones.
+- `/api/health` recorre la misma unión Sesión → Gimnasio que valida cada sesión, en vez de solo contar gimnasios. Ese conteo respondía «ok» durante la caída del 22/12.
+- Vigilancia: `.github/workflows/health.yml` consulta `/api/health` de producción cada 30 minutos con 3 intentos. Si falla, la ejecución queda en rojo y GitHub avisa por correo. No usa secretos. No verificado hasta que corra en GitHub.
+- Supabase (lectura): plan gratuito, sin respaldos descargables, 15 MB y 0 permisos de tabla para `anon` y `authenticated`. La Data API no expone tablas, aunque falta apagarla en el panel.
+- Bloqueado: el respaldo real de la nube y su restauración necesitan `.env.backup` con la conexión y la clave del propietario.
+
 ## Incidente: producción sin migrar — 22 y 23 de diciembre de 2026
 
 - Desde el despliegue del bloque 4 (22/12, 18:31 UTC), toda pantalla con sesión fallaba en Vercel: `Gym.publicPageEnabled does not exist` (11 errores registrados). Causa: Vercel publica el código pero no migra Supabase, y la sesión leía el gimnasio con todas sus columnas. A Supabase también le faltaba `20261216000100_passkey_login_without_gym`, que rompía el inicio con rostro o huella sin gimnasio.

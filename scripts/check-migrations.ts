@@ -31,11 +31,11 @@ try {
   const applied = new Set(rows.map((row) => row.migration_name));
   const missing = local.filter((name) => !applied.has(name));
   if (missing.length) {
-    console.error(`Publicación detenida: faltan ${missing.length} migraciones en la base de producción:`);
+    console.error(`Publicación detenida: faltan ${missing.length} migraciones en la base:`);
     for (const name of missing) console.error(`  - ${name}`);
     console.error("Respalda la base, aplica las migraciones (npm run db:migrate) y vuelve a publicar.");
     process.exitCode = 1;
-  } else console.log(`Migraciones al día en producción (${local.length}).`);
+  } else console.log(`Migraciones al día (${local.length}).`);
 } catch {
   // Sin detalles: un error de conexión puede incluir el host o el usuario.
   console.error("Publicación detenida: no se pudo leer el estado de migraciones de la base de producción.");
