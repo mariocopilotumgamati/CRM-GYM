@@ -1,5 +1,14 @@
 # Pruebas
 
+## Recibos con marca, devoluciones y CSV — 23 de diciembre de 2026
+
+- Recibo de cobro y de venta con logo y nombre del gimnasio, dirección y WhatsApp publicados, número corto (`C-…` cobro, `V-…` venta), cliente, método, quién atendió, detalle, total, compensaciones y neto. Mantiene «Recibo interno · No es factura fiscal FEL».
+- «Imprimir o guardar PDF» usa el mismo diseño. «Descargar imagen» (`/api/payments/[id]/receipt` y la nueva `/api/sales/[id]/receipt`) genera un PNG con `next/og` y el logo pasado a PNG con `sharp`, sin dependencias nuevas. Reemplaza el `.txt`. Solo hay recibo de lo confirmado; STAFF solo ve el que registró (igual que antes).
+- «Anulaciones y devoluciones»: estado visible (sin devoluciones / parcial / total / anulado), tres totales (original, reintegrado, neto), historial con motivo, unidades y quién lo hizo, y botón «Registrar…» en lugar del triángulo.
+- CSV: fechas DD/MM/AAAA, teléfonos con formato, filas ordenadas (socios por apellido, productos por categoría, gastos y pagos por fecha), pagos con hora, código, referencia y quién registró, y nombre de archivo `slug-lista-AAAA-MM-DD.csv`.
+- Pruebas: typecheck, lint, format:check, unitarias 67/67 y build en verde; las de interfaz se actualizaron al nuevo recibo (PNG, totales y estado).
+- Sin verificar: impresión en una impresora real y cómo se ve el PNG al abrirlo en WhatsApp de un teléfono.
+
 ## Calidad: la interfaz ya no consulta la base — 23 de diciembre de 2026
 
 - 27 páginas y acciones y 3 componentes de servidor movieron sus consultas a `src/services/`. Las consultas se copiaron tal cual, con los mismos filtros, y no cambió ningún resultado.

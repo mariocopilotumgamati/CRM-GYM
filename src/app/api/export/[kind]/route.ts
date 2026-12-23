@@ -11,6 +11,12 @@ const names: Record<string, string> = {
   payments: "pagos",
 };
 
+/** p. ej. master-gym-socios-2026-12-23.csv: identifica gimnasio, lista y fecha de Guatemala al guardarlo. */
+function exportFilename(slug: string, list: string) {
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Guatemala" });
+  return `${slug.replace(/[^a-z0-9-]/g, "")}-${list}-${today}.csv`;
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{ kind: string }> }) {
   const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
   try {
@@ -24,7 +30,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
       headers: {
         ...headers,
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename=${names[kind]}.csv`,
+        "Content-Disposition": `attachment; filename="${exportFilename(ctx.gym.slug, names[kind])}"`,
       },
     });
   } catch (error) {

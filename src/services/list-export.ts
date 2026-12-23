@@ -5,11 +5,18 @@ import type { AuthContext } from "@/lib/auth/types";
 import { csvCell } from "@/lib/report-filters";
 import { civilDate, effectiveStatus, membershipLabels, todayGuatemala } from "@/lib/membership-rules";
 import { assertAdmin } from "@/lib/auth/roles";
+import { formatPhone } from "@/lib/format";
 
 const BATCH = 500;
 const line = (cells: string[]) => cells.map(csvCell).join(",") + "\r\n";
-const day = (d: Date) => d.toISOString().slice(0, 10);
-const gt = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "America/Guatemala" });
+/** Fechas como DD/MM/AAAA (Excel en español las reconoce como fecha) y horas de 24 h, en hora de Guatemala. */
+const dmy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+const day = (d: Date) => dmy(d.toISOString().slice(0, 10));
+const gt = (d: Date) => dmy(d.toLocaleDateString("sv-SE", { timeZone: "America/Guatemala" }));
+const hour = (d: Date) =>
+  d.toLocaleTimeString("es-GT", { timeZone: "America/Guatemala", hour: "2-digit", minute: "2-digit", hour12: false });
+/** «(+502) 5555 1234»: un «+» inicial haría que csvCell le anteponga un apóstrofo contra fórmulas. */
+const phone = (value: string) => (value ? formatPhone(value).replace(/^\+(\d+) /, "(+$1) ") : "");
 export const EXPORT_KINDS = ["customers", "products", "expenses", "payments"] as const;
 const methodLabel = (m: string) => (m === "CASH" ? "Efectivo" : "Transferencia");
 
@@ -51,27 +58,46 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
       "Estado",
       "Membresía",
       "Vence",
-      "Alta",
+      "Fecha de alta",
     ]);
   if (type === "products")
     yield line([
       "SKU",
       "Nombre",
       "Categoría",
-      "Costo",
-      "Precio",
+      "Costo (GTQ)",
+      "Precio (GTQ)",
       "Stock físico",
       "Reservado",
       "Stock mínimo",
       "Activo",
     ]);
   if (type === "expenses")
-    yield line(["Fecha de pago", "Categoría", "Descripción", "Importe GTQ", "Método", "Estado", "Motivo de anulación"]);
-  if (type === "payments") yield line(["Fecha", "Cliente", "Plan", "Método", "Importe GTQ", "Estado"]);
+    yield line([
+      "Fecha de pago",
+      "Categoría",
+      "Descripción",
+      "Importe (GTQ)",
+      "Método",
+      "Estado",
+      "Motivo de anulación",
+    ]);
+  if (type === "payments")
+    yield line([
+      "Fecha",
+      "Hora",
+      "Código",
+      "Cliente",
+      "Plan",
+      "Método",
+      "Referencia",
+      "Importe (GTQ)",
+      "Estado",
+      "Registró",
+    ]);
   for (;;) {
     const page = {
       take: BATCH,
-      orderBy: { id: "asc" as const },
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     };
     let rows: { id: string; cells: string[] }[] = [];
@@ -79,6 +105,7 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
     if (type === "customers") {
       const found = await db.customer.findMany({
         ...page,
+        orderBy: [{ lastName: "asc" }, { firstName: "asc" }, { id: "asc" }],
         where: {
           gymId: ctx.gym.id,
           ...(ids.length ? { id: { in: ids } } : {}),
@@ -115,10 +142,10 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
           cells: [
             c.code,
             `${c.firstName} ${c.lastName}`,
-            c.phone,
-            c.whatsapp,
+            phone(c.phone),
+            phone(c.whatsapp),
             c.emergencyContactName,
-            c.emergencyContactPhone,
+            phone(c.emergencyContactPhone),
             c.isActive ? "Activo" : "Archivado",
             m ? `${m.planName} (${membershipLabels[effectiveStatus(m.status, m.endDate)]})` : "Sin membresía",
             m ? day(m.endDate) : "",
@@ -129,6 +156,7 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
     } else if (type === "products") {
       const found = await db.product.findMany({
         ...page,
+        orderBy: [{ category: "asc" }, { name: "asc" }, { id: "asc" }],
         where: {
           gymId: ctx.gym.id,
           ...(cat ? { category: cat } : {}),
@@ -162,7 +190,11 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
           ],
         }));
     } else if (type === "expenses") {
-      const found = await db.expense.findMany({ ...page, where: { gymId: ctx.gym.id, paidAt: range } });
+      const found = await db.expense.findMany({
+        ...page,
+        orderBy: [{ paidAt: "asc" }, { id: "asc" }],
+        where: { gymId: ctx.gym.id, paidAt: range },
+      });
       fetched = found.map((e) => e.id);
       rows = found.map((e) => ({
         id: e.id,
@@ -179,6 +211,7 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
     } else {
       const found = await db.payment.findMany({
         ...page,
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         where: {
           gymId: ctx.gym.id,
           createdAt: range,
@@ -199,7 +232,10 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
             : {}),
         },
         include: {
-          membership: { select: { planName: true, customer: { select: { firstName: true, lastName: true } } } },
+          membership: {
+            select: { planName: true, customer: { select: { firstName: true, lastName: true, code: true } } },
+          },
+          recordedBy: { select: { name: true } },
         },
       });
       fetched = found.map((p) => p.id);
@@ -207,13 +243,17 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
         id: p.id,
         cells: [
           gt(p.createdAt),
+          hour(p.createdAt),
+          p.membership.customer.code,
           `${p.membership.customer.firstName} ${p.membership.customer.lastName}`,
           p.membership.planName,
           methodLabel(p.method),
+          p.reference ?? "",
           p.amount.toFixed(2),
           ({ CONFIRMED: "Confirmado", PENDING: "Pendiente", REJECTED: "Rechazado" } as Record<string, string>)[
             p.status
           ] ?? p.status,
+          p.recordedBy.name,
         ],
       }));
     }

@@ -1,21 +1,26 @@
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { CompensationPanel } from "@/components/compensation-panel";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { StatusPill } from "@/components/status-pill";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
 import { PaymentDecision } from "@/components/payment-form";
-import { PrintButton } from "@/components/print-button";
 import { QrWhatsappShare } from "@/components/qr-whatsapp-share";
 import { qrShareState } from "@/services/qr-share";
 import { getPaymentDetail } from "@/services/payments";
+import { getReceipt } from "@/services/receipts";
+import { ReceiptDocument } from "@/components/receipt-document";
+import { ReceiptActions } from "@/components/receipt-actions";
 export default async function PaymentDetail({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireSession();
   const { id } = await params;
   const p = await getPaymentDetail(ctx, id);
   if (!p) notFound();
-  const share = p.status === "CONFIRMED" ? await qrShareState(ctx, p.membership.customerId) : null;
+  const confirmed = p.status === "CONFIRMED";
+  const [share, receipt] = confirmed
+    ? await Promise.all([qrShareState(ctx, p.membership.customerId), getReceipt(ctx, "PAYMENT", id)])
+    : [null, null];
   return (
     <>
       <div className="page-heading no-print">
@@ -44,73 +49,72 @@ export default async function PaymentDetail({ params }: { params: Promise<{ id: 
         </div>
       )}
       <article className="card record-card receipt">
-        <h2>{p.status === "CONFIRMED" ? "Recibo interno" : "Registro de pago"}</h2>
-        <p>{ctx.gym.name}</p>
-        <p className="record-help">
-          {p.status === "CONFIRMED" ? `Recibo ${p.id}` : `Registro ${p.id}`} · No es factura fiscal FEL.
-        </p>
-        <dl className="settings-details">
-          <div>
-            <dt>Cliente</dt>
-            <dd>
-              {p.membership.customer.firstName} {p.membership.customer.lastName}
-            </dd>
-          </div>
-          <div>
-            <dt>Plan</dt>
-            <dd>{p.membership.planName}</dd>
-          </div>
-          <div>
-            <dt>Importe</dt>
-            <dd>
-              <strong className="money">{formatMoney(p.amount)}</strong>
-            </dd>
-          </div>
-          <div>
-            <dt>Método</dt>
-            <dd>{p.method === "CASH" ? "Efectivo" : "Transferencia"}</dd>
-          </div>
-          <div>
-            <dt>Registrado por</dt>
-            <dd>{p.recordedBy.name}</dd>
-          </div>
-          <div>
-            <dt>Registro</dt>
-            <dd>{formatDateTime(p.createdAt)}</dd>
-          </div>
-          {p.reference && (
-            <div>
-              <dt>Referencia</dt>
-              <dd>{p.reference}</dd>
-            </div>
-          )}
-          {p.decidedAt && (
-            <div>
-              <dt>Decisión</dt>
-              <dd>
-                {p.decidedBy?.name} · {formatDateTime(p.decidedAt)}
-              </dd>
-            </div>
-          )}
-          {p.rejectionReason && (
-            <div>
-              <dt>Motivo del rechazo</dt>
-              <dd>{p.rejectionReason}</dd>
-            </div>
-          )}
-        </dl>
-        {p.status === "CONFIRMED" ? (
+        {receipt ? (
           <>
-            <p>Pago confirmado. Conserva este recibo interno.</p>
-            <div className="qr-actions no-print">
-              <PrintButton />
-              <a className="record-link" href={`/api/payments/${id}/receipt`}>
-                <Download size={14} aria-hidden="true" /> Descargar recibo
-              </a>
-            </div>
+            <ReceiptDocument receipt={receipt} />
+            <ReceiptActions imageHref={`/api/payments/${id}/receipt`} />
+            <p className="record-help no-print">
+              Registró {p.recordedBy.name}
+              {p.decidedAt && ` · aprobó ${p.decidedBy?.name ?? ""} el ${formatDateTime(p.decidedAt)}`}
+            </p>
           </>
         ) : (
-          <p className="record-help">Este registro no acredita un ingreso confirmado y no activa la membresía.</p>
+          <>
+            <h2>Registro de pago</h2>
+            <p>{ctx.gym.name}</p>
+            <p className="record-help">Registro {p.id} · No es factura fiscal FEL.</p>
+            <dl className="settings-details">
+              <div>
+                <dt>Cliente</dt>
+                <dd>
+                  {p.membership.customer.firstName} {p.membership.customer.lastName}
+                </dd>
+              </div>
+              <div>
+                <dt>Plan</dt>
+                <dd>{p.membership.planName}</dd>
+              </div>
+              <div>
+                <dt>Importe</dt>
+                <dd>
+                  <strong className="money">{formatMoney(p.amount)}</strong>
+                </dd>
+              </div>
+              <div>
+                <dt>Método</dt>
+                <dd>{p.method === "CASH" ? "Efectivo" : "Transferencia"}</dd>
+              </div>
+              <div>
+                <dt>Registrado por</dt>
+                <dd>{p.recordedBy.name}</dd>
+              </div>
+              <div>
+                <dt>Registro</dt>
+                <dd>{formatDateTime(p.createdAt)}</dd>
+              </div>
+              {p.reference && (
+                <div>
+                  <dt>Referencia</dt>
+                  <dd>{p.reference}</dd>
+                </div>
+              )}
+              {p.decidedAt && (
+                <div>
+                  <dt>Decisión</dt>
+                  <dd>
+                    {p.decidedBy?.name} · {formatDateTime(p.decidedAt)}
+                  </dd>
+                </div>
+              )}
+              {p.rejectionReason && (
+                <div>
+                  <dt>Motivo del rechazo</dt>
+                  <dd>{p.rejectionReason}</dd>
+                </div>
+              )}
+            </dl>
+            <p className="record-help">Este registro no acredita un ingreso confirmado y no activa la membresía.</p>
+          </>
         )}
         <CompensationPanel source="MEMBERSHIP" sourceId={id} />
       </article>

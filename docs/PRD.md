@@ -37,7 +37,7 @@ Moneda **GTQ (símbolo `Q`)**; zona horaria `America/Guatemala`; interfaz en esp
 - Una membresía solo se activa con un pago confirmado (efectivo, o transferencia aprobada por ADMIN).
 - El QR es opaco, revocable y sin datos personales; nunca se mezcla con documentos de identidad.
 - El historial financiero no se borra: se corrige con compensaciones auditadas.
-- Un recibo interno no equivale a una factura FEL.
+- Un recibo interno no equivale a una factura FEL. Lleva el logo y el nombre del gimnasio y se imprime, se guarda en PDF o se descarga como imagen PNG.
 
 ## Fuera de esta versión
 

@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
+import fs from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { Pool } from "pg";
 
@@ -592,11 +593,14 @@ test("cash receipt and private transfer approval work through the browser", asyn
   await page.goto(`/pagos/nuevo?membership=${id}0`);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Registrar pago" }).click();
-  await expect(page.getByRole("heading", { name: "Recibo interno" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recibo de cobro" })).toBeVisible();
   const cashId = page.url().split("/").pop()!;
   const receipt = await page.request.get(`/api/payments/${cashId}/receipt`);
   expect(receipt.status()).toBe(200);
-  expect(await receipt.text()).toContain("GTQ 125.25");
+  expect(receipt.headers()["content-type"]).toBe("image/png");
+  expect((await receipt.body()).subarray(1, 4).toString()).toBe("PNG");
+  await expect(page.locator(".receipt-doc-grand")).toContainText(/Total pagados*Q 125.25/);
+  await expect(page.locator(".receipt-doc")).toContainText("No es factura fiscal FEL");
   await page.emulateMedia({ media: "print" });
   await page.screenshot({
     path: path.resolve("test-results/receipt-print.png"),
@@ -630,7 +634,7 @@ test("cash receipt and private transfer approval work through the browser", asyn
   await page.getByRole("link", { name: /BANK-E2E/ }).click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Guardar decisión" }).click();
-  await expect(page.getByRole("heading", { name: "Recibo interno" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recibo de cobro" })).toBeVisible();
   expect((await db.query('SELECT status FROM "Membership" WHERE id=$1', [id + 1])).rows[0].status).toBe("ACTIVE");
   await page.screenshot({
     path: path.resolve("test-results/payment-confirmed.png"),
@@ -684,7 +688,10 @@ test("inventory product entry and cash sale persist through the browser", async 
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Confirmar venta" }).click();
   await expect(page.getByRole("heading", { name: "Recibo de venta" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Total Q 10.50" })).toBeVisible();
+  await expect(page.locator(".receipt-doc-grand")).toContainText(/Total pagados*Q 10.50/);
+  const saleReceipt = await page.request.get(`/api/sales/${page.url().split("/").pop()}/receipt`);
+  expect(saleReceipt.headers()["content-type"]).toBe("image/png");
+  fs.writeFileSync(path.resolve("test-results/sale-receipt-image.png"), await saleReceipt.body());
   const saved = await db.query('SELECT stock FROM "Product" WHERE name=$1', [name]);
   expect(saved.rows[0].stock).toBe(8);
   await page.reload();
@@ -776,7 +783,7 @@ test("audited compensation forms preserve receipts and update membership stock c
   await page.goto(`/pagos/nuevo?membership=${id}`);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Registrar pago" }).click();
-  await expect(page.getByRole("heading", { name: "Recibo interno" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recibo de cobro" })).toBeVisible();
   const paymentId = page.url().split("/").pop()!;
   await expect(page.getByText("Registrar anulación o devolución", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
@@ -797,10 +804,10 @@ test("audited compensation forms preserve receipts and update membership stock c
   await page.getByLabel("Motivo de compensación").fill("Devolución acordada con el cliente");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Registrar compensación", exact: true }).click();
-  await expect(page.getByText(/Reintegrado: Q 4.00/)).toBeVisible();
+  await expect(page.locator(".comp-summary")).toContainText(/Reintegrados*Q 4.00/);
   expect((await db.query('SELECT status FROM "Membership" WHERE id=$1', [id])).rows[0].status).toBe("ACTIVE");
-  const receipt = await page.request.get(`/api/payments/${paymentId}/receipt`);
-  expect(await receipt.text()).toContain("Neto actual: GTQ 6.00");
+  await expect(page.locator(".receipt-doc-totals")).toContainText(/Neto vigentes*Q 6.00/);
+  expect((await page.request.get(`/api/payments/${paymentId}/receipt`)).status()).toBe(200);
   // Reload gives a fresh revision/key for an intentional second partial refund.
   await page.reload();
   await page.getByText("Registrar anulación o devolución", { exact: true }).click();
@@ -808,7 +815,7 @@ test("audited compensation forms preserve receipts and update membership stock c
   await page.getByLabel("Motivo de compensación").fill("Devolución final acordada con cliente");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Registrar compensación", exact: true }).click();
-  await expect(page.getByText(/Reintegrado: Q 10.00/)).toBeVisible();
+  await expect(page.locator(".comp-summary")).toContainText(/Reintegrados*Q 10.00/);
   expect((await db.query('SELECT status FROM "Membership" WHERE id=$1', [id])).rows[0].status).toBe("CANCELLED");
   expect((await db.query('SELECT status FROM "Payment" WHERE id=$1', [paymentId])).rows[0].status).toBe("CONFIRMED");
   await page.goto("/ventas");
@@ -824,7 +831,7 @@ test("audited compensation forms preserve receipts and update membership stock c
   await page.getByRole("checkbox").nth(0).check();
   await page.getByRole("checkbox").nth(1).check();
   await page.getByRole("button", { name: "Registrar compensación", exact: true }).click();
-  await expect(page.getByText(/Cobro anulado/)).toBeVisible();
+  await expect(page.locator(".comp-state")).toHaveText("Cobro anulado");
   await page.reload();
   expect((await db.query('SELECT stock FROM "Product" WHERE id=$1', [id])).rows[0].stock).toBe(10);
   expect(

@@ -24,42 +24,62 @@ export async function CompensationPanel({ source, sourceId }: { source: "MEMBERS
           .filter((c) => c.saleItemId === i.id)
           .reduce((sum, c) => sum + c.quantity, 0),
     })) ?? [];
+  const state = entries.some((c) => c.kind === "VOID")
+    ? { label: "Cobro anulado", tone: "danger" }
+    : entries.length === 0
+      ? { label: "Sin devoluciones", tone: "ok" }
+      : remaining.isZero()
+        ? { label: "Devolución total", tone: "danger" }
+        : { label: "Devolución parcial", tone: "warn" };
+  const canRegister = ctx.user.role === "ADMIN" && (remaining.gt(0) || entries.length === 0);
   return (
-    <section className="record-card">
-      <h2>Anulaciones y devoluciones</h2>
-      <p>
-        Cobro original: {formatMoney(original.amount)} · Reintegrado: {formatMoney(total)} · Neto:{" "}
-        {formatMoney(remaining)}
-      </p>
-      {entries.length > 0 && (
-        <p>
-          {entries.some((c) => c.kind === "VOID")
-            ? "Cobro anulado"
-            : remaining.isZero()
-              ? "Devolución total"
-              : "Devolución parcial"}
-          . El recibo acredita el cobro histórico; debe leerse junto con estas compensaciones.
-        </p>
-      )}
-      {entries.map((c) => (
-        <div key={c.id}>
-          <p>
-            {c.kind === "VOID" ? "Anulación" : "Devolución"} {c.id} · {formatMoney(c.amount)} · {c.actor.name} ·{" "}
-            {formatDateTime(c.createdAt)}
-          </p>
-          <p>
-            Motivo: {c.reason}
-            {c.reference && ` · Referencia: ${c.reference}`}
-          </p>
-          {c.items.map((i) => (
-            <p key={i.id}>
-              {i.saleItem.name}: {i.quantity} unidades · {i.restock ? "Repuestas" : "Sin reposición"}
-            </p>
-          ))}
+    <section className="comp-panel" aria-labelledby="comp-panel-title">
+      <header className="comp-panel-head">
+        <div>
+          <h2 id="comp-panel-title">Anulaciones y devoluciones</h2>
+          <p>El recibo conserva el cobro original; lo que se reintegra queda aquí, con su motivo.</p>
         </div>
-      ))}
-      {ctx.user.role === "ADMIN" && (remaining.gt(0) || entries.length === 0) && (
-        <details className="no-print">
+        <span className={`comp-state comp-state-${state.tone}`}>{state.label}</span>
+      </header>
+      <dl className="comp-summary">
+        <div>
+          <dt>Cobro original</dt>
+          <dd>{formatMoney(original.amount)}</dd>
+        </div>
+        <div>
+          <dt>Reintegrado</dt>
+          <dd className={total.gt(0) ? "comp-out" : undefined}>{formatMoney(total)}</dd>
+        </div>
+        <div className="comp-net">
+          <dt>Neto vigente</dt>
+          <dd>{formatMoney(remaining)}</dd>
+        </div>
+      </dl>
+      {entries.length > 0 && (
+        <ol className="comp-history" aria-label="Historial de compensaciones">
+          {entries.map((c) => (
+            <li key={c.id}>
+              <div className="comp-history-main">
+                <strong>{c.kind === "VOID" ? "Anulación" : "Devolución"}</strong>
+                <span className="comp-out">− {formatMoney(c.amount)}</span>
+              </div>
+              <p>{c.reason}</p>
+              {c.items.map((i) => (
+                <p key={i.id} className="comp-history-item">
+                  {i.saleItem.name}: {i.quantity} {i.quantity === 1 ? "unidad" : "unidades"} ·{" "}
+                  {i.restock ? "repuestas al inventario" : "sin reposición"}
+                </p>
+              ))}
+              <small>
+                {c.actor.name} · {formatDateTime(c.createdAt)}
+                {c.reference && ` · Ref. ${c.reference}`}
+              </small>
+            </li>
+          ))}
+        </ol>
+      )}
+      {canRegister && (
+        <details className="comp-register no-print">
           <summary>Registrar anulación o devolución</summary>
           <CompensationForm
             source={source}

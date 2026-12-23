@@ -1188,3 +1188,344 @@ dialog,
   color: var(--muted);
   line-height: 1.5;
 }
+
+/* Recibo interno con la marca del gimnasio (cobros y ventas). Se imprime o guarda en PDF tal cual. */
+.receipt-doc {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 42rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card-token);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.receipt-doc .receipt-doc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--text-primary);
+}
+.receipt-doc .receipt-doc-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.receipt-doc .receipt-doc-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+  border-radius: 0.75rem;
+}
+.workspace .receipt-doc .receipt-doc-gym {
+  margin: 0;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.workspace .receipt-doc .receipt-doc-contact,
+.workspace .receipt-doc .receipt-doc-id p {
+  margin: 0.125rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+.receipt-doc .receipt-doc-id {
+  text-align: right;
+}
+.workspace .receipt-doc .receipt-doc-id h2 {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.workspace .receipt-doc .receipt-doc-id .receipt-doc-number {
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.receipt-doc .receipt-doc-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin: 0;
+}
+.receipt-doc .receipt-doc-meta dt {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.receipt-doc .receipt-doc-meta dd {
+  margin: 0.125rem 0 0;
+  font-weight: 500;
+}
+.receipt-doc .receipt-doc-lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.receipt-doc .receipt-doc-lines th {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.receipt-doc .receipt-doc-lines td {
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+.receipt-doc .receipt-doc-lines :is(th, td).num {
+  padding-left: 1rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.receipt-doc .receipt-doc-lines small,
+.receipt-doc .receipt-doc-totals small {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.receipt-doc .receipt-doc-totals {
+  display: grid;
+  gap: 0.375rem;
+  justify-self: end;
+  width: min(100%, 22rem);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.receipt-doc .receipt-doc-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.receipt-doc .receipt-doc-totals dd {
+  margin: 0;
+  white-space: nowrap;
+}
+.receipt-doc .receipt-doc-totals .receipt-doc-grand {
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--bg-surface-muted);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.receipt-doc .receipt-doc-comp {
+  color: var(--danger-text);
+  font-size: 0.875rem;
+}
+.receipt-doc .receipt-doc-foot {
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border-strong);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.workspace .receipt-doc .receipt-doc-foot p {
+  margin: 0;
+}
+.receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+@media (max-width: 479px) {
+  .receipt-doc {
+    padding: 1rem;
+  }
+  .receipt-doc .receipt-doc-id {
+    text-align: left;
+  }
+}
+@media print {
+  .receipt-doc {
+    max-width: none;
+    border: 0;
+    padding: 0;
+    color: #111;
+    background: white;
+  }
+  .receipt-doc
+    :is(
+      .receipt-doc-contact,
+      .receipt-doc-id p,
+      .receipt-doc-meta dt,
+      .receipt-doc-lines th,
+      small,
+      .receipt-doc-foot
+    ) {
+    color: #555;
+  }
+  .receipt-doc .receipt-doc-totals .receipt-doc-grand {
+    background: #f1f1f1;
+    print-color-adjust: exact;
+  }
+}
+
+/* Anulaciones y devoluciones de un cobro o venta confirmados. */
+.comp-panel {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.comp-panel .comp-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.workspace .comp-panel .comp-panel-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.workspace .comp-panel .comp-panel-head p {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.comp-panel .comp-state {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.comp-panel .comp-state-ok {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.comp-panel .comp-state-warn {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.comp-panel .comp-state-danger {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+.comp-panel .comp-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+.comp-panel .comp-summary > div {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+  background: var(--bg-surface-muted);
+}
+.comp-panel .comp-summary dt {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.comp-panel .comp-summary dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.comp-panel .comp-summary .comp-net {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+}
+.comp-panel .comp-out {
+  color: var(--danger-text);
+}
+.comp-panel .comp-history {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.comp-panel .comp-history li {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--danger-border);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: var(--bg-surface-muted);
+}
+.comp-panel .comp-history-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.workspace .comp-panel .comp-history p {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+.workspace .comp-panel .comp-history-item {
+  color: var(--text-muted);
+}
+.comp-panel .comp-history small {
+  display: block;
+  margin-top: 0.375rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.comp-panel .comp-register > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control-token);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.comp-panel .comp-register > summary::-webkit-details-marker {
+  display: none;
+}
+.comp-panel .comp-register > summary::before {
+  content: "+";
+  font-size: 1.125rem;
+  line-height: 1;
+}
+.comp-panel .comp-register[open] > summary::before {
+  content: "−";
+}
+.comp-panel .comp-register > summary:hover {
+  border-color: var(--text-primary);
+}
+.comp-panel .comp-register > summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.comp-panel .comp-register[open] > summary {
+  margin-bottom: 1rem;
+}
+@media (max-width: 559px) {
+  .comp-panel .comp-summary {
+    grid-template-columns: 1fr;
+  }
+}
