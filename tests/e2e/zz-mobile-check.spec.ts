@@ -47,5 +47,13 @@ test("sin scroll horizontal y capturas clave", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   report["desktop/reportes"] = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   await page.locator(".fin-summary").screenshot({ path: path.join(out, "p3-reportes-1440.png") });
+  await page.goto("/inventario");
+  await page.waitForLoadState("networkidle");
+  await page.locator(".page-heading").screenshot({ path: path.join(out, "p3-productos-1440.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.locator(".page-heading").screenshot({ path: path.join(out, "p3-productos-390.png") });
+  report["mobile/inventario"] = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   writeFileSync(path.join(out, "p3-report.json"), JSON.stringify(report, null, 1));
 });

@@ -10479,3 +10479,13 @@ body {
     padding-inline: 0.75rem;
   }
 }
+
+/* «Nuevo producto» vive junto a Exportar en el encabezado, igual que en Socios. */
+.page-actions .product-toolbar {
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .page-actions .product-toolbar {
+    flex: 1 1 100%;
+  }
+}

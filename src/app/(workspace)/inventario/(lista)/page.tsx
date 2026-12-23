@@ -87,10 +87,12 @@ export default async function Inventory({
           </h1>
           <p>Agrega foto, código de barras, precio y existencias.</p>
         </div>
-        <div className="actions-wide">{exportButtons}</div>
-        <ActionMenu>{exportButtons}</ActionMenu>
+        <div className="page-actions">
+          <div className="actions-wide">{exportButtons}</div>
+          <ActionMenu>{exportButtons}</ActionMenu>
+          <QuickProductForm categories={categories} />
+        </div>
       </div>
-      <QuickProductForm categories={categories} />
       <InventoryScanner key={randomUUID()} />
       <AutoFilterForm action="/inventario" className="directory-bar" role="search">
         <div className="directory-search">
