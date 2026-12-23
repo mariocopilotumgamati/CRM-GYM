@@ -10334,3 +10334,20 @@ body {
     width: 100%;
   }
 }
+
+/* WhatsApp asistido en teléfono: el estado baja a su propia línea para que nombre y teléfono respiren. */
+@media (max-width: 767px) {
+  .wa-list a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .wa-list a > :is(.pill, .status-pill) {
+    grid-column: 2;
+    justify-self: start;
+    white-space: normal;
+  }
+  .wa-list-main small {
+    font-variant-numeric: var(--numeric);
+  }
+}
