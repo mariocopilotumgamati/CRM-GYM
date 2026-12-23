@@ -306,3 +306,19 @@ export async function dispatchQrMessage(job: OfficialMessage, config: Config, tr
     await finish(messageStarted ? "UNKNOWN" : "FAILED", !messageStarted);
   }
 }
+
+/** Estado del envío del QR por WhatsApp oficial de un socio: sus datos de contacto y el último envío. */
+export async function getQrWhatsappState(ctx: AuthContext, customerId: string) {
+  const db = getDb();
+  const customer = await db.customer.findFirst({
+    where: { id: customerId, gymId: ctx.gym.id },
+    select: { isActive: true, communicationConsent: true, whatsapp: true, qrToken: true, qrVersion: true },
+  });
+  if (!customer) return null;
+  const latest = await db.officialMessage.findFirst({
+    where: { gymId: ctx.gym.id, customerId, source: "QR_WELCOME" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true, template: true, status: true, attempts: true, nextAttemptAt: true },
+  });
+  return { customer, latest };
+}

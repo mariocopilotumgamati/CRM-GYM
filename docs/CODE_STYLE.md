@@ -20,7 +20,7 @@ Convenciones que el proyecto ya sigue (verificadas en `tsconfig.json`, `eslint.c
 ## Estructura y límites
 
 - Funciones pequeñas y componentes reutilizables; reutilizar antes de crear (`rg` en `src/components` y `src/services`).
-- Reglas de negocio en `services/` y `lib/` (puras y probables); la UI solo presenta. Componentes cliente (`"use client"`) nunca importan `lib/db.ts`.
+- Reglas de negocio en `services/` y `lib/` (puras y probables); la UI solo presenta. Componentes cliente (`"use client"`) nunca importan `lib/db.ts`. Desde el 23/12/2026 tampoco lo importan páginas, acciones ni componentes de servidor: leen con funciones de `services/` (`getXBoard`, `getXDetail`, `listX`). Lo vigila `tests/ui-data-boundary.test.ts`; solo quedan fuera las rutas de `api/` y `sitemap.ts`.
 - Módulos de servidor llevan `import "server-only"` cuando exponen sesión o base.
 - Entradas del servidor validadas con **Zod**; los formularios también validan en cliente.
 - No editar `src/generated/prisma/` (generado).

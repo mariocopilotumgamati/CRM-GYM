@@ -2,19 +2,15 @@ import { randomUUID } from "node:crypto";
 import { formatCivilDate } from "@/lib/format";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { PaymentForm } from "@/components/payment-form";
-import { openShiftOf } from "@/lib/cash-shift";
+import { getPaymentDraft } from "@/services/payments";
 export default async function NewPayment({ searchParams }: { searchParams: Promise<{ membership?: string }> }) {
   const ctx = await requireSession();
   const id = (await searchParams).membership;
   if (!id) notFound();
-  const m = await getDb().membership.findFirst({
-    where: { id, gymId: ctx.gym.id, status: "PENDING", customer: { isActive: true } },
-    include: { customer: true },
-  });
-  if (!m) notFound();
-  const shift = await openShiftOf(getDb(), ctx.gym.id, ctx.user.id);
+  const draft = await getPaymentDraft(ctx, id);
+  if (!draft) notFound();
+  const { membership: m, shiftOpen } = draft;
   return (
     <>
       <div className="page-heading">
@@ -34,7 +30,7 @@ export default async function NewPayment({ searchParams }: { searchParams: Promi
           membershipId={m.id}
           requestKey={randomUUID()}
           amount={m.appliedPrice.toFixed(2)}
-          shiftOpen={!!shift}
+          shiftOpen={shiftOpen}
         />
       </div>
     </>

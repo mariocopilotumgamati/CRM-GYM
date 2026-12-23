@@ -5,21 +5,13 @@ import { StatusPill } from "@/components/status-pill";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { RecordForm } from "@/components/record-form";
 import { PrintButton } from "@/components/print-button";
+import { getSaleDetail } from "@/services/inventory";
 export default async function SaleDetail({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireSession();
   const { id } = await params;
-  const sale = await getDb().sale.findFirst({
-    where: { id, gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
-    include: {
-      items: true,
-      promotion: { select: { name: true } },
-      payment: { select: { id: true, status: true, method: true, reference: true, rejectionReason: true } },
-      actor: { select: { name: true } },
-    },
-  });
+  const sale = await getSaleDetail(ctx, id);
   if (!sale) notFound();
   return (
     <>

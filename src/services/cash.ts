@@ -179,3 +179,50 @@ export async function addCashMovement(ctx: AuthContext, input: unknown) {
     return mov.id;
   });
 }
+
+/** Pantalla Caja: turno abierto del usuario con movimientos, devoluciones y totales, más los últimos 50 turnos (STAFF: los suyos). Una sola lectura consistente. */
+export function getCashBoard(ctx: AuthContext) {
+  return getDb().$transaction(
+    async (tx) => {
+      const shift = await tx.cashShift.findFirst({
+        where: { gymId: ctx.gym.id, actorId: ctx.user.id, closedAt: null },
+      });
+      const movements = shift
+        ? await tx.cashMovement.findMany({
+            where: { gymId: ctx.gym.id, cashShiftId: shift.id },
+            include: { actor: { select: { name: true } } },
+            orderBy: { createdAt: "desc" },
+          })
+        : [];
+      const refunds = shift
+        ? await tx.compensation.findMany({
+            where: { gymId: ctx.gym.id, cashShiftId: shift.id },
+            select: {
+              id: true,
+              amount: true,
+              reason: true,
+              paymentId: true,
+              salePayment: { select: { saleId: true } },
+            },
+            orderBy: { createdAt: "desc" },
+          })
+        : [];
+      return {
+        shift,
+        refunds,
+        totals: shift ? await cashTotals(tx, ctx.gym.id, shift.id) : null,
+        movements,
+        history: await tx.cashShift.findMany({
+          where: { gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
+          include: {
+            actor: { select: { name: true } },
+            closingCorrections: { include: { actor: { select: { name: true } } }, orderBy: { revision: "asc" } },
+          },
+          orderBy: { openedAt: "desc" },
+          take: 50,
+        }),
+      };
+    },
+    { isolationLevel: "RepeatableRead" },
+  );
+}

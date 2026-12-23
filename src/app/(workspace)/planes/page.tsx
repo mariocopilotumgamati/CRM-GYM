@@ -1,12 +1,12 @@
 import { requireRole } from "@/lib/auth/session";
 import { CalendarClock, Pencil, Plus } from "lucide-react";
-import { getDb } from "@/lib/db";
 import { RecordForm } from "@/components/record-form";
 import type { Field } from "@/components/record-form";
 import { Pill } from "@/components/status-pill";
 import { EditPanel } from "@/components/edit-panel";
 import { EmptyState } from "@/components/empty-state";
 import { formatMoney } from "@/lib/format";
+import { listPlans } from "@/services/customers";
 const fields = (p?: {
   name: string;
   durationDays: number;
@@ -34,7 +34,7 @@ const fields = (p?: {
 ];
 export default async function Plans() {
   const ctx = await requireRole(["ADMIN"]);
-  const plans = await getDb().membershipPlan.findMany({ where: { gymId: ctx.gym.id }, orderBy: { createdAt: "asc" } });
+  const plans = await listPlans(ctx);
   return (
     <>
       <div className="page-heading">

@@ -13,6 +13,7 @@ import { bestPromotionQuote, discountedUnitPrices } from "@/lib/promotion-rules"
 import { lockGym } from "@/lib/tenant-lock";
 import { assertAdmin } from "@/lib/auth/roles";
 import { cashShiftRequired, openShiftOf } from "@/lib/cash-shift";
+import { getAvailablePromotions } from "@/services/promotions";
 
 const money = z.string().regex(/^\d{1,8}(\.\d{1,2})?$/);
 const conflict = () =>
@@ -452,4 +453,85 @@ export async function decideSalePayment(ctx: AuthContext, input: unknown) {
     });
     return payment.saleId;
   });
+}
+
+/** Pantalla Vender: productos con existencias, promociones vigentes, turno abierto y últimas 50 ventas (STAFF: las suyas). */
+export async function getSalesBoard(ctx: AuthContext) {
+  const [products, availablePromotions, shift] = await Promise.all([
+    getDb().product.findMany({
+      where: { gymId: ctx.gym.id, isActive: true, stock: { gt: 0 } },
+      orderBy: { name: "asc" },
+      take: 500,
+      select: {
+        id: true,
+        sku: true,
+        name: true,
+        category: true,
+        minimumStock: true,
+        price: true,
+        stock: true,
+        reservedStock: true,
+        version: true,
+        image: { select: { updatedAt: true } },
+      },
+    }),
+    getAvailablePromotions(ctx, "product"),
+    openShiftOf(getDb(), ctx.gym.id, ctx.user.id),
+  ]);
+  const sales = await getDb().sale.findMany({
+    where: { gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    include: { payment: { select: { status: true, _count: { select: { compensations: true } } } } },
+  });
+  return { products, availablePromotions, shift, sales };
+}
+
+/** Detalle de una venta; STAFF solo abre las que registró. */
+export function getSaleDetail(ctx: AuthContext, id: string) {
+  return getDb().sale.findFirst({
+    where: { id, gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
+    include: {
+      items: true,
+      promotion: { select: { name: true } },
+      payment: { select: { id: true, status: true, method: true, reference: true, rejectionReason: true } },
+      actor: { select: { name: true } },
+    },
+  });
+}
+
+/** Pantalla Inventario (ADMIN): productos filtrados, últimos 50 movimientos y categorías. `f` es el filtro de existencias. */
+export async function getInventoryBoard(ctx: AuthContext, { q, f, cat }: { q: string; f: string; cat: string }) {
+  assertAdmin(ctx, "Solo administración revisa el inventario.");
+  // Productos, movimientos y categorías no dependen entre sí: se piden a la vez.
+  const foundQuery = getDb().product.findMany({
+    where: {
+      gymId: ctx.gym.id,
+      ...(cat ? { category: cat } : {}),
+      ...(f === "active" ? { isActive: true } : f === "inactive" ? { isActive: false } : {}),
+      OR: [
+        { name: { contains: q.slice(0, 120), mode: "insensitive" } },
+        { sku: { contains: q.slice(0, 120), mode: "insensitive" } },
+        { barcode: q.slice(0, 60) },
+      ],
+    },
+    orderBy: { name: "asc" },
+    take: f === "low" ? 500 : 100,
+    include: { image: { select: { updatedAt: true } } },
+  });
+  const movementsQuery = getDb().inventoryMovement.findMany({
+    where: { gymId: ctx.gym.id },
+    include: { product: { select: { name: true } }, actor: { select: { name: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
+  const categoriesQuery = getDb().product.findMany({
+    where: { gymId: ctx.gym.id },
+    distinct: ["category"],
+    select: { category: true },
+    orderBy: { category: "asc" },
+    take: 12,
+  });
+  const [found, movements, categoryRows] = await Promise.all([foundQuery, movementsQuery, categoriesQuery]);
+  return { found, movements, categoryRows };
 }

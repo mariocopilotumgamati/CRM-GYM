@@ -418,3 +418,24 @@ export async function dispatchOfficialMessages(slug: string, transport: typeof f
   }
   return { disabled: false, processed };
 }
+
+/** Pantalla de WhatsApp oficial: últimos 50 envíos y, si el gimnasio tiene configuración, socios con consentimiento. */
+export async function getOfficialMessagesBoard(ctx: AuthContext, configured: boolean) {
+  assertAdmin(ctx, "Solo administración revisa la mensajería oficial.");
+  const db = getDb();
+  const messages = await db.officialMessage.findMany({
+    where: { gymId: ctx.gym.id },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: { id: true, template: true, source: true, reminderDate: true, status: true, createdAt: true },
+  });
+  const customers = configured
+    ? await db.customer.findMany({
+        where: { gymId: ctx.gym.id, isActive: true, communicationConsent: true, whatsapp: { not: "" } },
+        select: { id: true, firstName: true, lastName: true, code: true },
+        orderBy: { lastName: "asc" },
+        take: 100,
+      })
+    : [];
+  return { messages, customers };
+}

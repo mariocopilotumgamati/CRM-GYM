@@ -177,3 +177,53 @@ export async function compensatePayment(ctx: AuthContext, input: unknown) {
     return entry.id;
   });
 }
+
+/** A qué cobro o venta pertenece una compensación, para volver a su detalle después de guardarla. */
+export function getCompensationTarget(ctx: AuthContext, compensationId: string) {
+  return getDb().compensation.findFirstOrThrow({
+    where: { id: compensationId, gymId: ctx.gym.id },
+    select: { paymentId: true, salePayment: { select: { saleId: true } } },
+  });
+}
+
+/**
+ * Cobro o venta confirmada y sus compensaciones previas, para el panel de devoluciones. STAFF solo ve lo que registró.
+ * Devuelve null si el origen no existe en este gimnasio o no está confirmado.
+ */
+export async function getCompensationContext(ctx: AuthContext, source: "MEMBERSHIP" | "SALE", sourceId: string) {
+  const payment =
+    source === "MEMBERSHIP"
+      ? await getDb().payment.findFirst({
+          where: {
+            id: sourceId,
+            gymId: ctx.gym.id,
+            ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}),
+          },
+          select: { amount: true, status: true, method: true },
+        })
+      : null;
+  const sale =
+    source === "SALE"
+      ? await getDb().salePayment.findFirst({
+          where: {
+            id: sourceId,
+            gymId: ctx.gym.id,
+            ...(ctx.user.role === "STAFF" ? { sale: { actorId: ctx.user.id } } : {}),
+          },
+          select: {
+            amount: true,
+            status: true,
+            method: true,
+            sale: { select: { items: { select: { id: true, name: true, price: true, quantity: true } } } },
+          },
+        })
+      : null;
+  const original = payment ?? sale;
+  if (!original || original.status !== "CONFIRMED") return null;
+  const entries = await getDb().compensation.findMany({
+    where: { gymId: ctx.gym.id, ...(payment ? { paymentId: sourceId } : { salePaymentId: sourceId }) },
+    include: { actor: { select: { name: true } }, items: { include: { saleItem: { select: { name: true } } } } },
+    orderBy: { revision: "asc" },
+  });
+  return { payment, sale, original, entries };
+}

@@ -16,7 +16,6 @@ import { getCommercialReport } from "@/services/reports";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { AppError } from "@/lib/errors";
 import { reportFilters, REPORT_PAGE_SIZE } from "@/lib/report-filters";
-import { getDb } from "@/lib/db";
 import { PrintButton } from "@/components/print-button";
 import { AutoFilterForm } from "@/components/auto-filter-form";
 import { delta } from "@/lib/trend";
@@ -26,6 +25,7 @@ import { FinancialSummary } from "@/components/financial-summary";
 import { MetricCard, MetricRow } from "@/components/metric-card";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
+import { listEmployeeNames } from "@/services/employees";
 
 function shiftDate(date: string, days: number) {
   const value = new Date(`${date}T00:00:00.000Z`);
@@ -74,11 +74,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     throw error;
   }
 
-  const employees = await getDb().user.findMany({
-    where: { gymId: ctx.gym.id },
-    select: { id: true, name: true },
-    orderBy: [{ name: "asc" }, { id: "asc" }],
-  });
+  const employees = await listEmployeeNames(ctx);
   const query = new URLSearchParams({
     from,
     to,

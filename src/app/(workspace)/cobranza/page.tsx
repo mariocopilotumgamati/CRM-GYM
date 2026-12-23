@@ -1,17 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { getCollections } from "@/services/collections";
 import { CollectionsList } from "@/components/collections-list";
+import { countPendingTransfers } from "@/services/payments";
 
 export default async function Collections() {
   const ctx = await requireSession();
-  const [rows, pending] = await Promise.all([
-    getCollections(ctx, randomUUID),
-    ctx.user.role === "ADMIN"
-      ? getDb().payment.count({ where: { gymId: ctx.gym.id, status: "PENDING" } })
-      : Promise.resolve(null),
-  ]);
+  const [rows, pending] = await Promise.all([getCollections(ctx, randomUUID), countPendingTransfers(ctx)]);
   return (
     <>
       <div className="page-heading">

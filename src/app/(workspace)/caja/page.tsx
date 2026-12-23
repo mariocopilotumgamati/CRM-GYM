@@ -3,56 +3,13 @@ import { CashClosingHistory } from "@/components/cash-closing-history";
 import { CircleDollarSign } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
-import { cashTotals, expectedCash } from "@/services/cash";
+import { expectedCash, getCashBoard } from "@/services/cash";
 import { RecordForm } from "@/components/record-form";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
 export default async function Cash() {
   const ctx = await requireSession();
-  const { shift, totals, movements, refunds, history } = await getDb().$transaction(
-    async (tx) => {
-      const shift = await tx.cashShift.findFirst({
-        where: { gymId: ctx.gym.id, actorId: ctx.user.id, closedAt: null },
-      });
-      const movements = shift
-        ? await tx.cashMovement.findMany({
-            where: { gymId: ctx.gym.id, cashShiftId: shift.id },
-            include: { actor: { select: { name: true } } },
-            orderBy: { createdAt: "desc" },
-          })
-        : [];
-      const refunds = shift
-        ? await tx.compensation.findMany({
-            where: { gymId: ctx.gym.id, cashShiftId: shift.id },
-            select: {
-              id: true,
-              amount: true,
-              reason: true,
-              paymentId: true,
-              salePayment: { select: { saleId: true } },
-            },
-            orderBy: { createdAt: "desc" },
-          })
-        : [];
-      return {
-        shift,
-        refunds,
-        totals: shift ? await cashTotals(tx, ctx.gym.id, shift.id) : null,
-        movements,
-        history: await tx.cashShift.findMany({
-          where: { gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
-          include: {
-            actor: { select: { name: true } },
-            closingCorrections: { include: { actor: { select: { name: true } } }, orderBy: { revision: "asc" } },
-          },
-          orderBy: { openedAt: "desc" },
-          take: 50,
-        }),
-      };
-    },
-    { isolationLevel: "RepeatableRead" },
-  );
+  const { shift, totals, movements, refunds, history } = await getCashBoard(ctx);
   const expected = shift && totals ? expectedCash(shift.opening, totals) : null;
   return (
     <>

@@ -126,3 +126,21 @@ export async function updateMessage(ctx: AuthContext, input: unknown) {
   });
   return d.id;
 }
+
+/** Últimos 100 mensajes asistidos; STAFF ve solo los que preparó. */
+export function listAssistedMessages(ctx: AuthContext) {
+  return getDb().assistedMessage.findMany({
+    where: { gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
+    include: { customer: { select: { firstName: true, lastName: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+}
+
+/** Un mensaje asistido del gimnasio; STAFF solo abre los que preparó. */
+export function getAssistedMessage(ctx: AuthContext, id: string) {
+  return getDb().assistedMessage.findFirst({
+    where: { id, gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
+    include: { customer: { select: { firstName: true, lastName: true } } },
+  });
+}

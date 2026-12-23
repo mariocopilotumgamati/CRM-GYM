@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, IdCard, MessageCircle } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { formatDateTime, formatPhone } from "@/lib/format";
 import { Pill, type PillTone } from "@/components/status-pill";
 import { buttonVariants } from "@/components/ui/button";
 import { RecordForm } from "@/components/record-form";
+import { getAssistedMessage } from "@/services/messages";
 
 const status: Record<string, { tone: PillTone; label: string }> = {
   PREPARED: { tone: "warn", label: "Pendiente de envío manual" },
@@ -17,10 +17,7 @@ const status: Record<string, { tone: PillTone; label: string }> = {
 export default async function Message({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireSession();
   const { id } = await params;
-  const m = await getDb().assistedMessage.findFirst({
-    where: { id, gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
-    include: { customer: { select: { firstName: true, lastName: true } } },
-  });
+  const m = await getAssistedMessage(ctx, id);
   if (!m) notFound();
   const name = `${m.customer.firstName} ${m.customer.lastName}`;
   const state = status[m.status] ?? status.CANCELLED;

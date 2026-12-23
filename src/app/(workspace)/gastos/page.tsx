@@ -2,10 +2,9 @@ import { formatDate, plural, formatMoney } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { Banknote, Calendar, Landmark, Layers, Receipt, Tag, TrendingDown, User } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { publicError } from "@/lib/errors";
-import { getExpenses } from "@/services/expenses";
+import { getExpenses, listExpenseCategories } from "@/services/expenses";
 import { RecordForm } from "@/components/record-form";
 import { ExpenseDrawer } from "@/components/expense-drawer";
 import { ExportButton } from "@/components/export-button";
@@ -42,13 +41,7 @@ export default async function Expenses({
       </>
     );
   }
-  const known = await getDb().expense.findMany({
-    where: { gymId: ctx.gym.id },
-    distinct: ["category"],
-    select: { category: true },
-    orderBy: { category: "asc" },
-    take: 30,
-  });
+  const known = await listExpenseCategories(ctx);
   const categories = [...new Set([...SUGGESTED, ...known.map((k) => k.category)])].slice(0, 20);
 
   const f = data.filters;

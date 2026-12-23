@@ -207,3 +207,30 @@ export async function getAvailablePromotions(ctx: AuthContext, target: "product"
   });
   return promotions.map((promotion) => ({ ...promotion, value: promotion.value.toFixed(2) }));
 }
+
+/** Pantalla Promociones (ADMIN): promociones con sus artículos y los productos y planes que pueden incluir. */
+export async function getPromotionsBoard(ctx: AuthContext) {
+  assertAdmin(ctx, "Solo administración gestiona promociones.");
+  const db = getDb();
+  const [promotions, products, plans] = await Promise.all([
+    db.promotion.findMany({
+      where: { gymId: ctx.gym.id },
+      include: {
+        items: { include: { product: { select: { name: true, sku: true } }, plan: { select: { name: true } } } },
+      },
+      orderBy: [{ startsAt: "desc" }, { name: "asc" }],
+    }),
+    db.product.findMany({
+      where: { gymId: ctx.gym.id },
+      select: { id: true, name: true, sku: true, isActive: true },
+      orderBy: { name: "asc" },
+      take: 500,
+    }),
+    db.membershipPlan.findMany({
+      where: { gymId: ctx.gym.id },
+      select: { id: true, name: true, durationDays: true, isActive: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+  return { promotions, products, plans };
+}

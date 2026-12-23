@@ -1,18 +1,11 @@
 import Link from "next/link";
 import { Check, ChevronDown, Circle, Rocket } from "lucide-react";
-import { getDb } from "@/lib/db";
 import { Pill } from "@/components/status-pill";
+import { getSetupProgress } from "@/services/dashboard";
 
 /** Guía de primer uso: solo lectura; cada paso se marca solo según lo ya configurado. Se oculta al completarla. */
 export async function SetupGuide({ gymId }: { gymId: string }) {
-  const db = getDb();
-  const [gym, logo, plans, staff, customers] = await Promise.all([
-    db.gym.findUniqueOrThrow({ where: { id: gymId }, select: { whatsapp: true } }),
-    db.gymLogo.count({ where: { gymId } }),
-    db.membershipPlan.count({ where: { gymId, isActive: true } }),
-    db.user.count({ where: { gymId, role: "STAFF", isActive: true } }),
-    db.customer.count({ where: { gymId } }),
-  ]);
+  const { gym, logo, plans, staff, customers } = await getSetupProgress(gymId);
   const steps = [
     {
       done: logo > 0,

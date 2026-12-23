@@ -4,20 +4,15 @@ import { IdCard } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { StatusPill } from "@/components/status-pill";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { RecordForm } from "@/components/record-form";
 import { effectiveStatus, membershipLabels } from "@/lib/membership-rules";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/data-table";
+import { listRecentMemberships } from "@/services/customers";
 export default async function Memberships({ searchParams }: { searchParams: Promise<{ estado?: string }> }) {
   const ctx = await requireSession();
   const { estado = "" } = await searchParams;
-  const all = await getDb().membership.findMany({
-    where: { gymId: ctx.gym.id },
-    include: { customer: true, promotion: { select: { name: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
+  const all = await listRecentMemberships(ctx);
   const withStatus = all.map((m) => ({ m, status: effectiveStatus(m.status, m.endDate) }));
   const tabs: [string, string][] = [
     ["", "Todas"],

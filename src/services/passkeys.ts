@@ -212,3 +212,12 @@ export async function revokePasskey(ctx: AuthContext, id: string) {
     });
   });
 }
+
+/** Llaves de rostro o huella del usuario actual, las más recientes primero. */
+export function listOwnPasskeys(ctx: AuthContext) {
+  return getDb().passkey.findMany({
+    where: { gymId: ctx.gym.id, userId: ctx.user.id },
+    select: { id: true, name: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+}

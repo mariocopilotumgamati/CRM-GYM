@@ -224,3 +224,20 @@ export async function registerAccess(ctx: AuthContext, input: unknown): Promise<
     };
   });
 }
+
+/** Ingresos de hoy y últimas 20 visitas para la pantalla Entrada; STAFF ve solo las que registró. */
+export async function getAccessOverview(ctx: AuthContext) {
+  const db = getDb();
+  const own = ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {};
+  const dayStart = new Date(`${todayGuatemala()}T00:00:00-06:00`);
+  const [todayCount, visits] = await Promise.all([
+    db.attendance.count({ where: { gymId: ctx.gym.id, createdAt: { gte: dayStart }, ...own } }),
+    db.attendance.findMany({
+      where: { gymId: ctx.gym.id, ...own },
+      include: { customer: { select: { firstName: true, lastName: true } }, actor: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
+  ]);
+  return { todayCount, visits };
+}

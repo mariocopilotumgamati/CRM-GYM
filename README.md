@@ -6,7 +6,7 @@ Clientes y planes pueden crearse y editarse. Las membresías se activan al confi
 
 ## Requisitos
 
-- Windows y Node.js 24 LTS o una versión posterior compatible. La máquina inspeccionada dispone de Node.js 26.13.1.
+- Windows y Node.js 26 (fijado en `package.json` como `26.x`, la misma versión que usa Vercel).
 - PostgreSQL local activo en `localhost:5432`; en esta máquina se detectó PostgreSQL 19.
 - Usuario PostgreSQL `umg` con contraseña propia y permisos sobre `mastergym`.
 - Terminal abierta en la carpeta `CRM`. Se usa `npm.cmd` para evitar restricciones de ejecución de `npm.ps1` en PowerShell.

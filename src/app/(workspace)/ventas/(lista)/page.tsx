@@ -5,41 +5,13 @@ import { EmptyState } from "@/components/empty-state";
 import { StatusPill } from "@/components/status-pill";
 import { randomUUID } from "node:crypto";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { productImageUrl } from "@/lib/product-image";
 import { SaleForm } from "@/components/sale-form";
-import { getAvailablePromotions } from "@/services/promotions";
 import { DataTable } from "@/components/data-table";
-import { openShiftOf } from "@/lib/cash-shift";
+import { getSalesBoard } from "@/services/inventory";
 export default async function Sales() {
   const ctx = await requireSession();
-  const [products, availablePromotions, shift] = await Promise.all([
-    getDb().product.findMany({
-      where: { gymId: ctx.gym.id, isActive: true, stock: { gt: 0 } },
-      orderBy: { name: "asc" },
-      take: 500,
-      select: {
-        id: true,
-        sku: true,
-        name: true,
-        category: true,
-        minimumStock: true,
-        price: true,
-        stock: true,
-        reservedStock: true,
-        version: true,
-        image: { select: { updatedAt: true } },
-      },
-    }),
-    getAvailablePromotions(ctx, "product"),
-    openShiftOf(getDb(), ctx.gym.id, ctx.user.id),
-  ]);
-  const sales = await getDb().sale.findMany({
-    where: { gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-    include: { payment: { select: { status: true, _count: { select: { compensations: true } } } } },
-  });
+  const { products, availablePromotions, shift, sales } = await getSalesBoard(ctx);
   return (
     <>
       <div className="page-heading">

@@ -198,3 +198,16 @@ export async function getHomeSnapshot(context: AuthContext) {
     lowStockTotal: lowStock[0]?.total ?? 0,
   };
 }
+
+/** Avance de la guía inicial del gimnasio (logo, WhatsApp, planes, recepción y socios). El gymId sale de la sesión. */
+export async function getSetupProgress(gymId: string) {
+  const db = getDb();
+  const [gym, logo, plans, staff, customers] = await Promise.all([
+    db.gym.findUniqueOrThrow({ where: { id: gymId }, select: { whatsapp: true } }),
+    db.gymLogo.count({ where: { gymId } }),
+    db.membershipPlan.count({ where: { gymId, isActive: true } }),
+    db.user.count({ where: { gymId, role: "STAFF", isActive: true } }),
+    db.customer.count({ where: { gymId } }),
+  ]);
+  return { gym, logo, plans, staff, customers };
+}

@@ -9,7 +9,6 @@ import { StatusPill } from "@/components/status-pill";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { RecordForm } from "@/components/record-form";
 import { QrCard } from "@/components/qr-card";
 import { QrWhatsappStatus } from "@/components/qr-whatsapp-status";
@@ -21,19 +20,15 @@ import { RichText } from "@/components/rich-text";
 import Link from "next/link";
 import { customerFields } from "@/components/customer-fields";
 import { effectiveStatus, membershipLabels, todayGuatemala } from "@/lib/membership-rules";
-import { getAvailablePromotions } from "@/services/promotions";
 import { MembershipRequestForm } from "@/components/membership-request-form";
 import { QrWhatsappShare } from "@/components/qr-whatsapp-share";
-import { qrShareState } from "@/services/qr-share";
 import { Timeline } from "@/components/timeline";
-import { customerTimeline } from "@/services/customer-timeline";
 import { DataTable } from "@/components/data-table";
+import { getCustomerProfile } from "@/services/customers";
 export default async function CustomerProfile({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireSession();
   const { id } = await params;
-  const db = getDb();
-  // Todas las lecturas dependen solo del socio y del gimnasio: se piden a la vez (antes eran 9 consultas en fila).
-  const [
+  const {
     customer,
     plans,
     planPromotions,
@@ -45,53 +40,7 @@ export default async function CustomerProfile({ params }: { params: Promise<{ id
     visits,
     payments,
     recentVisits,
-  ] = await Promise.all([
-    db.customer.findFirst({
-      where: { id, gymId: ctx.gym.id },
-      include: { memberships: { orderBy: { startDate: "desc" }, include: { promotion: { select: { name: true } } } } },
-    }),
-    db.membershipPlan.findMany({ where: { gymId: ctx.gym.id, isActive: true }, orderBy: { name: "asc" } }),
-    getAvailablePromotions(ctx, "plan"),
-    db.customerPhoto.findFirst({
-      where: { customerId: id, gymId: ctx.gym.id },
-      select: { id: true, updatedAt: true },
-    }),
-    db.memberPortalAccount.findUnique({
-      where: { customerId_gymId: { customerId: id, gymId: ctx.gym.id } },
-      select: { isActive: true, mustChangePassword: true },
-    }),
-    db.membershipStateEvent.findMany({
-      where: { gymId: ctx.gym.id, membership: { customerId: id } },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-      select: { id: true, operation: true, reason: true, createdAt: true, actor: { select: { name: true } } },
-    }),
-    qrShareState(ctx, id),
-    customerTimeline(ctx, id),
-    db.attendance.findMany({
-      where: { gymId: ctx.gym.id, customerId: id },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-      include: { actor: { select: { name: true } } },
-    }),
-    db.payment.findMany({
-      where: {
-        gymId: ctx.gym.id,
-        membership: { customerId: id },
-        ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}),
-      },
-      select: { id: true, amount: true, status: true, createdAt: true },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-    }),
-    db.attendance.count({
-      where: {
-        gymId: ctx.gym.id,
-        customerId: id,
-        createdAt: { gte: new Date(Date.parse(todayGuatemala()) - 30 * 86400000) },
-      },
-    }),
-  ]);
+  } = await getCustomerProfile(ctx, id);
   if (!customer) notFound();
   const serializedPlans = plans.map((plan) => ({
     id: plan.id,

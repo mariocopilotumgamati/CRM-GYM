@@ -2,20 +2,11 @@ import Link from "next/link";
 import { ExportButton } from "@/components/export-button";
 import { FileSpreadsheet } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { todayGuatemala } from "@/lib/membership-rules";
-import { loadEnrollmentOptions } from "@/services/enrollment-options";
 import { CustomerDirectory, type DirectoryRow } from "@/components/customer-directory";
 import { CustomerDrawer } from "@/components/customer-drawer";
-import type { Prisma } from "@/generated/prisma/client";
-import {
-  DIRECTORY_FILTERS,
-  DIRECTORY_PAGE_SIZE,
-  filterWhere,
-  parseDirectoryParams,
-  searchWhere,
-  type DirectoryFilter,
-} from "@/services/customer-directory";
+import { DIRECTORY_PAGE_SIZE, parseDirectoryParams } from "@/services/customer-directory";
+import { getCustomerDirectoryPage } from "@/services/customers";
 
 export default async function CustomersPage({
   searchParams,
@@ -26,36 +17,7 @@ export default async function CustomersPage({
   const params = await searchParams;
   const { q, archived, filter, view, page } = parseDirectoryParams(params);
   const today = todayGuatemala();
-  const db = getDb();
-  // Filtros, búsqueda y conteos se resuelven en la base: los números reflejan todo el directorio, no solo una página.
-  const base: Prisma.CustomerWhereInput = { gymId: ctx.gym.id, isActive: !archived, ...searchWhere(q) };
-  const [options, counts, customers] = await Promise.all([
-    loadEnrollmentOptions(ctx),
-    Promise.all(
-      DIRECTORY_FILTERS.map((key) => db.customer.count({ where: { AND: [base, filterWhere(key, today)] } })),
-    ).then(
-      (values) =>
-        Object.fromEntries(DIRECTORY_FILTERS.map((key, index) => [key, values[index]!])) as Record<
-          DirectoryFilter,
-          number
-        >,
-    ),
-    db.customer.findMany({
-      where: { AND: [base, filterWhere(filter, today)] },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: (page - 1) * DIRECTORY_PAGE_SIZE,
-      take: DIRECTORY_PAGE_SIZE,
-      include: {
-        memberships: {
-          where: { status: { not: "CANCELLED" } },
-          orderBy: { endDate: "desc" },
-          take: 5,
-          select: { id: true, status: true, planName: true, startDate: true, endDate: true, appliedPrice: true },
-        },
-        attendance: { orderBy: { createdAt: "desc" }, take: 3, select: { createdAt: true } },
-      },
-    }),
-  ]);
+  const { options, counts, customers } = await getCustomerDirectoryPage(ctx, { q, archived, filter, page, today });
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const daysBetween = (end: string) =>
     Math.round((new Date(`${end}T00:00:00Z`).getTime() - new Date(`${today}T00:00:00Z`).getTime()) / 86400000);

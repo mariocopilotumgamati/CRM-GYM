@@ -1,22 +1,13 @@
 import { formatDateTime } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import type { AuthContext } from "@/lib/auth/types";
-import { getDb } from "@/lib/db";
-import { qrBlocking, qrMessageLabels, qrWelcomeConfig } from "@/services/whatsapp-qr";
+import { getQrWhatsappState, qrBlocking, qrMessageLabels, qrWelcomeConfig } from "@/services/whatsapp-qr";
 import { RecordForm } from "./record-form";
 
 export async function QrWhatsappStatus({ ctx, customerId }: { ctx: AuthContext; customerId: string }) {
-  const db = getDb();
-  const customer = await db.customer.findFirst({
-    where: { id: customerId, gymId: ctx.gym.id },
-    select: { isActive: true, communicationConsent: true, whatsapp: true, qrToken: true, qrVersion: true },
-  });
-  if (!customer) return null;
-  const latest = await db.officialMessage.findFirst({
-    where: { gymId: ctx.gym.id, customerId, source: "QR_WELCOME" },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, template: true, status: true, attempts: true, nextAttemptAt: true },
-  });
+  const data = await getQrWhatsappState(ctx, customerId);
+  if (!data) return null;
+  const { customer, latest } = data;
   let configured = false;
   try {
     qrWelcomeConfig(ctx.gym.slug);

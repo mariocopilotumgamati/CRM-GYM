@@ -1,11 +1,11 @@
 import { requireRole } from "@/lib/auth/session";
 import { Pencil, Search, UserPlus, UsersRound } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
-import { getDb } from "@/lib/db";
 import { RecordForm, type Field } from "@/components/record-form";
 import { Pill } from "@/components/status-pill";
 import { EditPanel } from "@/components/edit-panel";
 import { AutoFilterForm } from "@/components/auto-filter-form";
+import { listEmployees } from "@/services/employees";
 const roles = [
   { value: "STAFF", label: "Recepción (STAFF)" },
   { value: "ADMIN", label: "Administrador (ADMIN)" },
@@ -25,18 +25,7 @@ const password: Field = {
 export default async function Employees({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const ctx = await requireRole(["ADMIN"]);
   const { q = "" } = await searchParams;
-  const users = await getDb().user.findMany({
-    where: {
-      gymId: ctx.gym.id,
-      OR: [
-        { name: { contains: q.slice(0, 120), mode: "insensitive" } },
-        { email: { contains: q.slice(0, 120), mode: "insensitive" } },
-      ],
-    },
-    select: { id: true, name: true, email: true, role: true, isActive: true, updatedAt: true },
-    orderBy: { name: "asc" },
-    take: 100,
-  });
+  const users = await listEmployees(ctx, q);
   return (
     <>
       <div className="page-heading">

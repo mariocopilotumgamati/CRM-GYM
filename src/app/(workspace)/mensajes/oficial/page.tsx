@@ -4,8 +4,7 @@ import { Settings2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
-import { whatsappConfig } from "@/services/official-messages";
+import { getOfficialMessagesBoard, whatsappConfig } from "@/services/official-messages";
 import { Pill } from "@/components/status-pill";
 import { formatCivilDate, formatDateTime } from "@/lib/format";
 import { RecordForm } from "@/components/record-form";
@@ -28,21 +27,7 @@ export default async function OfficialMessages() {
   } catch {
     // Sin configuración de WhatsApp Business para este gimnasio: la página muestra el estado «no configurado».
   }
-  const db = getDb();
-  const messages = await db.officialMessage.findMany({
-    where: { gymId: ctx.gym.id },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-    select: { id: true, template: true, source: true, reminderDate: true, status: true, createdAt: true },
-  });
-  const customers = config
-    ? await db.customer.findMany({
-        where: { gymId: ctx.gym.id, isActive: true, communicationConsent: true, whatsapp: { not: "" } },
-        select: { id: true, firstName: true, lastName: true, code: true },
-        orderBy: { lastName: "asc" },
-        take: 100,
-      })
-    : [];
+  const { messages, customers } = await getOfficialMessagesBoard(ctx, !!config);
   return (
     <>
       <div className="page-heading">

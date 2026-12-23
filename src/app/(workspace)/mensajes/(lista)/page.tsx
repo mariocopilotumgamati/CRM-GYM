@@ -4,15 +4,10 @@ import { EmptyState } from "@/components/empty-state";
 import { Pill } from "@/components/status-pill";
 import { formatDateTime, formatPhone } from "@/lib/format";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
+import { listAssistedMessages } from "@/services/messages";
 export default async function Messages() {
   const ctx = await requireSession();
-  const rows = await getDb().assistedMessage.findMany({
-    where: { gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {}) },
-    include: { customer: { select: { firstName: true, lastName: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
+  const rows = await listAssistedMessages(ctx);
   return (
     <>
       <div className="page-heading">

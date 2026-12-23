@@ -94,3 +94,15 @@ export async function saveGymBrand(ctx: AuthContext, input: unknown, file?: Logo
     });
   });
 }
+
+/** Ajustes (ADMIN): cuentas activas y contactos y licencia del gimnasio. */
+export async function getGymSettingsSummary(session: AuthContext) {
+  assertAdmin(session, "Solo administración abre los ajustes.");
+  const userCount = await getDb().user.count({ where: { gymId: session.gym.id, isActive: true } });
+
+  const contacts = await getDb().gym.findUniqueOrThrow({
+    where: { id: session.gym.id },
+    select: { whatsapp: true, adminWhatsapp: true, contactVersion: true, licenseUntil: true },
+  });
+  return { userCount, contacts };
+}

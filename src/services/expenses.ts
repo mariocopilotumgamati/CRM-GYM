@@ -143,3 +143,14 @@ export async function getExpenses(ctx: AuthContext, from: string, to: string, in
     { isolationLevel: "RepeatableRead" },
   );
 }
+
+/** Categorías de gasto ya usadas en el gimnasio (hasta 30), para sugerirlas en el formulario. */
+export function listExpenseCategories(ctx: AuthContext) {
+  return getDb().expense.findMany({
+    where: { gymId: ctx.gym.id },
+    distinct: ["category"],
+    select: { category: true },
+    orderBy: { category: "asc" },
+    take: 30,
+  });
+}

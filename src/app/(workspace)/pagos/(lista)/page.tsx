@@ -4,10 +4,10 @@ import { CreditCard, Eye, Search, Wallet } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { StatusPill } from "@/components/status-pill";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { DataTable } from "@/components/data-table";
 import { AutoFilterForm } from "@/components/auto-filter-form";
 import { formatMoney } from "@/lib/format";
+import { getPaymentsBoard } from "@/services/payments";
 const statuses = [
   ["", "Todos"],
   ["PENDING", "Pendientes"],
@@ -25,57 +25,13 @@ export default async function Payments({
   searchParams: Promise<{ q?: string; status?: string; method?: string }>;
 }) {
   const ctx = await requireSession();
-  const db = getDb();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 100);
   const status = statuses.find((s) => s[0] === sp.status)?.[0] ?? "";
   const method = methods.find((m) => m[0] === sp.method)?.[0] ?? "";
   const href = (o: Record<string, string>) =>
     `/pagos?${new URLSearchParams(Object.entries({ q, status, method, ...o }).filter(([, v]) => v))}`;
-  // Las tres lecturas son independientes: se lanzan juntas.
-  const rowsQuery = db.payment.findMany({
-    where: {
-      gymId: ctx.gym.id,
-      ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}),
-      ...(status ? { status } : {}),
-      ...(method ? { method } : {}),
-      ...(q
-        ? {
-            membership: {
-              customer: {
-                OR: [
-                  { firstName: { contains: q, mode: "insensitive" } },
-                  { lastName: { contains: q, mode: "insensitive" } },
-                  { code: { contains: q, mode: "insensitive" } },
-                ],
-              },
-            },
-          }
-        : {}),
-    },
-    include: {
-      _count: { select: { compensations: true } },
-      membership: { include: { customer: { select: { firstName: true, lastName: true } } } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
-  const pendingQuery =
-    ctx.user.role === "ADMIN"
-      ? db.payment.count({ where: { gymId: ctx.gym.id, status: "PENDING" } })
-      : Promise.resolve(null);
-  const dueQuery = db.membership.findMany({
-    where: {
-      gymId: ctx.gym.id,
-      status: "PENDING",
-      customer: { isActive: true },
-      payments: { none: { status: { in: ["PENDING", "CONFIRMED"] } } },
-    },
-    include: { customer: { select: { firstName: true, lastName: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
-  const [rows, pending, due] = await Promise.all([rowsQuery, pendingQuery, dueQuery]);
+  const { rows, pending, due } = await getPaymentsBoard(ctx, { q, status, method });
   return (
     <>
       <div className="page-heading">

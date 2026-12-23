@@ -2,9 +2,7 @@ import Link from "next/link";
 import { formatCivilDate } from "@/lib/format";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
-import { todayGuatemala } from "@/lib/membership-rules";
-import { loadEnrollmentOptions } from "@/services/enrollment-options";
+import { getNewMembershipContext } from "@/services/enrollment-options";
 import { QuickCustomerForm } from "@/components/quick-customer-form";
 
 export default async function NewCustomer({
@@ -14,35 +12,7 @@ export default async function NewCustomer({
 }) {
   const ctx = await requireSession();
   const params = await searchParams;
-  const db = getDb();
-  const today = todayGuatemala();
-  const [options, customer] = await Promise.all([
-    loadEnrollmentOptions(ctx),
-    params.customer
-      ? db.customer.findFirst({
-          where: { id: params.customer, gymId: ctx.gym.id, isActive: true },
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            memberships: {
-              where: {
-                status: { in: ["PENDING", "ACTIVE", "FROZEN"] },
-                endDate: { gte: new Date(`${today}T00:00:00Z`) },
-              },
-              orderBy: { endDate: "desc" },
-              select: {
-                id: true,
-                status: true,
-                planName: true,
-                endDate: true,
-                payments: { where: { status: { in: ["PENDING", "CONFIRMED"] } }, select: { id: true } },
-              },
-            },
-          },
-        })
-      : null,
-  ]);
+  const { options, customer, today } = await getNewMembershipContext(ctx, params.customer);
   if (params.customer && !customer) notFound();
   const name = customer ? `${customer.firstName} ${customer.lastName}` : "";
   const last = customer?.memberships[0];

@@ -5,23 +5,15 @@ import { StatusPill } from "@/components/status-pill";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { PaymentDecision } from "@/components/payment-form";
 import { PrintButton } from "@/components/print-button";
 import { QrWhatsappShare } from "@/components/qr-whatsapp-share";
 import { qrShareState } from "@/services/qr-share";
+import { getPaymentDetail } from "@/services/payments";
 export default async function PaymentDetail({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireSession();
   const { id } = await params;
-  const p = await getDb().payment.findFirst({
-    where: { id, gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}) },
-    include: {
-      membership: { include: { customer: true } },
-      recordedBy: { select: { name: true } },
-      decidedBy: { select: { name: true } },
-      evidence: { select: { id: true } },
-    },
-  });
+  const p = await getPaymentDetail(ctx, id);
   if (!p) notFound();
   const share = p.status === "CONFIRMED" ? await qrShareState(ctx, p.membership.customerId) : null;
   return (

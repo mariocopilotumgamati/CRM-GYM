@@ -3,10 +3,22 @@ import { randomBytes } from "node:crypto";
 import { getDb } from "@/lib/db";
 import type { AuthContext } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
-import { customerSchema, planSchema, civilDate, membershipEnd } from "@/lib/membership-rules";
+import { customerSchema, planSchema, civilDate, membershipEnd, todayGuatemala } from "@/lib/membership-rules";
 import { z } from "zod";
 import { bestPromotionQuote } from "@/lib/promotion-rules";
 import { lockGym } from "@/lib/tenant-lock";
+import {
+  DIRECTORY_FILTERS,
+  DIRECTORY_PAGE_SIZE,
+  filterWhere,
+  searchWhere,
+  type DirectoryFilter,
+} from "@/services/customer-directory";
+import { loadEnrollmentOptions } from "@/services/enrollment-options";
+import type { Prisma } from "@/generated/prisma/client";
+import { getAvailablePromotions } from "@/services/promotions";
+import { qrShareState } from "@/services/qr-share";
+import { customerTimeline } from "@/services/customer-timeline";
 
 const denied = () => new AppError("FORBIDDEN", "No tienes permiso para esta operación.", 403);
 const conflict = () => new AppError("CONFLICT", "El registro cambió o no está disponible. Recarga la página.", 409);
@@ -272,4 +284,183 @@ export async function cancelMembership(ctx: AuthContext, id: string) {
       },
     });
   });
+}
+
+/** Datos para imprimir la credencial: solo socios activos con QR vigente. */
+export function getPrintableCredential(ctx: AuthContext, customerId: string) {
+  return getDb().customer.findFirst({
+    where: { id: customerId, gymId: ctx.gym.id, isActive: true, qrToken: { not: null } },
+    select: { code: true, firstName: true, lastName: true, qrVersion: true },
+  });
+}
+
+/** Pantalla Rutinas: socios activos que coinciden con la búsqueda y las 30 rutinas más recientes. */
+export async function getRoutinesBoard(context: AuthContext, query: string) {
+  const [customers, routines] = await Promise.all([
+    getDb().customer.findMany({
+      where: {
+        gymId: context.gym.id,
+        isActive: true,
+        ...(query
+          ? {
+              OR: ["code", "firstName", "lastName"].map((field) => ({
+                [field]: { contains: query, mode: "insensitive" as const },
+              })),
+            }
+          : {}),
+      },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      take: 100,
+      select: { id: true, code: true, firstName: true, lastName: true },
+    }),
+    getDb().trainingRoutine.findMany({
+      where: { gymId: context.gym.id },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      include: { customer: { select: { code: true, firstName: true, lastName: true } }, exercises: true },
+    }),
+  ]);
+  return { customers, routines };
+}
+
+/** Todos los planes del gimnasio (activos e inactivos), en el orden en que se crearon. */
+export function listPlans(ctx: AuthContext) {
+  return getDb().membershipPlan.findMany({ where: { gymId: ctx.gym.id }, orderBy: { createdAt: "asc" } });
+}
+
+/** Últimas 100 membresías del gimnasio con su socio y promoción. */
+export function listRecentMemberships(ctx: AuthContext) {
+  return getDb().membership.findMany({
+    where: { gymId: ctx.gym.id },
+    include: { customer: true, promotion: { select: { name: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+}
+
+/**
+ * Directorio de clientes: filtros, búsqueda y conteos se resuelven en la base, así los números reflejan todo el
+ * directorio y no solo la página visible.
+ */
+export async function getCustomerDirectoryPage(
+  ctx: AuthContext,
+  {
+    q,
+    archived,
+    filter,
+    page,
+    today,
+  }: { q: string; archived: boolean; filter: DirectoryFilter; page: number; today: string },
+) {
+  const db = getDb();
+  const base: Prisma.CustomerWhereInput = { gymId: ctx.gym.id, isActive: !archived, ...searchWhere(q) };
+  const [options, counts, customers] = await Promise.all([
+    loadEnrollmentOptions(ctx),
+    Promise.all(
+      DIRECTORY_FILTERS.map((key) => db.customer.count({ where: { AND: [base, filterWhere(key, today)] } })),
+    ).then(
+      (values) =>
+        Object.fromEntries(DIRECTORY_FILTERS.map((key, index) => [key, values[index]!])) as Record<
+          DirectoryFilter,
+          number
+        >,
+    ),
+    db.customer.findMany({
+      where: { AND: [base, filterWhere(filter, today)] },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * DIRECTORY_PAGE_SIZE,
+      take: DIRECTORY_PAGE_SIZE,
+      include: {
+        memberships: {
+          where: { status: { not: "CANCELLED" } },
+          orderBy: { endDate: "desc" },
+          take: 5,
+          select: { id: true, status: true, planName: true, startDate: true, endDate: true, appliedPrice: true },
+        },
+        attendance: { orderBy: { createdAt: "desc" }, take: 3, select: { createdAt: true } },
+      },
+    }),
+  ]);
+  return { options, counts, customers };
+}
+
+/**
+ * Ficha del cliente: todas las lecturas dependen solo del socio y del gimnasio, así que se piden a la vez.
+ * STAFF solo ve los cobros que registró. `customer` es null si el socio no es de este gimnasio.
+ */
+export async function getCustomerProfile(ctx: AuthContext, id: string) {
+  const db = getDb();
+  const [
+    customer,
+    plans,
+    planPromotions,
+    photo,
+    portalAccount,
+    stateEvents,
+    share,
+    activity,
+    visits,
+    payments,
+    recentVisits,
+  ] = await Promise.all([
+    db.customer.findFirst({
+      where: { id, gymId: ctx.gym.id },
+      include: { memberships: { orderBy: { startDate: "desc" }, include: { promotion: { select: { name: true } } } } },
+    }),
+    db.membershipPlan.findMany({ where: { gymId: ctx.gym.id, isActive: true }, orderBy: { name: "asc" } }),
+    getAvailablePromotions(ctx, "plan"),
+    db.customerPhoto.findFirst({
+      where: { customerId: id, gymId: ctx.gym.id },
+      select: { id: true, updatedAt: true },
+    }),
+    db.memberPortalAccount.findUnique({
+      where: { customerId_gymId: { customerId: id, gymId: ctx.gym.id } },
+      select: { isActive: true, mustChangePassword: true },
+    }),
+    db.membershipStateEvent.findMany({
+      where: { gymId: ctx.gym.id, membership: { customerId: id } },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      select: { id: true, operation: true, reason: true, createdAt: true, actor: { select: { name: true } } },
+    }),
+    qrShareState(ctx, id),
+    customerTimeline(ctx, id),
+    db.attendance.findMany({
+      where: { gymId: ctx.gym.id, customerId: id },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      include: { actor: { select: { name: true } } },
+    }),
+    db.payment.findMany({
+      where: {
+        gymId: ctx.gym.id,
+        membership: { customerId: id },
+        ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}),
+      },
+      select: { id: true, amount: true, status: true, createdAt: true },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+    }),
+    db.attendance.count({
+      where: {
+        gymId: ctx.gym.id,
+        customerId: id,
+        createdAt: { gte: new Date(Date.parse(todayGuatemala()) - 30 * 86400000) },
+      },
+    }),
+  ]);
+
+  return {
+    customer,
+    plans,
+    planPromotions,
+    photo,
+    portalAccount,
+    stateEvents,
+    share,
+    activity,
+    visits,
+    payments,
+    recentVisits,
+  };
 }

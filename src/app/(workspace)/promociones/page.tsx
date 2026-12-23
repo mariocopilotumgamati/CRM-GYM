@@ -2,8 +2,8 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 import { requireLegacyModules } from "@/lib/features";
 import { randomUUID } from "node:crypto";
 import { requireRole } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { PromotionForm } from "@/components/promotion-form";
+import { getPromotionsBoard } from "@/services/promotions";
 
 function localDateTime(value: Date) {
   return new Date(value.getTime() - 6 * 60 * 60 * 1000).toISOString().slice(0, 16);
@@ -12,27 +12,7 @@ function localDateTime(value: Date) {
 export default async function Promotions() {
   requireLegacyModules();
   const ctx = await requireRole(["ADMIN"]);
-  const db = getDb();
-  const [promotions, products, plans] = await Promise.all([
-    db.promotion.findMany({
-      where: { gymId: ctx.gym.id },
-      include: {
-        items: { include: { product: { select: { name: true, sku: true } }, plan: { select: { name: true } } } },
-      },
-      orderBy: [{ startsAt: "desc" }, { name: "asc" }],
-    }),
-    db.product.findMany({
-      where: { gymId: ctx.gym.id },
-      select: { id: true, name: true, sku: true, isActive: true },
-      orderBy: { name: "asc" },
-      take: 500,
-    }),
-    db.membershipPlan.findMany({
-      where: { gymId: ctx.gym.id },
-      select: { id: true, name: true, durationDays: true, isActive: true },
-      orderBy: { name: "asc" },
-    }),
-  ]);
+  const { promotions, products, plans } = await getPromotionsBoard(ctx);
   const productTargets = products.map((product) => ({
     id: product.id,
     label: `${product.name} · ${product.sku}${product.isActive ? "" : " · inactivo"}`,

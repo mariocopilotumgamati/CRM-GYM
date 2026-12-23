@@ -5,7 +5,6 @@ import { PackageOpen, History, Printer, Search } from "lucide-react";
 import { InlineEdit } from "@/components/inline-edit";
 import { EmptyState } from "@/components/empty-state";
 import { requireRole } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { RecordForm, type Field } from "@/components/record-form";
 import type { Product } from "@/generated/prisma/client";
 import { QuickProductForm } from "@/components/quick-product-form";
@@ -18,6 +17,7 @@ import { productImageUrl } from "@/lib/product-image";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
 import { AutoFilterForm } from "@/components/auto-filter-form";
+import { getInventoryBoard } from "@/services/inventory";
 
 const fields = (p?: Product): Field[] => [
   { name: "sku", label: "SKU", value: p?.sku, required: true, maxLength: 60 },
@@ -65,36 +65,7 @@ export default async function Inventory({
   const cat = cp.slice(0, 80);
   const href = (o: Record<string, string>) =>
     `/inventario?${new URLSearchParams(Object.entries({ q, f, cat, ...o }).filter(([k, v]) => v && !(k === "f" && v === "all")))}`;
-  // Productos, movimientos y categorías no dependen entre sí: se piden a la vez.
-  const foundQuery = getDb().product.findMany({
-    where: {
-      gymId: ctx.gym.id,
-      ...(cat ? { category: cat } : {}),
-      ...(f === "active" ? { isActive: true } : f === "inactive" ? { isActive: false } : {}),
-      OR: [
-        { name: { contains: q.slice(0, 120), mode: "insensitive" } },
-        { sku: { contains: q.slice(0, 120), mode: "insensitive" } },
-        { barcode: q.slice(0, 60) },
-      ],
-    },
-    orderBy: { name: "asc" },
-    take: f === "low" ? 500 : 100,
-    include: { image: { select: { updatedAt: true } } },
-  });
-  const movementsQuery = getDb().inventoryMovement.findMany({
-    where: { gymId: ctx.gym.id },
-    include: { product: { select: { name: true } }, actor: { select: { name: true } } },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  });
-  const categoriesQuery = getDb().product.findMany({
-    where: { gymId: ctx.gym.id },
-    distinct: ["category"],
-    select: { category: true },
-    orderBy: { category: "asc" },
-    take: 12,
-  });
-  const [found, movements, categoryRows] = await Promise.all([foundQuery, movementsQuery, categoriesQuery]);
+  const { found, movements, categoryRows } = await getInventoryBoard(ctx, { q, f, cat });
   const categories = categoryRows.map((c) => c.category);
   const products = (f === "low" ? found.filter((p) => p.stock - p.reservedStock <= p.minimumStock) : found).slice(
     0,

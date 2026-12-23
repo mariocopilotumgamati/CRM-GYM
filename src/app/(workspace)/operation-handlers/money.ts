@@ -1,10 +1,9 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { getDb } from "@/lib/db";
 import { formItems } from "@/lib/form-operations";
 import { openCash, closeCash, addCashMovement } from "@/services/cash";
 import { correctCashClosing } from "@/services/cash-corrections";
-import { compensatePayment } from "@/services/compensations";
+import { compensatePayment, getCompensationTarget } from "@/services/compensations";
 import { createExpense, voidExpense } from "@/services/expenses";
 import { checked, type OperationHandler } from "./shared";
 
@@ -42,10 +41,7 @@ export const moneyOperations: Record<string, OperationHandler> = {
       restock: checked(data, "restock"),
       items: formItems(data.items),
     });
-    const entry = await getDb().compensation.findFirstOrThrow({
-      where: { id: compensationId, gymId: ctx.gym.id },
-      select: { paymentId: true, salePayment: { select: { saleId: true } } },
-    });
+    const entry = await getCompensationTarget(ctx, compensationId);
     revalidatePath("/clientes", "layout");
     return { destination: entry.paymentId ? `/pagos/${entry.paymentId}` : `/ventas/${entry.salePayment!.saleId}` };
   },

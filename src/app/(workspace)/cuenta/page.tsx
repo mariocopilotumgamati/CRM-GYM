@@ -3,16 +3,12 @@ import { requireSession } from "@/lib/auth/session";
 import { AccountSecurityForm } from "@/components/account-security-form";
 import { PasskeyControls } from "@/components/passkey-controls";
 import { Pill } from "@/components/status-pill";
-import { getDb } from "@/lib/db";
 import { formatDate } from "@/lib/format";
+import { listOwnPasskeys } from "@/services/passkeys";
 
 export default async function Account() {
   const ctx = await requireSession();
-  const keys = await getDb().passkey.findMany({
-    where: { gymId: ctx.gym.id, userId: ctx.user.id },
-    select: { id: true, name: true, createdAt: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const keys = await listOwnPasskeys(ctx);
   return (
     <>
       <div className="page-heading">

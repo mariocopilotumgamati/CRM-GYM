@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import type { AuthContext } from "@/lib/auth/types";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma, PaymentStatus, PaymentMethod } from "@/generated/prisma/client";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { enqueuePaidQr } from "./whatsapp-qr";
 import { lockGym } from "@/lib/tenant-lock";
@@ -165,5 +165,110 @@ export async function decidePayment(ctx: AuthContext, input: unknown) {
       },
     });
     return payment.id;
+  });
+}
+
+/** Transferencias de membresía esperando revisión (solo ADMIN las ve; STAFF recibe null). */
+export async function countPendingTransfers(ctx: AuthContext) {
+  if (ctx.user.role !== "ADMIN") return null;
+  return getDb().payment.count({ where: { gymId: ctx.gym.id, status: "PENDING" } });
+}
+
+/** Bandeja de notificaciones: transferencias pendientes de membresías y de ventas, las más antiguas primero. */
+export async function listPendingTransfers(ctx: AuthContext) {
+  assertAdmin(ctx, "Solo administración revisa transferencias.");
+  const db = getDb();
+  const [payments, sales] = await Promise.all([
+    db.payment.findMany({
+      where: { gymId: ctx.gym.id, status: "PENDING", method: "TRANSFER" },
+      include: { recordedBy: { select: { name: true } } },
+      orderBy: { createdAt: "asc" },
+      take: 100,
+    }),
+    db.salePayment.findMany({
+      where: { gymId: ctx.gym.id, status: "PENDING", method: "TRANSFER" },
+      select: { saleId: true, reference: true, amount: true },
+      orderBy: { createdAt: "asc" },
+      take: 100,
+    }),
+  ]);
+  return { payments, sales };
+}
+
+/** Membresía pendiente de cobro para la pantalla «Registrar cobro», con el turno de caja abierto del usuario. */
+export async function getPaymentDraft(ctx: AuthContext, membershipId: string) {
+  const db = getDb();
+  const membership = await db.membership.findFirst({
+    where: { id: membershipId, gymId: ctx.gym.id, status: "PENDING", customer: { isActive: true } },
+    include: { customer: true },
+  });
+  if (!membership) return null;
+  const shift = await openShiftOf(db, ctx.gym.id, ctx.user.id);
+  return { membership, shiftOpen: !!shift };
+}
+
+/** Pantalla Pagos: últimos 100 cobros con filtros (STAFF: los suyos), transferencias pendientes y membresías sin cobro. */
+export async function getPaymentsBoard(
+  ctx: AuthContext,
+  { q, status, method }: { q: string; status: PaymentStatus | ""; method: PaymentMethod | "" },
+) {
+  const db = getDb();
+  // Las tres lecturas son independientes: se lanzan juntas.
+  const rowsQuery = db.payment.findMany({
+    where: {
+      gymId: ctx.gym.id,
+      ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}),
+      ...(status ? { status } : {}),
+      ...(method ? { method } : {}),
+      ...(q
+        ? {
+            membership: {
+              customer: {
+                OR: [
+                  { firstName: { contains: q, mode: "insensitive" } },
+                  { lastName: { contains: q, mode: "insensitive" } },
+                  { code: { contains: q, mode: "insensitive" } },
+                ],
+              },
+            },
+          }
+        : {}),
+    },
+    include: {
+      _count: { select: { compensations: true } },
+      membership: { include: { customer: { select: { firstName: true, lastName: true } } } },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+  const pendingQuery =
+    ctx.user.role === "ADMIN"
+      ? db.payment.count({ where: { gymId: ctx.gym.id, status: "PENDING" } })
+      : Promise.resolve(null);
+  const dueQuery = db.membership.findMany({
+    where: {
+      gymId: ctx.gym.id,
+      status: "PENDING",
+      customer: { isActive: true },
+      payments: { none: { status: { in: ["PENDING", "CONFIRMED"] } } },
+    },
+    include: { customer: { select: { firstName: true, lastName: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+  const [rows, pending, due] = await Promise.all([rowsQuery, pendingQuery, dueQuery]);
+  return { rows, pending, due };
+}
+
+/** Detalle de un cobro; STAFF solo abre los que registró. */
+export function getPaymentDetail(ctx: AuthContext, id: string) {
+  return getDb().payment.findFirst({
+    where: { id, gymId: ctx.gym.id, ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}) },
+    include: {
+      membership: { include: { customer: true } },
+      recordedBy: { select: { name: true } },
+      decidedBy: { select: { name: true } },
+      evidence: { select: { id: true } },
+    },
   });
 }

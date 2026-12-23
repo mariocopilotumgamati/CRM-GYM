@@ -2,25 +2,13 @@ import { formatDateTime } from "@/lib/format";
 import { requireSession } from "@/lib/auth/session";
 import { DoorOpen, ShieldAlert, UserCheck } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
-import { getDb } from "@/lib/db";
-import { todayGuatemala } from "@/lib/membership-rules";
 import { AccessConsole } from "@/components/access-console";
 import { Pill } from "@/components/status-pill";
 import { DataTable } from "@/components/data-table";
+import { getAccessOverview } from "@/services/access";
 export default async function AccessPage() {
   const ctx = await requireSession();
-  const db = getDb();
-  const own = ctx.user.role === "STAFF" ? { actorId: ctx.user.id } : {};
-  const dayStart = new Date(`${todayGuatemala()}T00:00:00-06:00`);
-  const [todayCount, visits] = await Promise.all([
-    db.attendance.count({ where: { gymId: ctx.gym.id, createdAt: { gte: dayStart }, ...own } }),
-    db.attendance.findMany({
-      where: { gymId: ctx.gym.id, ...own },
-      include: { customer: { select: { firstName: true, lastName: true } }, actor: { select: { name: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 20,
-    }),
-  ]);
+  const { todayCount, visits } = await getAccessOverview(ctx);
   return (
     <>
       <div className="page-heading">

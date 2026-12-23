@@ -2,22 +2,11 @@ import Link from "next/link";
 import { BellOff, Landmark } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { requireRole } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { formatMoney } from "@/lib/format";
+import { listPendingTransfers } from "@/services/payments";
 export default async function Notifications() {
   const ctx = await requireRole(["ADMIN"]);
-  const rows = await getDb().payment.findMany({
-    where: { gymId: ctx.gym.id, status: "PENDING", method: "TRANSFER" },
-    include: { recordedBy: { select: { name: true } } },
-    orderBy: { createdAt: "asc" },
-    take: 100,
-  });
-  const sales = await getDb().salePayment.findMany({
-    where: { gymId: ctx.gym.id, status: "PENDING", method: "TRANSFER" },
-    select: { saleId: true, reference: true, amount: true },
-    orderBy: { createdAt: "asc" },
-    take: 100,
-  });
+  const { payments: rows, sales } = await listPendingTransfers(ctx);
   return (
     <>
       <div className="page-heading">

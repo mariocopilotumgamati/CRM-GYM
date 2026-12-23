@@ -1,15 +1,12 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { PrintButton } from "@/components/print-button";
+import { getPrintableCredential } from "@/services/customers";
 export default async function PrintQr({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireSession();
   const { id } = await params;
-  const customer = await getDb().customer.findFirst({
-    where: { id, gymId: ctx.gym.id, isActive: true, qrToken: { not: null } },
-    select: { code: true, firstName: true, lastName: true, qrVersion: true },
-  });
+  const customer = await getPrintableCredential(ctx, id);
   if (!customer) notFound();
   return (
     <>

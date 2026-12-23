@@ -2,38 +2,15 @@ import { formatDate, plural } from "@/lib/format";
 import { requireLegacyModules } from "@/lib/features";
 import { randomUUID } from "node:crypto";
 import { requireSession } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
 import { RoutineBuilder } from "@/components/routine-builder";
+import { getRoutinesBoard } from "@/services/customers";
 
 export default async function RoutinesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   requireLegacyModules();
   const context = await requireSession();
   const params = await searchParams;
   const query = (params.q ?? "").trim().slice(0, 100);
-  const [customers, routines] = await Promise.all([
-    getDb().customer.findMany({
-      where: {
-        gymId: context.gym.id,
-        isActive: true,
-        ...(query
-          ? {
-              OR: ["code", "firstName", "lastName"].map((field) => ({
-                [field]: { contains: query, mode: "insensitive" as const },
-              })),
-            }
-          : {}),
-      },
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      take: 100,
-      select: { id: true, code: true, firstName: true, lastName: true },
-    }),
-    getDb().trainingRoutine.findMany({
-      where: { gymId: context.gym.id },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-      include: { customer: { select: { code: true, firstName: true, lastName: true } }, exercises: true },
-    }),
-  ]);
+  const { customers, routines } = await getRoutinesBoard(context, query);
   return (
     <>
       <div className="page-heading">

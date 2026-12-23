@@ -109,3 +109,29 @@ export async function saveEmployee(ctx: AuthContext, input: unknown) {
     return employee.id;
   });
 }
+
+/** Pantalla Empleados (ADMIN): cuentas del gimnasio que coinciden por nombre o correo. */
+export function listEmployees(ctx: AuthContext, q: string) {
+  assertAdmin(ctx, "Solo administración gestiona empleados.");
+  return getDb().user.findMany({
+    where: {
+      gymId: ctx.gym.id,
+      OR: [
+        { name: { contains: q.slice(0, 120), mode: "insensitive" } },
+        { email: { contains: q.slice(0, 120), mode: "insensitive" } },
+      ],
+    },
+    select: { id: true, name: true, email: true, role: true, isActive: true, updatedAt: true },
+    orderBy: { name: "asc" },
+    take: 100,
+  });
+}
+
+/** Personas del gimnasio para el filtro «Empleado» de Reportes. */
+export function listEmployeeNames(ctx: AuthContext) {
+  return getDb().user.findMany({
+    where: { gymId: ctx.gym.id },
+    select: { id: true, name: true },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
+}

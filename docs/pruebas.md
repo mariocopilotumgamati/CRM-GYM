@@ -1,5 +1,12 @@
 # Pruebas
 
+## Calidad: la interfaz ya no consulta la base — 23 de diciembre de 2026
+
+- 27 páginas y acciones y 3 componentes de servidor movieron sus consultas a `src/services/`. Las consultas se copiaron tal cual, con los mismos filtros, y no cambió ningún resultado.
+- Las lecturas solo para ADMIN (promociones, inventario, empleados, ajustes, transferencias y WhatsApp oficial) verifican el rol también en el servicio con `assertAdmin`.
+- `tests/ui-data-boundary.test.ts` falla si una página o componente vuelve a importar `@/lib/db`.
+- Node fijado en `26.x`, que es lo que usa Vercel y el equipo local. Antes era `>=24`, que se actualizaba solo de versión mayor.
+
 ## Prioridad alta de la revisión senior — 23 de diciembre de 2026
 
 - Base local: respaldo `backups/mastergym-2026-12-23T15-45-01-127Z-c84b0137.dump` y luego `db:migrate`; quedan 31 de 31 migraciones.

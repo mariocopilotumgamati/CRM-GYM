@@ -1,46 +1,15 @@
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
-import { getDb } from "@/lib/db";
 import { requireSession } from "@/lib/auth/session";
 import { CompensationForm } from "@/components/compensation-form";
+import { getCompensationContext } from "@/services/compensations";
 
 export async function CompensationPanel({ source, sourceId }: { source: "MEMBERSHIP" | "SALE"; sourceId: string }) {
   const ctx = await requireSession();
-  const payment =
-    source === "MEMBERSHIP"
-      ? await getDb().payment.findFirst({
-          where: {
-            id: sourceId,
-            gymId: ctx.gym.id,
-            ...(ctx.user.role === "STAFF" ? { recordedById: ctx.user.id } : {}),
-          },
-          select: { amount: true, status: true, method: true },
-        })
-      : null;
-  const sale =
-    source === "SALE"
-      ? await getDb().salePayment.findFirst({
-          where: {
-            id: sourceId,
-            gymId: ctx.gym.id,
-            ...(ctx.user.role === "STAFF" ? { sale: { actorId: ctx.user.id } } : {}),
-          },
-          select: {
-            amount: true,
-            status: true,
-            method: true,
-            sale: { select: { items: { select: { id: true, name: true, price: true, quantity: true } } } },
-          },
-        })
-      : null;
-  const original = payment ?? sale;
-  if (!original || original.status !== "CONFIRMED") return null;
-  const entries = await getDb().compensation.findMany({
-    where: { gymId: ctx.gym.id, ...(payment ? { paymentId: sourceId } : { salePaymentId: sourceId }) },
-    include: { actor: { select: { name: true } }, items: { include: { saleItem: { select: { name: true } } } } },
-    orderBy: { revision: "asc" },
-  });
+  const data = await getCompensationContext(ctx, source, sourceId);
+  if (!data) return null;
+  const { sale, original, entries } = data;
   const total = entries.reduce((sum, c) => sum.plus(c.amount), new Prisma.Decimal(0));
   const remaining = original.amount.minus(total);
   const items =

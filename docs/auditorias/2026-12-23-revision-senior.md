@@ -31,6 +31,8 @@ Alcance: código en `src/` (31 pantallas, 21 rutas de API, 38 servicios), script
 5. **Base local atrasada:** a la base de desarrollo le faltan 3 migraciones (`harden_functions`, `passkey_login_without_gym`, `public_gym_page`). Hay que respaldarla y correr `npm run db:migrate`.
 
 ### Media: calidad y mantenimiento
+
+> 23/12: hechos el 6 (consultas a servicios, con prueba de frontera) y el 8 (Node `26.x`). Siguen pendientes el 7 y el 9.
 6. **Consultas en páginas:** mover a `src/services/` las consultas de unas 20 páginas: `caja`, `gastos`, `inventario`, `planes`, `promociones`, `membresías`, `ventas`, `pagos`, `reportes`, `configuración`, `cuenta` y otras. Hoy filtran bien por gimnasio, pero la regla queda repartida y es más fácil romperla.
 7. **Componentes grandes:** dividir `customer-directory.tsx` (790 líneas), `access-console.tsx` (508), `dashboard/page.tsx` (619) y `reportes/page.tsx` (611).
 8. **Node sin fijar:** `"engines": ">=24.0.0"` hace que Vercel suba de versión mayor solo. Conviene fijarlo a `"24.x"`.

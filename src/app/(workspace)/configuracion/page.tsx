@@ -1,6 +1,5 @@
 import { RecordForm } from "@/components/record-form";
 import { BackupStatus } from "@/components/backup-status";
-import { getDb } from "@/lib/db";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -10,7 +9,7 @@ import { formatDate, formatPhone } from "@/lib/format";
 import { EditPanel } from "@/components/edit-panel";
 import { Pill } from "@/components/status-pill";
 import { randomUUID } from "node:crypto";
-import { getGymBrand } from "@/services/gym-brand";
+import { getGymBrand, getGymSettingsSummary } from "@/services/gym-brand";
 import { getPublicPageSettings } from "@/services/public-page";
 import { Brand } from "@/components/brand";
 
@@ -20,12 +19,7 @@ export default async function SettingsPage() {
   const session = await requireSession();
   if (session.user.role !== "ADMIN") redirect("/dashboard");
   const branding = await getGymBrand(session);
-  const userCount = await getDb().user.count({ where: { gymId: session.gym.id, isActive: true } });
-
-  const contacts = await getDb().gym.findUniqueOrThrow({
-    where: { id: session.gym.id },
-    select: { whatsapp: true, adminWhatsapp: true, contactVersion: true, licenseUntil: true },
-  });
+  const { userCount, contacts } = await getGymSettingsSummary(session);
   const publicPage = await getPublicPageSettings(session);
   return (
     <>
