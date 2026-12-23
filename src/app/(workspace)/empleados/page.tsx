@@ -31,7 +31,7 @@ export default async function Employees({ searchParams }: { searchParams: Promis
       <div className="page-heading">
         <div>
           <h1>Empleados</h1>
-          <p>Cuentas del gimnasio. Al editar o restablecer contraseña se cierran las sesiones de esa cuenta.</p>
+          <p>Cuentas del equipo y sus accesos.</p>
         </div>
       </div>
       <div className="page-actions">

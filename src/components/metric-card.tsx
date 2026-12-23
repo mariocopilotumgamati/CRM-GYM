@@ -63,7 +63,7 @@ export function MetricCard({
         <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
       </span>
       <Title className="metric-title">
-        <span className="metric-label">
+        <span className="metric-label" title={label}>
           {label}
           {value !== undefined && <span className="metric-colon">:</span>}
         </span>

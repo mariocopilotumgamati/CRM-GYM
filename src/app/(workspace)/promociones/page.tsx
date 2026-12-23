@@ -27,7 +27,7 @@ export default async function Promotions() {
       <div className="page-heading">
         <div>
           <h1>Promociones</h1>
-          <p>ADMIN crea ofertas; recepción aplica automáticamente la mejor vigente.</p>
+          <p>Ofertas vigentes y su aplicación en caja.</p>
         </div>
       </div>
       <section className="card record-card">

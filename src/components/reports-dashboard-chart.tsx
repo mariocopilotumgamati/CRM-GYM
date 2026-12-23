@@ -178,7 +178,7 @@ export function ReportsDashboardChart({
                     type="monotone"
                     dataKey="customers"
                     name="Clientes únicos"
-                    stroke="#e9b875"
+                    stroke="var(--chart-3)"
                     strokeWidth={2}
                     dot={false}
                     activeDot={{ r: 4 }}

@@ -36,7 +36,7 @@ export function formatDateTime(value: Date | string) {
 export function formatPhone(value: string) {
   const digits = value.replace(/\D/g, "");
   if (/^502\d{8}$/.test(digits)) return `+502 ${digits.slice(3, 7)} ${digits.slice(7)}`;
-  if (/^\d{8}$/.test(digits)) return `${digits.slice(0, 4)} ${digits.slice(4)}`;
+  if (/^\d{8}$/.test(digits)) return `+502 ${digits.slice(0, 4)} ${digits.slice(4)}`; // sin código: número local de Guatemala
   return digits ? `+${digits}` : value;
 }
 

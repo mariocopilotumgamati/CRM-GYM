@@ -16,7 +16,7 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
       <div className="page-heading">
         <div>
           <h1>Rutinas</h1>
-          <p>Asigna planes de entrenamiento y conserva el historial de ejercicios.</p>
+          <p>Planes de entrenamiento por socio.</p>
         </div>
       </div>
       <form className="record-search">

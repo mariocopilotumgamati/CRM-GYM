@@ -1,4 +1,5 @@
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateTime, formatMoney, plural } from "@/lib/format";
+import { HeroSummary } from "@/components/hero-summary";
 import { CashClosingHistory } from "@/components/cash-closing-history";
 import { CircleDollarSign } from "lucide-react";
 import { randomUUID } from "node:crypto";
@@ -16,9 +17,16 @@ export default async function Cash() {
       <div className="page-heading">
         <div>
           <h1>Caja</h1>
-          <p>Un turno por empleado. Cada empleado abre y cierra su propio turno.</p>
+          <p>Cada empleado abre y cierra su turno.</p>
         </div>
       </div>
+      {shift && totals && (
+        <HeroSummary
+          label="Efectivo esperado"
+          value={formatMoney(expected!)}
+          sub={`Fondo inicial ${formatMoney(shift.opening)} · ${plural(totals.count, "cobro")}`}
+        />
+      )}
       <section className="card record-card">
         <h2>
           {shift ? "Mi turno abierto" : "Abrir mi turno"} {shift && <Pill tone="ok">Turno abierto</Pill>}

@@ -57,7 +57,7 @@
 .button.button-dark {
   border-color: transparent;
   background: var(--bg-brand-dark);
-  color: #fafbf8;
+  color: #f8faf8;
 }
 .workspace .button.button-dark:hover:not(:disabled) {
   background: color-mix(in srgb, var(--bg-brand-dark) 88%, #ffffff);
@@ -1357,7 +1357,7 @@ dialog,
     max-width: none;
     border: 0;
     padding: 0;
-    color: #111;
+    color: #0f1210;
     background: white;
   }
   .receipt-doc
@@ -1369,11 +1369,10 @@ dialog,
       small,
       .receipt-doc-foot
     ) {
-    color: #555;
+    color: #525654;
   }
   .receipt-doc .receipt-doc-totals .receipt-doc-grand {
-    background: #f1f3f6 !important;
-    -webkit-print-color-adjust: exact;
+    background: #f1f2ed;
     print-color-adjust: exact;
   }
 }

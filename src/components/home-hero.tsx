@@ -83,8 +83,8 @@ export function AdminHero({ data }: { data: HomeOverview }) {
           <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" focusable="false" aria-hidden="true">
             <defs>
               <linearGradient id="hero-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#d5f963" stopOpacity="0.28" />
-                <stop offset="1" stopColor="#d5f963" stopOpacity="0" />
+                <stop offset="0" stopColor="var(--lime)" stopOpacity="0.28" />
+                <stop offset="1" stopColor="var(--lime)" stopOpacity="0" />
               </linearGradient>
             </defs>
             {[0.25, 0.55, 0.85].map((fraction) => (
@@ -94,7 +94,7 @@ export function AdminHero({ data }: { data: HomeOverview }) {
                 x2={width}
                 y1={height * fraction}
                 y2={height * fraction}
-                stroke="rgba(255,255,255,.14)"
+                stroke="rgba(226, 236, 229, 0.14)"
                 strokeDasharray="3 5"
                 vectorEffect="non-scaling-stroke"
               />
@@ -103,7 +103,7 @@ export function AdminHero({ data }: { data: HomeOverview }) {
             <path
               d={line}
               fill="none"
-              stroke="#d5f963"
+              stroke="var(--lime)"
               strokeWidth="2.25"
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"

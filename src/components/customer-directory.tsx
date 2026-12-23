@@ -24,10 +24,12 @@ import {
   RefreshCw,
   Rows3,
   Search,
+  UserCheck,
   UserRound,
   X,
 } from "lucide-react";
 import { Pill } from "@/components/status-pill";
+import { formatDateTime, formatPhone } from "@/lib/format";
 import { DataTable } from "@/components/data-table";
 import type { MessageTemplateKey } from "@/lib/message-templates";
 
@@ -147,7 +149,7 @@ function Actions({ row, open, message }: { row: DirectoryRow; open: () => void; 
       )}
       {row.active && row.consent && row.whatsapp && (
         <Link
-          className="row-action"
+          className="row-action row-action-qr"
           href={`/clientes/${row.id}#whatsapp`}
           aria-label={`Enviar QR por WhatsApp a ${row.name}`}
           title="Enviar QR por WhatsApp"
@@ -158,7 +160,7 @@ function Actions({ row, open, message }: { row: DirectoryRow; open: () => void; 
       )}
       <button
         type="button"
-        className="row-action"
+        className="row-action row-action-summary"
         onClick={open}
         aria-label={`Ver resumen de ${row.name}`}
         title="Ver resumen"
@@ -265,8 +267,14 @@ const CardRow = memo(function CardRow({ row, admin, picked, open, toggle, messag
       <Pill tone={toneOf(row)}>{row.stateLabel}</Pill>
       <p className="customer-card-meta">
         <Phone size={14} aria-hidden="true" />
-        {row.phone}
+        {formatPhone(row.phone)}
       </p>
+      {row.visits[0] && (
+        <p className="customer-card-meta">
+          <UserCheck size={14} aria-hidden="true" />
+          Último ingreso: {formatDateTime(row.visits[0])}
+        </p>
+      )}
       <Actions row={row} open={() => open(row)} message={() => message(row)} />
     </article>
   );

@@ -14,7 +14,7 @@
 }
 .qr-print {
   background: white;
-  color: #111;
+  color: #0f1210;
   max-width: 400px;
   padding: 2rem;
   text-align: center;
@@ -31,7 +31,7 @@
 }
 /* La credencial es una hoja blanca en ambos temas: el texto no hereda el color claro del tema oscuro. */
 .workspace .qr-print :is(h1, p, strong) {
-  color: #111;
+  color: #0f1210;
 }
 .access-grid {
   display: grid;
@@ -50,7 +50,7 @@
 .camera-preview {
   width: 100%;
   max-height: 360px;
-  background: #000;
+  background: #0a100c;
   border-radius: 0.5rem;
 }
 .candidate-row {
@@ -65,7 +65,7 @@
   text-align: left;
 }
 .candidate-row small {
-  color: light-dark(#4a5d78, #a4b4cc);
+  color: light-dark(#526057, #a8b7ad);
 }
 @media (max-width: 900px) {
   .access-grid {
@@ -91,19 +91,19 @@
   }
   .qr-print {
     break-inside: avoid;
-    border: 1px solid #ccc;
+    border: 1px solid #c9cdcb;
   }
   .receipt,
   .receipt * {
-    color: #111 !important;
+    color: #0f1210 !important;
     background: white !important;
-    border-color: #ddd !important;
+    border-color: #ddded9 !important;
   }
   .reports,
   .reports * {
-    color: #111 !important;
+    color: #0f1210 !important;
     background: white !important;
-    border-color: #ddd !important;
+    border-color: #ddded9 !important;
   }
   .reports .table-scroll {
     overflow: visible;
@@ -162,7 +162,7 @@
   align-items: center;
 }
 .record-help {
-  color: light-dark(#4a5d78, #a4b4cc);
+  color: light-dark(#526057, #a8b7ad);
   font-size: 0.875rem;
   margin: 1rem 0;
   line-height: 1.7;
@@ -183,32 +183,32 @@
 }
 .record-empty {
   padding: 2rem;
-  color: light-dark(#4a5d78, #a4b4cc);
+  color: light-dark(#526057, #a8b7ad);
 }
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: #f1f3f6;
-  --color-foreground: #181f27;
-  --color-card: #f7f8fa;
-  --color-card-foreground: #181f27;
+  --color-background: #f2f3ef;
+  --color-foreground: #17211b;
+  --color-card: #f8f9f4;
+  --color-card-foreground: #17211b;
   --color-primary: #e11d48;
   --color-primary-foreground: #ffffff;
-  --color-muted: #f6f7f9;
-  --color-muted-foreground: #556781;
-  --color-border: #d8dce4;
-  --color-input: #eef0f4;
+  --color-muted: #f7f8f3;
+  --color-muted-foreground: #5c6a61;
+  --color-border: #dbddd5;
+  --color-input: #eff1ec;
   --color-ring: #12805a;
   --radius-lg: 0.875rem;
   --font-sans: "Segoe UI", Inter, Arial, sans-serif;
 }
 
 :root {
-  --bg: light-dark(#f1f3f6, #192438);
-  --panel: light-dark(#f7f8fa, #192438);
-  --text: light-dark(#181f27, #e5eaf0);
-  --muted: light-dark(#556781, #a4b4cc);
+  --bg: light-dark(#f2f3ef, #1b2720);
+  --panel: light-dark(#f8f9f4, #1b2720);
+  --text: light-dark(#17211b, #e9eae3);
+  --muted: light-dark(#5c6a61, #a8b7ad);
   --line: #10231a0d;
   --accent: var(--accent);
 }
@@ -333,14 +333,14 @@ p {
 }
 .brand-wordmark {
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.25;
   overflow-wrap: anywhere;
   min-width: 0;
 }
 .brand-wordmark strong {
-  font-weight: 800;
+  font-weight: 700;
 }
 .brand-wordmark > span {
   display: block;
@@ -369,7 +369,7 @@ p {
   width: 248px;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid light-dark(#ffffff07, #29364c07);
+  border-right: 1px solid light-dark(#ffffff07, #2c393107);
   z-index: 40;
 }
 .sidebar-brand {
@@ -403,7 +403,7 @@ p {
   flex: 0 0 auto;
 }
 a.nav-item:hover {
-  background: light-dark(#ffffff06, #131d2f06);
+  background: light-dark(#ffffff06, #14201906);
   color: #fff;
 }
 .nav-item-active,
@@ -419,7 +419,7 @@ a.nav-item-active:hover {
   padding-top: 1.5rem;
 }
 .sidebar-profile {
-  border-top: 1px solid light-dark(#ffffff07, #29364c07);
+  border-top: 1px solid light-dark(#ffffff07, #2c393107);
   padding: 1.125rem 1rem;
   display: flex;
   align-items: center;
@@ -450,7 +450,7 @@ a.nav-item-active:hover {
 }
 .sidebar-profile small {
   font-size: 0.875rem;
-  color: #8391a7;
+  color: #85948b;
 }
 .workspace-body {
   margin-left: 248px;
@@ -467,7 +467,7 @@ a.nav-item-active:hover {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  background: light-dark(#ffffffe8, #131d2fe8);
+  background: light-dark(#ffffffe8, #142019e8);
 }
 .topbar-left,
 .topbar-right {
@@ -477,10 +477,10 @@ a.nav-item-active:hover {
   font-size: 0.8125rem;
 }
 .topbar-left > svg {
-  color: light-dark(#56657c, #a4b4cc);
+  color: light-dark(#5a685f, #a8b7ad);
 }
 .breadcrumb-root {
-  color: light-dark(#59687d, #a4b4cc);
+  color: light-dark(#5d6b62, #a8b7ad);
 }
 .environment-label {
   border: 1px solid light-dark(#10231a0e, #ffffff12);
@@ -497,11 +497,11 @@ a.nav-item-active:hover {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: light-dark(#4e5e76, #a4b4cc);
+  color: light-dark(#536158, #a8b7ad);
   font-size: 0.875rem;
 }
 .topbar-role svg {
-  color: light-dark(#5a687c, #a4b4cc);
+  color: light-dark(#5d6b62, #a8b7ad);
 }
 .main-content {
   padding: 2rem 2.25rem;
@@ -532,7 +532,7 @@ a.nav-item-active:hover {
 }
 .page-heading > div > p:last-child {
   font-size: 0.875rem;
-  color: light-dark(#556781, #a4b4cc);
+  color: light-dark(#5c6a61, #a8b7ad);
   margin-top: 0.4375rem;
   line-height: 1.6;
 }
@@ -547,7 +547,7 @@ a.nav-item-active:hover {
   white-space: nowrap;
 }
 .date-label svg {
-  color: light-dark(#59667d, #a4b4cc);
+  color: light-dark(#5b6a61, #a8b7ad);
 }
 .table-scroll {
   overflow-x: auto;
@@ -559,11 +559,11 @@ a.nav-item-active:hover {
   white-space: nowrap;
 }
 .data-table th {
-  background: light-dark(#fbfbfc65, #131d2f65);
+  background: light-dark(#fbfcf765, #14201965);
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.055em;
-  color: light-dark(#58687e, #a4b4cc);
+  color: light-dark(#5d6b62, #a8b7ad);
   padding: 0.75rem 1.5rem;
   border-top: 1px solid light-dark(#10231a05, #ffffff07);
   border-bottom: 1px solid light-dark(#10231a05, #ffffff07);
@@ -571,7 +571,7 @@ a.nav-item-active:hover {
 .data-table td {
   padding: 0.875rem 1.5rem;
   font-size: 0.875rem;
-  color: light-dark(#475872, #a4b4cc);
+  color: light-dark(#4d5b52, #a8b7ad);
   border-bottom: 1px solid light-dark(#10231a05, #ffffff07);
 }
 .data-table tbody tr:last-child td {
@@ -599,7 +599,7 @@ a.nav-item-active:hover {
   text-align: center;
 }
 .empty-activity svg {
-  color: light-dark(#667993, #a4b4cc);
+  color: light-dark(#6d7c73, #a8b7ad);
   margin-bottom: 0.25rem;
 }
 .empty-activity strong {
@@ -607,7 +607,7 @@ a.nav-item-active:hover {
   font-weight: 500;
 }
 .empty-activity p {
-  color: light-dark(#576780, #a4b4cc);
+  color: light-dark(#5c6a61, #a8b7ad);
   font-size: 0.8125rem;
   line-height: 1.6;
 }
@@ -635,7 +635,7 @@ a.nav-item-active:hover {
   padding-bottom: 0;
 }
 .settings-details dt {
-  color: light-dark(#556781, #a4b4cc);
+  color: light-dark(#5c6a61, #a8b7ad);
 }
 .settings-details dd {
   margin: 0;
@@ -645,7 +645,7 @@ a.nav-item-active:hover {
   text-align: right;
 }
 .muted-icon {
-  color: light-dark(#556781, #a4b4cc);
+  color: light-dark(#5c6a61, #a8b7ad);
 }
 .security-features {
   padding: 0.375rem 1.5rem 1.5rem;
@@ -659,7 +659,7 @@ a.nav-item-active:hover {
   align-items: flex-start;
 }
 .security-features svg {
-  color: light-dark(#506886, #a4b4cc);
+  color: light-dark(#506886, #a8b7ad);
   margin-top: 0.125rem;
   flex-shrink: 0;
 }
@@ -672,7 +672,7 @@ a.nav-item-active:hover {
   display: block;
   font-size: 0.8125rem;
   line-height: 1.6;
-  color: light-dark(#556882, #a4b4cc);
+  color: light-dark(#5d6b62, #a8b7ad);
   margin-top: 0.3rem;
 }
 .table-user {
@@ -685,20 +685,20 @@ a.nav-item-active:hover {
   place-items: center;
   height: 2rem;
   width: 2rem;
-  background: light-dark(#eceef2, #26334b);
+  background: light-dark(#edefea, #2a372f);
   border-radius: 50%;
-  color: light-dark(#39495f, #e5eaf0);
+  color: light-dark(#3e4c43, #e9eae3);
   font-size: 0.75rem;
 }
 .table-user strong {
   display: block;
-  color: light-dark(#212b38, #e5eaf0);
+  color: light-dark(#212e26, #e9eae3);
   font-size: 0.875rem;
   font-weight: 500;
 }
 .table-user small {
   display: block;
-  color: light-dark(#556781, #a4b4cc);
+  color: light-dark(#5c6a61, #a8b7ad);
   font-size: 0.875rem;
   margin-top: 0.2rem;
 }
@@ -706,7 +706,7 @@ a.nav-item-active:hover {
   display: inline-block;
   margin-left: 0.5rem;
   font-size: 0.75rem;
-  color: light-dark(#556781, #a4b4cc);
+  color: light-dark(#5c6a61, #a8b7ad);
 }
 .full-state {
   min-height: 70dvh;
@@ -727,7 +727,7 @@ a.nav-item-active:hover {
   letter-spacing: -0.04em;
 }
 .full-state p {
-  color: light-dark(#556781, #a4b4cc);
+  color: light-dark(#5c6a61, #a8b7ad);
   font-size: 0.9375rem;
   max-width: 32rem;
   line-height: 1.75;
@@ -841,7 +841,7 @@ a.nav-item-active:hover {
   .sidebar-overlay {
     position: fixed;
     inset: 0;
-    background: #0009;
+    background: #00000099;
     border: 0;
     z-index: 35;
     backdrop-filter: blur(3px);
@@ -852,7 +852,7 @@ a.nav-item-active:hover {
     margin-left: auto;
     border: 0;
     background: transparent;
-    color: light-dark(#556781, #a4b4cc);
+    color: light-dark(#5c6a61, #a8b7ad);
     padding: 0.5rem;
   }
   .sidebar-brand {
@@ -943,10 +943,10 @@ a.nav-item-active:hover {
 
 /* MASTER GYM green workspace */
 :root {
-  --bg: light-dark(#f0f3f7, #192438);
-  --panel: light-dark(#fcfcfd, #131d2f);
-  --text: light-dark(#18281f, #e5eaf0);
-  --muted: light-dark(#60766a, #a4b4cc);
+  --bg: light-dark(#f2f3ef, #1b2720);
+  --panel: light-dark(#fcfdf8, #142019);
+  --text: light-dark(#18281f, #e9eae3);
+  --muted: light-dark(#60766a, #a8b7ad);
   --line: #10231a10;
   --accent: var(--accent);
   --accent-strong: var(--accent);
@@ -954,7 +954,7 @@ a.nav-item-active:hover {
 }
 .sidebar {
   background: #0d1712;
-  border-right-color: light-dark(#ffffff0c, #29364c0c);
+  border-right-color: light-dark(#ffffff0c, #2c39310c);
 }
 .sidebar-brand {
   padding-bottom: 1.25rem;
@@ -976,7 +976,7 @@ a.nav-item-active:hover {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 .sidebar-profile {
-  border-top-color: light-dark(#ffffff0c, #29364c0c);
+  border-top-color: light-dark(#ffffff0c, #2c39310c);
 }
 .profile-avatar {
   background: #183426;
@@ -984,7 +984,7 @@ a.nav-item-active:hover {
   border-color: color-mix(in srgb, var(--accent) 15%, transparent);
 }
 .topbar {
-  background: light-dark(#ffffffe8, #131d2fe8);
+  background: light-dark(#ffffffe8, #142019e8);
   border-bottom-color: light-dark(#10231a0d, #ffffff11);
 }
 .environment-label {
@@ -1003,12 +1003,12 @@ a.nav-item-active:hover {
   color: var(--muted);
 }
 .date-label {
-  background: light-dark(#ffffff, #131d2f);
+  background: light-dark(#ffffff, #142019);
   border-color: light-dark(#10231a12, #ffffff17);
   color: var(--muted);
 }
 .card {
-  background: light-dark(#fcfcfd, #131d2f);
+  background: light-dark(#fcfdf8, #142019);
   border-color: light-dark(#10231a0c, #ffffff10);
 }
 .brand-symbol {
@@ -1025,7 +1025,7 @@ a.nav-item-active:hover {
   border-color: color-mix(in srgb, var(--accent) 33%, transparent);
 }
 .input {
-  border-color: light-dark(#d9e3dd, #29364c);
+  border-color: light-dark(#d9e3dd, #2c3931);
 }
 
 .quick-actions {
@@ -1038,7 +1038,7 @@ a.nav-item-active:hover {
   min-height: 3.25rem;
   width: 100%;
   border-color: color-mix(in srgb, var(--accent) 22%, transparent);
-  background: light-dark(#fcfcfd, #131d2f);
+  background: light-dark(#fcfdf8, #142019);
   color: var(--text);
 }
 .quick-action-primary {
@@ -1089,7 +1089,7 @@ a.nav-item-active:hover {
     background: #0d1712;
   }
   .topbar {
-    background: light-dark(#fffffff2, #131d2ff2);
+    background: light-dark(#fffffff2, #142019f2);
   }
   .quick-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1305,7 +1305,7 @@ a.nav-item-active:hover {
   padding: 0.2rem;
   border: 1px solid light-dark(#10231a0d, #ffffff11);
   border-radius: 0.55rem;
-  background: light-dark(#ffffff, #131d2f);
+  background: light-dark(#ffffff, #142019);
 }
 .report-chart-toggle {
   min-height: 2rem;
@@ -1413,7 +1413,7 @@ a.nav-item-active:hover {
   margin-top: 0.45rem;
   overflow: hidden;
   border-radius: 999px;
-  background: light-dark(#ffffff, #131d2f);
+  background: light-dark(#ffffff, #142019);
 }
 .report-ranking-track span {
   display: block;
@@ -1766,7 +1766,7 @@ a.nav-item-active:hover {
   gap: 0.4rem;
 }
 .cash-income span {
-  color: light-dark(#5e7868, #a4b4cc);
+  color: light-dark(#5e7868, #a8b7ad);
   font-size: 0.875rem;
 }
 .cash-income strong {
@@ -1988,7 +1988,7 @@ a.nav-item-active:hover {
   margin-bottom: 1.25rem;
   border: 1px solid color-mix(in srgb, var(--accent) 13%, transparent);
   border-radius: 1rem;
-  background: linear-gradient(145deg, light-dark(#fafbfc, #192438), light-dark(#ffffff, #131d2f));
+  background: linear-gradient(145deg, light-dark(#fafcf7, #1b2720), light-dark(#ffffff, #142019));
   box-shadow: 0 18px 50px #00000018;
 }
 .quick-entry-icon {
@@ -2047,7 +2047,7 @@ a.nav-item-active:hover {
   display: grid;
   place-items: center;
   padding: 1.25rem;
-  background: light-dark(#ffffff, #131d2f);
+  background: light-dark(#ffffff, #142019);
 }
 
 .portal-auth-card {
@@ -2071,7 +2071,7 @@ a.nav-item-active:hover {
 
 .member-portal-header {
   padding: 1rem 0;
-  border-bottom: 1px solid #293548;
+  border-bottom: 1px solid #2b3830;
 }
 
 .member-portal-header > div:first-child {
@@ -2081,7 +2081,7 @@ a.nav-item-active:hover {
 }
 
 .member-portal-header span {
-  color: #aab6c8;
+  color: #aabab0;
   font-size: 0.875rem;
 }
 
@@ -2097,12 +2097,12 @@ a.nav-item-active:hover {
 
 .member-portal-nav a,
 .record-link {
-  color: #f1f5f9;
+  color: #f4f5f0;
 }
 
 .portal-record {
   padding: 1rem 0;
-  border-top: 1px solid light-dark(#d8dde4, #29364c);
+  border-top: 1px solid light-dark(#dcded6, #2c3931);
 }
 
 .portal-record h2,
@@ -2133,7 +2133,7 @@ a.nav-item-active:hover {
 
 .portal-exercise {
   padding: 1rem 0;
-  border-top: 1px solid light-dark(#d8dde4, #29364c);
+  border-top: 1px solid light-dark(#dcded6, #2c3931);
 }
 
 .portal-record details {
@@ -2238,22 +2238,22 @@ a.nav-item-active:hover {
 
 /* Tema claro (fase 1): fondo claro, menú oscuro, verde principal. */
 :root {
-  --bg: light-dark(#f1f4f8, #192438);
-  --panel: light-dark(#ffffff, #131d2f);
-  --text: light-dark(#14231b, #e5eaf0);
-  --muted: light-dark(#566a5f, #a4b4cc);
+  --bg: light-dark(#f3f4f0, #1b2720);
+  --panel: light-dark(#ffffff, #142019);
+  --text: light-dark(#14231b, #e9eae3);
+  --muted: light-dark(#566a5f, #a8b7ad);
   --line: #10231a14;
   --accent: var(--accent);
   --accent-strong: var(--accent);
   --accent-soft: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 .card {
-  background: light-dark(#fff, #131d2f);
+  background: light-dark(#fff, #142019);
   border-color: light-dark(#10231a17, #ffffff1e);
   box-shadow: 0 1px 3px #10231a0f;
 }
 .topbar {
-  background: light-dark(#ffffff, #131d2f);
+  background: light-dark(#ffffff, #142019);
   border-bottom-color: light-dark(#10231a14, #ffffff1a);
 }
 .profile-link {
@@ -2341,7 +2341,7 @@ a.nav-item-active:hover {
 .home-nav {
   padding: 0.5rem 0.875rem;
   border-radius: 0.5rem;
-  background: light-dark(#fff, #131d2f);
+  background: light-dark(#fff, #142019);
   border: 1px solid light-dark(#10231a1f, #ffffff28);
   font-size: 0.875rem;
 }
@@ -2724,21 +2724,21 @@ a.nav-item-active:hover {
 
 /* Rediseño SaaS claro (Bento): superficies slate, acento azul. La marca del gimnasio puede reemplazar --accent. */
 :root {
-  --bg: light-dark(#f8fafc, #182b3f);
-  --panel: light-dark(#ffffff, #131d2f);
-  --text: light-dark(#0f172a, #9db0dc);
-  --muted: light-dark(#64748b, #a4b4cc);
-  --line: #e2e8f0;
+  --bg: light-dark(#f9faf6, #212d25);
+  --panel: light-dark(#ffffff, #142019);
+  --text: light-dark(#0f1b14, #9db0dc);
+  --muted: light-dark(#69776e, #a8b7ad);
+  --line: #e6e9df;
   --accent: #2563eb;
   --accent-strong: #1d4ed8;
-  --accent-soft: light-dark(#eff6ff, #18293f);
+  --accent-soft: light-dark(#eff6ff, #1f2c24);
 }
 .workspace :is(.heading-dot, .muted-eyebrow, .record-link) {
   color: var(--accent);
 }
 .workspace .date-label,
 .workspace .home-nav {
-  border: 1px solid light-dark(#e2e8f0, #29364c);
+  border: 1px solid light-dark(#e6e9df, #2c3931);
   border-radius: 0.75rem;
 }
 .workspace-body .button-primary,
@@ -2752,8 +2752,8 @@ a.nav-item-active:hover {
 }
 /* Menú lateral */
 .workspace .sidebar {
-  border-right: 1px solid light-dark(#e2e8f0, #29364c);
-  color: light-dark(#0f172a, #9db0dc);
+  border-right: 1px solid light-dark(#e6e9df, #2c3931);
+  color: light-dark(#0f1b14, #9db0dc);
 }
 .sidebar .brand-symbol {
   box-shadow: none;
@@ -2763,7 +2763,7 @@ a.nav-item-active:hover {
 }
 .sidebar .brand-wordmark > span,
 .sidebar .navigation-caption {
-  color: light-dark(#64748b, #a4b4cc);
+  color: light-dark(#69776e, #a8b7ad);
 }
 .sidebar .profile-avatar {
   background: var(--accent-soft);
@@ -2791,17 +2791,17 @@ a.nav-item-active:hover {
   display: none;
 }
 .sidebar .sidebar-profile {
-  border-top: 1px solid light-dark(#e2e8f0, #29364c);
+  border-top: 1px solid light-dark(#e6e9df, #2c3931);
 }
 .sidebar .profile-link small {
-  color: light-dark(#64748b, #a4b4cc);
+  color: light-dark(#69776e, #a8b7ad);
 }
 .sidebar :is(button, .mobile-close) {
-  color: light-dark(#64748b, #a4b4cc);
+  color: light-dark(#69776e, #a8b7ad);
 }
 /* Cabecera */
 .workspace .topbar {
-  border-bottom: 1px solid light-dark(#e2e8f0, #29364c);
+  border-bottom: 1px solid light-dark(#e6e9df, #2c3931);
 }
 .topbar-icon,
 .topbar-avatar {
@@ -2813,7 +2813,7 @@ a.nav-item-active:hover {
   flex-shrink: 0;
 }
 .topbar-icon {
-  border: 1px solid light-dark(#e2e8f0, #29364c);
+  border: 1px solid light-dark(#e6e9df, #2c3931);
 }
 .topbar-avatar {
   background: var(--accent-soft);
@@ -2857,11 +2857,11 @@ a.nav-item-active:hover {
   gap: 1.5rem;
 }
 .home-bars {
-  border-bottom: 1px dashed light-dark(#e2e8f0, #29364c);
+  border-bottom: 1px dashed light-dark(#e6e9df, #2c3931);
   background: repeating-linear-gradient(
     to top,
     transparent 0 calc(25% - 1px),
-    light-dark(#e2e8f080, #26334b80) calc(25% - 1px) 25%
+    light-dark(#e6e9df80, #2a372f80) calc(25% - 1px) 25%
   );
 }
 .home-bars i {
@@ -2873,10 +2873,10 @@ a.nav-item-active:hover {
 }
 .home-people li {
   padding: 0.875rem 0.5rem;
-  border-bottom: 1px solid light-dark(#f1f5f9, #29364c);
+  border-bottom: 1px solid light-dark(#f4f5f0, #2c3931);
 }
 .home-people li:hover {
-  background: light-dark(#f8fafccc, #182b3fcc);
+  background: light-dark(#f9faf6cc, #212d25cc);
 }
 .home-calendar button {
   border-radius: 0.75rem;
@@ -2888,15 +2888,15 @@ a.nav-item-active:hover {
 /* Tema claro / oscuro: tokens finales y componentes. */
 :root {
   color-scheme: light;
-  --bg: light-dark(#f8fafc, #0b1120);
-  --panel: light-dark(#ffffff, #131c2e);
-  --text: light-dark(#0f172a, #f1f5f9);
-  --muted: light-dark(#5b6b81, #9fb0c7);
-  --line: light-dark(#e2e8f0, #27344d);
+  --bg: light-dark(#f9faf6, #09150e);
+  --panel: light-dark(#ffffff, #132018);
+  --text: light-dark(#0f1b14, #f4f5f0);
+  --muted: light-dark(#606e65, #a4b3a9);
+  --line: light-dark(#e6e9df, #2b3830);
   --accent: light-dark(#2563eb, #7ab0ff);
   --accent-strong: #1d4ed8;
   --accent-soft: light-dark(#eff6ff, #172c52);
-  --soft: light-dark(#f8fafc, #1a253a);
+  --soft: light-dark(#f9faf6, #1c2921);
 }
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -3123,7 +3123,7 @@ summary:focus-visible {
   border: 1px solid var(--line);
   color: var(--text);
   border-radius: 1rem;
-  box-shadow: 0 1px 2px #0f172a0d;
+  box-shadow: 0 1px 2px #0f1b140d;
   padding: 1.5rem;
 }
 .workspace-body .reference-actions .quick-action:hover {
@@ -3241,7 +3241,7 @@ h3,
   transform: scale(0.98);
 }
 .workspace .card:hover {
-  box-shadow: 0 2px 8px #0f172a0d;
+  box-shadow: 0 2px 8px #0f1b140d;
 }
 /* Producto: panel lateral con vista previa. */
 .product-toolbar {
@@ -3263,11 +3263,11 @@ dialog.drawer {
   border-left: 1px solid var(--line);
   background: var(--panel);
   color: var(--text);
-  box-shadow: -12px 0 32px #0f172a26;
+  box-shadow: -12px 0 32px #0f1b1426;
   overflow: hidden;
 }
 dialog.drawer::backdrop {
-  background: #0f172a66;
+  background: #0f1b1466;
   backdrop-filter: blur(2px);
 }
 dialog.drawer[open] {
@@ -3500,7 +3500,7 @@ dialog.drawer[open] {
   border-radius: 1rem;
   background: var(--panel);
   text-align: center;
-  box-shadow: 0 1px 2px #0f172a0d;
+  box-shadow: 0 1px 2px #0f1b140d;
 }
 .preview-tile img,
 .preview-tile .pos-placeholder {
@@ -3543,9 +3543,9 @@ dialog.drawer[open] {
   gap: 0.5rem;
   padding: 0.75rem 1rem;
   border-radius: 0.875rem;
-  background: light-dark(#0f172a, #f1f5f9);
-  color: light-dark(#fff, #0f172a);
-  box-shadow: 0 8px 24px #0f172a40;
+  background: light-dark(#0f1b14, #f4f5f0);
+  color: light-dark(#fff, #0f1b14);
+  box-shadow: 0 8px 24px #0f1b1440;
   font-size: 0.875rem;
   font-weight: 500;
   animation: drawer-in 0.2s ease-out;
@@ -3851,9 +3851,9 @@ tr:focus-within .row-actions,
 
 /* Modern SaaS: jerarquía tipográfica en escala slate (sin negro puro). */
 :root {
-  --text-body: light-dark(#334155, #cbd5e1);
-  --text-soft: light-dark(#94a3b8, #64748b);
-  --text-strong: light-dark(#0f172a, #f1f5f9);
+  --text-body: light-dark(#37443c, #d2d6c7);
+  --text-soft: light-dark(#97a69c, #69776e);
+  --text-strong: light-dark(#0f1b14, #f4f5f0);
 }
 body {
   -webkit-font-smoothing: antialiased;
@@ -3975,9 +3975,9 @@ input[type="number"],
   border-color: light-dark(#bfdbfe99, #1e3a8a);
 }
 .pill-neutral {
-  background: light-dark(#f1f5f9, #1e293b);
-  color: light-dark(#475569, #cbd5e1);
-  border-color: light-dark(#e2e8f0, #334155);
+  background: light-dark(#f4f5f0, #202c25);
+  color: light-dark(#4a584f, #d2d6c7);
+  border-color: light-dark(#e6e9df, #37443c);
 }
 .record-link {
   font-weight: 500;
@@ -3988,8 +3988,8 @@ input[type="number"],
   font-size: 0.75rem;
   padding: 0.125rem 0.5rem;
   border-radius: 0.375rem;
-  background: light-dark(#f1f5f9, #1e293b);
-  color: light-dark(#334155, #cbd5e1);
+  background: light-dark(#f4f5f0, #202c25);
+  color: light-dark(#37443c, #d2d6c7);
 }
 .contact-cell {
   display: inline-flex;
@@ -4746,7 +4746,7 @@ button.record-link:disabled {
     padding-bottom: env(safe-area-inset-bottom);
     background: var(--panel);
     border-top: 1px solid var(--line);
-    box-shadow: 0 -4px 16px -8px #0f172a22;
+    box-shadow: 0 -4px 16px -8px #0f1b1422;
   }
   .bottom-nav-item {
     display: flex;
@@ -4868,7 +4868,7 @@ button.record-link:disabled {
     color: #fff;
     text-decoration: none;
     font-variant-numeric: tabular-nums;
-    box-shadow: 0 8px 20px -8px #0f172a66;
+    box-shadow: 0 8px 20px -8px #0f1b1466;
   }
   .pos-submit {
     width: 100%;
@@ -4988,15 +4988,15 @@ button.record-link:disabled {
 
 /* Paleta oscura refinada: negro neutro con capas, bordes finos y acento luminoso. Solo cambian los valores oscuros. */
 :root {
-  --bg: light-dark(#f8fafc, #08090c);
-  --panel: light-dark(#ffffff, #101217);
-  --soft: light-dark(#f8fafc, #171a21);
-  --line: light-dark(#e2e8f0, #252932);
-  --text: light-dark(#0f172a, #ececf0);
-  --text-strong: light-dark(#0f172a, #f7f7fa);
-  --text-body: light-dark(#334155, #c9ccd6);
-  --muted: light-dark(#5b6b81, #9aa0ae);
-  --text-soft: light-dark(#94a3b8, #7a8090);
+  --bg: light-dark(#f9faf6, #070a08);
+  --panel: light-dark(#ffffff, #0e1410);
+  --soft: light-dark(#f9faf6, #151c18);
+  --line: light-dark(#e6e9df, #222c26);
+  --text: light-dark(#0f1b14, #ecede9);
+  --text-strong: light-dark(#0f1b14, #f7f8f4);
+  --text-body: light-dark(#37443c, #c5cfc9);
+  --muted: light-dark(#606e65, #96a49b);
+  --text-soft: light-dark(#97a69c, #76857b);
   --accent: light-dark(#2563eb, #7ea8ff);
   --accent-soft: light-dark(#eff6ff, #7ea8ff1c);
 }
@@ -5004,10 +5004,10 @@ button.record-link:disabled {
   box-shadow: inset 0 1px 0 light-dark(transparent, #ffffff0a);
 }
 .workspace .sidebar {
-  background: light-dark(#ffffff, #0c0e12);
+  background: light-dark(#ffffff, #0b0f0c);
 }
 .workspace .topbar {
-  background: light-dark(#ffffff, #0c0e12);
+  background: light-dark(#ffffff, #0b0f0c);
 }
 .sidebar .nav-item:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
@@ -5015,7 +5015,7 @@ button.record-link:disabled {
   border-radius: 0.75rem;
 }
 html[data-theme="dark"] .data-table th {
-  background: #14171d;
+  background: #121915;
 }
 /* Marca propia: en oscuro `--accent` (texto e iconos) llega aclarado en OKLCH desde brandVariables y el original se conserva en botones. */
 html[data-theme="dark"] .workspace[data-custom-brand] :is(.button-primary, .quick-action-primary, .brand-symbol) {
@@ -5131,7 +5131,7 @@ html[data-theme="dark"] .control-icon {
   --space-card: 1.5rem;
   --radius-card: 1rem;
   --shadow-card:
-    0 1px 2px color-mix(in srgb, #0f172a 6%, transparent), 0 1px 3px color-mix(in srgb, #0f172a 4%, transparent);
+    0 1px 2px color-mix(in srgb, #0f1b14 6%, transparent), 0 1px 3px color-mix(in srgb, #0f1b14 4%, transparent);
 }
 .workspace .main-content {
   padding: var(--space-page);
@@ -5206,7 +5206,7 @@ html[data-theme="dark"] .control-icon {
   font-family: var(--font-body), system-ui, sans-serif;
 }
 [data-sonner-toast] {
-  box-shadow: 0 8px 24px color-mix(in srgb, #0f172a 12%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, #0f1b14 12%, transparent);
   font-size: 0.875rem;
 }
 .home-calendar-grid {
@@ -5554,7 +5554,7 @@ details.record-card > summary {
   color: var(--accent);
 }
 .metric-icon.tone-neutral {
-  background: light-dark(#f1f5f9, #1e293b);
+  background: light-dark(#f4f5f0, #202c25);
   color: var(--muted);
 }
 .metric-title {
@@ -5649,7 +5649,7 @@ details.record-card > summary {
 /* MetricCard: tonos extra, píldora, variante interactiva (botón/enlace) y ancho doble en la cuadrícula de Inicio. */
 .metric-icon.tone-cyan,
 .metric-badge.tone-cyan {
-  background: light-dark(#ecfeff, #183d3f);
+  background: light-dark(#ecfeff, #2d3a32);
   color: light-dark(#0e7490, #86dcf3);
 }
 .metric-icon.tone-violet,
@@ -6058,24 +6058,24 @@ button.whatsapp-mini {
 
 /* Acabado premium: superficies, KPIs y paleta de comandos. */
 :root {
-  --bg: light-dark(#f8fafc, #090b10);
-  --panel: light-dark(#ffffff, #11141b);
-  --soft: light-dark(#f8fafc, #181c25);
-  --line: light-dark(#e2e8f0bf, #ffffff14);
+  --bg: light-dark(#f9faf6, #070d09);
+  --panel: light-dark(#ffffff, #0e1612);
+  --soft: light-dark(#f9faf6, #151f19);
+  --line: light-dark(#e6e9dfbf, #ffffff14);
 }
 .workspace .card,
 .workspace .metric-card {
   border-color: var(--line);
   box-shadow:
     inset 0 1px 0 light-dark(transparent, #ffffff0d),
-    0 1px 2px light-dark(#0f172a0a, #00000040),
-    0 4px 16px -8px light-dark(#0f172a14, #00000066);
+    0 1px 2px light-dark(#0f1b140a, #00000040),
+    0 4px 16px -8px light-dark(#0f1b1414, #00000066);
 }
 .workspace .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: light-dark(#ffffffcc, #090b10cc);
+  background: light-dark(#ffffffcc, #070d09cc);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
@@ -6158,7 +6158,7 @@ dialog.command-palette {
   overflow: hidden;
 }
 dialog.command-palette::backdrop {
-  background: #02061766;
+  background: #02090566;
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
@@ -6400,7 +6400,7 @@ dialog.command-palette[open] {
   color: var(--text);
 }
 .confirm-dialog::backdrop {
-  background: #02061766;
+  background: #02090566;
 }
 .confirm-dialog h2 {
   font-size: 1.125rem;
@@ -6504,8 +6504,8 @@ dialog.command-palette[open] {
   grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100dvh;
-  background: light-dark(#ffffff, #0b0b0d);
-  color: light-dark(#1d1d1f, #ffffff);
+  background: light-dark(#ffffff, #090c0a);
+  color: light-dark(#1b1e1c, #ffffff);
 }
 .signin-story {
   display: none;
@@ -6520,7 +6520,7 @@ dialog.command-palette[open] {
   padding: 3rem;
   border: 1px solid light-dark(#0000000f, #ffffff14);
   border-radius: 2rem;
-  background: light-dark(#f5f5f7, #141416);
+  background: light-dark(#f5f6f1, #121513);
 }
 .signin-headline {
   font-size: 2.25rem;
@@ -6530,7 +6530,7 @@ dialog.command-palette[open] {
 }
 .signin-tagline {
   margin-top: 1rem;
-  color: light-dark(#6e6e73, #98989d);
+  color: light-dark(#6b706d, #959a97);
   font-size: 1rem;
   line-height: 1.6;
 }
@@ -6550,7 +6550,7 @@ dialog.command-palette[open] {
   border: 1px solid light-dark(#00000012, #ffffff14);
   border-radius: 0.75rem;
   background: light-dark(#ffffffb3, #ffffff0a);
-  color: light-dark(#1d1d1f, #cbd5e1);
+  color: light-dark(#1b1e1c, #d2d6c7);
   font-size: 0.75rem;
   font-weight: 500;
 }
@@ -6572,13 +6572,13 @@ dialog.command-palette[open] {
   place-items: center;
   border: 1px solid light-dark(#00000012, #ffffff17);
   border-radius: 0.75rem;
-  background: light-dark(#f5f5f7b3, #ffffff0a);
-  color: light-dark(#1d1d1f, #f5f5f7);
+  background: light-dark(#f5f6f1b3, #ffffff0a);
+  color: light-dark(#1b1e1c, #f5f6f1);
   cursor: pointer;
   transition: background-color 0.15s;
 }
 .signin-theme:hover {
-  background: light-dark(#f5f5f7, #ffffff14);
+  background: light-dark(#f5f6f1, #ffffff14);
 }
 .signin-box {
   display: grid;
@@ -6597,7 +6597,7 @@ dialog.command-palette[open] {
 }
 .signin-box header p {
   margin-top: 0.375rem;
-  color: light-dark(#6e6e73, #98989d);
+  color: light-dark(#6b706d, #959a97);
   font-size: 0.875rem;
 }
 .signin-form {
@@ -6609,7 +6609,7 @@ dialog.command-palette[open] {
   margin-bottom: 0.375rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: light-dark(#1d1d1f, #e2e8f0);
+  color: light-dark(#1b1e1c, #e6e9df);
 }
 .signin-input {
   width: 100%;
@@ -6618,8 +6618,8 @@ dialog.command-palette[open] {
   border: 1px solid light-dark(#00000014, #ffffff1a);
   border-radius: 0.875rem;
   outline: none;
-  background: light-dark(#f5f5f7d9, #ffffff0d);
-  color: light-dark(#1d1d1f, #ffffff);
+  background: light-dark(#f5f6f1d9, #ffffff0d);
+  color: light-dark(#1b1e1c, #ffffff);
   font-size: 0.9375rem;
   transition:
     border-color 0.15s,
@@ -6627,12 +6627,12 @@ dialog.command-palette[open] {
     background-color 0.15s;
 }
 .signin-input::placeholder {
-  color: #86868b;
+  color: #838885;
 }
 .signin-input:focus {
   border-color: #0071e3;
   box-shadow: 0 0 0 4px #0071e326;
-  background: light-dark(#ffffff, #141416);
+  background: light-dark(#ffffff, #121513);
 }
 .signin-password {
   position: relative;
@@ -6652,7 +6652,7 @@ dialog.command-palette[open] {
   border: 0;
   border-radius: 0.625rem;
   background: transparent;
-  color: light-dark(#6e6e73, #98989d);
+  color: light-dark(#6b706d, #959a97);
   cursor: pointer;
 }
 .signin-submit {
@@ -6665,8 +6665,8 @@ dialog.command-palette[open] {
   margin-top: 0.5rem;
   border: 0;
   border-radius: 0.875rem;
-  background: light-dark(#1d1d1f, #ffffff);
-  color: light-dark(#ffffff, #1d1d1f);
+  background: light-dark(#1b1e1c, #ffffff);
+  color: light-dark(#ffffff, #1b1e1c);
   font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
@@ -6675,7 +6675,7 @@ dialog.command-palette[open] {
     transform 0.15s;
 }
 .signin-submit:hover:not(:disabled) {
-  background: light-dark(#000000, #f1f5f9);
+  background: light-dark(#101c15, #f1f2ec);
 }
 .signin-submit:active:not(:disabled) {
   transform: scale(0.99);
@@ -6687,12 +6687,12 @@ dialog.command-palette[open] {
 .signin-recover {
   justify-self: center;
   padding: 0.375rem;
-  color: light-dark(#6e6e73, #98989d);
+  color: light-dark(#6b706d, #959a97);
   font-size: 0.8125rem;
   transition: color 0.15s;
 }
 .signin-recover:hover {
-  color: light-dark(#1d1d1f, #ffffff);
+  color: light-dark(#1b1e1c, #ffffff);
 }
 @media (min-width: 1024px) {
   .signin {
@@ -6722,28 +6722,28 @@ dialog.command-palette[open] {
 /* Paleta ejecutiva (14/12/2026): canvas gris, superficies blancas, bordes finos y acento esmeralda. Va al final y solo cambia la capa visual.
    La marca del gimnasio (Ajustes) sigue reemplazando --accent desde el estilo en línea de .workspace. */
 :root {
-  --bg: light-dark(#f3f4f6, #090a0d);
-  --panel: light-dark(#ffffff, #12141a);
-  --chrome: light-dark(#fafafa, #0d0f13);
-  --soft: light-dark(#f9fafb, #171a21);
-  --line: light-dark(#e5e7eb, rgba(255, 255, 255, 0.08));
-  --text: light-dark(#111827, #f9fafb);
-  --text-strong: light-dark(#111827, #f9fafb);
-  --text-body: light-dark(#374151, #d1d5db);
-  --muted: light-dark(#6b7280, #9ca3af);
-  --text-soft: light-dark(#9ca3af, #6b7280);
+  --bg: light-dark(#f4f5f0, #080b09);
+  --panel: light-dark(#ffffff, #101612);
+  --chrome: light-dark(#fafbf6, #0c100d);
+  --soft: light-dark(#f9fbf6, #151c18);
+  --line: light-dark(#e6e8e3, rgba(255, 255, 255, 0.08));
+  --text: light-dark(#101b14, #f9fbf6);
+  --text-strong: light-dark(#101b14, #f9fbf6);
+  --text-body: light-dark(#37443c, #d4d6cf);
+  --muted: light-dark(#68766d, #99a69e);
+  --text-soft: light-dark(#99a69e, #68766d);
   --accent: light-dark(#059669, #10b981);
   --accent-strong: light-dark(#059669, #10b981);
   --accent-hover: light-dark(#047857, #34d399);
   --accent-foreground: light-dark(#ffffff, #022c22);
   --accent-soft: light-dark(#ecfdf5, rgba(16, 185, 129, 0.12));
-  --icon-box: light-dark(#f3f4f6, rgba(255, 255, 255, 0.05));
-  --icon-ink: light-dark(#374151, #cbd5e1);
-  --badge-neutral-bg: light-dark(#f3f4f6, rgba(255, 255, 255, 0.06));
-  --badge-neutral-ink: light-dark(#4b5563, #d1d5db);
+  --icon-box: light-dark(#f4f5f0, rgba(255, 255, 255, 0.05));
+  --icon-ink: light-dark(#37443c, #d2d6c7);
+  --badge-neutral-bg: light-dark(#f4f5f0, rgba(255, 255, 255, 0.06));
+  --badge-neutral-ink: light-dark(#4a5850, #d4d6cf);
   --badge-positive-bg: light-dark(#ecfdf5, rgba(16, 185, 129, 0.14));
   --badge-positive-ink: light-dark(#047857, #6ee7b7);
-  --chart-2: light-dark(#64748b, #94a3b8);
+  --chart-2: light-dark(#69776e, #97a69c);
   --radius-card: 0.75rem;
   --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
@@ -6784,7 +6784,7 @@ body,
 .sidebar .nav-item:hover,
 .topbar-icon:hover,
 .theme-toggle:hover {
-  background: light-dark(#f3f4f6, rgba(255, 255, 255, 0.05));
+  background: light-dark(#f4f5f0, rgba(255, 255, 255, 0.05));
   color: var(--text-strong);
 }
 .sidebar .nav-item-active,
@@ -6795,7 +6795,7 @@ body,
 }
 .sidebar .navigation {
   scrollbar-width: thin;
-  scrollbar-color: light-dark(#d1d5db, rgba(255, 255, 255, 0.12)) transparent;
+  scrollbar-color: light-dark(#d4d6cf, rgba(255, 255, 255, 0.12)) transparent;
 }
 .sidebar .navigation::-webkit-scrollbar {
   width: 6px;
@@ -6804,7 +6804,7 @@ body,
   background: transparent;
 }
 .sidebar .navigation::-webkit-scrollbar-thumb {
-  background: light-dark(#d1d5db, rgba(255, 255, 255, 0.12));
+  background: light-dark(#d4d6cf, rgba(255, 255, 255, 0.12));
   border-radius: 999px;
 }
 .sidebar .navigation:not(:hover)::-webkit-scrollbar-thumb {
@@ -6938,7 +6938,7 @@ html[data-theme="dark"] .workspace .data-table th,
 }
 .workspace-body .reference-actions .quick-action:hover,
 .control-tile:hover {
-  border-color: light-dark(#d1d5db, rgba(255, 255, 255, 0.16));
+  border-color: light-dark(#d4d6cf, rgba(255, 255, 255, 0.16));
   background: var(--panel);
 }
 
@@ -7062,7 +7062,7 @@ html[data-theme="dark"] .workspace .data-table th,
   color: var(--text-strong);
 }
 .signin-theme:hover {
-  background: light-dark(#f3f4f6, rgba(255, 255, 255, 0.05));
+  background: light-dark(#f4f5f0, rgba(255, 255, 255, 0.05));
 }
 .signin-form label {
   color: var(--text-strong);
@@ -7106,11 +7106,11 @@ dialog.command-palette::backdrop {
   background: light-dark(rgba(17, 24, 39, 0.35), rgba(0, 0, 0, 0.6));
 }
 .command-item[aria-selected="true"] {
-  background: light-dark(#f3f4f6, rgba(255, 255, 255, 0.06));
+  background: light-dark(#f4f5f0, rgba(255, 255, 255, 0.06));
 }
 .toast {
-  background: light-dark(#111827, #f9fafb);
-  color: light-dark(#ffffff, #111827);
+  background: light-dark(#101b14, #f9fbf6);
+  color: light-dark(#ffffff, #101b14);
 }
 @media (max-width: 767px) {
   .bottom-nav {
@@ -7126,7 +7126,7 @@ dialog.command-palette::backdrop {
 .customer-card:hover,
 .pos-tile:hover:not(:disabled),
 .plan-tile:hover {
-  border-color: light-dark(#d1d5db, rgba(255, 255, 255, 0.16));
+  border-color: light-dark(#d4d6cf, rgba(255, 255, 255, 0.16));
   background: var(--panel);
 }
 .workspace-body .access-result.access-ok {
@@ -7172,14 +7172,14 @@ dialog.command-palette::backdrop {
 /* Paleta de alto contraste (16/12/2026): menú lateral verde bosque como ancla de marca, canvas gris frío, tarjetas blancas
    redondeadas e iconos con tono semántico. Solo capa visual; la marca del gimnasio sigue reemplazando el acento. */
 :root {
-  --bg: light-dark(#f4f5f7, #090b0e);
-  --panel: light-dark(#ffffff, #12161c);
-  --chrome: light-dark(#ffffff, #0e1116);
-  --soft: light-dark(#f9fafb, #171c23);
-  --line: light-dark(#e5e7eb, rgba(255, 255, 255, 0.08));
-  --line-strong: light-dark(#d1d5db, rgba(255, 255, 255, 0.16));
-  --text-strong: light-dark(#111827, #f9fafb);
-  --muted: light-dark(#6b7280, #9ca3af);
+  --bg: light-dark(#f5f6f1, #080c0a);
+  --panel: light-dark(#ffffff, #111813);
+  --chrome: light-dark(#ffffff, #0d120f);
+  --soft: light-dark(#f9fbf6, #161e19);
+  --line: light-dark(#e6e8e3, rgba(255, 255, 255, 0.08));
+  --line-strong: light-dark(#d4d6cf, rgba(255, 255, 255, 0.16));
+  --text-strong: light-dark(#101b14, #f9fbf6);
+  --muted: light-dark(#68766d, #99a69e);
   --accent: light-dark(#047857, #34d399);
   --accent-strong: #0e9f6e;
   --accent-hover: #0b875d;
@@ -7200,7 +7200,7 @@ dialog.command-palette::backdrop {
 .workspace .sidebar.sidebar-open {
   background: var(--sidebar-bg);
   border-right: 1px solid var(--sidebar-line);
-  color: #f9fafb;
+  color: #f9fbf6;
 }
 .sidebar .brand-wordmark,
 .sidebar .brand-wordmark strong {
@@ -7275,7 +7275,7 @@ dialog.command-palette::backdrop {
   border-bottom: 1px solid var(--line);
 }
 .command-trigger {
-  background: light-dark(#f9fafb, rgba(255, 255, 255, 0.04));
+  background: light-dark(#f9fbf6, rgba(255, 255, 255, 0.04));
   border-color: var(--line);
   border-radius: 0.75rem;
 }
@@ -7366,7 +7366,7 @@ body,
 
 /* Tablas: encabezados limpios, filas con hover suave. */
 .workspace .data-table th {
-  background: light-dark(#f9fafb, rgba(255, 255, 255, 0.02));
+  background: light-dark(#f9fbf6, rgba(255, 255, 255, 0.02));
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 500;
@@ -7378,7 +7378,7 @@ body,
   border-bottom-color: var(--line);
 }
 .workspace .data-table tbody tr:hover td {
-  background: light-dark(#f9fafb, rgba(255, 255, 255, 0.02));
+  background: light-dark(#f9fbf6, rgba(255, 255, 255, 0.02));
 }
 .workspace .data-table .cell-end {
   text-align: right;
@@ -7556,7 +7556,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   align-items: baseline;
   gap: 0.4rem;
   margin: 0;
-  color: var(--muted, #6b7280);
+  color: var(--muted, #68766d);
 }
 .access-today b {
   font-size: 2rem;
@@ -7610,47 +7610,53 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
    acento lima para el elemento activo y la acción principal. `--accent` sigue siendo un color de TEXTO legible (verde
    salvia en claro, lima en oscuro); el relleno lima es `--accent-strong` con la tinta `--accent-foreground`.
    La marca propia del gimnasio sigue reemplazando el acento (ver `.workspace[data-custom-brand]`).
-   Contrastes medidos (WCAG): tinta bosque sobre lima 13,8; muted sobre crema 5,2; arena 4,6; terracota 6,3; salvia 7,5.
+   Paleta calibrada en OKLCH (23/12/2026): neutros con subtono oliva del bosque (tono ~158°), contrastes WCAG en
+   `docs/DESIGN_SYSTEM.md`. Texto primario 17,5:1, secundario 8,4:1, tenue ≥ 5,5:1 en todas las superficies claras.
    ========================================================================== */
 :root {
-  /* Superficies */
-  --bg: light-dark(#f7f7f2, #0b110d);
-  --panel: light-dark(#ffffff, #121a15);
-  --chrome: light-dark(#f7f7f2, #0b110d);
-  --soft: light-dark(#fafaf6, #17211b);
-  --line: light-dark(#e7e7e0, rgba(255, 255, 255, 0.08));
-  --line-soft: light-dark(#efefe9, rgba(255, 255, 255, 0.06));
-  --line-strong: light-dark(#d4d4c8, rgba(255, 255, 255, 0.16));
+  /* Superficies: lienzo crema, tarjeta blanca; en oscuro, verde carbón escalonado (nunca negro puro) */
+  --bg: light-dark(#f1f2ec, #0a100c);
+  --panel: light-dark(#ffffff, #131d17);
+  --chrome: light-dark(#f1f2ec, #0a100c);
+  --soft: light-dark(#f7f8f4, #1a271f);
+  --hover: light-dark(#ebece5, #1a271f);
+  --line: light-dark(#d9ddd2, rgba(226, 236, 229, 0.1));
+  --line-soft: light-dark(#e7eae1, rgba(226, 236, 229, 0.07));
+  --line-strong: light-dark(#bfc6b7, rgba(226, 236, 229, 0.16));
   /* Texto */
-  --text: light-dark(#132219, #f2f5ef);
-  --text-strong: light-dark(#132219, #fafbf8);
-  --text-body: light-dark(#2b3a31, #cfd8d1);
-  --muted: light-dark(#5e6b62, #9aa89f);
-  --text-soft: light-dark(#7a867e, #7d8b82);
+  --text: light-dark(#101c15, #f8faf8);
+  --text-strong: light-dark(#101c15, #f8faf8);
+  --text-body: light-dark(#425148, #ccd8d0);
+  --muted: light-dark(#526158, #a8b8ad);
+  --text-soft: light-dark(#526158, #a8b8ad);
   /* Superficie oscura protagonista (menú lateral y tarjeta destacada) */
-  --forest: light-dark(#132219, #17251c);
-  --forest-ink: #fafbf8;
-  --forest-muted: #9aa89f;
-  --forest-line: light-dark(rgba(255, 255, 255, 0.1), rgba(213, 249, 99, 0.2));
-  --sidebar-bg: light-dark(#132219, #0e1712);
-  --sidebar-line: rgba(255, 255, 255, 0.1);
-  --sidebar-ink: rgba(250, 251, 248, 0.78);
-  --sidebar-ink-soft: #9aa89f;
-  /* Acento único: lima eléctrico (relleno) y su tinta */
+  --forest: light-dark(#132219, #17261d);
+  --forest-ink: #f8faf8;
+  --forest-muted: #95aa9d;
+  --forest-line: light-dark(rgba(226, 236, 229, 0.1), rgba(213, 249, 99, 0.16));
+  --sidebar-bg: light-dark(#132219, #0e1611);
+  --sidebar-line: rgba(226, 236, 229, 0.1);
+  --sidebar-ink: #ccd8d0;
+  --sidebar-icon: #a5b8ac;
+  --sidebar-ink-soft: #95aa9d;
+  /* Acento único: lima eléctrico (relleno) y su tinta. Nunca como texto sobre fondo claro. */
   --lime: #d5f963;
-  --lime-hover: #c8ee52;
+  --lime-hover: #c6ec50;
   --accent-strong: #d5f963;
-  --accent-hover: #c8ee52;
-  --accent-foreground: light-dark(#132219, #0b110d);
+  --accent-hover: #c6ec50;
+  --accent-foreground: #0f1d15;
   --accent: light-dark(#365432, #d5f963);
-  --accent-soft: light-dark(#eef3e8, rgba(213, 249, 99, 0.1));
-  /* Tonos semánticos suaves: salvia (activo), arena (por vencer o pendiente), terracota (vencido o error) */
-  --sage-bg: light-dark(#eef3e8, rgba(213, 249, 99, 0.1));
-  --sage-ink: light-dark(#365432, #cdeb86);
-  --sand-bg: light-dark(#f6efe2, rgba(233, 192, 122, 0.12));
-  --sand-ink: light-dark(#8a652a, #e9c07a);
-  --clay-bg: light-dark(#f6e9e7, rgba(240, 163, 152, 0.12));
-  --clay-ink: light-dark(#8e3b31, #f0a398);
+  --accent-soft: light-dark(#e6f0e1, rgba(168, 224, 174, 0.12));
+  /* Tonos semánticos: salvia (activo), arena (por vencer o pendiente), terracota (vencido, error o gasto) */
+  --sage-bg: light-dark(#e6f0e1, rgba(168, 224, 174, 0.12));
+  --sage-line: light-dark(#cbe0c2, rgba(168, 224, 174, 0.28));
+  --sage-ink: light-dark(#1d4224, #a8e0ae);
+  --sand-bg: light-dark(#f6ebd6, rgba(240, 203, 133, 0.12));
+  --sand-line: light-dark(#e7d2ac, rgba(240, 203, 133, 0.28));
+  --sand-ink: light-dark(#734d12, #f0cb85);
+  --clay-bg: light-dark(#f7e7e4, rgba(242, 167, 158, 0.12));
+  --clay-line: light-dark(#e8c7c1, rgba(242, 167, 158, 0.3));
+  --clay-ink: light-dark(#852e24, #f2a79e);
   /* Forma */
   --radius-card: 1.375rem;
   --radius-control: 0.875rem;
@@ -7728,7 +7734,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
   background: var(--lime);
-  color: #132219;
+  color: #0f1d15;
   font-size: 0.8125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -7743,7 +7749,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   padding: 0 1rem;
   border-radius: var(--radius-control);
   background: var(--lime);
-  color: #132219;
+  color: #0f1d15;
   font-weight: 700;
 }
 .hero-card .hero-action:hover {
@@ -7787,7 +7793,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
 /* Marca propia: conserva su color en el botón principal y el ítem activo del menú. */
 .workspace[data-custom-brand] {
   --accent-strong: var(--brand);
-  --accent-hover: color-mix(in srgb, var(--brand) 88%, #000000);
+  --accent-hover: color-mix(in oklch, var(--brand) 88%, #132219);
   --accent-foreground: var(--brand-foreground);
 }
 
@@ -8004,7 +8010,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   }
   .bottom-nav-item.is-active .tab-icon {
     background: var(--lime);
-    color: #132219;
+    color: #0f1d15;
   }
   .bottom-nav-item.is-active svg {
     stroke-width: 2;
@@ -8068,9 +8074,9 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   align-items: center;
   gap: 0.375rem;
   padding: 0.3125rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(226, 236, 229, 0.14);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(226, 236, 229, 0.06);
   color: var(--forest-ink);
   font-size: 0.75rem;
   font-weight: 600;
@@ -8086,8 +8092,8 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   background: var(--lime);
 }
 .hero-card .hero-trend.is-down {
-  background: rgba(240, 163, 152, 0.16);
-  color: #f0a398;
+  background: var(--clay-bg);
+  color: var(--clay-ink);
 }
 .hero-scan {
   display: grid;
@@ -8095,7 +8101,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   height: 4.25rem;
   margin-left: auto;
   place-items: center;
-  border: 1.5px dashed rgba(255, 255, 255, 0.22);
+  border: 1.5px dashed rgba(226, 236, 229, 0.22);
   border-radius: 999px;
   color: var(--lime);
 }
@@ -8134,7 +8140,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
 .hero-card .hero-empty {
   margin: 1.25rem 0 0;
   padding: 1rem;
-  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border: 1px dashed rgba(226, 236, 229, 0.18);
   border-radius: var(--radius-control);
   color: var(--forest-muted);
   font-size: 0.875rem;
@@ -8315,15 +8321,15 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
 }
 .signin-panel .brand-symbol {
   background: var(--lime);
-  color: #132219;
+  color: #0f1d15;
 }
 .signin-headline {
   font-weight: 700;
   letter-spacing: -0.035em;
 }
 .signin-pills li {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(226, 236, 229, 0.14);
+  background: rgba(226, 236, 229, 0.06);
   color: var(--forest-ink);
 }
 .signin-pills li svg {
@@ -8358,11 +8364,11 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
 .workspace .chip[aria-current="true"] {
   border-color: light-dark(#132219, var(--lime));
   background: light-dark(#132219, rgba(213, 249, 99, 0.12));
-  color: light-dark(#fafbf8, var(--lime));
+  color: light-dark(#f8faf8, var(--lime));
 }
 .workspace .chip[aria-pressed="true"] .chip-count,
 .workspace .chip[aria-current="true"] .chip-count {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(226, 236, 229, 0.16);
   color: inherit;
 }
 
@@ -8390,16 +8396,16 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   width: 4.5rem;
   height: 4.5rem;
   place-items: center;
-  border: 1.5px dashed rgba(255, 255, 255, 0.24);
+  border: 1.5px dashed rgba(226, 236, 229, 0.24);
   border-radius: 999px;
   color: var(--lime);
 }
 .workspace .access-result.access-ok {
-  border-color: light-dark(#bcd2b0, rgba(213, 249, 99, 0.35));
+  border-color: var(--sage-line);
   background: var(--sage-bg);
 }
 .workspace .access-result.access-denied {
-  border-color: light-dark(#e3bfb9, rgba(240, 163, 152, 0.35));
+  border-color: var(--clay-line);
   background: var(--clay-bg);
 }
 .access-hero h3 {
@@ -8479,7 +8485,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   cursor: pointer;
 }
 .workspace input[type="checkbox"]:checked {
-  color: light-dark(#fafbf8, #132219);
+  color: light-dark(#f8faf8, #132219);
   border-color: light-dark(#132219, var(--lime));
   background: light-dark(#132219, var(--lime));
 }
@@ -8488,7 +8494,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   width: 0.3rem;
   height: 0.55rem;
   margin-top: -0.1rem;
-  border: solid light-dark(#fafbf8, #132219);
+  border: solid light-dark(#f8faf8, #132219);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -8516,7 +8522,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   justify-self: start;
   min-height: 2.75rem;
   background: light-dark(#132219, var(--lime));
-  color: light-dark(#fafbf8, #0b110d);
+  color: light-dark(#f8faf8, #0f1d15);
 }
 .workspace .record-form > .button:hover:not(:disabled) {
   background: light-dark(#1c3225, var(--lime-hover));
@@ -8568,7 +8574,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   min-height: 10rem;
   padding: 1.25rem;
   border-radius: var(--radius-control);
-  background: light-dark(#ece9df, #0e1712);
+  background: light-dark(#ebece5, #0e1611);
 }
 .wa-bubble {
   width: fit-content;
@@ -8576,7 +8582,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   margin: 0;
   padding: 0.75rem 1rem;
   border-radius: 0.25rem 1rem 1rem 1rem;
-  background: light-dark(#e7f6c9, #1d3a26);
+  background: light-dark(#e6f0e1, #1d3a26);
   color: var(--text-strong);
   line-height: 1.55;
   white-space: pre-wrap;
@@ -8721,7 +8727,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   display: grid;
   place-items: center;
   background: var(--lime);
-  color: #132219;
+  color: #0f1d15;
   font-size: 1.5rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -8748,8 +8754,8 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
   gap: 0.5rem;
 }
 .cust-actions .button-outline {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(226, 236, 229, 0.22);
+  background: rgba(226, 236, 229, 0.06);
   color: var(--forest-ink);
 }
 .cust-stats {
@@ -8761,7 +8767,7 @@ html .workspace-body .expiring-table .whatsapp-mini.wa-solid:hover {
 .cust-stats > div {
   padding: 0.75rem 1rem;
   border-radius: var(--radius-control);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(226, 236, 229, 0.06);
 }
 .cust-stats dt {
   color: var(--forest-muted);
@@ -9012,10 +9018,10 @@ a.hero-pill {
   border-radius: 22px;
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 24px 60px rgba(10, 16, 12, 0.28);
 }
 .confirm-dialog::backdrop {
-  background: rgba(11, 17, 13, 0.55);
+  background: rgba(10, 16, 12, 0.55);
 }
 .confirm-dialog h2 {
   margin: 0 0 0.5rem;
@@ -9036,7 +9042,7 @@ a.hero-pill {
 .workspace .confirm-actions .button-danger {
   background: var(--clay-ink);
   border-color: transparent;
-  color: light-dark(#fff, #1a0f0d);
+  color: light-dark(#ffffff, #1f0e0b);
 }
 
 /* Ingreso: rostro o huella como primera opción en dispositivos ya activados. */
@@ -9051,7 +9057,7 @@ a.hero-pill {
   font-size: 1rem;
 }
 .signin-passkey[data-primary] .signin-passkey-button:hover:not(:disabled) {
-  background: light-dark(#1b3225, #c8ee52);
+  background: light-dark(#1b3225, #c6ec50);
   border-color: transparent;
 }
 .signin-box > .signin-passkey-or {
@@ -9133,7 +9139,7 @@ a.hero-pill {
   border-left: 1px solid var(--line);
   background: var(--panel);
   color: var(--text);
-  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.18);
+  box-shadow: -24px 0 60px rgba(10, 16, 12, 0.18);
   overflow: hidden;
 }
 .edit-panel[open] {
@@ -9141,7 +9147,7 @@ a.hero-pill {
   flex-direction: column;
 }
 .edit-panel::backdrop {
-  background: rgba(11, 17, 13, 0.5);
+  background: rgba(10, 16, 12, 0.5);
 }
 .edit-panel-head {
   display: flex;
@@ -9198,7 +9204,7 @@ a.hero-pill {
     border-left: 0;
     border-top: 1px solid var(--line);
     border-radius: 22px 22px 0 0;
-    box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 -24px 60px rgba(10, 16, 12, 0.25);
   }
 }
 
@@ -9413,7 +9419,7 @@ a.hero-pill {
 .account-segmented input:checked + span {
   background: var(--panel);
   color: var(--text-strong);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 4px rgba(10, 16, 12, 0.12);
 }
 .account-segmented input:focus-visible + span {
   outline: 2px solid var(--accent);
@@ -9599,9 +9605,9 @@ button.record-link.record-link:disabled {
   line-height: 1.5;
 }
 .info-note.warn {
-  border-color: light-dark(#e8d5b0, rgba(232, 196, 120, 0.3));
-  background: light-dark(#fbf3e2, rgba(232, 196, 120, 0.1));
-  color: light-dark(#6b4e12, #ecd29a);
+  border-color: var(--sand-line);
+  background: var(--sand-bg);
+  color: var(--sand-ink);
 }
 .form-error > svg {
   display: inline;
@@ -9763,7 +9769,7 @@ button.record-link.record-link:disabled {
     padding: 0 0.3rem;
     border-radius: 999px;
     background: var(--accent-strong, #d5f963);
-    color: #132219;
+    color: #0f1d15;
     font-size: 0.75rem;
     font-weight: 700;
   }
@@ -9861,8 +9867,8 @@ body {
   font-kerning: normal;
 }
 :root {
-  --text-soft: light-dark(#66736b, #93a199);
-  --muted: light-dark(#56635b, #a7b3ab);
+  --text-soft: light-dark(#526158, #a8b8ad);
+  --muted: light-dark(#526158, #a8b8ad);
 }
 .workspace :is(small, .field-hint, .record-help, .page-heading p, .grouped-text small, .info-note) {
   font-size: max(0.8125rem, 1em);
@@ -9962,5 +9968,362 @@ body {
   .workspace .qr-share-send {
     width: 100%;
     min-width: 0;
+  }
+}
+
+/* ==========================================================================
+   Escala tipográfica y roles de color (23/12/2026). Una sola familia (Inter estática 400–700), piso de 12 px y
+   cifras tabulares en dinero, KPIs, porcentajes, fechas y teléfonos. Valores en tokens.css y docs/DESIGN_SYSTEM.md.
+   ========================================================================== */
+.workspace :is(p, li, dd, td) {
+  text-wrap: pretty;
+}
+/* Cuerpo de tabla: 14 px, interlineado 1,5 */
+.workspace .data-table td {
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body);
+}
+/* Display / KPI destacado */
+.hero-card .hero-figure,
+.workspace .metric-value {
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  font-variant-numeric: var(--numeric);
+}
+.hero-card .hero-figure {
+  font-size: 2rem;
+}
+@media (min-width: 768px) {
+  .hero-card .hero-figure {
+    font-size: var(--text-display);
+  }
+}
+/* H1: título de vista */
+.workspace :is(.page-heading h1, .main-content h1) {
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-title);
+  text-wrap: balance;
+}
+@media (min-width: 768px) {
+  .workspace :is(.page-heading h1, .main-content h1) {
+    font-size: 1.75rem;
+  }
+}
+/* H2/H3: título de tarjeta o sección */
+.workspace :is(h2, h3, .home-section-title, .product-section-title, .report-card-heading h2) {
+  font-weight: 600;
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-heading);
+  text-wrap: balance;
+}
+.workspace :is(.home-section-title, .card > h2, .card-head h2) {
+  font-size: var(--text-heading);
+}
+@media (max-width: 767px) {
+  .workspace :is(.home-section-title, .card > h2, .card-head h2) {
+    font-size: var(--text-body);
+  }
+}
+/* Secundario y etiquetas de formulario */
+.workspace :is(label, .field-label, .record-form label) {
+  font-weight: 500;
+  line-height: var(--leading-label);
+}
+/* Eyebrows, encabezados del menú, ejes y badges: 12 px, seminegrita, tracking solo en mayúsculas */
+.workspace :is(.eyebrow, .metric-label, .navigation-caption, .record-card-eyebrow, .label-caps, .data-table th),
+.hero-card :is(.hero-label, .hero-axis),
+.hero-axis,
+.role-pill {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  line-height: var(--leading-caption);
+}
+.workspace :is(.pill, .status-pill, .badge, .hero-pill) {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: var(--leading-caption);
+  white-space: nowrap;
+}
+/* Cifras: dinero en Q, KPIs, porcentajes, fechas y teléfonos */
+.workspace
+  :is(
+    .metric-value,
+    .money,
+    .num,
+    .pos-total,
+    .stock,
+    .tabular,
+    .receipt-total,
+    .fin-tile strong,
+    .cash-breakdown strong,
+    .access-today b,
+    .metric-change,
+    .metric-delta,
+    time,
+    td,
+    a[href^="tel:"]
+  ),
+.hero-card :is(.hero-figure, .hero-trend, .hero-axis, strong, b) {
+  font-variant-numeric: var(--numeric);
+}
+/* Monoespaciada solo para IDs, tokens y códigos técnicos */
+.workspace :is(code, kbd, samp, .mono) {
+  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  font-size: 0.8125rem;
+}
+/* Menú lateral: ítems inactivos #CCD8D0, íconos #A5B8AC, etiquetas de sección #95AA9D */
+.sidebar .nav-item {
+  color: var(--sidebar-ink);
+}
+.sidebar .nav-item:not(.nav-item-active) > svg {
+  color: var(--sidebar-icon);
+}
+.sidebar .nav-item:not(.nav-item-active):hover > svg {
+  color: var(--sidebar-ink);
+}
+.sidebar .navigation-caption {
+  color: var(--sidebar-ink-soft);
+}
+/* Superficies: hover de filas y controles con el tono oliva, tarjeta destacada con borde lima fino en oscuro */
+.workspace .data-table tbody tr:hover td {
+  background: var(--bg-surface-hover);
+}
+.workspace .card {
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+.workspace .hero-card,
+.hero-card {
+  border-color: var(--border-hero);
+}
+
+/* ==========================================================================
+   Móvil (Fase 1, 23/12/2026): barra de acciones, menú «Acciones», KPI alineados, toques de 44 px y campos de 16 px.
+   Todo bajo 768 px: el escritorio no cambia. Ver docs/DESIGN_SYSTEM.md, sección Móvil.
+   ========================================================================== */
+.actions-wide {
+  display: contents;
+}
+.action-menu {
+  position: relative;
+}
+.action-menu > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.action-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.action-menu > summary svg:last-child {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.action-menu[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.action-menu-panel {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  top: calc(100% + 0.375rem);
+  right: 0;
+  display: grid;
+  min-width: 13rem;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card-token);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+}
+.action-menu-panel .button {
+  width: 100%;
+  justify-content: flex-start;
+}
+.actions-narrow {
+  display: none;
+}
+@media (max-width: 767px) {
+  .actions-wide {
+    display: none;
+  }
+  .actions-narrow {
+    display: block;
+  }
+  /* Barra de acciones: 2 botones en una fila, 1 a ancho completo; un tercero impar ocupa la fila de abajo. */
+  .workspace .page-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+  .workspace .page-actions:has(> .actions-narrow) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .workspace .page-actions:not(:has(> .actions-narrow)) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .workspace .page-actions > :is(.button, a, form, button) {
+    min-width: 0;
+  }
+  .workspace .page-actions :is(.button, summary) {
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .workspace .page-actions .action-menu {
+    order: 2;
+  }
+  /* Tarjetas de cifra: mismo relleno y misma línea base entre columnas; etiqueta y nota en una línea. */
+  .workspace .metric-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 0.875rem;
+  }
+  .workspace .metric-icon {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 0.75rem;
+  }
+  .workspace .metric-card .metric-title {
+    min-width: 0;
+  }
+  .workspace .metric-card .metric-label,
+  .workspace .metric-card .metric-caption {
+    display: block;
+    overflow: hidden;
+    font-size: var(--text-caption);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .workspace .metric-card .metric-caption {
+    margin-top: auto;
+    font-weight: 400;
+  }
+  /* Toques de 44 px en botones, enlaces de detalle, menús de contraseña y ocultar aviso. */
+  .button.button:not(.button-icon) {
+    min-height: var(--touch-target);
+  }
+  .workspace .reports .button:not(.button-sm):not(.button-icon) {
+    min-height: var(--touch-target);
+  }
+  /* Botón de copiar: la zona táctil crece a 44 px sin mover la fila. */
+  .copy-button {
+    position: relative;
+  }
+  .copy-button::after {
+    position: absolute;
+    inset: -0.5rem;
+    content: "";
+  }
+  .button.button-icon,
+  .theme-toggle,
+  .password-box button,
+  .signin-password button,
+  button[aria-label="Ahora no"] {
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+  }
+  .theme-toggle {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+  .report-detail-link,
+  .signin-recover {
+    display: inline-flex;
+    min-height: var(--touch-target);
+    align-items: center;
+  }
+  /* 16 px evita el zoom automático de iOS al enfocar un campo. */
+  .signin-input {
+    font-size: var(--text-body);
+  }
+  /* Hojas inferiores con 24 px de radio. */
+  .edit-panel {
+    border-radius: 24px 24px 0 0;
+  }
+  /* Logo de la barra superior: lima con mancuerna bosque, como el ícono de la app (no aplica a marca propia). */
+  .workspace:not([data-custom-brand]) .topbar .brand-symbol:has(> svg) {
+    background: var(--accent-strong);
+    color: var(--accent-foreground);
+    box-shadow: none;
+  }
+}
+
+/* Tarjeta de socio en teléfono: estado arriba a la derecha y acciones esenciales (WhatsApp, Llamar, Renovar, Perfil). */
+@media (max-width: 767px) {
+  .workspace .customer-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    padding: 1rem;
+  }
+  .workspace .customer-card .customer-card-head {
+    min-width: 0;
+    gap: 0.625rem;
+  }
+  .workspace .customer-card .customer-card-head > div {
+    min-width: 0;
+  }
+  .workspace .customer-card .avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    font-size: var(--text-caption);
+  }
+  .workspace .customer-card .code-chip {
+    white-space: nowrap;
+  }
+  .workspace .customer-card > :not(.customer-card-head, .pill, .status-pill) {
+    grid-column: 1 / -1;
+  }
+  .workspace .customer-card > :is(.pill, .status-pill) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    white-space: nowrap;
+  }
+  .workspace .customer-card .customer-card-meta {
+    min-width: 0;
+    margin: 0;
+    font-variant-numeric: var(--numeric);
+  }
+  .workspace .customer-card .row-action:is(.row-action-summary, .row-action-qr) {
+    display: none;
+  }
+}
+
+/* Estándar visual unificado (23/12/2026): borde de tarjeta #dcdfd6, cifras tabulares en campos numéricos,
+   etiqueta neutra en tonos de la paleta (sin emerald ni grises fríos). */
+:root {
+  --line: light-dark(#dcdfd6, rgba(226, 236, 229, 0.1));
+  --badge-neutral-bg: light-dark(#f1f2ec, rgba(255, 255, 255, 0.06));
+  --badge-neutral-ink: light-dark(#425148, #ccd8d0);
+  --badge-positive-bg: var(--sage-bg);
+  --badge-positive-ink: var(--sage-ink);
+}
+.workspace :is(input[type="tel"], input[type="date"], input[type="number"], input[inputmode="decimal"], input[inputmode="numeric"]) {
+  font-variant-numeric: var(--numeric);
+}
+
+/* Fase 3 (dinero): tarjeta de resumen solo en teléfono y botón de registro en verde bosque. */
+.workspace .hero-card.hero-phone {
+  display: none;
+}
+@media (max-width: 767px) {
+  .workspace .hero-card.hero-phone {
+    display: grid;
+    gap: 0.375rem;
+    padding: 1.25rem;
+  }
+  .workspace .hero-phone .hero-figure {
+    overflow-wrap: anywhere;
+  }
+  .wa-actions form .button-primary {
+    background: light-dark(#132219, var(--lime));
+    color: light-dark(#f8faf8, #0f1d15);
   }
 }

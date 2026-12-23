@@ -33,7 +33,7 @@ export function contrastOnWhite(color: string) {
 }
 
 /** Superficie más clara del tema oscuro (tarjeta suave): el texto de marca debe leerse sobre ella. */
-export const DARK_SURFACE = "#17211B";
+export const DARK_SURFACE = "#1A271F";
 const MIN_CONTRAST = 4.8; // 4.8 y no 4.5: deja margen para fondos grises y las píldoras teñidas.
 
 const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);

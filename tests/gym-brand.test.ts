@@ -108,7 +108,7 @@ test("brand colour keeps its hue and reads on light and dark surfaces for any co
       : [vars["--accent"], vars["--accent"]];
     assert.ok(contrastBetween(light, "#FFFFFF") >= 4.5, `claro ${color} -> ${light}`);
     assert.ok(contrastBetween(dark, DARK_SURFACE) >= 4.5, `oscuro ${color} -> ${dark}`);
-    assert.ok(contrastBetween(dark, "#0B110D") >= 4.5, `oscuro (lienzo) ${color} -> ${dark}`);
+    assert.ok(contrastBetween(dark, "#0A100C") >= 4.5, `oscuro (lienzo) ${color} -> ${dark}`);
     checked++;
   }
   assert.ok(checked > 60, `solo se comprobaron ${checked} colores`);

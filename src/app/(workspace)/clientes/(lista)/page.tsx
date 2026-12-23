@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExportButton } from "@/components/export-button";
 import { FileSpreadsheet } from "lucide-react";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { requireSession } from "@/lib/auth/session";
 import { todayGuatemala } from "@/lib/membership-rules";
 import { CustomerDirectory, type DirectoryRow } from "@/components/customer-directory";
@@ -72,25 +73,27 @@ export default async function CustomersPage({
     };
   });
 
+  const adminTools = ctx.user.role === "ADMIN" && (
+    <>
+      <ExportButton
+        kind="customers"
+        query={`?${new URLSearchParams({ status: archived ? "archived" : "active", ...(q ? { q } : {}) })}`}
+      />
+      <Link className="button button-outline button-default" href="/clientes/importar">
+        <FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> Importar
+      </Link>
+    </>
+  );
   return (
     <>
       <div className="page-heading">
         <div>
           <h1>Socios</h1>
-          <p>Directorio de tu gimnasio</p>
+          <p>Directorio de socios</p>
         </div>
         <div className="page-actions">
-          {ctx.user.role === "ADMIN" && (
-            <ExportButton
-              kind="customers"
-              query={`?${new URLSearchParams({ status: archived ? "archived" : "active", ...(q ? { q } : {}) })}`}
-            />
-          )}
-          {ctx.user.role === "ADMIN" && (
-            <Link className="button button-outline button-default" href="/clientes/importar">
-              <FileSpreadsheet size={16} strokeWidth={1.75} aria-hidden="true" /> Importar
-            </Link>
-          )}
+          {adminTools && <div className="actions-wide">{adminTools}</div>}
+          {adminTools && <ActionMenu>{adminTools}</ActionMenu>}
           <CustomerDrawer {...options} startDate={today} />
         </div>
       </div>

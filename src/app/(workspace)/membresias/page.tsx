@@ -29,7 +29,7 @@ export default async function Memberships({ searchParams }: { searchParams: Prom
       <div className="page-heading">
         <div>
           <h1>Membresías</h1>
-          <p>Historial contratado. Una solicitud queda pendiente hasta confirmar su pago en Pagos.</p>
+          <p>Historial de membresías contratadas.</p>
         </div>
         {ctx.user.role === "ADMIN" && (
           <Button asChild>

@@ -21,6 +21,7 @@ import { AutoFilterForm } from "@/components/auto-filter-form";
 import { delta } from "@/lib/trend";
 import { ReportsDashboardChart } from "@/components/reports-dashboard-chart-lazy";
 import { Fold } from "@/components/fold";
+import { HeroSummary } from "@/components/hero-summary";
 import { FinancialSummary } from "@/components/financial-summary";
 import { MetricCard, MetricRow } from "@/components/metric-card";
 import { Pill } from "@/components/status-pill";
@@ -148,6 +149,12 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           <PrintButton />
         </div>
       </div>
+
+      <HeroSummary
+        label="Ingresos con tus filtros"
+        value={formatMoney(data.total)}
+        sub={`Bruto ${formatMoney(data.gross)} · Reintegros ${formatMoney(data.refunds)}`}
+      />
 
       <Fold title="Filtros" hint="Fechas, empleado y método">
         <section className="card report-filter-card no-print" aria-label="Filtros de reportes">

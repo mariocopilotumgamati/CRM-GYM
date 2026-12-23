@@ -6,7 +6,8 @@ import { StatusPill } from "@/components/status-pill";
 import { requireSession } from "@/lib/auth/session";
 import { DataTable } from "@/components/data-table";
 import { AutoFilterForm } from "@/components/auto-filter-form";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, plural } from "@/lib/format";
+import { HeroSummary } from "@/components/hero-summary";
 import { getPaymentsBoard } from "@/services/payments";
 const statuses = [
   ["", "Todos"],
@@ -50,6 +51,11 @@ export default async function Payments({
           />
         )}
       </div>
+      <HeroSummary
+        label="Solicitudes por cobrar"
+        value={due.length}
+        sub={pending !== null ? `${plural(pending, "transferencia")} por aprobar` : "Cobros registrados por tu cuenta"}
+      />
       <section className="card record-card">
         <h2>Solicitudes por cobrar</h2>
         {!due.length && (

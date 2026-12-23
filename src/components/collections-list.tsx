@@ -7,6 +7,7 @@ import { AlertCircle, CalendarClock, Clock, MessageCircle, Phone, RefreshCw, Sea
 import { CopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
 import { MetricCard } from "@/components/metric-card";
+import { HeroSummary } from "@/components/hero-summary";
 import { StatusPill } from "@/components/status-pill";
 import { operationAction } from "@/app/(workspace)/operations";
 import { useActionState } from "react";
@@ -93,6 +94,11 @@ export function CollectionsList({
 
   return (
     <>
+      <HeroSummary
+        label="Por cobrar"
+        value={formatMoney(owed)}
+        sub={`${count("overdue")} vencidas · ${count("soon")} vencen en 7 días`}
+      />
       <div className="metric-grid">
         <MetricCard icon={AlertCircle} tone="bad" label="Vencidas" value={count("overdue")} />
         <MetricCard icon={CalendarClock} tone="warn" label="Vencen en 7 días" value={count("soon")} />

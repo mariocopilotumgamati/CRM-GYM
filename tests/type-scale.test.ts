@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const files = ["src/app/globals.css", "src/app/ui-kit.css", "src/app/tokens.css"];
 const SIZES = new Set([0.75, 0.8125, 0.875, 0.9375, 1, 1.125, 1.25, 1.5, 1.75, 2, 2.25, 3]);
-const WEIGHTS = new Set([400, 500, 600, 700, 800]);
+const WEIGHTS = new Set([400, 500, 600, 700]);
 
 test("la hoja de estilos solo usa los tamaños y pesos de letra de la escala", () => {
   const offScale: string[] = [];

@@ -13,7 +13,7 @@ export default async function Messages() {
       <div className="page-heading">
         <div>
           <h1>WhatsApp asistido</h1>
-          <p>Últimos 100 mensajes. Preparar no significa enviar. El envío se realiza manualmente en WhatsApp.</p>
+          <p>Últimos 100 mensajes. Preparado no es enviado.</p>
         </div>
       </div>
       {rows.length > 0 && (

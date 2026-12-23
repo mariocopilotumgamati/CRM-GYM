@@ -1,6 +1,6 @@
 # Sistema de diseño
 
-Fuente de verdad visual de MASTER GYM CRM. Estado real al 21/12/2026. Si cambia una decisión, se actualiza este archivo en el mismo cambio.
+Fuente de verdad visual de MASTER GYM CRM. Estado real al 23/12/2026. Si cambia una decisión, se actualiza este archivo en el mismo cambio.
 
 ## Dónde vive
 
@@ -12,33 +12,69 @@ Fuente de verdad visual de MASTER GYM CRM. Estado real al 21/12/2026. Si cambia 
 
 ## Paleta (claro / oscuro, con `light-dark()`)
 
-| Rol | Claro | Oscuro | Token |
+Calibrada en OKLCH el 23/12/2026. Todos los neutros llevan subtono oliva del verde bosque (tono ≈ 158° en tintas y oscuros, ≈ 118° en cremas); no hay grises fríos, `gray-*`/`slate-*` ni negro puro. Contraste WCAG medido par por par.
+
+| Rol | Claro (OKLCH) | Oscuro (OKLCH) | Token |
 | --- | --- | --- | --- |
-| Lienzo | `#F7F7F2` | `#0B110D` | `--bg-canvas` |
-| Tarjeta | `#FFFFFF` | `#121A15` | `--bg-surface` |
-| Superficie suave | `#FAFAF6` | `#17211B` | `--bg-surface-muted` |
-| Verde bosque (menú, tarjeta destacada) | `#132219` | `#17251C` | `--bg-brand-dark` |
-| Borde | `#E7E7E0` | `rgba(255,255,255,.08)` | `--border-subtle` |
-| Acento (relleno) lima | `#D5F963` | `#D5F963` | `--accent-primary` (hover `#C8EE52`) |
-| Tinta sobre lima | `#132219` | `#0B110D` | `--accent-on-primary` |
-| Acento como **texto** | `#365432` | `#D5F963` | `--accent-text` |
-| Éxito / salvia | `#EEF3E8` fondo, `#365432` texto | tonos lima translúcidos | `--success-*` |
-| Pendiente / arena | `#F6EFE2` fondo | translúcido | `--warning-*` |
-| Vencido o error / terracota | `#F6E9E7` fondo | translúcido | `--danger-*` |
-| Información | `#E8EEF6` fondo, `#27527F` texto | translúcido | `--info-*` |
+| Lienzo | `#F1F2EC` (0.959 0.008 114) | `#0A100C` (0.165 0.013 156) | `--bg-canvas` |
+| Tarjeta | `#FFFFFF` | `#131D17` (0.219 0.019 158) | `--bg-surface` |
+| Superficie suave | `#F7F8F4` (0.977 0.005 118) | `#1A271F` (0.258 0.023 157) | `--bg-surface-muted` |
+| Hover / campo | `#EBECE5` (0.940 0.009 113) | `#1A271F` | `--bg-surface-hover` |
+| Menú lateral | `#132219` (0.235 0.027 157) | `#0E1611` (0.190 0.016 157) | `--bg-sidebar` |
+| Tarjeta destacada | `#132219` | `#17261D` (0.252 0.027 158) + borde `rgba(213,249,99,.16)` | `--bg-brand-dark`, `--border-hero` |
+| Contorno de tarjeta | `#D9DDD2` | `rgba(226,236,229,.10)` | `--border-subtle` |
+| Divisor interno | `#E7EAE1` | `rgba(226,236,229,.07)` | `--border-divider` |
+| Borde en hover | `#BFC6B7` | `rgba(226,236,229,.16)` | `--border-strong` |
+| Texto primario y KPI | `#101C15`: 17,5 blanco · 15,6 crema | `#F8FAF8`: 16,5 tarjeta | `--text-primary` |
+| Texto secundario | `#425148`: 8,4 · 7,5 · 7,1 en hover | `#CCD8D0`: 11,8 · 10,6 en hover | `--text-secondary` |
+| Metadatos y placeholders | `#526158`: 6,5 · 5,8 · 5,5 en hover | `#A8B8AD`: 8,3 · 7,5 en hover | `--text-muted` |
+| Sobre verde: títulos | `#F8FAF8`: 15,8 sobre `#132219` | 17,5 sobre `#0E1611` | `--text-on-dark` |
+| Sobre verde: ítems y subtítulos | `#CCD8D0`: 11,3 | 12,5 | `--text-on-dark-secondary` |
+| Sobre verde: íconos | `#A5B8AC`: 7,9 | 8,8 | `--icon-on-dark` |
+| Sobre verde: etiquetas de sección y ejes | `#95AA9D`: 6,7 | 7,5 (6,4 en destacada) | `--text-on-dark-caption` |
+| Lima (relleno) | `#D5F963` (0.928 0.179 121), hover `#C6EC50` | igual | `--accent-primary` |
+| Tinta sobre lima | `#0F1D15`: 14,6 (12,9 en hover) | igual | `--accent-on-primary` |
+| Acento como **texto** | `#365432`: 8,5 | `#D5F963`: 14,4 | `--accent-text` |
+| Éxito / salvia | fondo `#E6F0E1`, borde `#CBE0C2`, texto `#1D4224`: 9,7 | fondo `rgba(168,224,174,.12)`, texto `#A8E0AE`: 8,7 | `--success-*` |
+| Aviso / arena | fondo `#F6EBD6`, borde `#E7D2AC`, texto `#734D12`: 6,4 | fondo `rgba(240,203,133,.12)`, texto `#F0CB85`: 8,5 | `--warning-*` |
+| Error, vencido o gasto / terracota | fondo `#F7E7E4`, borde `#E8C7C1`, texto `#852E24`: 7,3 | fondo `rgba(242,167,158,.12)`, texto `#F2A79E`: 7,0 | `--danger-*` |
+| Información | fondo `#E8EEF6`, texto `#27527F`: 6,9 | texto `#A9C8EF`: 10,0 | `--info-*` |
+| Serie secundaria de gráfica | `#A96B2C`: 4,4 | `#E9B875`: 9,5 | `--chart-3` |
+| Sombra | `rgba(19,34,25,.05)` (teñida de bosque) | `rgba(4,8,6,.4)` | `--shadow-*` |
 | WhatsApp | `#16A34A` | — | solo botones de WhatsApp |
 
-Reglas: el lima es el **único acento** y se usa para ítem activo, acción principal, tendencia positiva y trazo de gráfica. El texto secundario usa `--text-secondary`/`--text-muted` (`--muted` final: `#56635B` / `#A7B3AB`). La marca del gimnasio puede reemplazar el acento mediante `--accent` (color + logo en Ajustes). **Derivación en OKLCH** (`src/lib/gym-brand.ts`): solo se mueve la luminosidad y se conservan tono y croma. En claro se oscurece hasta 4,8:1 contra blanco; en oscuro se aclara hasta 4,8:1 contra la superficie más clara (`#17211B`); el relleno de botones conserva el color original en oscuro. Un amarillo sigue siendo amarillo y un azul marino sigue siendo azul. Negro, gris casi negro y blanco no tiñen la interfaz. `tests/gym-brand.test.ts` recorre 125 colores y exige ≥ 4,5:1 en ambos temas.
+Reglas: el lima es el **único acento** y se usa para ítem activo, acción principal, tendencia positiva y trazo de gráfica. **Nunca** es color de texto sobre blanco o crema (1,2:1): siempre relleno lima con tinta `#0F1D15` en seminegrita. La marca del gimnasio puede reemplazar el acento mediante `--accent` (color + logo en Ajustes); su hover se mezcla en OKLCH hacia el bosque, no hacia negro. **Derivación en OKLCH** (`src/lib/gym-brand.ts`): solo se mueve la luminosidad y se conservan tono y croma. En claro se oscurece hasta 4,8:1 contra blanco; en oscuro se aclara hasta 4,8:1 contra la superficie más clara (`#1A271F`); el relleno de botones conserva el color original en oscuro. Un amarillo sigue siendo amarillo y un azul marino sigue siendo azul. Negro, gris casi negro y blanco no tiñen la interfaz. `tests/gym-brand.test.ts` recorre 125 colores y exige ≥ 4,5:1 en ambos temas.
 
 ## Tipografía
 
-- Cuerpo: **Inter**. Títulos: **Plus Jakarta Sans**. Ambas **variables** (un archivo por familia) con `next/font` en `src/app/layout.tsx`. Pesos permitidos: 400, 500, 600, 700 y 800 (solo el nombre de marca).
-- **Escala cerrada** (rem): 0,75 · 0,8125 · 0,875 · 0,9375 · 1 · 1,125 · 1,25 · 1,5 · 1,75 · 2 · 2,25 · 3. Nombres para código nuevo en `tokens.css`: `--text-caption` 12 px, `--text-label` 13, `--text-body-sm` 14, `--text-body` 16, `--text-heading` 18, `--text-title` 24, `--text-display` 36. `tests/type-scale.test.ts` falla si aparece otro tamaño o peso, o un texto menor de 12 px.
-- **Identidad:** nombre comercial «MASTER GYM». Ícono: mancuerna inclinada en verde bosque `#132219` sobre lima `#D5F963` (fuentes en `logos/export/icon.svg` y `icon-maskable.svg`). Se sirve como `src/app/icon.svg`, `src/app/apple-icon.png` (180 px, a sangre completa), `public/icons/` (192, 512 y «maskable» 512) y `src/app/manifest.ts` (`display: standalone`, inicio en `/dashboard`). El menú usa la misma mancuerna en línea (`BrandMark`, color del texto, así que sigue la marca propia del gimnasio). El nombre va como texto en vivo con la tipografía de la interfaz, no dentro de la imagen. `viewport.themeColor` fija la barra del navegador en celular. Conceptos descartados en `logos/concepts/`.
-- Títulos con `text-wrap: balance` y párrafos con `pretty` (`ui-kit.css`).
-- Ningún texto por debajo de **12 px** (0,75 rem). Cifras con `font-variant-numeric: tabular-nums`. Títulos con `tracking-[-0.03em]`.
-- Etiquetas pequeñas en mayúsculas, discretas (menú, encabezados de tabla).
-- `font-synthesis: none`: solo pesos reales.
+- **Una sola familia: Inter** en pesos **estáticos** 400, 500, 600 y 700 (`next/font/google` con `weight`, un archivo con hinting por peso, servido desde el propio sistema). `--font-heading` apunta a Inter. No hay pesos 300 ni 800; el nombre de marca usa 700. `font-synthesis: none` impide negritas e itálicas falsas; `text-rendering: auto` (nunca `geometricPrecision`); ningún contenedor de texto usa `zoom` ni `scale()` en reposo (solo la respuesta táctil `:active`).
+- **Roles** (definidos en `tokens.css` y aplicados al final de `globals.css`):
+
+| Rol | Tamaño | Peso | Tracking | Interlineado |
+| --- | --- | --- | --- | --- |
+| Display / KPI destacado | 36 px (32 px en teléfono) | 700 | −0,035em | 1,08 |
+| H1 / título de vista | 28 px (24 px en teléfono) | 700 | −0,028em | 1,2 · `balance` |
+| H2 / título de tarjeta | 18 px (16 px en teléfono) | 600 | −0,018em | 1,3 · `balance` |
+| Cuerpo y celdas | 14 px | 400 | 0 | 1,5 · `pretty` |
+| Secundario y etiquetas | 13 px | 500 | 0 | 1,4 |
+| Eyebrow, menú, ejes, badges | 12 px | 600 | 0,06em (solo en mayúsculas) | 1,2 |
+| Campos en teléfono | 16 px | 400 | 0 | evita el zoom de iOS |
+
+- **Escala cerrada** (rem): 0,75 · 0,8125 · 0,875 · 0,9375 · 1 · 1,125 · 1,25 · 1,5 · 1,75 · 2 · 2,25 · 3. Nombres en `tokens.css`: `--text-caption` 12 px, `--text-label` 13, `--text-body-sm` 14, `--text-body` 16, `--text-heading` 18, `--text-title` 24, `--text-display` 36, más `--leading-*`, `--tracking-*` y `--numeric`. `tests/type-scale.test.ts` falla si aparece otro tamaño o peso, o un texto menor de 12 px.
+- **Cifras**: `font-variant-numeric: tabular-nums lining-nums` (`--numeric`) en dinero en Q, KPIs, porcentajes, fechas, teléfonos y celdas de tabla.
+- **Monoespaciada** solo para IDs, tokens, webhooks y códigos técnicos (`code`, `kbd`, `samp`, `.mono`).
+- **Identidad:** nombre comercial «MASTER GYM». Ícono: mancuerna inclinada en verde bosque `#132219` sobre lima `#D5F963` (fuentes en `logos/export/icon.svg` y `icon-maskable.svg`). Se sirve como `src/app/icon.svg`, `src/app/apple-icon.png` (180 px, a sangre completa), `public/icons/` (192, 512 y «maskable» 512) y `src/app/manifest.ts` (`display: standalone`, inicio en `/dashboard`). El menú usa la misma mancuerna en línea (`BrandMark`, color del texto, así que sigue la marca propia del gimnasio). El nombre va como texto en vivo con la tipografía de la interfaz, no dentro de la imagen. `viewport.themeColor` (`#F1F2EC` / `#0A100C`) fija la barra del navegador en celular. Conceptos descartados en `logos/concepts/`.
+
+## Móvil (< 768 px, base 390×844)
+
+Una sola frontera: `@media (max-width: 767px)` en CSS (la app no usa utilidades Tailwind responsivas). El bloque «Móvil (Fase 1)» está al final de `globals.css`; el escritorio no cambia.
+
+- **Barra de acciones** = `.page-actions`: 2 acciones en una fila simétrica, 1 a ancho completo, un tercero impar en su propia fila; botones de 44 px sin partir el texto. Con más de 2 acciones, las secundarias van en `ActionMenu` («Acciones ▾», `<details>` nativo) y las mismas acciones se repiten dentro de `<div className="actions-wide">` para escritorio (ver Socios).
+- **Tarjetas de cifra** (`MetricCard`): relleno 14 px, ícono 32 px, etiqueta y nota de 12 px en una línea con puntos suspensivos (el texto completo está en `title`), cifra alineada entre columnas.
+- **Toques de 44 px** en `.button`, íconos, ojo de contraseña, enlace de recuperación y aviso de huella; campos del login a 16 px (sin zoom de iOS); hojas inferiores con 24 px de radio.
+- **Logo de la barra superior:** lima con mancuerna bosque; con marca propia del gimnasio conserva su color.
+- **Tarjeta de socio** (`CardRow`): nombre y código a la izquierda, estado arriba a la derecha, teléfono con `+502 5555 0000` (`formatPhone`, que ahora antepone +502 a números locales de 8 dígitos), «Último ingreso» si hay visitas y 3–4 acciones en una fila (WhatsApp si hay consentimiento, Llamar, Renovar, Perfil); Resumen y QR se ocultan en teléfono porque tocar la tarjeta abre el resumen y el QR vive en la ficha.
+- Pendiente por fase: Hero Card en Cobranza, Caja, Pagos y Reportes; barra flotante del carrito en Vender.
 
 ## Forma y ritmo
 
@@ -71,7 +107,8 @@ Teléfono ≤ 767 px: barra inferior (Inicio, Socios, Cobranza, Productos, Más)
 
 - Controles HTML sin estilizar (`<input>`, `<select>`, `<button>`, casillas, archivos con apariencia del navegador).
 - Negro puro (`#000`) o botones oscuros fuera de la paleta: el oscuro permitido es el verde bosque `#132219` (`variant="dark"`).
-- Texto menor a 12 px, o gris claro sobre blanco por debajo de 4,5:1.
+- Texto menor a 12 px, o gris claro sobre blanco por debajo de 4,5:1 (los metadatos van a ≥ 5,5:1).
+- Grises fríos (`gray-*`, `slate-*`, `zinc-*`, `neutral-*`) o negro puro: todo neutro lleva subtono oliva.
 - Lima como color de texto sobre fondo claro (usar `--accent-text`).
 - Colores sueltos en hex dentro de componentes: usar tokens o `light-dark()` en CSS.
 - Datos inventados presentados como métricas reales; botones que simulen guardar; confirmar algo que no se persistió.
@@ -80,7 +117,6 @@ Teléfono ≤ 767 px: barra inferior (Inicio, Socios, Cobranza, Productos, Más)
 
 ## Dudas abiertas
 
-- `globals.css` conserva capas antiguas (azul, esmeralda) anuladas por la última; falta limpiarlas con prueba visual.
-- El crema `#F1F2EC` mencionado en el brief no existe en el código; el real es `#F7F7F2`.
+- `globals.css` conserva capas antiguas anuladas por la última. Sus grises fríos ya se convirtieron al tono oliva (misma luminosidad, en OKLCH); quedan literales saturados heredados (esmeralda, azul, rosa) en reglas que la última capa anula, pendientes de retirar con prueba visual.
 - Los formularios existentes no migraron a `Field`; no hay fecha.
-- El contraste se verificó por pruebas y revisión visual, no par por par.
+- El contraste de los tokens se midió par por par (tabla de Paleta); los colores heredados fuera de tokens se verifican con las pruebas de tema y axe.
