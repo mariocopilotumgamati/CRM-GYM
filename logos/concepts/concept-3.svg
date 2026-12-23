@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>MASTER GYM · Disco con M</title>
+  <g id="icon">
+    <rect width="512" height="512" rx="112" fill="#132219"/>
+    <path fill="none" stroke="#D5F963" stroke-width="30" stroke-linejoin="round" d="M256 100l136 78v156l-136 78-136-78V178z"/>
+    <path fill="#D5F963" transform="translate(128 128) scale(.5)" d="M112 372V140h72l72 128 72-128h72v232h-68V262l-52 90h-48l-52-90v110z"/>
+  </g>
+</svg>

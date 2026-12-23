@@ -35,6 +35,8 @@ Hecho (22/12/2026): [[auditorias/2026-12-22-bloque-0]]. Corregidos el mismo día
 
 ### Bloque 1 · Identidad (Logo Designer → OKLCH → Better Typography)
 
+Logo hecho (22/12/2026) con el nombre «MASTER GYM»: ícono de mancuerna, favicon, ícono de iPhone, manifiesto y color de tema.
+
 Hecho (22/12/2026): color de marca en OKLCH y tipografía (escala cerrada, fuentes variables, `text-wrap`), con pruebas. Pendiente: logo e íconos (esperan el nombre comercial). La migración de la paleta base a OKLCH no se hizo: los valores no cambiarían de aspecto y los 532 hex se retiran por pantalla en el bloque 2.
 
 1. **Logo** (`logo-designer`), con el nombre comercial ya decidido:

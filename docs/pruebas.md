@@ -1,5 +1,11 @@
 # Pruebas
 
+## Identidad: ícono, manifiesto y color de tema — 22 de diciembre de 2026
+
+- Con «MASTER GYM» como nombre comercial se eligió el concepto 2 (mancuerna) entre tres. Se engrosaron barra y discos para que se lea a 32 px; a 16 px queda como un bloque lima con una forma oscura reconocible.
+- Nuevos: `icon.svg`, `apple-icon.png`, íconos PWA, `manifest.ts`, `themeColor` claro/oscuro y `BrandMark` en el menú y el acceso (reemplaza la mancuerna genérica de lucide). `tests/e2e/identity.spec.ts` comprueba sin sesión: ícono SVG, ícono de iPhone, manifiesto con íconos `any` y `maskable` que responden 200 como PNG, enlaces de ícono y dos `theme-color` en `/login`.
+- Sin verificar: instalación real como aplicación en un iPhone o Android; el aspecto de los íconos en la pantalla de inicio de un teléfono.
+
 ## Bloque 5 de skills: SEO y SEO para IA — 22 de diciembre de 2026
 
 - `robots.txt` (permite solo `/g/`, el resto del CRM queda cerrado y con `noindex`), `sitemap.xml` (una entrada por página publicada, solo slug y fecha), canónica, título absoluto y Open Graph por página, JSON-LD `ExerciseGym` con dirección, teléfono, mapa y ofertas con precio en GTQ, sección de preguntas frecuentes y `/g/[slug]/llms.txt`. Todo sale de `src/lib/public-page-seo.ts` y de los mismos registros que la página; sin dato no hay línea ni propiedad, sin reseñas ni valoraciones.

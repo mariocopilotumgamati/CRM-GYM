@@ -1,5 +1,5 @@
 import { PRODUCT_NAME } from "@/lib/product";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
@@ -21,6 +21,14 @@ export const metadata: Metadata = {
   title: { default: `${PRODUCT_NAME} | Administración`, template: `%s | ${PRODUCT_NAME}` },
   description: "El espacio de administración de tu gimnasio.",
   robots: { index: false, follow: false },
+};
+
+// Color de la barra del navegador en el celular: coincide con el fondo claro y con el oscuro del panel.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f1f3f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#132219" },
+  ],
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

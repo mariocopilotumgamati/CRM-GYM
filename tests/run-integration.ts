@@ -342,6 +342,7 @@ async function verify() {
         "test",
         "tests/e2e/simple-ui.spec.ts",
         "tests/e2e/theme.spec.ts",
+        "tests/e2e/identity.spec.ts",
         "tests/e2e/public-page.spec.ts",
         "tests/e2e/shell-a11y.spec.ts",
         "tests/e2e/a11y-audit.spec.ts",
