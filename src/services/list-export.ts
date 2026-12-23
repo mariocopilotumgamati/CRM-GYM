@@ -6,6 +6,7 @@ import { csvCell } from "@/lib/report-filters";
 import { civilDate, effectiveStatus, membershipLabels, todayGuatemala } from "@/lib/membership-rules";
 import { assertAdmin } from "@/lib/auth/roles";
 import { formatPhone } from "@/lib/format";
+import { buildXlsx } from "@/lib/xlsx";
 
 const BATCH = 500;
 const line = (cells: string[]) => cells.map(csvCell).join(",") + "\r\n";
@@ -20,8 +21,8 @@ const phone = (value: string) => (value ? formatPhone(value).replace(/^\+(\d+) /
 export const EXPORT_KINDS = ["customers", "products", "expenses", "payments"] as const;
 const methodLabel = (m: string) => (m === "CASH" ? "Efectivo" : "Transferencia");
 
-/** Exportaciones de listas para ADMIN. Solo lectura, por lotes, sin evidencias ni tokens. */
-export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearchParams): AsyncGenerator<string> {
+/** Exportaciones de listas para ADMIN. Solo lectura, por lotes, sin evidencias ni tokens. La primera fila es el encabezado. */
+export async function* listRows(ctx: AuthContext, kind: string, params: URLSearchParams): AsyncGenerator<string[]> {
   assertAdmin(ctx, "Solo ADMIN puede exportar listas.");
   const type = z.enum(EXPORT_KINDS).parse(kind);
   const db = getDb();
@@ -46,9 +47,8 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
   const ids = (params.get("ids") ?? "").split(",").filter(Boolean).slice(0, 100);
   let cursor: string | undefined,
     total = 0;
-  yield "\uFEFF";
   if (type === "customers")
-    yield line([
+    yield [
       "Código",
       "Nombre",
       "Teléfono",
@@ -59,9 +59,9 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
       "Membresía",
       "Vence",
       "Fecha de alta",
-    ]);
+    ];
   if (type === "products")
-    yield line([
+    yield [
       "SKU",
       "Nombre",
       "Categoría",
@@ -71,30 +71,11 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
       "Reservado",
       "Stock mínimo",
       "Activo",
-    ]);
+    ];
   if (type === "expenses")
-    yield line([
-      "Fecha de pago",
-      "Categoría",
-      "Descripción",
-      "Importe (GTQ)",
-      "Método",
-      "Estado",
-      "Motivo de anulación",
-    ]);
+    yield ["Fecha de pago", "Categoría", "Descripción", "Importe (GTQ)", "Método", "Estado", "Motivo de anulación"];
   if (type === "payments")
-    yield line([
-      "Fecha",
-      "Hora",
-      "Código",
-      "Cliente",
-      "Plan",
-      "Método",
-      "Referencia",
-      "Importe (GTQ)",
-      "Estado",
-      "Registró",
-    ]);
+    yield ["Fecha", "Hora", "Código", "Cliente", "Plan", "Método", "Referencia", "Importe (GTQ)", "Estado", "Registró"];
   for (;;) {
     const page = {
       take: BATCH,
@@ -257,7 +238,7 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
         ],
       }));
     }
-    for (const row of rows) yield line(row.cells);
+    for (const row of rows) yield row.cells;
     total += rows.length;
     if (fetched.length < BATCH) break;
     cursor = fetched[fetched.length - 1];
@@ -271,5 +252,40 @@ export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearch
       entityId: type,
       metadata: { kind: type, rows: total },
     },
+  });
+}
+
+/** CSV para otros sistemas: UTF-8 con BOM (Excel lo abre con acentos) y comillas en cada celda. */
+export async function* listCsv(ctx: AuthContext, kind: string, params: URLSearchParams): AsyncGenerator<string> {
+  yield "﻿";
+  for await (const row of listRows(ctx, kind, params)) yield line(row);
+}
+
+const SHEETS: Record<(typeof EXPORT_KINDS)[number], { title: string; money: number[]; integer: number[] }> = {
+  customers: { title: "Socios", money: [], integer: [] },
+  products: { title: "Productos", money: [3, 4], integer: [5, 6, 7] },
+  expenses: { title: "Gastos", money: [3], integer: [] },
+  payments: { title: "Pagos", money: [7], integer: [] },
+};
+
+/** La misma lista como libro de Excel con formato (ver src/lib/xlsx.ts). Se arma en memoria: una lista de un gimnasio. */
+export async function listXlsx(ctx: AuthContext, kind: string, params: URLSearchParams) {
+  const type = z.enum(EXPORT_KINDS).parse(kind);
+  let header: string[] = [];
+  const rows: string[][] = [];
+  for await (const row of listRows(ctx, type, params)) {
+    if (!header.length) header = row;
+    else rows.push(row);
+  }
+  const sheet = SHEETS[type];
+  const stamp = new Date().toLocaleString("es-GT", { timeZone: "America/Guatemala", hour12: false });
+  return buildXlsx({
+    sheetName: sheet.title,
+    title: `${ctx.gym.name} · ${sheet.title}`,
+    subtitle: `Generado el ${stamp} (hora de Guatemala) · ${rows.length} ${rows.length === 1 ? "fila" : "filas"}`,
+    header,
+    rows,
+    moneyColumns: sheet.money,
+    integerColumns: sheet.integer,
   });
 }

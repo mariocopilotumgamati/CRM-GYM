@@ -366,6 +366,11 @@ test("contacto de emergencia se guarda sin borrarse al editar notas, y las lista
   );
   for (const kind of ["products", "expenses", "payments"])
     expect((await page.request.get(`/api/export/${kind}`)).status()).toBe(200);
+  const book = await page.request.get("/api/export/customers?format=xlsx");
+  expect(book.status()).toBe(200);
+  expect(book.headers()["content-type"]).toContain("spreadsheetml.sheet");
+  expect(book.headers()["content-disposition"]).toMatch(/-socios-\d{4}-\d{2}-\d{2}\.xlsx"/);
+  expect((await book.body()).subarray(0, 2).toString()).toBe("PK");
   expect((await page.request.get("/api/export/desconocido")).status()).toBe(400);
   await page.context().clearCookies();
   expect((await page.request.get("/api/export/customers")).status()).toBeGreaterThanOrEqual(401);

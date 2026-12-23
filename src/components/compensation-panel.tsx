@@ -33,7 +33,7 @@ export async function CompensationPanel({ source, sourceId }: { source: "MEMBERS
         : { label: "Devolución parcial", tone: "warn" };
   const canRegister = ctx.user.role === "ADMIN" && (remaining.gt(0) || entries.length === 0);
   return (
-    <section className="comp-panel" aria-labelledby="comp-panel-title">
+    <section className="comp-panel no-print" aria-labelledby="comp-panel-title">
       <header className="comp-panel-head">
         <div>
           <h2 id="comp-panel-title">Anulaciones y devoluciones</h2>

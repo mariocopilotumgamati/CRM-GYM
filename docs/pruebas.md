@@ -3,9 +3,10 @@
 ## Recibos con marca, devoluciones y CSV — 23 de diciembre de 2026
 
 - Recibo de cobro y de venta con logo y nombre del gimnasio, dirección y WhatsApp publicados, número corto (`C-…` cobro, `V-…` venta), cliente, método, quién atendió, detalle, total, compensaciones y neto. Mantiene «Recibo interno · No es factura fiscal FEL».
-- «Imprimir o guardar PDF» usa el mismo diseño. «Descargar imagen» (`/api/payments/[id]/receipt` y la nueva `/api/sales/[id]/receipt`) genera un PNG con `next/og` y el logo pasado a PNG con `sharp`, sin dependencias nuevas. Reemplaza el `.txt`. Solo hay recibo de lo confirmado; STAFF solo ve el que registró (igual que antes).
+- «Imprimir o guardar PDF» usa el mismo diseño; al imprimir se ocultan el menú inferior y el bloque de devoluciones (las devoluciones salen dentro del recibo). «Descargar imagen» (`/api/payments/[id]/receipt` y la nueva `/api/sales/[id]/receipt`) genera un PNG con `next/og` y el logo pasado a PNG con `sharp`, sin dependencias nuevas. Reemplaza el `.txt`. Solo hay recibo de lo confirmado; STAFF solo ve el que registró (igual que antes).
 - «Anulaciones y devoluciones»: estado visible (sin devoluciones / parcial / total / anulado), tres totales (original, reintegrado, neto), historial con motivo, unidades y quién lo hizo, y botón «Registrar…» en lugar del triángulo.
 - CSV: fechas DD/MM/AAAA, teléfonos con formato, filas ordenadas (socios por apellido, productos por categoría, gastos y pagos por fecha), pagos con hora, código, referencia y quién registró, y nombre de archivo `slug-lista-AAAA-MM-DD.csv`.
+- Excel (.xlsx): botón «Exportar Excel» en Socios, Productos, Gastos y Pagos (`?format=xlsx`). Título con el gimnasio y la fecha, encabezado de color, fila fija, filtros, anchos a la medida y montos como número con formato «Q». El texto se guarda como cadena, nunca como fórmula. Se generó con `src/lib/xlsx.ts` (zip sin compresión, sin dependencias) y se abrió en Excel real para comprobar hoja, formato y filtros. El CSV sigue para otros sistemas.
 - Pruebas: typecheck, lint, format:check, unitarias 67/67 y build en verde; las de interfaz se actualizaron al nuevo recibo (PNG, totales y estado).
 - Sin verificar: impresión en una impresora real y cómo se ve el PNG al abrirlo en WhatsApp de un teléfono.
 

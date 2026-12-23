@@ -1372,7 +1372,8 @@ dialog,
     color: #555;
   }
   .receipt-doc .receipt-doc-totals .receipt-doc-grand {
-    background: #f1f1f1;
+    background: #f1f3f6 !important;
+    -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 }

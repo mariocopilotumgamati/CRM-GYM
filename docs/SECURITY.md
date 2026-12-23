@@ -29,7 +29,7 @@ La navegación oculta opciones, pero **cada ruta, acción y servicio repite la c
 | QR: rotar, revocar, reemitir; entrada excepcional con motivo | Sí | No (solo emite el primer QR) |
 | Caja: abrir/cerrar su turno | Sí | Sí |
 | Caja: historial de todos, corregir contado de un cierre | Sí | No (ve su propio historial) |
-| Reportes y exportaciones CSV | Sí | No |
+| Reportes y exportaciones CSV y Excel | Sí | No |
 | Gastos | Sí | No |
 | Empleados (crear, editar, desactivar, restablecer) | Sí (siempre debe quedar otro ADMIN activo) | No |
 | Ajustes (marca, contactos, licencia, respaldos) | Sí | No |

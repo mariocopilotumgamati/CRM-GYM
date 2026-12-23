@@ -75,6 +75,7 @@
 @media print {
   .sidebar,
   .topbar,
+  .bottom-nav,
   .skip-link,
   .no-print {
     display: none !important;
