@@ -50,7 +50,7 @@ export async function FinancialSummary({
         </form>
       )}
       <p className="record-help">
-        {formatCivilDate(from)} – {formatCivilDate(to)} · Todo el gimnasio; solo se aplica el rango de fechas.
+        Período: {formatCivilDate(from)} – {formatCivilDate(to)} · Todo el gimnasio · Solo se aplica el rango de fechas
       </p>
       <div className="metric-grid">
         <MetricCard
@@ -75,15 +75,15 @@ export async function FinancialSummary({
           tone="bad"
           label="Gastos vigentes"
           value={<>{formatMoney(data.expenses)}</>}
-          caption={<>{plural(data.categories.length, "categoría")}</>}
+          caption={<>{plural(data.categories.length, "categoría registrada", "categorías registradas")}</>}
         />
         <MetricCard
           icon={Number(data.profit) < 0 ? TrendingDown : TrendingUp}
           tone={Number(data.profit) < 0 ? "bad" : "ok"}
           trend={Number(data.profit) < 0 ? "loss" : "gain"}
-          label="Utilidad"
+          label="Utilidad neta"
           value={<>{formatMoney(data.profit)}</>}
-          caption="Ingresos − reintegros − gastos"
+          caption="Fórmula: Ingresos – Reintegros – Gastos"
         />
       </div>
       {!!data.categories.length && (
@@ -96,7 +96,7 @@ export async function FinancialSummary({
         </div>
       )}
       <p className="record-help">
-        Utilidad por cobros: ingresos confirmados menos reintegros y gastos pagados vigentes. No incluye movimientos de
+        Cálculo de utilidad: ingresos confirmados menos reintegros y gastos pagados vigentes. No incluye movimientos de
         caja ni costo de inventario no registrado como gasto. Las anulaciones excluyen el gasto de su período original.
       </p>
       <a
