@@ -1,5 +1,5 @@
 import "server-only";
-import { gymAvailable } from "@/lib/license";
+import { GYM_ACCESS_SELECT, gymAvailable } from "@/lib/license";
 import { createHash } from "node:crypto";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
@@ -84,7 +84,7 @@ export async function authenticate(
   // Sin identificador, el gimnasio sale de la cuenta: la contraseña debe abrir exactamente una.
   const candidates = await db.user.findMany({
     where: { email, ...(gymSlug && { gym: { slug: gymSlug } }) },
-    include: { gym: true },
+    include: { gym: { select: GYM_ACCESS_SELECT } },
     take: 5,
   });
   if (!candidates.length) await verifyPassword(password, DUMMY_PASSWORD_HASH);
@@ -104,7 +104,7 @@ export async function authenticate(
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} AND "gymId" = ${user.gymId} FOR UPDATE`;
     const current = await tx.user.findUnique({
       where: { id_gymId: { id: user.id, gymId: user.gymId } },
-      include: { gym: true },
+      include: { gym: { select: GYM_ACCESS_SELECT } },
     });
     if (
       !current?.isActive ||

@@ -108,6 +108,7 @@ export async function enqueueMembershipReminders(slug: string, today = todayGuat
   const db = getDb(),
     gym = await db.gym.findFirst({
       where: { slug, isActive: true, OR: [{ licenseUntil: null }, { licenseUntil: { gt: new Date() } }] },
+      select: { id: true, slug: true },
     });
   if (!gym) throw new AppError("GYM", "Gimnasio no disponible.", 400);
   return db.$transaction(async (tx) => {
@@ -272,6 +273,7 @@ export async function dispatchOfficialMessages(slug: string, transport: typeof f
     db = getDb();
   const gym = await db.gym.findFirst({
     where: { slug, isActive: true, OR: [{ licenseUntil: null }, { licenseUntil: { gt: new Date() } }] },
+    select: { id: true, slug: true },
   });
   if (!gym) throw new AppError("GYM", "Gimnasio no disponible.", 400);
   const reminder = reminderTemplate(config),

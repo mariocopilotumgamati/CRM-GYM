@@ -1,5 +1,12 @@
 # Pruebas
 
+## Incidente: producción sin migrar — 22 y 23 de diciembre de 2026
+
+- Desde el despliegue del bloque 4 (22/12, 18:31 UTC), toda pantalla con sesión fallaba en Vercel: `Gym.publicPageEnabled does not exist` (11 errores registrados). Causa: Vercel publica el código pero no migra Supabase, y la sesión leía el gimnasio con todas sus columnas. A Supabase también le faltaba `20261216000100_passkey_login_without_gym`, que rompía el inicio con rostro o huella sin gimnasio.
+- Corrección en la base (con tu autorización): se aplicaron las dos migraciones pendientes en Supabase y se registraron en `_prisma_migrations` con el mismo checksum que calcula Prisma; quedan 31 de 31. `Gym` conserva RLS.
+- Corrección en el código: `GYM_ACCESS_SELECT` (`src/lib/license.ts`) y lecturas de `Gym` con columnas explícitas en sesión, inicio de sesión, rostro o huella, portal del socio y WhatsApp oficial. `tests/gym-select.test.ts` falla si alguien vuelve a leer el gimnasio completo.
+- Barrera nueva: `scripts/check-migrations.ts` corre dentro de `npm run build` y, solo en producción de Vercel, detiene la publicación si a la base le falta alguna migración del repositorio (no migra nada). Probada en local con `FORCE_MIGRATION_CHECK=1`: sin Vercel no hace nada (salida 0) y contra una base atrasada lista las migraciones que faltan (salida 1). No verificada aún en un build real de Vercel.
+
 ## Identidad: ícono, manifiesto y color de tema — 22 de diciembre de 2026
 
 - Con «MASTER GYM» como nombre comercial se eligió el concepto 2 (mancuerna) entre tres. Se engrosaron barra y discos para que se lea a 32 px; a 16 px queda como un bloque lima con una forma oscura reconocible.

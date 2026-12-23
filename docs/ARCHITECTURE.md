@@ -56,3 +56,4 @@ UI (Server Components + componentes cliente)
 - Documentación histórica por fases en `docs/` (`arquitectura.md`, `modelo-datos.md`, `permisos.md`, `pruebas.md`, `roadmap.md`…): sigue vigente como historial; este archivo es la vista actual.
 - No existe CI (`.github/` no está) ni `docs/API.md`; las rutas `/api` no están documentadas una por una.
 - Worker de WhatsApp y respaldos son scripts locales; en Vercel no corren solos.
+- Vercel no migra la base. `npm run build` incluye `scripts/check-migrations.ts`, que en producción de Vercel detiene la publicación si falta una migración; se aplican antes, con respaldo (`npm run db:migrate`).

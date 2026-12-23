@@ -16,7 +16,7 @@ import { applicationOrigin } from "@/lib/security/origin";
 import { verifyPassword } from "@/lib/security/password";
 import { reserveLoginAttempt } from "@/lib/auth/service";
 import { createSessionToken, SESSION_DURATION_MS } from "@/lib/auth/tokens";
-import { gymAvailable } from "@/lib/license";
+import { GYM_ACCESS_SELECT, gymAvailable } from "@/lib/license";
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const invalid = () =>
   new AppError("PASSKEY", "No se pudo verificar la passkey. Inicia un nuevo intento o usa tu contraseña.", 400);
@@ -35,7 +35,9 @@ export async function startPasskey(input: unknown, ctx?: AuthContext, ip: string
   const db = getDb();
   // Registrar pertenece a la sesión abierta. Ingresar no sabe aún quién es: la credencial lo dirá al terminar.
   const gym =
-    d.kind === "REGISTER" && ctx ? await db.gym.findFirst({ where: { id: ctx.gym.id, isActive: true } }) : null;
+    d.kind === "REGISTER" && ctx
+      ? await db.gym.findFirst({ where: { id: ctx.gym.id, isActive: true }, select: GYM_ACCESS_SELECT })
+      : null;
   if (d.kind === "REGISTER" && (!gym || !gymAvailable(gym))) throw invalid();
   // Una ceremonia sin la clave privada no se puede adivinar: el límite solo evita llenar la tabla de desafíos.
   const limited = gym

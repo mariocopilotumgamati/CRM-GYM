@@ -1,5 +1,5 @@
 import "server-only";
-import { gymAvailable } from "@/lib/license";
+import { GYM_ACCESS_SELECT, gymAvailable } from "@/lib/license";
 import { getDb } from "@/lib/db";
 import type { AuthContext } from "@/lib/auth/types";
 import { hashSessionToken, isSessionToken } from "@/lib/auth/tokens";
@@ -8,7 +8,10 @@ export async function resolveSessionToken(token: string): Promise<AuthContext | 
   if (!isSessionToken(token)) return null;
   const session = await getDb().session.findUnique({
     where: { tokenHash: hashSessionToken(token) },
-    include: { user: { select: { id: true, name: true, email: true, role: true, isActive: true } }, gym: true },
+    include: {
+      user: { select: { id: true, name: true, email: true, role: true, isActive: true } },
+      gym: { select: GYM_ACCESS_SELECT },
+    },
   });
   if (!session || session.expiresAt.getTime() <= Date.now() || !session.user.isActive || !gymAvailable(session.gym))
     return null;

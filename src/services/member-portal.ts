@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { AppError } from "@/lib/errors";
-import { gymAvailable } from "@/lib/license";
+import { GYM_ACCESS_SELECT, gymAvailable } from "@/lib/license";
 import { civilDate, todayGuatemala } from "@/lib/membership-rules";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "@/lib/security/password";
 import { reserveLoginAttempt } from "@/lib/auth/service";
@@ -84,7 +84,7 @@ export async function authenticateMemberPortal(input: unknown) {
   const db = getDb();
   const account = await db.memberPortalAccount.findFirst({
     where: { customer: { code: data.customerCode, gym: { slug: data.gymSlug } } },
-    include: { customer: true, gym: true },
+    include: { customer: true, gym: { select: GYM_ACCESS_SELECT } },
   });
   const valid = await verifyPassword(data.password, account?.passwordHash ?? DUMMY_PASSWORD_HASH);
   if (!valid || !account || !account.isActive || !account.customer.isActive || !gymAvailable(account.gym)) {
@@ -97,7 +97,7 @@ export async function authenticateMemberPortal(input: unknown) {
     await tx.$queryRaw`SELECT id FROM "MemberPortalAccount" WHERE id = ${account.id} AND "gymId" = ${account.gymId} FOR UPDATE`;
     const current = await tx.memberPortalAccount.findUnique({
       where: { id: account.id },
-      include: { customer: true, gym: true },
+      include: { customer: true, gym: { select: GYM_ACCESS_SELECT } },
     });
     if (
       !current ||
@@ -124,7 +124,7 @@ export async function resolveMemberPortalSession(token: string): Promise<MemberP
   if (!isSessionToken(token)) return null;
   const session = await getDb().memberPortalSession.findUnique({
     where: { tokenHash: hashSessionToken(token) },
-    include: { account: { include: { customer: true, gym: true } } },
+    include: { account: { include: { customer: true, gym: { select: GYM_ACCESS_SELECT } } } },
   });
   if (
     !session ||
