@@ -10472,3 +10472,10 @@ body {
     justify-self: stretch;
   }
 }
+
+/* Directorio de socios en escritorio: celdas algo más compactas para que la tabla quepa sin barra horizontal. */
+@media (min-width: 768px) {
+  .workspace .directory-table :is(th, td) {
+    padding-inline: 0.75rem;
+  }
+}
