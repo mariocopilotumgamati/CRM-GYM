@@ -1,7 +1,7 @@
 import { getFinancialSummary } from "@/services/financial-summary";
 import type { AuthContext } from "@/lib/auth/types";
 import { AppError } from "@/lib/errors";
-import { Download, Receipt, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import { CalendarDays, Download, Filter, Info, Receipt, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { MetricCard } from "@/components/metric-card";
 import { Pill } from "@/components/status-pill";
 import { formatCivilDate, plural, formatMoney } from "@/lib/format";
@@ -34,23 +34,34 @@ export async function FinancialSummary({
     throw error;
   }
   return (
-    <section className="card report-card" aria-label="Ingresos, gastos y utilidad">
-      <h2>Ingresos, gastos y utilidad</h2>
-      {action && (
-        <form method="get" action={action} className="record-fields">
-          <label>
-            Desde
-            <input className="input" type="date" name="from" defaultValue={from} required />
-          </label>
-          <label>
-            Hasta
-            <input className="input" type="date" name="to" defaultValue={to} required />
-          </label>
-          <button className="button button-primary">Aplicar fechas</button>
-        </form>
-      )}
-      <p className="record-help">
-        Período: {formatCivilDate(from)} – {formatCivilDate(to)} · Todo el gimnasio · Solo se aplica el rango de fechas
+    <section className="card report-card fin-summary" aria-label="Ingresos, gastos y utilidad">
+      <header className="fin-head">
+        <div>
+          <h2>Ingresos, gastos y utilidad</h2>
+          <p className="fin-sub">Resumen financiero del gimnasio según el rango de fechas seleccionado</p>
+        </div>
+        {action && (
+          <form method="get" action={action} className="fin-range">
+            <label>
+              Desde
+              <input className="input" type="date" name="from" defaultValue={from} required />
+            </label>
+            <label>
+              Hasta
+              <input className="input" type="date" name="to" defaultValue={to} required />
+            </label>
+            <button className="button button-primary">
+              <Filter size={18} strokeWidth={1.75} aria-hidden="true" /> Aplicar fechas
+            </button>
+          </form>
+        )}
+      </header>
+      <p className="fin-period">
+        <span className="fin-chip">
+          <CalendarDays size={16} strokeWidth={1.75} aria-hidden="true" /> Período: {formatCivilDate(from)} –{" "}
+          {formatCivilDate(to)}
+        </span>
+        <span>· Todo el gimnasio · Solo se aplica el rango de fechas</span>
       </p>
       <div className="metric-grid">
         <MetricCard
@@ -95,9 +106,13 @@ export async function FinancialSummary({
           ))}
         </div>
       )}
-      <p className="record-help">
-        Cálculo de utilidad: ingresos confirmados menos reintegros y gastos pagados vigentes. No incluye movimientos de
-        caja ni costo de inventario no registrado como gasto. Las anulaciones excluyen el gasto de su período original.
+      <p className="fin-note">
+        <Info size={20} strokeWidth={1.75} aria-hidden="true" />
+        <span>
+          Cálculo de utilidad: ingresos confirmados menos reintegros y gastos pagados vigentes. No incluye movimientos
+          de caja ni costo de inventario no registrado como gasto. Las anulaciones excluyen el gasto de su período
+          original.
+        </span>
       </p>
       <a
         className="button button-outline button-default"

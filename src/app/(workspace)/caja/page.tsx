@@ -86,10 +86,7 @@ export default async function Cash() {
           </>
         ) : (
           <>
-            <p className="record-help">
-              Abre antes de cobrar. Los cobros anteriores o realizados sin turno no se incorporan retroactivamente. Las
-              transferencias no forman parte del efectivo.
-            </p>
+            <p className="record-help">Abre el turno antes de cobrar. Las transferencias no cuentan como efectivo.</p>
             <RecordForm
               operation="cash-open"
               hidden={{ requestKey: randomUUID() }}

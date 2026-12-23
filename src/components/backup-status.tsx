@@ -24,7 +24,7 @@ export async function BackupStatus() {
       <p className={healthy ? "info-note" : "info-note warn"} role={healthy ? "status" : "alert"}>
         {healthy
           ? "Último respaldo cifrado y segunda copia verificados."
-          : "Atención: no hay un respaldo cifrado correcto en las últimas 26 horas. Revisa el Programador de tareas y la configuración privada."}
+          : "Sin respaldo cifrado correcto en las últimas 26 horas. Revisa el Programador de tareas."}
       </p>
       {state && <p className="field-hint">Último intento: {formatDateTime(new Date(state.at))}</p>}
       <p className="field-hint">

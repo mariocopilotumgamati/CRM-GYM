@@ -65,10 +65,7 @@ export default async function Employees({ searchParams }: { searchParams: Promis
           />
         </div>
       </AutoFilterForm>
-      <p className="record-help">
-        Las cuentas se desactivan, no se borran: su historial se conserva. Las contraseñas se restablecen en persona con
-        un administrador.
-      </p>
+      <p className="record-help">Las cuentas se desactivan, no se borran. Las contraseñas se restablecen en persona.</p>
       <div className="row-list">
         {users.map((u) => (
           <div key={u.id} className="row-item">

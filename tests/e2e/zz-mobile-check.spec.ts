@@ -46,6 +46,6 @@ test("sin scroll horizontal y capturas clave", async ({ page }) => {
   await page.goto("/reportes");
   await page.waitForLoadState("networkidle");
   report["desktop/reportes"] = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  await page.screenshot({ path: path.join(out, "p3-reportes-1440.png") });
+  await page.locator(".fin-summary").screenshot({ path: path.join(out, "p3-reportes-1440.png") });
   writeFileSync(path.join(out, "p3-report.json"), JSON.stringify(report, null, 1));
 });

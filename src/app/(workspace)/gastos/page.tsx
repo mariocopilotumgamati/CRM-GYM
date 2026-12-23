@@ -75,10 +75,7 @@ export default async function Expenses({
           <ExpenseDrawer requestKey={randomUUID()} today={today} categories={categories} />
         </div>
       </div>
-      <p className="record-help">
-        Aquí clasificas tus gastos; no mueve el efectivo de la caja. Si el pago salió de caja, regístralo también en
-        Caja, una sola vez.
-      </p>
+      <p className="record-help">No mueve el efectivo. Si el pago salió de caja, regístralo también en Caja.</p>
 
       <div className="metric-grid">
         <MetricCard
