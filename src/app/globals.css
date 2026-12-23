@@ -10327,3 +10327,10 @@ body {
     color: light-dark(#f8faf8, #0f1d15);
   }
 }
+
+/* Fase 4: el menú Acciones también vive en cabeceras sin .page-actions (Productos). */
+@media (max-width: 767px) {
+  .workspace .page-heading > .action-menu {
+    width: 100%;
+  }
+}

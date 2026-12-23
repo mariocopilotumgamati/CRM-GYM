@@ -74,6 +74,8 @@ Una sola frontera: `@media (max-width: 767px)` en CSS (la app no usa utilidades 
 - **Toques de 44 px** en `.button`, íconos, ojo de contraseña, enlace de recuperación y aviso de huella; campos del login a 16 px (sin zoom de iOS); hojas inferiores con 24 px de radio.
 - **Logo de la barra superior:** lima con mancuerna bosque; con marca propia del gimnasio conserva su color.
 - **Tarjeta de socio** (`CardRow`): nombre y código a la izquierda, estado arriba a la derecha, teléfono con `+502 5555 0000` (`formatPhone`, que ahora antepone +502 a números locales de 8 dígitos), «Último ingreso» si hay visitas y 3–4 acciones en una fila (WhatsApp si hay consentimiento, Llamar, Renovar, Perfil); Resumen y QR se ocultan en teléfono porque tocar la tarjeta abre el resumen y el QR vive en la ficha.
+- **Hero Card de dinero** (`HeroSummary`, solo en teléfono; en escritorio queda oculto): Cobranza («Por cobrar» con vencidas y próximas), Caja («Efectivo esperado» con fondo y cobros, solo con turno abierto), Pagos (solicitudes por cobrar y transferencias por aprobar) y Reportes («Ingresos con tus filtros»). Solo usan totales que la página ya calcula.
+- **Fase 4** (Vender, Productos, Planes, Empleados, Ajustes): Productos usa `ActionMenu` para exportar; el resto ya cumplía (sin desborde, toques de 44 px). El punto de acento en títulos («Productos.», «Ajustes.») es intencional.
 - Pendiente por fase: Hero Card en Cobranza, Caja, Pagos y Reportes; barra flotante del carrito en Vender.
 
 ## Forma y ritmo

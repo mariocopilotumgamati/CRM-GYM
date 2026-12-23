@@ -1,6 +1,7 @@
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { randomUUID } from "node:crypto";
 import { ExportButton } from "@/components/export-button";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { PackageOpen, History, Printer, Search } from "lucide-react";
 import { InlineEdit } from "@/components/inline-edit";
 import { EmptyState } from "@/components/empty-state";
@@ -71,6 +72,12 @@ export default async function Inventory({
     0,
     100,
   );
+  const exportButtons = (
+    <ExportButton
+      kind="products"
+      query={`?${new URLSearchParams(Object.entries({ q, f, cat }).filter(([, v]) => v))}`}
+    />
+  );
   return (
     <>
       <div className="page-heading">
@@ -80,10 +87,8 @@ export default async function Inventory({
           </h1>
           <p>Agrega foto, código de barras, precio y existencias.</p>
         </div>
-        <ExportButton
-          kind="products"
-          query={`?${new URLSearchParams(Object.entries({ q, f, cat }).filter(([, v]) => v))}`}
-        />
+        <div className="actions-wide">{exportButtons}</div>
+        <ActionMenu>{exportButtons}</ActionMenu>
       </div>
       <QuickProductForm categories={categories} />
       <InventoryScanner key={randomUUID()} />
